@@ -9821,6 +9821,16 @@ const BOT_LINES = {
   retake: ['Бомба на {s}, все туда!', 'Идём разминировать!'],
 };
 const _be = new V3(), _bt = new V3(), _bd = new V3(), _bn = new V3();
+// where the attackers gather before going for a site: the closest T-side (else mid) area at least 18 m away from it
+function bombStage(G, name) {
+  const s = G.siteByName(name); if (!s) return null;
+  for (const side of ['t', 'mid']) {
+    let best = null, bd = 1e9;
+    for (const z of G.zones) { if (z.side !== side) continue; const d = Math.hypot(z.x - s.x, z.z - s.z); if (d >= 18 && d < bd) { bd = d; best = z; } }
+    if (best) return best;
+  }
+  return null;
+}
 class BotBrain {
   constructor(actor, game, diff) {
     this.a = actor; this.g = game; this.k = DIFF[diff] || DIFF.normal; this.extraSpread = this.k.extraSpread;
@@ -9834,7 +9844,7 @@ class BotBrain {
     this.strafeDir = Math.random() < 0.5 ? -1 : 1; this.strafeT = 0; this.strafeAmt = 1; this.progT = 0; this.stuck = 0; this.lastPos.copy(this.a.pos);
     this.heard = null; this.burstT = 0; this.pauseT = 0; this.coverT = 0; this.huntPos = null; this.mem.clear(); this.clickT = 0; this.zone = null;
     this.scanYaw = this.a.yaw; this.scanT = 0;
-    this.hold = null; this.watch = null; this.nade = null; this.crouchPref = false; this.a.use = false; this.a.crouch = false;
+    this.hold = null; this.watch = null; this.nade = null; this.crouchPref = false; this.a.use = false; this.a.crouch = false; this.a.walk = false; this.anchored = false;
   }
   remember(e, seen, delay = 0) {
     const G = this.g; const m = this.mem.get(e) || { x: 0, y: 0, z: 0, t: -99, seen: false };
@@ -9928,9 +9938,11 @@ class BotBrain {
     if (G.mode !== 'bomb' || !R) return;
     const sites = G.world.sites || []; if (!sites.length) return;
     if (a.team === 'red') {
-      if (R.tSiteNo !== R.no) { R.tSite = pick(sites).name; R.tSiteNo = R.no; }
-      const mids = G.zones.filter(z => z.side === 'mid');
-      this.plan = { site: R.tSite, via: mids.length && Math.random() < 0.55 ? pick(mids) : null };
+      // one plan for the whole team: which site, and when to go in (after 18–32 s of waiting short of it)
+      if (R.tSiteNo !== R.no) { R.tSite = pick(sites).name; R.tSiteNo = R.no; R.tExec = R.len - rand(22, 36); }
+      const stage = bombStage(G, R.tSite), mids = G.zones.filter(z => z.side === 'mid');
+      // a staging spot near the T side; then a few walk through mid on the way (spreads them out)
+      this.plan = { site: R.tSite, stage: stage && { x: stage.x + rand(-2, 2), y: stage.y, z: stage.z + rand(-2, 2) }, via: !stage && mids.length && Math.random() < 0.55 ? pick(mids) : null };
     } else {
       const ct = G.actors.filter(o => o.team === 'blue' && o.brain), i = ct.indexOf(a);
       this.plan = { site: sites[i % sites.length].name };
@@ -9960,6 +9972,7 @@ class BotBrain {
     if (R.phase === 'over') { a.use = false; return false; }
     if (R.phase === 'freeze') { a.use = false; this.path = null; return true; }
     const site = G.siteByName(this.plan.site) || (G.world.sites || [])[0]; if (!site) return false;
+    this.anchored = false;
     const tsp = G.world.spawnPts[0], csp = G.world.spawnPts[1];
     if (a.team === 'red') {
       if (R.phase === 'planted') {
@@ -9972,6 +9985,15 @@ class BotBrain {
         if (best === a) { a.use = false; this.state = 'obj'; this.setGoal(dr.pos.x, dr.pos.y, dr.pos.z, 0.3, true); return true; }
       }
       const rush = R.t < 30;
+      // early round: wait with the team short of the site, then everybody goes in together (22–36 s into the round)
+      if (this.plan.stage && !rush && R.t > (R.tExec || 0)) {
+        a.use = false; this.state = 'stage';
+        const st = this.plan.stage, near = Math.hypot(a.pos.x - st.x, a.pos.z - st.z) < 9;
+        a.walk = near;                       // creep up quietly near the spot
+        this.anchored = true;
+        return this.holdNear(st, 4, { x: site.x, y: site.y + 0.6, z: site.z });
+      }
+      a.walk = false;
       if (this.plan.via && !rush && Math.hypot(a.pos.x - this.plan.via.x, a.pos.z - this.plan.via.z) > 4) { a.use = false; this.state = 'obj'; this.setGoal(this.plan.via.x, this.plan.via.y, this.plan.via.z, 3); return true; }
       if (this.plan.via) this.plan.via = null;
       if (a.has('bomb')) {
@@ -9988,7 +10010,7 @@ class BotBrain {
       if (d < 1.15 && Math.abs(a.pos.y - B.pos.y) < 1.2) { if (!this.targetVis || B.timer < 6) { this.state = 'defuse'; a.use = true; this.path = null; this.goalPos = null; return true; } }
       a.use = false; this.state = 'obj'; this.setGoal(B.pos.x, B.pos.y, B.pos.z, 0.5, true); return true;
     }
-    a.use = false; this.state = 'hold';
+    a.use = false; this.state = 'hold'; this.anchored = true;
     return this.holdNear(site, 6, { x: site.x + (tsp[0] - site.x) * 0.4, y: site.y + 0.6, z: site.z + (tsp[1] - site.z) * 0.4 });
   }
   onKill(victim) {
@@ -10014,7 +10036,7 @@ class BotBrain {
     const hpLow = a.hp < 38;
     if (this.target && this.targetVis) {
       if (this.state === 'defuse' && G.bomb && G.bomb.timer < 6) return;
-      a.use = false;
+      a.use = false; a.walk = false;
       if (this.state === 'cover' && this.coverT < 1.5) return;
       if (hpLow && this.target.hp > 45 && Math.random() < k.cover * 0.5 && this.seekCover(this.target)) return;
       this.state = 'fight'; this.goalPos = null;
@@ -10034,8 +10056,11 @@ class BotBrain {
       if (nid && d > 7 && d < 24 && Math.random() < 0.3) { this.nade = { id: nid, x: m.x, y: m.y, z: m.z, t: G.time }; a.switchId(nid); return; }
     }
     if (G.mode === 'bomb') {
-      const fresh = this.freshest(2);
-      if (!(fresh && !a.has('bomb') && this.state !== 'defuse' && this.state !== 'plant' && Math.random() < 0.6) && this.objective()) return;
+      const fresh = this.freshest(2), R = G.rd;
+      let chase = fresh && !a.has('bomb') && this.state !== 'defuse' && this.state !== 'plant' && Math.random() < 0.6;
+      // before the attackers go in, nobody leaves their spot to chase a far-off noise or call-out
+      if (chase && R && R.phase === 'live' && R.t > (R.tExec || 0) - 4) chase = Math.hypot(fresh.x - a.pos.x, fresh.z - a.pos.z) < 12;
+      if (!chase && this.objective()) return;
     }
     if ((hpLow || a.hp < 55) && !m) {
       const p = G.nearestPickup('health', a.pos, 30); if (p) { this.state = 'item'; this.setGoal(p.pos.x, p.pos.y, p.pos.z, 0.4); return; }
@@ -10122,6 +10147,8 @@ class BotBrain {
       const pref = (PREF_RANGE[a.w.id] || 12) * (1.25 - this.aggro * 0.5);
       let radial = d > pref * 1.4 ? 1 : d < pref * 0.5 ? -0.8 : 0;
       if (!this.targetVis) radial = 1;
+      // bomb mode, holding a spot: keep the angle instead of running at them
+      if (this.anchored && G.mode === 'bomb' && radial > 0) radial = 0;
       this.strafeT -= dt;
       if (this.strafeT <= 0) { this.strafeT = rand(0.3, 1.0); if (Math.random() < 0.7) this.strafeDir *= -1; this.strafeAmt = Math.random() < k.strafe ? 1 : 0.15; }
       let sx = -fz * this.strafeDir * this.strafeAmt, sz = fx * this.strafeDir * this.strafeAmt;
@@ -10252,7 +10279,7 @@ class BRBot extends BotBrain {
   reset() {
     super.reset();
     this.drop = null; this.chest = null; this.dropItem = null; this.tree = null; this.zonePt = null; this.buildCool = rand(1, 3); this.healWait = 0;
-    this.farT = rand(0, 0.6); this.farFight = null; this.breakObj = null; this.lootPlan = 0; this.chopT = 0; this.roamT = 0;
+    this.landT = null; this.farT = rand(0, 0.6); this.farFight = null; this.breakObj = null; this.lootPlan = 0; this.chopT = 0; this.roamT = 0;
   }
   // in the coop: pick where to land and when to jump
   brStart() {
@@ -10272,7 +10299,13 @@ class BRBot extends BotBrain {
     this.jumpAt = clamp(s - 55 / L + rand(-0.05, 0.03), 0.06, 0.93);
     a.jumpBus = false;
   }
-  onLand() { this.drop = null; this.thinkT = 0; this.state = 'roam'; this.path = null; this.goalPos = null; }
+  onLand() { this.drop = null; this.thinkT = 0; this.state = 'roam'; this.path = null; this.goalPos = null; this.landT = this.g.time; }
+  // the first 45 s on the ground are for looting: chickens far away are ignored unless they shoot at us
+  calm() { const G = this.g; return G.time - (this.landT ?? -99) < 45 && G.time - this.a.lastHurt > 4; }
+  sense() {
+    super.sense();
+    if (this.target && this.calm() && this.target.pos.distanceTo(this.a.pos) > 15) { this.target = null; this.targetVis = false; }
+  }
   update(dt) {
     const a = this.a, G = this.g; if (!a.alive) return;
     if (a.brs === 'bus') { if (G.brs.bus.t / G.brs.bus.dur >= this.jumpAt) a.jumpBus = true; return; }
@@ -10379,7 +10412,7 @@ class BRBot extends BotBrain {
       if (this.tree) { this.state = 'chop'; this.goTree(); return; }
     }
     // 5) hunt what we heard / saw
-    if (seen && Math.random() < 0.3 + this.aggro * 0.5) { this.state = 'hunt'; this.huntPos = seen; this.setGoal(seen.x, seen.y, seen.z, 1.5); return; }
+    if (seen && !this.calm() && Math.random() < 0.3 + this.aggro * 0.5) { this.state = 'hunt'; this.huntPos = seen; this.setGoal(seen.x, seen.y, seen.z, 1.5); return; }
     // 6) wander somewhere inside the safe circle
     a.use = false;
     if (this.state !== 'roam' || !this.path || G.time > this.roamT) {
@@ -11487,6 +11520,9 @@ class Game {
       this.vmGun = makeGunInstance(P.w.id, vsk); this.vmGun.root.rotation.y = Math.PI; this.vm.add(this.vmGun.root); this.vmGunId = P.w.id; this.vmSkin = vsk;
       this.stAttach(this.vmGun, vsk);
       this.vmGun.root.traverse(o => { if (o.isMesh) o.castShadow = false; });
+      // taking the knife out: every knife has its own flourish
+      this.vmDraw = P.w.id === 'knife' ? { t: 0, m: this.vmGun.model || 'knife' } : null;
+      if (this.vmDraw) this.vmInsp = null;
     }
     const def = P.w.def, g = this.vmGun, meta = GUN_META[P.w.id];
     const hs = Math.hypot(P.vel.x, P.vel.z), bk = this.bobAmp || 0, ph = this.bobPh || 0;
@@ -11498,29 +11534,37 @@ class Game {
     this.vmTilt = damp(this.vmTilt || 0, clamp(lat, -1, 1) * sk, 7, dt);
     this.vmAir = damp(this.vmAir || 0, P.grounded ? 0 : clamp(-P.vel.y * 0.004, -0.025, 0.03), 8, dt);
     this.vmKick = Math.max(0, this.vmKick - dt * 8);
-    this.vmSwing = Math.max(0, this.vmSwing - dt * (this.vmHeavy ? 2.6 : 4.2));
+    const kn = P.w.id === 'knife';
+    this.vmSwing = Math.max(0, this.vmSwing - dt * (kn ? 1 / (this.vmHeavy ? KA.stab.dur : KA.slashR.dur) : (this.vmHeavy ? 2.6 : 4.2)));
     this.vmThrow = Math.max(0, this.vmThrow - dt * 4.5);
     const rel = P.reloadT > 0 ? Math.sin(clamp(1 - P.reloadT / P.reloadDur, 0, 1) * Math.PI) : 0;
-    const sw = P.switchT > 0 ? P.switchT / 0.35 : 0;
+    const sw = P.switchT > 0 && !(kn && this.vmDraw) ? P.switchT / 0.35 : 0;
     const ads = this.aimBlend;
     const fpPos = def.fp;
     const bx = Math.sin(ph) * 0.016 * bk * sk + this.vmSwX + this.vmTilt * 0.008, by = (0.5 - Math.abs(Math.cos(ph))) * 0.016 * bk * sk - this.vmSwY + this.vmAir - Math.sin(this.landDip * Math.PI) * 0.03;
     const actK = P.act ? 1 : 0, type = actK ? Math.sin(this.time * 16) * 0.008 : 0;
     this.vm.position.set(lerp(fpPos[0], 0.0, ads * 0.85) + bx, lerp(fpPos[1], -0.085, ads * 0.85) + by - rel * 0.12 - sw * 0.25 + (P.grounded ? 0 : 0.015) - actK * 0.07 + type, lerp(fpPos[2], -0.22, ads * 0.6) + this.vmKick * 0.05);
     this.vm.rotation.set(this.vmKick * 0.08 + rel * 0.5 + actK * 0.35 - this.vmSwY * 1.4, this.vmSwX * 1.6, rel * 0.5 - this.vmTilt * 0.07 + Math.sin(ph) * 0.012 * bk * sk);
-    if (def.melee && this.vmSwing > 0) {
-      const t = 1 - this.vmSwing, k = Math.sin(t * Math.PI);
-      if (this.vmHeavy) { this.vm.position.z -= k * 0.16; this.vm.rotation.x -= k * 0.5; }
-      else { this.vm.position.x += lerp(0.06, -0.16, t) * k * 1.4; this.vm.rotation.y += k * 0.9; this.vm.rotation.z -= k * 0.9; this.vm.rotation.x -= k * 0.3; }
-    }
-    // knife inspect (R): every case knife has its own trick
     const gr = g.root; gr.position.set(0, 0, 0); gr.rotation.set(0, Math.PI, 0);
     if (g.blade) g.blade.rotation.set(0, 0, 0); if (g.h1) g.h1.rotation.set(0, 0, 0); if (g.h2) g.h2.rotation.set(0, 0, 0);
+    if (def.melee && this.vmSwing > 0) {
+      const t = 1 - this.vmSwing, k = Math.sin(t * Math.PI);
+      if (kn) { this.vmDraw = null; this.knifePose(this.vmHeavy ? KA.stab : this.vmSide < 0 ? KA.slashL : KA.slashR, t, g); }
+      else if (this.vmHeavy) { this.vm.position.z -= k * 0.16; this.vm.rotation.x -= k * 0.5; }
+      else { this.vm.position.x += lerp(0.06, -0.16, t) * k * 1.4; this.vm.rotation.y += k * 0.9; this.vm.rotation.z -= k * 0.9; this.vm.rotation.x -= k * 0.3; }
+    }
+    // knife draw flourish, then the inspect (R): every case knife has its own tricks
+    const dr = this.vmDraw;
+    if (dr) {
+      const A = KA.draw[dr.m] || KA.draw.knife; dr.t += dt;
+      if (dr.t >= A.dur || !kn || this.vmSwing > 0 || this.vmInsp) this.vmDraw = null;
+      else this.knifePose(A, dr.t / A.dur, g);
+    }
     const ins = this.vmInsp;
     if (ins) {
       ins.t += dt; const k = ins.t / ins.dur;
-      if (k >= 1 || P.w.id !== 'knife' || this.vmSwing > 0 || (g.model || 'knife') !== ins.m) this.vmInsp = null;
-      else this.inspectPose(g, ins.m, k);
+      if (k >= 1 || !kn || this.vmSwing > 0 || (g.model || 'knife') !== ins.m) this.vmInsp = null;
+      else this.knifePose(KA.insp[ins.m] || KA.insp.knife, k, g);
     }
     if (def.throwable && this.vmThrow > 0) { const k = Math.sin((1 - this.vmThrow) * Math.PI); this.vm.position.z -= k * 0.2; this.vm.position.y += k * 0.08; this.vm.rotation.x -= k * 0.9; }
     const fm = meta.fore;
@@ -11558,26 +11602,8 @@ class Game {
   startInspect() {
     const g = this.vmGun; if (this.vmInsp || this.vmSwing > 0 || !g || g.id !== 'knife') return;
     const m = g.model || 'knife';
-    this.vmInsp = { t: 0, m, dur: { knife: 1.5, karambit: 1.8, butterfly: 2.3, m9: 2.0, stiletto: 1.9 }[m] };
+    this.vmInsp = { t: 0, m, dur: (KA.insp[m] || KA.insp.knife).dur }; this.vmDraw = null;
     Sfx.click(null, 0.22);
-  }
-  inspectPose(g, m, k) {
-    const e = ss3(0, 0.12, k) * ss3(1, 0.86, k), vm = this.vm, ease = (a, b) => ss3(a, b, k);
-    vm.position.x -= 0.1 * e; vm.position.y += 0.065 * e; vm.position.z += 0.02 * e; vm.rotation.y -= 0.45 * e; vm.rotation.z += 0.3 * e; vm.rotation.x += 0.12 * e;
-    const q = _insQ.identity(); let px = 0, py = 0, pz = 0;
-    if (m === 'karambit') { q.setFromAxisAngle(_AX, -(ease(0.14, 0.42) + ease(0.48, 0.76)) * TAU); py = -0.006; pz = -0.094; }   // two spins on the finger ring
-    else if (m === 'm9') { q.setFromAxisAngle(_AZ, (ease(0.18, 0.42) + ease(0.6, 0.84)) * Math.PI).multiply(_insQ2.setFromAxisAngle(_AX, -Math.sin(k * Math.PI) * 0.45)); }   // flip it over, look at both sides
-    else if (m === 'butterfly') {   // the aerial: the blade half-turns, the bite handle whips round
-      const f = ease(0.1, 0.28) + ease(0.32, 0.5) + ease(0.56, 0.72) + ease(0.76, 0.9);
-      if (g.blade) g.blade.rotation.x = f * Math.PI; if (g.h2) g.h2.rotation.x = -f * TAU;
-      q.setFromAxisAngle(_AZ, Math.sin(k * TAU) * 0.35); pz = 0.0;
-    } else if (m === 'stiletto') {   // folds the blade, twirls, flicks it open
-      if (g.blade) g.blade.rotation.x = (ease(0.12, 0.22) - ease(0.66, 0.71)) * Math.PI;
-      const w = k > 0.71 ? Math.sin((k - 0.71) * 40) * Math.exp(-(k - 0.71) * 14) * 0.25 : 0;
-      q.setFromAxisAngle(_AZ, ease(0.28, 0.6) * TAU).multiply(_insQ2.setFromAxisAngle(_AX, w));
-    } else q.setFromAxisAngle(_AZ, ease(0.18, 0.72) * TAU);   // plain knife: a roll in the fingers
-    // turn the knife about a point of its own (gun space), the model sits rotated by π in the view
-    gr_pose(g.root, q, px, py, pz);
   }
   updateTags() {
     const P = this.player; if (!P) return;
@@ -11792,7 +11818,7 @@ class Game {
     this.shake = Math.min(1, this.shake + def.recoil * 3);
     this.vmKick = 1; this.hud.shot();
   }
-  onPlayerMelee(heavy) { this.vmSwing = 1; this.vmHeavy = heavy; this.shake = Math.min(1, this.shake + 0.1); }
+  onPlayerMelee(heavy) { this.vmSwing = 1; this.vmHeavy = heavy; if (!heavy) this.vmSide = -(this.vmSide || -1); this.shake = Math.min(1, this.shake + 0.1); }
   onPlayerLand(v) { if (v > 6) this.landDip = Math.min(1, (v - 5) / 6); }
   onPlayerHurt(att, amount) { this.hud.damage(att, amount); Sfx.hurt(); this.shake = Math.min(1, this.shake + 0.25); }
   onPlayerSwitch() { this.hud.slots(); }
@@ -12548,7 +12574,7 @@ Object.assign(Game.prototype, {
 
 // ---- 11b_bomb.js ----
 // ===== «Закладка бомбы»: rounds, buy time, planting / defusing, the C4 itself (methods on Game) =====
-const BOMB = { freeze: 6, round: 105, timer: 40, plant: 3.2, defuse: 7, defuseKit: 3.5, over: 5.5, killR: 9, maxR: 20, dmg: 520 };
+const BOMB = { freeze: 8, round: 115, timer: 40, plant: 3.2, defuse: 7, defuseKit: 3.5, over: 5.5, killR: 9, maxR: 20, dmg: 520 };
 const ROUND_WHY = { elim_t: 'Все атакующие ощипаны', elim_ct: 'Все защитники ощипаны', time: 'Время вышло', bomb: 'Бомба взорвалась', defuse: 'Бомба обезврежена' };
 const PHASES = ['freeze', 'live', 'planted', 'over'], BSTATES = ['none', 'carried', 'dropped', 'planted', 'defused', 'exploded'];
 const SIDE_NAME = { red: 'Атака', blue: 'Защита' };
@@ -12850,7 +12876,7 @@ Object.assign(Game.prototype, {
 // ===== «Королевская битва»: flying coop, storm, chests, loot with rarity, shields, eliminations =====
 const BR = {
   busY: 118, busSpeed: 15, busLen: 640,
-  fallV: 23, diveV: 36, fallH: 13, glideV: 5.0, glideH: 9.5, glideAt: 40,
+  fallV: 23, diveV: 36, fallH: 13, glideV: 4.6, glideH: 10.5, glideAt: 52,
   // storm: wait, shrink, radius, damage per second
   storm: [[60, 40, 172, 1], [45, 35, 112, 2], [40, 30, 70, 3], [35, 25, 40, 5], [30, 20, 19, 7], [24, 18, 7, 9], [20, 18, 0, 12]],
   chestOpen: 0.55, woodMax: 500, lodNear: 105, viewFar: 150,
@@ -12933,6 +12959,7 @@ Object.assign(Game.prototype, {
       for (const s of isl.lootSpots) if (Math.random() < 0.8) this.brFloorLoot(s);
     }
     for (const x of this.actors) this.brEquip(x);
+    if (!this.isClient) this.brSpreadDrops();
     // reboot coops only matter when two friends play together
     const duo = this.actors.some(a => !a.isBot && a !== this.player && a.team === this.player.team);
     this.brStationsInit(this.isClient || !duo ? [] : this.brMakeStations());
@@ -12942,6 +12969,38 @@ Object.assign(Game.prototype, {
     if (this.net && !this.isClient) this.net.send(this.brInitMsg());
     this.hud.banner('КОРОЛЕВСКАЯ БИТВА', isTouch ? 'Нажми «Прыжок», чтобы выпрыгнуть из курятника' : 'Пробел — выпрыгнуть из курятника', 'warn');
     B.alive = this.actors.length;
+  },
+  // bots spread their landing spots over everything a glider can reach from the coop's line,
+  // so nobody lands on top of each other and the first minute is for looting, not a pile-up
+  brSpreadDrops() {
+    const isl = this.world.island, bus = this.brs.bus, nav = this.nav, dir = bus.dir, L = bus.a.distanceTo(bus.b), REACH = 140;
+    const bots = this.actors.filter(a => a.brain && a.brain.brStart && a.brs === 'bus');
+    if (!bots.length) return;
+    const cand = [];
+    const add = (x, z, w) => {
+      const s = ((x - bus.a.x) * dir.x + (z - bus.a.z) * dir.z) / L, lat = Math.abs((x - bus.a.x) * dir.z - (z - bus.a.z) * dir.x);
+      if (s > 0.07 && s < 0.95 && lat < REACH) cand.push({ x, z, s, lat, w });
+    };
+    for (const c of isl.chestSpots) add(c.x, c.z, 1.5);
+    for (const c of isl.lootSpots) if (Math.random() < 0.5) add(c.x, c.z, 1);
+    for (let k = 0; k < 500; k++) { const n = nav.cellNode(rand(-ISL.half, ISL.half), rand(-ISL.half, ISL.half)); if (n >= 0 && nav.py[n] > 1.2 && nav.main[n]) add(nav.px[n], nav.pz[n], 0.6); }
+    if (!cand.length) return;
+    // greedy "farthest point" picks with a little chance: each bot takes the spot furthest from the ones already taken
+    const taken = [], order = bots.map(a => [Math.random(), a]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+    for (const a of order) {
+      let best = null, bs = -1;
+      for (let k = 0; k < 48; k++) {
+        const c = cand[(Math.random() * cand.length) | 0];
+        let dmin = 400; for (const t of taken) { const d = Math.hypot(t.x - c.x, t.z - c.z); if (d < dmin) dmin = d; }
+        const sc = dmin * (0.8 + c.w * 0.2) * rand(0.85, 1.15);
+        if (sc > bs) { bs = sc; best = c; }
+      }
+      taken.push(best);
+      a.brain.drop = { x: best.x, z: best.z };
+      // far to the side: jump almost level with the spot; close to the line: a bit before it
+      const lead = lerp(50, 12, clamp(best.lat / REACH, 0, 1));
+      a.brain.jumpAt = clamp(best.s - lead / L + rand(-0.02, 0.02), 0.05, 0.93);
+    }
   },
   // every chicken starts in the flying coop with an axe
   brEquip(a) {
@@ -13243,6 +13302,7 @@ Object.assign(Game.prototype, {
         if (e === a || !e.alive || e.team === a.team) continue; const d = Math.hypot(e.pos.x - a.pos.x, e.pos.z - a.pos.z); if (d < bd) { bd = d; best = e; }
       }
       if (!best) continue;
+      if (bd > 15 && a.brain && a.brain.calm && a.brain.calm()) continue;   // still looting after the landing
       if (!this.grid.los(a.pos.x, a.pos.y + 0.8, a.pos.z, best.pos.x, best.pos.y + 0.8, best.pos.z)) continue;
       const w = a.brain ? a.brain.mainWeapon() : a.w, def = w.def; if (def.melee && bd > 2) continue;
       const k = (a.brain ? 1.2 - a.brain.k.err * 0.35 : 0.8);
@@ -14850,6 +14910,66 @@ Object.assign(Game.prototype, {
     if (!this.hd || this.hd.phase !== 'seek' || a.role !== 'seek' || !a.alive) return;
     if (this.isClient) { if (a.isPlayer) this.net.send({ t: 'pm' }); return; }
     a.takeDamage(2, a, null, false, a.w.id, null);
+  },
+});
+
+// ---- 11k_knifeanim.js ----
+// ===== knife in first person: draw flourish, alternating slashes, heavy stab and inspect, all keyframed =====
+// a row: [t (0..1), view x, y, z, view pitch, yaw, roll, knife x-spin, y, z-roll (about the knife's own pivot), blade, handle 1, handle 2]
+const KA_PIVOT = { knife: [0, 0, 0], karambit: [0, -0.006, -0.094], butterfly: [0, 0, -0.04], m9: [0, -0.006, -0.02], stiletto: [0, 0, -0.02] };
+const kaRows = rows => rows.map(r => { const o = r.slice(); while (o.length < 13) o.push(0); return o; });
+const PI_ = Math.PI;
+// the "look at it" spot in front of the face that the inspects keep coming back to
+const SHOW = [-0.085, 0.055, 0.02, 0.12, -0.45, 0.32];
+const show = (t, dx = 0, dy = 0, rest = []) => [t, SHOW[0] + dx, SHOW[1] + dy, SHOW[2], SHOW[3], SHOW[4], SHOW[5], ...rest];
+const KA = {
+  // quick slash right-to-left, then the backhand left-to-right (they alternate)
+  slashR: { dur: 0.38, k: kaRows([[0], [0.1, 0.07, 0.045, 0.02, 0.3, -0.4, -0.35], [0.3, -0.04, 0, -0.08, -0.1, 0.45, -0.75], [0.52, -0.17, -0.06, -0.03, -0.4, 0.95, -1.05], [0.78, -0.08, -0.03, 0, -0.15, 0.35, -0.35], [1]]) },
+  slashL: { dur: 0.38, k: kaRows([[0], [0.1, -0.1, 0.04, 0.02, 0.25, 0.55, 0.55], [0.3, 0, 0, -0.08, -0.1, -0.3, 0.8], [0.52, 0.1, -0.05, -0.03, -0.35, -0.75, 1.0], [0.78, 0.05, -0.02, 0, -0.12, -0.25, 0.35], [1]]) },
+  // heavy: pull back with the blade turned flat, then drive it in
+  stab: { dur: 0.6, k: kaRows([[0], [0.16, 0.03, 0.05, 0.06, 0.3, -0.1, -0.25, 0, 0, -1.3], [0.3, -0.04, -0.01, -0.23, -0.12, 0.12, -0.1, 0, 0, -1.45], [0.52, -0.04, -0.015, -0.2, -0.1, 0.1, -0.08, 0, 0, -1.45], [0.8, 0, -0.01, -0.05, 0, 0.02, 0, 0, 0, -0.4], [1]]) },
+  // taking it out: comes up from below with a trick of its own
+  draw: {
+    knife: { dur: 0.7, k: kaRows([[0, 0.05, -0.22, 0.05, -0.8, 0.25, -0.5, 0, 0, -PI_], [0.45, 0, 0.012, 0, 0.08, 0, 0.05, 0, 0, -0.25], [0.7, 0, 0.003, 0, 0.02, 0, 0, 0, 0, 0.04], [1]]) },
+    karambit: { dur: 0.9, k: kaRows([[0, 0.06, -0.24, 0.06, -0.9, 0.3, -0.5], [0.25, 0.02, -0.06, 0.02, -0.2, 0.1, -0.2, -2.5], [0.5, -0.01, 0.015, 0, 0.1, -0.05, 0.1, -5.6], [0.7, 0, 0.005, 0, 0.03, 0, 0.03, -6.2], [1, 0, 0, 0, 0, 0, 0, -TAU]]) },
+    butterfly: { dur: 1.0, k: kaRows([[0, 0.05, -0.22, 0.05, -0.8, 0.25, -0.4, 0, 0, 0, PI_, 0, 0], [0.3, 0, -0.03, 0, -0.05, 0.1, -0.1, 0, 0, 0.25, PI_, 0, -2], [0.48, -0.01, 0.01, -0.01, 0.12, 0, 0.2, 0, 0, -0.2, 1.6, 0, -4.4], [0.62, 0, 0, 0, 0.05, 0, 0.05, 0, 0, 0.1, 0, 0, -TAU], [0.8, 0, 0, 0, -0.03, 0, 0, 0, 0, 0, -0.12, 0, -TAU], [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -TAU]]) },
+    m9: { dur: 0.85, k: kaRows([[0, 0.05, -0.24, 0.05, -0.8, 0.2, -0.4], [0.3, 0, -0.02, 0, 0.05, 0, 0, 0, 0, 2.6], [0.5, -0.01, 0.03, 0, 0.12, 0, 0.05, 0, 0, 5.0], [0.7, 0, 0.005, 0, 0.02, 0, 0, 0, 0, 6.2], [1, 0, 0, 0, 0, 0, 0, 0, 0, TAU]]) },
+    stiletto: { dur: 0.9, k: kaRows([[0, 0.05, -0.2, 0.05, -0.7, 0.2, -0.35, 0, 0, 0, PI_], [0.3, 0, -0.02, 0, 0, 0, -0.05, 0, 0, 0, PI_], [0.4, 0, 0, 0, 0.08, 0, 0, 0, 0, 0, 2.2], [0.48, 0, 0.012, 0, 0.12, 0, 0.03, 0, 0, 0, -0.25], [0.58, 0, 0.004, 0, 0.04, 0, 0, 0, 0, 0, 0.1], [0.7, 0, 0, 0, 0, 0, 0, 0, 0, 0, -0.04], [1]]) },
+  },
+  // R: bring it up to the face and show off
+  insp: {
+    knife: { dur: 2.2, k: kaRows([[0], show(0.15, 0, 0, [0, 0, 1.3]), show(0.4, 0, 0.005, [0, 0, 1.5]), [0.55, -0.07, 0.05, 0.02, 0.1, -0.2, -0.3, 0, 0, 4.6], [0.75, -0.07, 0.05, 0.02, 0.1, -0.2, -0.3, 0, 0, 4.75], [0.9, -0.02, 0.01, 0, 0.02, 0, 0, 0, 0, 6.0], [1, 0, 0, 0, 0, 0, 0, 0, 0, TAU]]) },
+    // two spins on the finger ring, a look at the other side, one spin back
+    karambit: { dur: 2.8, k: kaRows([[0], show(0.1), show(0.18, 0, 0, [-0.8]), show(0.32, 0, 0.012, [-TAU]), show(0.44, 0, 0.012, [-2 * TAU]), [0.52, -0.08, 0.06, 0.02, 0.1, -0.2, -0.3, -2 * TAU], [0.62, -0.06, 0.05, 0.02, 0.05, 0.2, -0.8, -2 * TAU], [0.74, -0.07, 0.06, 0.02, 0.1, 0, -0.4, -TAU - 2.5], [0.84, -0.05, 0.04, 0.01, 0.06, -0.1, 0, -TAU], [1, 0, 0, 0, 0, 0, 0, -TAU]]) },
+    // the aerial: four quick flips, a fan turn of the whole knife, two more flips
+    butterfly: {
+      dur: 3.0, k: kaRows([[0], show(0.08), show(0.16, 0, 0, [0, 0, 0, PI_, 0, -TAU]), show(0.24, 0, 0.006, [0, 0, 0, 2 * PI_, 0, -2 * TAU]), show(0.32, 0, 0, [0, 0, 0, 3 * PI_, 0, -3 * TAU]), show(0.4, 0, 0.006, [0, 0, 0, 4 * PI_, 0, -4 * TAU]),
+      show(0.55, 0.01, 0.01, [0, 0, TAU, 4 * PI_, 0, -4 * TAU]), [0.62, -0.07, 0.05, 0.02, 0.1, 0.1, -0.5, 0, 0, TAU, 4 * PI_, 0, -4 * TAU], show(0.7, 0, 0, [0, 0, TAU, 5 * PI_, 0, -5 * TAU]), show(0.78, 0, 0.006, [0, 0, TAU, 6 * PI_, 0, -6 * TAU]),
+      [0.88, -0.03, 0.02, 0.01, 0.04, -0.1, 0.1, 0, 0, TAU, 6 * PI_, 0, -6 * TAU], [1, 0, 0, 0, 0, 0, 0, 0, 0, TAU, 6 * PI_, 0, -6 * TAU]])
+    },
+    // show one flat, turn it over, toss it up and catch
+    m9: { dur: 2.6, k: kaRows([[0], show(0.12, 0, 0, [0, 0, 1.2]), show(0.3, -0.005, 0.005, [0, 0, 1.5]), show(0.42, 0, 0, [0, 0, 1.5 + PI_]), show(0.55, 0, 0.008, [0, 0, 4.7]), [0.65, -0.05, 0.12, 0, 0.2, -0.2, 0.2, -3.2, 0, 4.7], [0.75, -0.04, 0.08, 0, 0.15, -0.1, 0.1, -TAU, 0, 5.6], [0.88, -0.02, 0.02, 0, 0.05, 0, 0.05, -TAU, 0, TAU], [1, 0, 0, 0, 0, 0, 0, -TAU, 0, TAU]]) },
+    // fold the blade, twirl, flick it open, show the other side
+    stiletto: { dur: 2.6, k: kaRows([[0], show(0.1), show(0.18), show(0.26, 0, 0, [0, 0, 0, PI_]), [0.45, -0.07, 0.06, 0.02, 0.15, -0.3, 0.2, 0, 0, TAU, PI_], [0.55, -0.07, 0.06, 0.02, 0.15, -0.3, 0.2, 0, 0, TAU, PI_], [0.6, -0.07, 0.065, 0.02, 0.18, -0.3, 0.2, 0, 0, TAU, -0.3], [0.66, -0.07, 0.062, 0.02, 0.15, -0.3, 0.2, 0, 0, TAU, 0.12], [0.72, -0.07, 0.06, 0.02, 0.14, -0.2, 0.1, 0, 0, TAU, -0.05], [0.8, -0.06, 0.05, 0.02, 0.1, 0.1, -0.5, 0, 0, TAU], [1, 0, 0, 0, 0, 0, 0, 0, 0, TAU]]) },
+  },
+};
+// smooth curve through the rows (Catmull-Rom per channel)
+const _ka = new Float32Array(12), _kaE = new THREE.Euler();
+function kaSample(K, t, out) {
+  let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++;
+  const a = K[Math.max(0, i - 1)], b = K[i], c = K[i + 1] || b, d = K[Math.min(K.length - 1, i + 2)];
+  const u = clamp((t - b[0]) / ((c[0] - b[0]) || 1), 0, 1), u2 = u * u, u3 = u2 * u;
+  for (let j = 1; j < 13; j++) { const p0 = a[j], p1 = b[j], p2 = c[j], p3 = d[j]; out[j - 1] = 0.5 * (2 * p1 + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u2 + (-p0 + 3 * p1 - 3 * p2 + p3) * u3); }
+}
+Object.assign(Game.prototype, {
+  // put the view model and the knife (and its moving parts) into the pose at time t of animation A
+  knifePose(A, t, g) {
+    kaSample(A.k, clamp(t, 0, 1), _ka);
+    const vm = this.vm, o = _ka;
+    vm.position.x += o[0]; vm.position.y += o[1]; vm.position.z += o[2];
+    vm.rotation.x += o[3]; vm.rotation.y += o[4]; vm.rotation.z += o[5];
+    if (o[6] || o[7] || o[8]) { const pv = KA_PIVOT[g.model || 'knife'] || KA_PIVOT.knife; gr_pose(g.root, _insQ.setFromEuler(_kaE.set(o[6], o[7], o[8])), pv[0], pv[1], pv[2]); }
+    if (g.blade) g.blade.rotation.x = o[9]; if (g.h1) g.h1.rotation.x = o[10]; if (g.h2) g.h2.rotation.x = o[11];
   },
 });
 
@@ -16601,7 +16721,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 23;
+const GAME_BUILD = 24;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
