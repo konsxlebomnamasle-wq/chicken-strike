@@ -724,6 +724,10 @@ body.short .detail .btn{font-size:17px;min-height:48px;padding:10px 14px}
 #buildBar .cost.ed{font-size:12px;opacity:.85}
 #updBox{position:absolute;inset:0;z-index:30;pointer-events:auto;display:flex;align-items:center;justify-content:center;background:rgba(10,16,8,.55);padding:16px}
 #updBox[hidden]{display:none}
+#updPill{position:absolute;z-index:7;left:50%;top:calc(var(--sat) + 12px);transform:translateX(-50%);pointer-events:auto;border:3px solid #fff;border-radius:999px;padding:7px 16px;background:linear-gradient(#ffd34d,#f0a800);color:#3a2600;font:800 15px var(--fb);box-shadow:0 6px 16px rgba(0,0,0,.3);cursor:pointer;animation:updPulse 1.6s ease-in-out infinite}
+@keyframes updPulse{50%{transform:translateX(-50%) scale(1.07)}}
+#updPill[hidden]{display:none}
+.credits .ver{text-decoration:underline dotted}
 .updCard{width:min(430px,100%);max-height:100%;overflow:auto;background:var(--cream);color:var(--ink);border:4px solid #fff;border-radius:22px;padding:16px 20px 18px;box-shadow:0 14px 40px rgba(0,0,0,.4);font:600 15px var(--fb)}
 .updCard h2{margin:0;font:400 26px var(--fh);color:var(--dark);text-transform:uppercase}
 .updCard small{display:block;margin-top:2px;font-weight:800;color:#8a7432}
@@ -773,6 +777,7 @@ body.hmode #money{display:none}
     <div class="wallet"><span class="coin-i"></span><b class="coinsV">0</b></div>
   </div>
   <div id="menuToast" hidden></div>
+  <button id="updPill" hidden>⬆ Обновление</button>
   <div id="updBox" hidden><div class="updCard"><h2>Вышло обновление!</h2><small id="updVer"></small><ul id="updNotes"></ul><div class="updBar" id="updBar" hidden><i id="updBarI"></i></div><p id="updInfo"></p><div class="updBtns"><button id="bUpdLater">Позже</button><button id="bUpdGo">Обновить</button></div></div></div>
   <nav class="side">
     <button class="btn big" id="bPlay"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.5v15a1 1 0 0 0 1.5.86l12.4-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>Играть</button>
@@ -16304,6 +16309,7 @@ const UI = {
   },
   show(screen) {
     const app = this.app; app.mode = screen;
+    if (screen === 'menu' && typeof Updater !== 'undefined') Updater.menu();
     $('#loading').hidden = screen !== 'loading';
     $('#menu').hidden = screen !== 'menu';
     $('#bg').hidden = screen === 'game';
@@ -17303,7 +17309,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 32;
+const GAME_BUILD = 33;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -17314,22 +17320,41 @@ const Updater = {
     const cr = $('#menu .credits') || $('.credits');
     if (cr && !cr.querySelector('.ver')) cr.insertAdjacentHTML('beforeend', ' <b class="ver">Версия ' + this.running() + '</b>');
     if (!window.CSU) return;          // the claude.ai page is always the newest anyway
+    this.started = true;
+    const st = CSU.state();
+    if (window.__updGet && st && !st.ok) setTimeout(() => this.toast('Игра обновлена до версии ' + this.running() + '!'), 900);
     CSU.ok();
-    $('#bUpdLater').onclick = () => { if (!this.busy) $('#updBox').hidden = true; };
+    $('#bUpdLater').onclick = () => { if (this.busy) return; $('#updBox').hidden = true; this.later = this.info && this.info.build; this.pill(); };
     $('#bUpdGo').onclick = () => this.run();
+    $('#updPill').onclick = () => { Sfx.ui(); if (this.info) $('#updBox').hidden = false; };
+    // tap the version: look for an update right now
+    const ver = cr && cr.querySelector('.ver'); if (ver) { ver.style.cursor = 'pointer'; ver.onclick = () => this.check(true); }
     setTimeout(() => this.check(), 1200);
+    // look again now and then: back in the menu, every few minutes, and when the app comes back from the background
+    setInterval(() => { if (App.mode === 'menu') this.check(); }, 180000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && App.mode === 'menu') this.check(); });
   },
-  async check() {
-    if (navigator.onLine === false) return;
+  // the menu opened again (after a match): a quick look, at most once a minute
+  menu() { if (this.started && performance.now() - (this.lastT || 0) > 60000) this.check(); },
+  toast(t) { const el = $('#menuToast'); if (!el) return; el.textContent = t; el.hidden = false; clearTimeout(UI._mtT); UI._mtT = setTimeout(() => { el.hidden = true; }, 3200); },
+  pill() { const b = $('#updPill'); if (b) { b.hidden = !(this.info && this.info.build > this.running()); if (this.info) b.textContent = '⬆ Обновление ' + this.info.build; } },
+  async check(manual) {
+    if (this.busy || this.checking || !window.CSU) return;
+    if (navigator.onLine === false) { if (manual) this.toast('Нет интернета'); return; }
+    this.checking = true; this.lastT = performance.now();
     let j;
-    try { j = await (await fetch(UPD_URL + 'latest.json?t=' + Date.now(), { cache: 'no-store' })).json(); } catch (e) { return; }
-    if (!(j && j.build > this.running() && j.files && j.files['index.html'])) { this.tidy(); return; }
-    this.info = j;
+    try { j = await (await fetch(UPD_URL + 'latest.json?t=' + Date.now(), { cache: 'no-store' })).json(); }
+    catch (e) { this.checking = false; if (manual) this.toast('Не получилось проверить обновления'); return; }
+    this.checking = false;
+    if (!(j && j.build > this.running() && j.files && j.files['index.html'])) { this.tidy(); if (manual) this.toast('У тебя последняя версия'); return; }
+    if (this.busy) return;
+    this.info = j; this.pill();
     const need = await this.plan(j);
     $('#updVer').textContent = 'Версия ' + j.build + ' (у тебя ' + this.running() + ')';
     $('#updNotes').innerHTML = (j.notes || []).map(n => '<li>' + esc(n) + '</li>').join('');
     $('#updInfo').textContent = 'Скачать ' + mb(need.bytes) + '. Скины, монеты и настройки останутся.';
-    $('#updBox').hidden = false;
+    // after "Позже" the same version only shows as the little button, unless asked
+    if (manual || this.later !== j.build) $('#updBox').hidden = false;
     function mb(b) { return b < 1e6 ? Math.max(0.1, b / 1e6).toFixed(1) + ' МБ' : Math.round(b / 1e6) + ' МБ'; }
   },
   // which files have to be fetched, which can be copied from the game itself
