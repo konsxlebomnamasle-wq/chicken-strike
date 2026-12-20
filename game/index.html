@@ -14976,8 +14976,10 @@ Object.assign(Game.prototype, {
 // ---- 12_net.js ----
 // ===== online with a friend: WebRTC data channel; rooms are found through public relay servers =====
 // Several free relays are tried at once (different hosting companies), so one blocked service doesn't break the game.
-// Relays only carry the two "handshake" messages; the match itself goes phone-to-phone over the data channel.
-const NET_VER = 10, NET_PREFIX = 'chickstrike-ru-', NET_TOPIC = 'chickstrike/v2/', NET_CHARS = 'ABCDEFGHJKLMNPRSTUVWXYZ';
+// Relays only carry the two "handshake" messages; the match itself goes phone-to-phone over the data channel
+// (on one Wi-Fi straight through the router). Positions ride a second, "fire and forget" channel: a lost packet is
+// simply replaced by the next one instead of holding everything up.
+const NET_VER = 11, NET_PREFIX = 'chickstrike-ru-', NET_TOPIC = 'chickstrike/v2/', NET_CHARS = 'ABCDEFGHJKLMNPRSTUVWXYZ';
 const netRnd = n => { let s = ''; while (s.length < n) s += Math.random().toString(36).slice(2); return s.slice(0, n); };
 function netRelayList() {
   return window.NET_RELAYS || [
@@ -15092,7 +15094,7 @@ class PeerJsRelay extends Relay {
 }
 
 const Net = {
-  pc: null, dc: null, relays: [], host: false, code: '', status: 'idle', error: '', step: '', via: '', rtt: -1, peerRtt: -1, lastRecv: 0, friend: null, lobby: null,
+  pc: null, dc: null, du: null, path: '', relays: [], host: false, code: '', status: 'idle', error: '', step: '', via: '', rtt: -1, peerRtt: -1, lastRecv: 0, friend: null, lobby: null,
   on: {}, pingT: null, timers: [],
   supported() { return typeof window.RTCPeerConnection === 'function' && typeof window.WebSocket === 'function'; },
   now() { return performance.now() / 1000; },
@@ -15129,7 +15131,7 @@ const Net = {
     };
     return pc;
   },
-  closePC() { const pc = this.pc, dc = this.dc; this.pc = null; this.dc = null; try { dc && dc.close(); } catch (e) { } try { pc && pc.close(); } catch (e) { } },
+  closePC() { const pc = this.pc, dc = this.dc, du = this.du; this.pc = null; this.dc = null; this.du = null; this.path = ''; try { dc && dc.close(); } catch (e) { } try { du && du.close(); } catch (e) { } try { pc && pc.close(); } catch (e) { } },
   // ----- host: open a room with a 4-letter code -----
   create() {
     if (!this.supported()) return this.setStatus('error', 'Онлайн здесь не работает: браузер не умеет соединять телефоны. Открой игру файлом Chicken Strike.html или в APK.');
@@ -15150,6 +15152,7 @@ const Net = {
     try {
       pc = this.pc = this.newPC();
       this.attach(pc.createDataChannel('cs', { ordered: true }));
+      this.attachU(pc.createDataChannel('cu', { ordered: false, maxRetransmits: 0 }));
       await pc.setLocalDescription(await pc.createOffer());
       await netGather(pc, 2500);
     } catch (e) { return this.fail('Не получилось начать соединение: ' + (e && e.message || e)); }
@@ -15177,7 +15180,7 @@ const Net = {
       this.offerKey = key; this.answer = null; this.guest = m.from; this.via = r.name;
       this.closePC();
       const pc = this.pc = this.newPC();
-      pc.ondatachannel = e => { if (this.pc === pc) this.attach(e.channel); };
+      pc.ondatachannel = e => { if (this.pc !== pc) return; if (e.channel.label === 'cu') this.attachU(e.channel); else this.attach(e.channel); };
       this.step = 'Друг подключается'; this.emit('status');
       try {
         await pc.setRemoteDescription({ type: 'offer', sdp: m.sdp });
@@ -15196,7 +15199,7 @@ const Net = {
       try { await pc.setRemoteDescription({ type: 'answer', sdp: m.sdp }); } catch (e) { return this.fail('Не получилось соединиться с другом.'); }
       this.later(() => { if (this.pc === pc && this.status === 'connecting') this.fail('Телефоны не смогли соединиться. Проверь, что оба в одной Wi-Fi сети, и попробуй ещё раз.'); }, 15000);
     } else if (m.t === 'busy' && !this.answered) this.fail('В этой комнате уже играют двое.');
-    else if (m.t === 'old' && !this.answered) this.fail('У друга другая версия игры — скачайте одинаковый файл.');
+    else if (m.t === 'old' && !this.answered) this.fail('У друга другая версия игры — обновите игру у обоих (в меню появится «Обновить»).');
   },
   attach(dc) {
     this.dc = dc;
@@ -15207,14 +15210,43 @@ const Net = {
       this.send(this.hello());
       clearInterval(this.pingT); this.pingT = setInterval(() => this.ping(), 1000);
       if (!this.host) { for (const t of this.timers) { clearTimeout(t); clearInterval(t); } this.timers = []; this.stopRelays(); }
+      const pc = this.pc; setTimeout(() => { if (this.pc === pc) this.checkPath(); }, 700);
     };
     dc.onmessage = e => { if (this.dc !== dc || typeof e.data !== 'string') return; let m; try { m = JSON.parse(e.data); } catch (er) { return; } this.recv(m); };
     dc.onclose = () => { if (this.dc === dc && this.status === 'connected') this.lost('Друг отключился'); };
   },
+  // the fast lane for positions (unordered, never resent)
+  attachU(dc) {
+    this.du = dc;
+    dc.onmessage = e => { if (this.du !== dc || typeof e.data !== 'string') return; let m; try { m = JSON.parse(e.data); } catch (er) { return; } this.recv(m); };
+  },
+  // which way the data really goes: same Wi-Fi (through the router), straight over the internet, or bounced off a server
+  async checkPath() {
+    const pc = this.pc; if (!pc || !pc.getStats) return;
+    try {
+      const st = await pc.getStats(), by = {}; let pair = null;
+      st.forEach(r => { by[r.id] = r; });
+      st.forEach(r => { if (r.type === 'transport' && r.selectedCandidatePairId) pair = by[r.selectedCandidatePairId]; });
+      if (!pair) st.forEach(r => { if (!pair && r.type === 'candidate-pair' && r.state === 'succeeded' && (r.nominated || r.selected)) pair = r; });
+      if (!pair || this.pc !== pc) return;
+      const L = by[pair.localCandidateId] || {}, R = by[pair.remoteCandidateId] || {};
+      const la = L.address || L.ip || '', ra = R.address || R.ip || '', lt = L.candidateType, rt = R.candidateType;
+      const priv = a => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|f[cd]|fe80|.*\.local$)/i.test(a);
+      const path = lt === 'relay' || rt === 'relay' ? 'relay' : (lt === 'host' && rt === 'host') || (priv(la) && priv(ra)) || (la && la === ra) ? 'lan' : 'p2p';
+      if (path !== this.path) { this.path = path; this.emit('path'); }
+      if (pair.currentRoundTripTime > 0 && this.rtt < 0) this.rtt = pair.currentRoundTripTime * 1000;
+    } catch (e) { }
+  },
+  pathText() {
+    return this.path === 'lan' ? 'Wi‑Fi напрямую, без серверов' : this.path === 'p2p' ? 'напрямую через интернет' : this.path === 'relay' ? 'через сервер — пинг выше. Встаньте в одну Wi‑Fi сеть' : '';
+  },
+  // a quick link (same Wi-Fi or very close): send positions more often and keep a smaller buffer
+  fast() { return !!(this.du && this.du.readyState === 'open') && (this.path === 'lan' || (this.rtt >= 0 && this.rtt < 30)); },
   hello() { const P = App.profile; return { t: 'hi', v: NET_VER, n: P.name || 'Курочка', h: P.hat, sk: cleanSkins(P.equip) }; },
   ping() {
     if (!this.dc || this.dc.readyState !== 'open') return;
     this.send({ t: 'pi', ts: Math.round(performance.now()), r: Math.round(this.rtt) });
+    if ((this.pingN = (this.pingN || 0) + 1) % 5 === 0) this.checkPath();   // the link can switch to a better route later
     const G = App.game, playing = G && G.net === this && G.state === 'play';
     if (this.silence() > (playing ? 10 : 20)) this.lost('Связь потеряна');
     this.emit('ping');
@@ -15224,6 +15256,8 @@ const Net = {
   send(m) {
     const dc = this.dc; if (!dc || dc.readyState !== 'open') return;
     if (dc.bufferedAmount > 1e6 && (m.t === 's' || m.t === 'c' || m.t === 'f')) return;   // link is choking: skip what the next update replaces anyway
+    const du = this.du;
+    if ((m.t === 's' || m.t === 'c') && du && du.readyState === 'open') { if (du.bufferedAmount < 2e5) try { du.send(JSON.stringify(m)); } catch (e) { } return; }
     try { dc.send(JSON.stringify(m)); } catch (e) { }
   },
   recv(m) {
@@ -15233,7 +15267,7 @@ const Net = {
       case 'pi': this.send({ t: 'po', ts: m.ts }); if (m.r >= 0) this.peerRtt = m.r; return;
       case 'po': { const s = performance.now() - m.ts; if (s >= 0 && s < 10000) this.rtt = this.rtt < 0 ? s : this.rtt * 0.6 + s * 0.4; this.emit('ping'); return; }
       case 'hi':
-        if (m.v !== NET_VER) return this.fail('У друга другая версия игры — скачайте одинаковый файл.');
+        if (m.v !== NET_VER) return this.fail('У друга другая версия игры — обновите игру у обоих (в меню появится «Обновить»).');
         this.friend = { n: String(m.n || 'Друг').slice(0, 14), h: m.h, sk: cleanSkins(m.sk) };
         this.emit('friend'); if (this.host) this.emit('lobbyNeeded');
         return;
@@ -15286,7 +15320,7 @@ Object.assign(Game.prototype, {
     const net = this.net; if (!net) return;
     this.netAcc = (this.netAcc || 0) + dt;
     if (!this.isClient) {
-      if (this.state !== 'play' || this.netAcc < 0.05) return;
+      if (this.state !== 'play' || this.netAcc < (net.fast() ? 0.033 : 0.05)) return;
       this.netAcc = 0; this.netSnapN = (this.netSnapN || 0) + 1;
       const a = [], fr0 = this.brs && this.actors.find(q => q.remote && !q.isBot), fp = fr0 ? (fr0.brs === 'bus' && this.brs.bus ? this.brs.bus.pos : fr0.pos) : null;
       for (const x of this.actors) {
@@ -15310,7 +15344,7 @@ Object.assign(Game.prototype, {
   },
   // the clock we sample puppets at: newest remote time minus a little buffer
   netRenderTime(dt) {
-    const delay = this.isClient ? 0.1 : 0.07;
+    const fast = this.net && this.net.fast(), delay = this.isClient ? (fast ? 0.065 : 0.1) : (fast ? 0.045 : 0.07);
     if (this.netLatest === undefined) return 0;
     const target = this.netLatest - delay;
     this.netRT = (this.netRT === undefined || Math.abs(target - this.netRT) > 0.5) ? target : this.netRT + dt + (target - this.netRT) * Math.min(1, dt * 3);
@@ -15321,6 +15355,7 @@ Object.assign(Game.prototype, {
     switch (m.t) {
       case 's': {   // host snapshot
         if (!this.isClient) return;
+        if (this.netLatest !== undefined && m.T <= this.netLatest && this.netLatest - m.T < 5) return;   // late or doubled (positions may arrive out of order)
         this.netLatest = Math.max(this.netLatest ?? -1e9, m.T);
         this.matchT = m.m; this.teamScore.red = m.ts[0]; this.teamScore.blue = m.ts[1];
         const a = m.a;
@@ -15344,6 +15379,7 @@ Object.assign(Game.prototype, {
         if (this.isClient) return;
         const x = this.actors.find(q => q.remote); if (!x) return;
         if (m.q < x.spawnSeq) return;   // still from before the last respawn
+        if (x.lastCT !== undefined && m.T <= x.lastCT && x.lastCT - m.T < 5) return; x.lastCT = m.T;   // arrived late
         this.netLatest = Math.max(this.netLatest ?? -1e9, m.T);
         if (!x.interp) x.interp = new Interp();
         x.interp.push({ t: m.T, x: m.p[0], y: m.p[1], z: m.p[2], yaw: m.y, pitch: m.pi, vx: m.v[0], vy: m.v[1], vz: m.v[2], f: m.f, w: m.w, rl: m.rl });
@@ -15945,6 +15981,7 @@ const UI = {
     Net.on.lobbyNeeded = () => this.netSendLobby();
     Net.on.lobby = () => this.netRender();
     Net.on.ping = () => { if (this.panel === 'pNet') this.netRenderPlayers(); };
+    Net.on.path = () => { this.netRenderRelays(); if (this.panel === 'pNet') this.netRenderPlayers(); };
     Net.on.st = m => this.netPrepare(m);
     Net.on.rd = () => this.netReady();
     Net.on.go = () => this.netEnter();
@@ -16006,7 +16043,7 @@ const UI = {
   netRenderRelays() {
     const st = Net.status, el = $('#netRelays');
     if (st === 'error') el.textContent = Net.failInfo ? 'Серверы: ' + Net.failInfo : '';
-    else if (st === 'connected') el.textContent = Net.via ? 'Нашли друг друга через ' + Net.via : '';
+    else if (st === 'connected') el.textContent = Net.path ? 'Связь: ' + Net.pathText() : Net.via ? 'Нашли друг друга через ' + Net.via + ', соединяем напрямую…' : '';
     else if (st === 'opening' || st === 'waiting' || st === 'connecting') el.textContent = 'Серверы: ' + Net.relayInfo();
     else el.textContent = '';
   },
@@ -16704,7 +16741,7 @@ Object.assign(UI, {
         s.textContent = off ? 'С ботами можно играть и без сети' : 'Сервер проверки не ответил';
       } else {
         v.textContent = (r.est ? '≈' : '') + fmt(r.mbps) + ' Мбит/с' + (r.ping > 0 ? ' · пинг ' + r.ping + ' мс' : '');
-        const fr = Net.status === 'connected' && Net.rtt >= 0 ? 'до друга ' + Math.round(Net.rtt) + ' мс' : '';
+        const fr = Net.status === 'connected' && Net.rtt >= 0 ? 'до друга ' + Math.round(Net.rtt) + ' мс' + (Net.path === 'lan' ? ' по Wi‑Fi' : Net.path === 'relay' ? ' через сервер' : '') : '';
         s.textContent = [r.op, r.kind, fr].filter(Boolean).join(' · ');
       }
       const V = NetCheck.verdict(r); q.textContent = V.t; q.className = V.c;
@@ -16721,7 +16758,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 24;
+const GAME_BUILD = 25;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
