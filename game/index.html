@@ -17303,7 +17303,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 30;
+const GAME_BUILD = 31;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -17494,7 +17494,8 @@ Object.assign(Custom, {
   upSpin() {
     const app = this.app, P = app.profile, id = this.upSel, tid = this.upTarget;
     if (this.upBusy || !id || !tid || !(P.skins[id] > 0)) return;
-    const ch = this.upChance / 100, roll = Math.random(), win = roll < ch;
+    // a little luck on top; the pointer still stops on the green part for a win and off it for a miss
+    const ch = this.upChance / 100, win = Math.random() < Math.min(0.97, ch + 0.15), roll = win ? Math.random() * ch : ch + Math.random() * (1 - ch);
     // the result is settled and saved before the spin: closing the game halfway changes nothing
     P.skins[id]--;
     if (P.skins[id] <= 0) { delete P.skins[id]; if (P.st) delete P.st[id]; for (const g in P.equip) if (P.equip[g] === id) delete P.equip[g]; }
