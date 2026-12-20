@@ -408,6 +408,11 @@ body.short .layBar{padding:8px 12px;gap:4px}
 .cres b{font:400 24px var(--fh);text-align:center}
 .cres span{font-weight:800;color:var(--rc);font-size:17px}
 .cres.r-gold b{color:#ffd34d;text-shadow:0 0 18px #ffb300}
+.cres.r-mythic b{color:#ff6b6b;text-shadow:0 0 18px #ff2a2a}
+.cres.r-relic b{background:linear-gradient(90deg,#4fe3ff,#ff5bd0,#ffe14f,#4fe3ff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:relicShine 3s linear infinite;filter:drop-shadow(0 0 10px rgba(79,227,255,.7))}
+.cres.r-relic canvas,.cres.r-mythic canvas{animation:relicGlow 2.4s ease-in-out infinite}
+@keyframes relicShine{to{background-position:300% 0}}
+@keyframes relicGlow{50%{filter:drop-shadow(0 0 40px var(--rc)) brightness(1.12)}}
 .cbtns{display:flex;gap:10px;margin-top:6px}
 body.short .cwin{height:118px}
 body.short .ci{width:130px;height:96px}
@@ -722,6 +727,8 @@ body.short .detail .btn{font-size:17px;min-height:48px;padding:10px 14px}
 #bUpdLater{background:#e8e1cc;color:#5a5240}
 #bUpdGo{background:linear-gradient(#ffd34d,#f0a800);color:#3a2600}
 .credits .ver{white-space:nowrap}
+#errToast{position:fixed;left:50%;bottom:calc(var(--sab) + 16px);transform:translateX(-50%);z-index:9999;width:max-content;max-width:min(92vw,640px);background:#c62828;color:#fff;border:3px solid #fff;border-radius:14px;padding:9px 16px;font:700 14px/1.3 var(--fb);box-shadow:0 8px 22px rgba(0,0,0,.35);text-align:center;pointer-events:none}
+#errToast[hidden]{display:none}
 #menuToast{position:absolute;left:50%;top:calc(var(--sat) + 78px);transform:translateX(-50%);z-index:6;background:linear-gradient(#ffd34d,#f0a800);color:#3a2600;border:3px solid #fff;border-radius:999px;padding:9px 22px;font:800 19px var(--fb);box-shadow:0 8px 22px rgba(0,0,0,.3);white-space:nowrap;pointer-events:none;animation:bump .4s ease-out}
 .mapc.zm .mt b{color:#8be36b}
 #blindScr{display:none;position:absolute;inset:0;z-index:4;background:#050706;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;pointer-events:none}
@@ -817,6 +824,7 @@ body.hmode #money{display:none}
   <div class="pb shop"><div class="grid" id="shopGrid"></div><div class="detail" id="shopDetail"></div></div>
 </section>
 
+<div id="errToast" hidden></div>
 <section id="pNick" class="panel nickp" hidden>
   <div class="ph"><h2>Ник</h2><button class="x" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path stroke="#173b1c" stroke-width="3.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="pb">
@@ -8273,8 +8281,9 @@ function makeGunInstance(id, skin) {
 const RARITY = {
   common: { name: 'Обычный', col: '#b0c3d9' }, uncommon: { name: 'Необычный', col: '#5e98d9' }, rare: { name: 'Редкий', col: '#4b69ff' },
   epic: { name: 'Эпический', col: '#8847ff' }, legend: { name: 'Легендарный', col: '#d32ce6' }, gold: { name: 'Золотой', col: '#ffc61a' },
+  mythic: { name: 'Мифический', col: '#ff4646' }, relic: { name: 'Реликвия', col: '#22e8ff' },
 };
-const RAR_ORDER = ['common', 'uncommon', 'rare', 'epic', 'legend', 'gold'];
+const RAR_ORDER = ['common', 'uncommon', 'rare', 'epic', 'legend', 'gold', 'mythic', 'relic'];
 // skin themes: pattern + palette; every gun gets a few of them
 const SKIN_THEMES = {
   sand: { name: 'Песчаная буря', rar: 'common', pat: 'camo', cols: ['#c9a66b', '#8b6b3d', '#e3cfa0', '#6f5530'] },
@@ -8322,13 +8331,43 @@ const SKINS = {};
     SKINS['knife_' + k] = { id: 'knife_' + k, gun: 'knife', model: k, title: '★ ' + title, theme: 'steel', name: 'Сталь', rar: 'gold', pat: 'steel', cols: ['#d9dde2', '#8d949e'] };
     SKINS['knife_' + k + '_' + th] = { id: 'knife_' + k + '_' + th, gun: 'knife', model: k, title: '★ ' + title, theme: th, name: T.name, rar: 'gold', pat: T.pat, cols: T.cols };
   }
+  // ✦ the premium ones: their own drawn patterns, shine, and a price of their own (up to a million)
+  const KT = { karambit: 'Керамбит', butterfly: 'Бабочка', m9: 'M9 Bayonet', stiletto: 'Стилет' };
+  const FADE = ['#ff5bd0', '#ffd34a', '#7a5cff'], PRISM = ['#ffffff', '#ff4fd8', '#4fe3ff', '#ffe14f'], RUBY = ['#150205', '#ff1f3d', '#ffb3be', '#5a0612'];
+  for (const [gun, model, th, name, rar, pat, cols, val] of [
+    ['sniper', 0, 'dragon', 'Огненный дракон', 'relic', 'dragon', ['#1a0604', '#ff4d12', '#ffc83d', '#6b0b0b'], 1000000],
+    ['knife', 'butterfly', 'emerald', 'Изумруд', 'relic', 'doppler', ['#02110a', '#12d67c', '#b4ffe0', '#05402a'], 800000],
+    ['knife', 'karambit', 'ruby', 'Рубин', 'relic', 'doppler', RUBY, 650000],
+    ['ak', 0, 'royal', 'Император', 'relic', 'royal', ['#170a2b', '#ffd24a', '#b07cff', '#3a1466'], 500000],
+    ['knife', 'm9', 'sapphire', 'Сапфир', 'relic', 'doppler', ['#020818', '#2a72ff', '#bcd6ff', '#061e5a'], 450000],
+    ['deagle', 0, 'prism', 'Призма', 'relic', 'prism', PRISM, 300000],
+    ['m4', 0, 'diamond', 'Алмаз', 'relic', 'crystal', ['#cfefff', '#79cfff', '#ffffff', '#2f7fc8'], 250000],
+    ['knife', 'stiletto', 'fade', 'Градиент', 'mythic', 'fade', FADE, 150000],
+    ['deagle', 0, 'pearl', 'Чёрная жемчужина', 'mythic', 'doppler', ['#06040c', '#7446ff', '#e2d6ff', '#1d0f3a'], 120000],
+    ['ak', 0, 'fade', 'Градиент', 'mythic', 'fade', FADE, 90000],
+    ['m4', 0, 'fade', 'Градиент', 'mythic', 'fade', ['#4fe3ff', '#ff5bd0', '#ffe14f'], 70000],
+    ['knife', 0, 'fade', 'Градиент', 'mythic', 'fade', FADE, 60000],
+    ['minigun', 0, 'prism', 'Призма', 'mythic', 'prism', PRISM, 55000],
+    ['egg', 0, 'ruby', 'Рубин', 'mythic', 'doppler', RUBY, 45000],
+    ['p90', 0, 'prism', 'Призма', 'mythic', 'prism', PRISM, 40000],
+    ['galil', 0, 'royal', 'Королевский', 'mythic', 'royal', ['#0b1a2e', '#ffd24a', '#5aa0ff', '#14305a'], 30000],
+    ['pistol', 0, 'fade', 'Градиент', 'mythic', 'fade', FADE, 25000],
+    ['mac', 0, 'ice', 'Лёд', 'mythic', 'crystal', ['#e6f7ff', '#8fdcff', '#ffffff', '#4aa8e0'], 18000],
+  ]) {
+    const id = (model ? 'knife_' + model : gun) + '_' + th;
+    SKINS[id] = { id, gun, model: model || undefined, title: model ? '★ ' + KT[model] : undefined, theme: th, name, rar, pat, cols, val, hi: true };
+  }
 })();
 const CASES = [
   { id: 'farm', name: 'Фермерский кейс', price: 150, col: '#7ed957', guns: ['pistol', 'tec', 'mac', 'smg', 'shotgun', 'galil', 'egg'], odds: { common: 52, uncommon: 27, rare: 13.5, epic: 5.6, legend: 1.6, gold: 0.3 }, desc: 'Пистолеты, ПП, дробовик, Galil AR и гранатомёт M79.' },
   { id: 'desert', name: 'Пустынный кейс', price: 300, col: '#e0b25a', guns: ['deagle', 'ak', 'm4', 'p90', 'auto12', 'scout', 'sniper', 'minigun'], odds: { common: 45, uncommon: 28, rare: 16, epic: 8, legend: 2.6, gold: 0.4 }, desc: 'Автоматы, снайперки, Desert Eagle и миниган.' },
-  { id: 'gold', name: 'Золотой кейс', price: 750, col: '#ffc61a', guns: SKIN_GUNS, odds: { common: 0, uncommon: 0, rare: 40, epic: 35, legend: 20, gold: 5 }, desc: 'Только редкие и выше. Шанс 5% на золотой скин или нож ★: керамбит, бабочку, M9 или стилет!' },
+  { id: 'gold', tag: 'редкие скины', name: 'Золотой кейс', price: 750, col: '#ffc61a', guns: SKIN_GUNS, odds: { common: 0, uncommon: 0, rare: 40, epic: 35, legend: 20, gold: 5 }, desc: 'Только редкие и выше. Шанс 5% на золотой скин или нож ★: керамбит, бабочку, M9 или стилет!' },
+  { id: 'crystal', tag: 'мифические скины', name: 'Хрустальный кейс', price: 2500, col: '#8fe3ff', col2: '#1d5fb8', emblem: 'gem', guns: SKIN_GUNS, odds: { common: 0, uncommon: 0, rare: 0, epic: 45, legend: 34, gold: 15, mythic: 6 }, desc: 'Эпические и выше. 6% на мифический скин: Градиент, Призма, Лёд, Чёрная жемчужина…' },
+  { id: 'dragon', tag: 'шанс на реликвию', name: 'Кейс Дракона', price: 12000, col: '#ff6a2a', col2: '#4a0707', emblem: 'flame', guns: SKIN_GUNS, odds: { common: 0, uncommon: 0, rare: 0, epic: 0, legend: 45, gold: 33, mythic: 18, relic: 4 }, desc: 'Легендарные, золотые и мифические. 4% на реликвию — вплоть до «Огненного дракона» за миллион.' },
+  { id: 'royal', tag: 'реликвии до 1 000 000', name: 'Императорский кейс', price: 60000, col: '#c39bff', col2: '#1a0b33', emblem: 'crown', guns: SKIN_GUNS, odds: { common: 0, uncommon: 0, rare: 0, epic: 0, legend: 0, gold: 40, mythic: 45, relic: 15 }, desc: 'Только золото и выше. 15% на реликвию: Изумрудная бабочка, Рубиновый керамбит, AK «Император», Огненный дракон…' },
 ];
-function caseSkins(c, rar) { return Object.values(SKINS).filter(s => s.rar === rar && (rar === 'gold' || c.guns.includes(s.gun))); }
+function caseSkins(c, rar) { return Object.values(SKINS).filter(s => s.rar === rar && (rar === 'gold' || rar === 'mythic' || rar === 'relic' || c.guns.includes(s.gun))); }
+const coinsFmt = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009');
 // roll a skin from a case (CS-style: first the rarity, then a skin of that rarity)
 function rollCase(c, rnd = Math.random) {
   let tot = 0; for (const r of RAR_ORDER) if (caseSkins(c, r).length) tot += c.odds[r] || 0;
@@ -8344,6 +8383,7 @@ const SKIN_TEX = {}, SKIN_MATS = {};
 let GUN_ENV = null;
 function skinTexture(S) {
   const key = S.pat + S.cols.join(); if (SKIN_TEX[key]) return SKIN_TEX[key];
+  if (S.hi) return (SKIN_TEX[key] = premiumTexture(S));
   const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), C = S.cols, rng = mulberry32(key.length * 977 + C[0].charCodeAt(1));
   const R = () => rng();
   // draw f three times shifted so the picture tiles without seams
@@ -8371,6 +8411,103 @@ function skinTexture(S) {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
   return (SKIN_TEX[key] = t);
 }
+// ---------- ✦ premium patterns: every pixel computed from waves that repeat a whole number of times per tile, so no seams ----------
+const SKIN_ANIM = new Set();
+const PREM_REP = { doppler: 0.34, fade: 0.2, prism: 0.28, crystal: 0.42, dragon: 0.3, royal: 0.36 };
+function premiumTexture(S) {
+  const N = 512, c = document.createElement('canvas'), m = document.createElement('canvas'); c.width = c.height = m.width = m.height = N;
+  const x = c.getContext('2d'), mx = m.getContext('2d'), img = x.createImageData(N, N), mim = mx.createImageData(N, N), d = img.data, md = mim.data;
+  const C = S.cols.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+  const rng = mulberry32(S.id.length * 7919 + S.cols.join('').length), o = [0, 0, 0, 0.4, 0.4];
+  const W = (u, v, a, b, ph) => Math.sin(TAU * (a * u + b * v) + ph);
+  const mix = (a, b, t) => { o[0] = a[0] + (b[0] - a[0]) * t; o[1] = a[1] + (b[1] - a[1]) * t; o[2] = a[2] + (b[2] - a[2]) * t; };
+  const ramp = (L, t) => { t = clamp(t, 0, 0.9999) * (L.length - 1); const i = Math.floor(t); mix(L[i], L[i + 1], t - i); };
+  const add = k => { o[0] += (255 - o[0]) * k; o[1] += (255 - o[1]) * k; o[2] += (255 - o[2]) * k; };
+  let fn;
+  if (S.pat === 'doppler') {
+    // a gem: dark depths, glowing clouds of colour, light veins
+    const L = [C[0], C[3], C[1], C[2]];
+    fn = (u, v) => {
+      const wu = u + 0.11 * W(u, v, 1, 2, 0.3) + 0.05 * W(u, v, 3, -1, 1.1), wv = v + 0.11 * W(u, v, -2, 1, 2.0) + 0.05 * W(u, v, 2, 3, 0.4);
+      const n = 0.5 + 0.5 * (0.5 * W(wu, wv, 2, 1, 0.2) + 0.3 * W(wu, wv, -1, 3, 1.3) + 0.2 * W(wu, wv, 4, 2, 2.2));
+      const t = Math.pow(n, 1.5); ramp(L, t);
+      const vein = Math.abs(W(wu, wv, 5, -3, 0.7) + 0.6 * W(wu, wv, -3, 5, 1.9)); if (vein < 0.07) add((1 - vein / 0.07) * 0.45);
+      o[3] = 0.22 - t * 0.12; o[4] = 0.9;
+    };
+  } else if (S.pat === 'fade') {
+    // the fade: a smooth sweep through the colours and back, with a soft sheen
+    const L = [C[0], C[1], C[2], C[1], C[0]];
+    fn = (u, v) => { const f = u + v; ramp(L, f - Math.floor(f)); add(Math.pow(0.5 + 0.5 * W(u, v, 2, -2, 0), 10) * 0.35); o[3] = 0.2; o[4] = 0.8; };
+  } else if (S.pat === 'prism') {
+    // a hologram: rainbow bands that bend, bright glints
+    fn = (u, v) => {
+      let h = u + 2 * v + 0.08 * W(u, v, 3, 1, 0); h -= Math.floor(h);
+      const l = 0.6 + 0.1 * W(u, v, 4, -4, 0), s = 0.85, q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+      const hue = t => { t -= Math.floor(t); return 255 * (t < 1 / 6 ? p + (q - p) * 6 * t : t < 0.5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p); };
+      o[0] = hue(h + 1 / 3); o[1] = hue(h); o[2] = hue(h - 1 / 3);
+      add(Math.pow(0.5 + 0.5 * W(u, v, 6, -6, 0.5), 28) * 0.8 + Math.pow(0.5 + 0.5 * W(u, v, 3, 5, 1.2), 40) * 0.5);
+      o[3] = 0.12; o[4] = 0.65;
+    };
+  } else if (S.pat === 'crystal') {
+    // a cut stone: facets (cells that wrap around the tile), each lit at its own angle, bright edges
+    const P = []; for (let i = 0; i < 26; i++) P.push([rng(), rng(), rng(), rng() * TAU]);
+    const L = [C[3], C[1], C[0], C[2]];
+    fn = (u, v) => {
+      let d1 = 9, d2 = 9, b = null, bx = 0, by = 0;
+      for (const q of P) { let dx = u - q[0], dy = v - q[1]; dx -= Math.round(dx); dy -= Math.round(dy); const dd = dx * dx + dy * dy; if (dd < d1) { d2 = d1; d1 = dd; b = q; bx = dx; by = dy; } else if (dd < d2) d2 = dd; }
+      const lit = 0.55 + 0.45 * Math.cos(Math.atan2(by, bx) - b[3]);
+      ramp(L, clamp(b[2] * 0.5 + lit * 0.5, 0, 1));
+      const e = Math.sqrt(d2) - Math.sqrt(d1); if (e < 0.008) add((1 - e / 0.008) * 0.6);
+      o[3] = 0.06; o[4] = 0.55;
+    };
+  } else if (S.pat === 'dragon') {
+    // dragon hide: rows of scales with gold rims, licked by flames
+    fn = (u, v) => {
+      const sy = v * 10, row = Math.floor(sy), fy = sy - row, sx = u * 8 + (row % 2) * 0.5, fx = sx - Math.floor(sx) - 0.5;
+      const dd = Math.hypot(fx, fy * 1.15) / 0.62;
+      if (dd < 1) { ramp([C[1], C[3]], Math.pow(dd, 1.4)); if (dd > 0.84) { mix([o[0], o[1], o[2]], C[2], (dd - 0.84) / 0.16 * 0.9); o[3] = 0.22; o[4] = 0.95; } else { o[3] = 0.45; o[4] = 0.3; } }
+      else { o[0] = C[0][0]; o[1] = C[0][1]; o[2] = C[0][2]; o[3] = 0.6; o[4] = 0.2; }
+      const fl = 0.5 + 0.5 * (0.6 * W(u, v, 1, 2, 0.4) + 0.4 * W(u, v, 3, 1, 1.7) + 0.25 * W(u, v, -2, 3, 2.5));
+      if (fl > 0.62) { const k = Math.min(1, (fl - 0.62) / 0.3); o[0] += (C[2][0] - o[0]) * k * 0.7; o[1] += (C[2][1] - o[1]) * k * 0.55; o[2] += (C[2][2] - o[2]) * k * 0.3; }
+    };
+  } else {
+    // royal: deep lacquer with a gold filigree and little gems at the crossings
+    fn = (u, v) => {
+      const lat = W(u, v, 6, 6, 0) * W(u, v, 6, -6, 0), sh = 0.5 + 0.5 * W(u, v, 1, 1, 0.6); mix(C[0], C[3], 0.45 + 0.4 * lat * sh + 0.15 * sh); o[3] = 0.28; o[4] = 0.4;
+      const f = W(u, v, 3, 0, 0) * W(u, v, 0, 3, 0.8) + 0.5 * W(u, v, 4, 4, 1.6) * W(u, v, -2, 6, 0.2);
+      const g = Math.min(Math.abs(f), Math.abs(f - 0.55) * 1.3);
+      if (g < 0.1) { const k = 1 - g / 0.1; mix([o[0], o[1], o[2]], C[1], Math.min(1, k * 2)); add(k * k * 0.35); o[3] = 0.16; o[4] = 1; }
+      const gem = Math.pow(0.5 + 0.5 * lat, 24); if (gem > 0.3) { mix([o[0], o[1], o[2]], C[2], Math.min(1, gem)); add(gem * 0.3); }
+    };
+  }
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    fn(i / N, j / N); const k = (j * N + i) * 4;
+    d[k] = o[0]; d[k + 1] = o[1]; d[k + 2] = o[2]; d[k + 3] = 255;
+    md[k] = 0; md[k + 1] = clamp(o[3], 0, 1) * 255; md[k + 2] = clamp(o[4], 0, 1) * 255; md[k + 3] = 255;
+  }
+  x.putImageData(img, 0, 0); mx.putImageData(mim, 0, 0);
+  // gems and holograms sparkle
+  if (S.pat === 'doppler' || S.pat === 'crystal' || S.pat === 'prism') {
+    x.fillStyle = '#ffffff'; x.shadowColor = '#ffffff'; x.shadowBlur = 6;
+    const sp = []; for (let i = 0; i < 26; i++) sp.push([rng() * N, rng() * N, 0.6 + rng() * 1.6]);
+    for (const [sx, sy, r] of sp) for (const ox of [-N, 0, N]) for (const oy of [-N, 0, N]) { x.beginPath(); x.arc(sx + ox, sy + oy, r, 0, TAU); x.fill(); }
+    x.shadowBlur = 0;
+  }
+  const t = new THREE.CanvasTexture(c), mr = new THREE.CanvasTexture(m), rp = PREM_REP[S.pat] || 0.3;
+  for (const q of [t, mr]) { q.wrapS = q.wrapT = THREE.RepeatWrapping; q.anisotropy = 4; q.repeat.set(rp, rp); }
+  t.encoding = THREE.sRGBEncoding; t.mr = mr;
+  if (S.pat === 'prism' || S.pat === 'dragon' || S.pat === 'doppler') { t.anim = S.pat; SKIN_ANIM.add(t); }
+  return t;
+}
+// a slow shimmer: holograms drift through the rainbow, dragon fire rises, gems glint
+function skinAnimTick(time) {
+  for (const t of SKIN_ANIM) {
+    if (t.anim === 'prism') t.offset.set(time * 0.035 % 1, 0);
+    else if (t.anim === 'dragon') t.offset.set(0, -time * 0.02 % 1);
+    else t.offset.set(Math.sin(time * 0.4) * 0.015, Math.cos(time * 0.33) * 0.015);
+    if (t.mr) t.mr.offset.copy(t.offset);
+  }
+}
 // skins paint through box-projected UVs stored in their own attribute, so the original UVs (wood grain) stay intact
 function skinUVHook(m) {
   m.onBeforeCompile = sh => {
@@ -8383,7 +8520,13 @@ function skinMaterial(skin, key) {
   const id = skin.id + '|' + key; if (SKIN_MATS[id]) return SKIN_MATS[id];
   const tex = skinTexture(skin), base = GUN_MATS[key];
   let m;
-  if (skin.pat === 'gold') m = new THREE.MeshStandardMaterial({ map: tex, color: key === 'black' || key === 'dark' ? 0xd9a520 : 0xffffff, metalness: 1, roughness: key === 'wood' ? 0.32 : 0.2, envMap: GUN_ENV, envMapIntensity: 1.35 });
+  if (skin.hi) {
+    // premium: per-pixel shine (rough/metal map), and a little glow for gems, holograms and dragon fire
+    const glow = { doppler: 0.16, prism: 0.3, dragon: 0.22, crystal: 0.1, fade: 0.06, royal: 0.04 }[skin.pat] || 0;
+    m = new THREE.MeshStandardMaterial({ map: tex, roughnessMap: tex.mr, metalnessMap: tex.mr, roughness: 1, metalness: 1, envMap: GUN_ENV, envMapIntensity: skin.pat === 'crystal' ? 1.6 : 1.25 });
+    if (glow) { m.emissive = new THREE.Color(0xffffff); m.emissiveMap = tex; m.emissiveIntensity = glow; }
+  }
+  else if (skin.pat === 'gold') m = new THREE.MeshStandardMaterial({ map: tex, color: key === 'black' || key === 'dark' ? 0xd9a520 : 0xffffff, metalness: 1, roughness: key === 'wood' ? 0.32 : 0.2, envMap: GUN_ENV, envMapIntensity: 1.35 });
   else if (skin.pat === 'chrome') m = new THREE.MeshStandardMaterial({ map: tex, metalness: 1, roughness: 0.08, envMap: GUN_ENV, envMapIntensity: 1.4 });
   else {
     const metal = skin.pat === 'carbon' ? 0.45 : skin.pat === 'galaxy' || skin.pat === 'neon' ? 0.3 : 0.12;
@@ -8415,7 +8558,7 @@ function addSkinUVs(root) {
 }
 function applySkin(root, skinId, gun) {
   const S = SKINS[skinId]; if (!S || S.gun !== gun) return;
-  const all = S.pat === 'gold' || S.pat === 'chrome', melee = GUNS[gun] && GUNS[gun].melee;
+  const all = S.pat === 'gold' || S.pat === 'chrome' || !!S.hi, melee = GUNS[gun] && GUNS[gun].melee;
   root.traverse(o => {
     if (!o.isMesh) return; const key = GUN_MAT_KEY.get(o.material); if (!key) return;
     const ok = SKIN_BODY.has(key) || (SKIN_EXTRA[gun] && SKIN_EXTRA[gun].includes(key)) || (melee && key === 'edge') || (all && !['lens', 'glow', 'c4face', 'clear', 'brass', 'wire'].includes(key));
@@ -16074,6 +16217,12 @@ const UI = {
     if (q) { app.applyQuality(); if (app.mode === 'game') app.game.applySettings(); }
   },
   // the chicken's secret: tap it in the menu and the golden case costs nothing
+  // a red note at the bottom with an error text (so it can be sent to whoever fixes the game)
+  errToast(msg) {
+    const t = $('#errToast'); if (!t) return;
+    t.textContent = '⚠ ' + String(msg).slice(0, 220) + ' — скинь этот текст, чтобы починить'; t.hidden = false;
+    clearTimeout(this._etT); this._etT = setTimeout(() => { t.hidden = true; }, 12000);
+  },
   secretGold() {
     const P = this.app.profile; if (P.freeGold) return;
     P.freeGold = true; this.app.save(); Sfx.buy();
@@ -16215,7 +16364,12 @@ const UI = {
     this.hideLoad();
     this.closePanel(true); this.show('game');
     app.paused = false; app.overlay = false;
-    if (o) app.game.start(o);
+    if (o) try { app.game.start(o); }
+    catch (e) {
+      // a match that can't start must not leave a black screen: back to the menu and say why
+      console.error(e); try { app.game.stop(); } catch (er) { }
+      this.show('menu'); this.errToast('Бой не запустился: ' + (e && e.message || e)); return;
+    }
     for (const k in Input.keys) Input.keys[k] = false;
     Input.fire = Input.aim = Input.touchFire = false; Input.joy.on = false; Input.board = false; Input.crouchT = false; Input.use = false; Input.drop = false;
     $('#pauseNet').hidden = !app.game.net;
@@ -16718,6 +16872,7 @@ function skinIcon(app, id, gunOnly, W = 320, H = 200) {
 // the golden case is free once you've found the chicken's secret (tap it in the menu)
 function casePrice(c) { return c.id === 'gold' && App.profile.freeGold ? 0 : c.price; }
 function caseIcon(c) {
+  if (c.emblem) return fancyCaseIcon(c);
   const cv = document.createElement('canvas'); cv.width = 320; cv.height = 200; const x = cv.getContext('2d');
   x.translate(160, 104);
   const g = x.createLinearGradient(0, -60, 0, 60); g.addColorStop(0, c.col); g.addColorStop(1, '#3b2a10');
@@ -16733,6 +16888,44 @@ function caseIcon(c) {
   return cv;
 }
 
+// the premium cases: glowing, gold-trimmed, with their own emblem
+function fancyCaseIcon(c) {
+  const cv = document.createElement('canvas'); cv.width = 320; cv.height = 200; const x = cv.getContext('2d');
+  const glow = x.createRadialGradient(160, 100, 10, 160, 100, 150); glow.addColorStop(0, c.col + 'aa'); glow.addColorStop(1, c.col + '00');
+  x.fillStyle = glow; x.fillRect(0, 0, 320, 200);
+  x.translate(160, 104);
+  x.fillStyle = 'rgba(0,0,0,.3)'; x.beginPath(); x.ellipse(0, 72, 112, 14, 0, 0, TAU); x.fill();
+  const body = x.createLinearGradient(0, -60, 0, 64); body.addColorStop(0, c.col); body.addColorStop(0.55, c.col2); body.addColorStop(1, '#0b0610');
+  const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect ? x.roundRect(X, Y, w, h, r) : x.rect(X, Y, w, h); };
+  rr(-112, -58, 224, 126, 16); x.fillStyle = body; x.fill();
+  const trim = x.createLinearGradient(-112, -58, 112, 68); trim.addColorStop(0, '#fff3b0'); trim.addColorStop(0.3, '#e0a923'); trim.addColorStop(0.6, '#fff0a0'); trim.addColorStop(1, '#a8740f');
+  x.lineWidth = 7; x.strokeStyle = trim; x.stroke();
+  x.fillStyle = 'rgba(255,255,255,.22)'; rr(-104, -51, 208, 16, 8); x.fill();
+  x.fillStyle = trim; x.fillRect(-112, -6, 224, 9); rr(-24, -15, 48, 27, 5); x.fill();
+  x.fillStyle = c.col2; rr(-15, -9, 30, 15, 3); x.fill();
+  // the emblem
+  x.save(); x.translate(-60, 32); x.shadowColor = c.col; x.shadowBlur = 16;
+  if (c.emblem === 'gem') {
+    x.fillStyle = '#e8fbff'; x.beginPath(); x.moveTo(-16, -6); x.lineTo(-8, -16); x.lineTo(8, -16); x.lineTo(16, -6); x.lineTo(0, 16); x.closePath(); x.fill();
+    x.shadowBlur = 0; x.fillStyle = c.col; x.beginPath(); x.moveTo(-16, -6); x.lineTo(16, -6); x.lineTo(0, 16); x.closePath(); x.fill();
+    x.strokeStyle = 'rgba(20,60,110,.6)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(-8, -16); x.lineTo(-5, -6); x.lineTo(0, 16); x.moveTo(8, -16); x.lineTo(5, -6); x.lineTo(0, 16); x.stroke();
+  } else if (c.emblem === 'flame') {
+    const fg = x.createLinearGradient(0, 18, 0, -22); fg.addColorStop(0, '#ff2a00'); fg.addColorStop(0.6, '#ff9a1f'); fg.addColorStop(1, '#ffe46a');
+    x.fillStyle = fg; x.beginPath(); x.moveTo(0, 18); x.bezierCurveTo(-18, 14, -16, -4, -6, -12); x.bezierCurveTo(-6, -4, -1, -2, 0, -22); x.bezierCurveTo(6, -10, 16, -6, 14, 6); x.bezierCurveTo(13, 14, 6, 18, 0, 18); x.fill();
+    x.shadowBlur = 0; x.fillStyle = '#fff3b0'; x.beginPath(); x.moveTo(0, 15); x.bezierCurveTo(-7, 12, -6, 2, -1, -4); x.bezierCurveTo(1, 2, 7, 4, 6, 10); x.closePath(); x.fill();
+  } else {
+    x.fillStyle = '#ffd24a'; x.beginPath(); x.moveTo(-18, 12); x.lineTo(-18, -8); x.lineTo(-9, 1); x.lineTo(0, -14); x.lineTo(9, 1); x.lineTo(18, -8); x.lineTo(18, 12); x.closePath(); x.fill();
+    x.shadowBlur = 0; x.fillStyle = '#e3262e'; x.beginPath(); x.arc(0, 4, 3.4, 0, TAU); x.fill(); x.fillStyle = '#4fe3ff'; x.beginPath(); x.arc(-10, 6, 2.6, 0, TAU); x.arc(10, 6, 2.6, 0, TAU); x.fill();
+  }
+  x.restore();
+  // sparkles
+  x.fillStyle = '#ffffff'; x.shadowColor = '#ffffff'; x.shadowBlur = 8;
+  for (const [sx, sy, r] of [[-96, -70, 2.4], [92, -64, 3], [118, 20, 2], [-124, 10, 1.8], [40, -76, 1.6], [-30, 80, 1.6]]) { x.beginPath(); x.moveTo(sx, sy - r * 3); x.lineTo(sx + r, sy); x.lineTo(sx, sy + r * 3); x.lineTo(sx - r, sy); x.closePath(); x.fill(); x.beginPath(); x.moveTo(sx - r * 3, sy); x.lineTo(sx, sy + r * 0.8); x.lineTo(sx + r * 3, sy); x.lineTo(sx, sy - r * 0.8); x.closePath(); x.fill(); }
+  x.shadowBlur = 0;
+  x.fillStyle = '#fff'; x.font = '800 22px Arial'; x.textAlign = 'right'; x.lineWidth = 4; x.strokeStyle = 'rgba(0,0,0,.45)';
+  const pr = coinsFmt(casePrice(c)); x.strokeText(pr, 98, 48); x.fillText(pr, 98, 48);
+  return cv;
+}
 const Custom = {
   init(app) {
     this.app = app;
@@ -16839,14 +17032,14 @@ const Custom = {
   },
   renderCases() {
     const P = this.app.profile;
-    $('#shopGrid').innerHTML = CASES.map(c => `<button class="item case${this.selCase === c.id ? ' sel' : ''}" data-c="${c.id}"><canvas class="ic" width="320" height="200" data-i="${c.id}"></canvas><b>${esc(c.name)}</b><small>${CASES.indexOf(c) === 2 ? 'редкие скины' : c.guns.length + ' видов оружия'}</small><span class="price">${casePrice(c) ? '<span class="coin-i"></span>' + c.price : 'Бесплатно'}</span></button>`).join('');
+    $('#shopGrid').innerHTML = CASES.map(c => `<button class="item case${this.selCase === c.id ? ' sel' : ''}" data-c="${c.id}"><canvas class="ic" width="320" height="200" data-i="${c.id}"></canvas><b>${esc(c.name)}</b><small>${c.tag || c.guns.length + ' видов оружия'}</small><span class="price">${casePrice(c) ? '<span class="coin-i"></span>' + coinsFmt(c.price) : 'Бесплатно'}</span></button>`).join('');
     $$('#shopGrid canvas.ic').forEach(cv => cv.getContext('2d').drawImage(caseIcon(CASES.find(c => c.id === cv.dataset.i)), 0, 0));
     $$('#shopGrid .item').forEach(b => b.onclick = () => { Sfx.ui(); this.selCase = b.dataset.c; this.renderCases(); });
     const c = CASES.find(x => x.id === this.selCase) || CASES[0]; this.selCase = c.id;
     const odds = RAR_ORDER.filter(r => c.odds[r] && caseSkins(c, r).length).map(r => `<div class="odd"><i style="background:${RARITY[r].col}"></i>${RARITY[r].name}<b>${c.odds[r]}%</b></div>`).join('');
     const pr = casePrice(c), can = P.coins >= pr;
     $('#shopDetail').innerHTML = `<h3>${esc(c.name)}</h3><div class="kind">Кейс со скинами</div><p>${esc(c.desc)}</p><div class="odds">${odds}</div><p class="note sm">${pr ? `Повторный скин превращается в ${Math.round(pr * 0.4)} монет.` : 'Секрет курицы: этот кейс для тебя бесплатный!'}</p>` +
-      (can ? `<button class="btn" id="caseGo">${pr ? `<span class="coin-i"></span>Открыть за ${pr}` : 'Открыть бесплатно'}</button>` : `<button class="btn white" disabled>Нужно ещё ${pr - P.coins}</button>`);
+      (can ? `<button class="btn" id="caseGo">${pr ? `<span class="coin-i"></span>Открыть за ${coinsFmt(pr)}` : 'Открыть бесплатно'}</button>` : `<button class="btn white" disabled>Нужно ещё ${coinsFmt(pr - P.coins)}</button>`);
     const go = $('#caseGo'); if (go) go.onclick = () => this.openCase(c);
     this.app.stage.preview(MENU_GUN, P.hat);
   },
@@ -16884,9 +17077,10 @@ const Custom = {
     const app = this.app, P = app.profile;
     this.spinning = false;
     const extra = back ? `Повтор — вернули ${back} монет` : '';
-    const big = s.rar === 'gold' || s.rar === 'legend' || s.rar === 'epic';
+    const big = ['epic', 'legend', 'gold', 'mythic', 'relic'].includes(s.rar);
     if (big) Sfx.roundEnd(true); else Sfx.buy();
-    if (s.rar === 'gold') setTimeout(() => Sfx.defused(), 450);
+    if (['gold', 'mythic', 'relic'].includes(s.rar)) setTimeout(() => Sfx.defused(), 450);
+    if (s.rar === 'relic') setTimeout(() => Sfx.roundEnd(true), 1100);
     $('#caseWin').hidden = true;
     const res = $('#caseRes'); res.hidden = false; res.style.setProperty('--rc', RARITY[s.rar].col); res.className = 'cres r-' + s.rar;
     const pc = $('#caseResPic').getContext('2d'); pc.clearRect(0, 0, 640, 400); pc.drawImage(skinIcon(app, s.id, null, 640, 400), 0, 0);
@@ -17029,7 +17223,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 28;
+const GAME_BUILD = 29;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -17105,10 +17299,12 @@ const Updater = {
       info.textContent = 'Не получилось: ' + (e.message || e) + '. Проверь интернет и нажми ещё раз.';
     }
   },
-  // the built-in version is already as new as the stored one: free the space
+  // the built-in version is already as new as the stored one: free the space.
+  // Never while the downloaded version itself is running — its files are in use (this wiped them before).
   async tidy() {
+    if (window.__updGet) return;
     const s = CSU.state();
-    if (s && s.build <= GAME_BUILD && CSU.running === GAME_BUILD) {
+    if (s && s.build <= GAME_BUILD) {
       CSU.setState(null);
       try { for (const k of await CSU.keys()) await CSU.del(k); } catch (e) { }
     }
@@ -17127,12 +17323,13 @@ function b64buf(t) {
 
 // ---- 13e_upgrade.js ----
 // ===== upgrader: put a skin in, pick your chance — hit and you get a better skin, miss and it burns =====
-const UP_BASE = { common: 40, uncommon: 90, rare: 200, epic: 450, legend: 1000, gold: 2600 };
+const UP_BASE = { common: 40, uncommon: 90, rare: 200, epic: 450, legend: 1000, gold: 2600, mythic: 30000, relic: 300000 };
 const UP_GUN = { knife: 1.5, ak: 1.2, m4: 1.2, sniper: 1.25, deagle: 1.1, minigun: 1.15, egg: 1.1, scout: 1.0, auto12: 1.0, galil: 0.95, p90: 0.95, shotgun: 0.9, smg: 0.9, mac: 0.85, tec: 0.85, pistol: 0.8 };
 const UP_EDGE = 0.9;   // a 50% try aims at a skin worth 1.8× yours
 // what a skin is worth in coins (rarity × gun, ★ knives extra, a little spread so prices differ)
 function skinValue(id) {
   const s = SKINS[id]; if (!s) return 0;
+  if (s.val) return s.val;
   let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
   let v = UP_BASE[s.rar] * (UP_GUN[s.gun] || 1) * (s.model ? 1.45 : 1) * (1 + ((h >>> 0) % 17 - 8) / 100);
   if (id === 'ak_gold') v *= 1.6;
@@ -17157,7 +17354,7 @@ Object.assign(Custom, {
     const eqSet = new Set(Object.values(P.equip || {}));
     $('#shopGrid').innerHTML = owned.map(id => {
       const s = SKINS[id];
-      return `<button class="item sk${id === this.upSel ? ' sel' : ''}" data-s="${id}" style="--rc:${RARITY[s.rar].col}"><canvas class="ic" width="320" height="200" data-i="${id}"></canvas><b>${esc(skinTitle(s))} · ${esc(s.name)}</b><small>${RARITY[s.rar].name}${P.skins[id] > 1 ? ' · ×' + P.skins[id] : ''}${P.st && id in P.st ? ' · <span class="stt">ST</span>' : ''} · <span class="coin-i"></span>${this.upValue(id)}</small>${eqSet.has(id) ? '<span class="own eq">Надет</span>' : ''}</button>`;
+      return `<button class="item sk${id === this.upSel ? ' sel' : ''}" data-s="${id}" style="--rc:${RARITY[s.rar].col}"><canvas class="ic" width="320" height="200" data-i="${id}"></canvas><b>${esc(skinTitle(s))} · ${esc(s.name)}</b><small>${RARITY[s.rar].name}${P.skins[id] > 1 ? ' · ×' + P.skins[id] : ''}${P.st && id in P.st ? ' · <span class="stt">ST</span>' : ''} · <span class="coin-i"></span>${coinsFmt(this.upValue(id))}</small>${eqSet.has(id) ? '<span class="own eq">Надет</span>' : ''}</button>`;
     }).join('');
     $$('#shopGrid canvas.ic').forEach(cv => cv.getContext('2d').drawImage(skinIcon(app, cv.dataset.i), 0, 0));
     $$('#shopGrid .item.sk').forEach(b => b.onclick = () => { if (this.upBusy) return; Sfx.ui(); this.upSel = b.dataset.s; this.upPick = 0; this.upRes = null; this.renderUp(); });
@@ -17181,10 +17378,10 @@ Object.assign(Custom, {
     const ch = this.upChance / 100, opts = this.upTargets(id, ch);
     const tid = opts.length ? opts[(this.upPick || 0) % opts.length] : null; this.upTarget = tid;
     const card = (k, label) => { const x = SKINS[k]; return `<canvas width="320" height="200"></canvas><b>${esc(skinTitle(x))}</b><span>${esc(x.name)}</span><small style="--rc:${RARITY[x.rar].col}">${RARITY[x.rar].name} · <span class="coin-i"></span>${label}</small>`; };
-    $('#upFrom').innerHTML = card(id, this.upValue(id)); $('#upFrom').style.setProperty('--rc', RARITY[s.rar].col);
+    $('#upFrom').innerHTML = card(id, coinsFmt(this.upValue(id))); $('#upFrom').style.setProperty('--rc', RARITY[s.rar].col);
     $('#upFrom canvas').getContext('2d').drawImage(skinIcon(app, id), 0, 0);
     const to = $('#upTo');
-    if (tid) { to.innerHTML = card(tid, skinValue(tid)); to.style.setProperty('--rc', RARITY[SKINS[tid].rar].col); $('#upTo canvas').getContext('2d').drawImage(skinIcon(app, tid), 0, 0); }
+    if (tid) { to.innerHTML = card(tid, coinsFmt(skinValue(tid))); to.style.setProperty('--rc', RARITY[SKINS[tid].rar].col); $('#upTo canvas').getContext('2d').drawImage(skinIcon(app, tid), 0, 0); }
     else { to.innerHTML = '<b>Некуда</b><span>это уже один из самых дорогих скинов</span>'; to.style.removeProperty('--rc'); }
     const r = this.upRes, pv = $('#upPctV');
     // after a spin the middle of the wheel says how it went
@@ -17437,10 +17634,17 @@ async function boot(hot) {
   const loop = t => {
     requestAnimationFrame(loop);
     const dt = Math.min(0.05, Math.max(0, (t - last) / 1000)); last = t;
+    skinAnimTick(t / 1000);
     if (App.mode === 'menu') { App.stage.update(dt); App.stage.render(); }
-    else if (App.mode === 'game') { if (!App.paused) { App.game.update(dt); BuyUI.update(dt); } App.game.render(); }
+    else if (App.mode === 'game') {
+      try { if (!App.paused) { App.game.update(dt); BuyUI.update(dt); } App.game.render(); }
+      catch (e) { if (App.lastErr !== e.message) { App.lastErr = e.message; console.error(e); UI.errToast((e.message || e) + ' @ ' + String(e.stack || '').split('\n')[1]); } }
+    }
   };
   requestAnimationFrame(loop);
+  // any other crash shows up as a red note instead of silently breaking things
+  window.addEventListener('error', e => { if (e.error && e.message) UI.errToast(e.message); });
+  window.addEventListener('unhandledrejection', e => { const r = e.reason; if (r && r.message && !/abort|fetch|network|load/i.test(r.name + ' ' + r.message)) UI.errToast(r.message); });
   // phone: app minimised -> silence and pause; back -> sound again
   const away = () => { try { Sfx.suspend(); if (App.mode === 'game' && App.game && !App.game.net && App.game.state === 'play' && UI.pause) UI.pause(); } catch (e) { } };
   document.addEventListener('visibilitychange', () => { if (document.hidden) away(); else Sfx.resume(); });
