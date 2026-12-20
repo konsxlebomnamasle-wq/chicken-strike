@@ -153,6 +153,30 @@ input[type=range][disabled]{opacity:.55}
 .item{position:relative;border:3px solid var(--dark);border-radius:16px;background:#fff;padding:8px 8px 10px;text-align:left;display:flex;flex-direction:column;gap:2px;box-shadow:0 4px 0 var(--dark);transition:transform .08s}
 .item:hover{transform:translateY(-2px)}
 .item.sel{background:#fff6cf;box-shadow:0 4px 0 var(--dark),0 0 0 4px var(--yel)}
+/* upgrader */
+.upw{position:relative;width:min(200px,60%);margin:6px auto 2px;aspect-ratio:1}
+.upw canvas{width:100%;height:100%;display:block}
+.upPct{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.upPct b{font:400 34px var(--fh);color:var(--ink);line-height:1}
+.upPct small{font-weight:800;color:#6b6450;font-size:12px}
+.upRow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;margin:6px 0}
+.upArrow{width:22px;height:22px;color:#6b6450}
+.upCard{display:grid;justify-items:center;text-align:center;padding:6px;border-radius:14px;background:#fff;box-shadow:inset 0 -5px 0 var(--rc,#cfd6c4),0 0 0 2px rgba(0,0,0,.06);min-height:96px;align-content:center}
+.upCard canvas{width:100%;max-width:150px;aspect-ratio:1.6;height:auto}
+.upCard b{font:400 15px var(--fh);color:var(--ink);line-height:1.1}
+.upCard span{font-size:12px;font-weight:700;color:#4c5c3e}
+.upCard small{font-size:11px;font-weight:800;color:#6b6450;display:block}
+#pShop .ph h2{display:none}
+body.short .upw{width:min(128px,48%)}
+body.short .upPct b,body.short .upPct b.upWin,body.short .upPct b.upLose{font-size:21px}
+.upPct b.upWin,.upPct b.upLose{font-size:28px}
+.upCard small .coin-i,.item.sk small .coin-i{width:12px;height:12px;display:inline-block;vertical-align:-2px}
+.upCtl input{width:100%;accent-color:#46a83c}
+.upChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.upChips button{flex:1;min-width:48px;padding:7px 6px;border-radius:10px;border:0;background:#e8e1cc;color:#3d3a2c;font:800 13px var(--fb);cursor:pointer}
+.upChips #upOther{flex:1.6;background:#dfe9d4}
+.upWin{color:#2e9a3a;font-family:var(--fh);font-weight:400;font-size:17px}
+.upLose{color:#d9372b;font-family:var(--fh);font-weight:400;font-size:17px}
 .item img,.item canvas.ic{width:100%;height:auto;aspect-ratio:16/10;object-fit:contain;background:radial-gradient(circle at 50% 60%,#e9f7df,#c9e6b6);border-radius:10px}
 .item b{font-weight:800;font-size:15px;margin-top:4px}
 .item small{color:#5a6b4c;font-size:12px}
@@ -789,7 +813,7 @@ body.hmode #money{display:none}
 </section>
 
 <section id="pShop" class="panel wide" hidden>
-  <div class="ph"><h2>Магазин</h2><div class="tabs" id="shopTabs"><button data-tab="hats" class="on">Шапки</button><button data-tab="cases">Кейсы</button><button data-tab="skins">Мои скины</button></div><div class="wallet sm"><span class="coin-i"></span><b class="coinsV">0</b></div><button class="x" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path stroke="#173b1c" stroke-width="3.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ph"><h2>Магазин</h2><div class="tabs" id="shopTabs"><button data-tab="hats" class="on">Шапки</button><button data-tab="cases">Кейсы</button><button data-tab="skins">Мои скины</button><button data-tab="up">Апгрейд</button></div><div class="wallet sm"><span class="coin-i"></span><b class="coinsV">0</b></div><button class="x" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path stroke="#173b1c" stroke-width="3.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="pb shop"><div class="grid" id="shopGrid"></div><div class="detail" id="shopDetail"></div></div>
 </section>
 
@@ -16811,7 +16835,7 @@ const Custom = {
   // ---------- shop tabs: hats / cases / my skins ----------
   tab(t) {
     UI.shopTab = t; $$('#shopTabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-    if (t === 'hats') UI.renderShop(); else if (t === 'cases') this.renderCases(); else this.renderSkins();
+    if (t === 'hats') UI.renderShop(); else if (t === 'cases') this.renderCases(); else if (t === 'up') this.renderUp(); else this.renderSkins();
   },
   renderCases() {
     const P = this.app.profile;
@@ -17005,7 +17029,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 27;
+const GAME_BUILD = 28;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -17100,6 +17124,123 @@ function b64buf(t) {
   for (let i = 0; i < n; i++) u[i] = bin.charCodeAt(i);
   return u.buffer;
 }
+
+// ---- 13e_upgrade.js ----
+// ===== upgrader: put a skin in, pick your chance — hit and you get a better skin, miss and it burns =====
+const UP_BASE = { common: 40, uncommon: 90, rare: 200, epic: 450, legend: 1000, gold: 2600 };
+const UP_GUN = { knife: 1.5, ak: 1.2, m4: 1.2, sniper: 1.25, deagle: 1.1, minigun: 1.15, egg: 1.1, scout: 1.0, auto12: 1.0, galil: 0.95, p90: 0.95, shotgun: 0.9, smg: 0.9, mac: 0.85, tec: 0.85, pistol: 0.8 };
+const UP_EDGE = 0.9;   // a 50% try aims at a skin worth 1.8× yours
+// what a skin is worth in coins (rarity × gun, ★ knives extra, a little spread so prices differ)
+function skinValue(id) {
+  const s = SKINS[id]; if (!s) return 0;
+  let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
+  let v = UP_BASE[s.rar] * (UP_GUN[s.gun] || 1) * (s.model ? 1.45 : 1) * (1 + ((h >>> 0) % 17 - 8) / 100);
+  if (id === 'ak_gold') v *= 1.6;
+  return Math.round(v / 10) * 10;
+}
+Object.assign(Custom, {
+  upChance: 50,
+  upValue(id) { const P = this.app.profile; return Math.round(skinValue(id) * (P.st && id in P.st ? 1.3 : 1)); },
+  // skins worth about (your skin ÷ chance), closest first
+  upTargets(id, ch) {
+    const mine = this.upValue(id), want = mine * UP_EDGE / ch;
+    return Object.keys(SKINS).filter(k => k !== id && skinValue(k) > mine).map(k => [Math.abs(Math.log(skinValue(k) / want)), k]).sort((a, b) => a[0] - b[0]).slice(0, 8).map(q => q[1]);
+  },
+  renderUp() {
+    const app = this.app, P = app.profile;
+    const owned = Object.keys(P.skins).filter(id => SKINS[id] && P.skins[id] > 0).sort((a, b) => this.upValue(a) - this.upValue(b));
+    if (!owned.length) {
+      $('#shopGrid').innerHTML = `<div class="empty">Чтобы улучшать, нужен хотя бы один скин.<br>Открой кейс во вкладке «Кейсы».</div>`;
+      $('#shopDetail').innerHTML = `<h3>Апгрейд</h3><p>Ставишь свой скин и сам выбираешь шанс. Повезло — получаешь скин дороже, не повезло — твой скин сгорает. Чем меньше шанс, тем круче скин.</p>`; return;
+    }
+    if (!owned.includes(this.upSel)) { this.upSel = owned[0]; this.upPick = 0; }
+    const eqSet = new Set(Object.values(P.equip || {}));
+    $('#shopGrid').innerHTML = owned.map(id => {
+      const s = SKINS[id];
+      return `<button class="item sk${id === this.upSel ? ' sel' : ''}" data-s="${id}" style="--rc:${RARITY[s.rar].col}"><canvas class="ic" width="320" height="200" data-i="${id}"></canvas><b>${esc(skinTitle(s))} · ${esc(s.name)}</b><small>${RARITY[s.rar].name}${P.skins[id] > 1 ? ' · ×' + P.skins[id] : ''}${P.st && id in P.st ? ' · <span class="stt">ST</span>' : ''} · <span class="coin-i"></span>${this.upValue(id)}</small>${eqSet.has(id) ? '<span class="own eq">Надет</span>' : ''}</button>`;
+    }).join('');
+    $$('#shopGrid canvas.ic').forEach(cv => cv.getContext('2d').drawImage(skinIcon(app, cv.dataset.i), 0, 0));
+    $$('#shopGrid .item.sk').forEach(b => b.onclick = () => { if (this.upBusy) return; Sfx.ui(); this.upSel = b.dataset.s; this.upPick = 0; this.upRes = null; this.renderUp(); });
+    $('#shopDetail').innerHTML = `<h3>Апгрейд</h3>
+      <div class="upw"><canvas id="upWheel" width="440" height="440"></canvas><div class="upPct"><b id="upPctV"></b><small>шанс</small></div></div>
+      <div class="upRow"><div class="upCard" id="upFrom"></div><svg class="upArrow" viewBox="0 0 24 24"><path d="M4 12h14m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="upCard" id="upTo"></div></div>
+      <div class="upCtl"><input type="range" id="upRange" min="5" max="80" step="1"><div class="upChips">${[10, 25, 50, 75].map(v => `<button data-v="${v}">${v}%</button>`).join('')}<button id="upOther" title="Другой скин">↻ Другой</button></div></div>
+      <p class="note sm" id="upNote"></p>
+      <button class="btn" id="upGo">Улучшить</button>`;
+    const rg = $('#upRange'); rg.value = this.upChance;
+    rg.oninput = () => { this.upChance = +rg.value; this.upPick = 0; this.upRes = null; this.upUpdate(); };
+    $$('.upChips button[data-v]').forEach(b => b.onclick = () => { if (this.upBusy) return; Sfx.ui(); this.upChance = +b.dataset.v; rg.value = this.upChance; this.upPick = 0; this.upRes = null; this.upUpdate(); });
+    $('#upOther').onclick = () => { if (this.upBusy) return; Sfx.ui(); this.upPick = (this.upPick || 0) + 1; this.upRes = null; this.upUpdate(); };
+    $('#upGo').onclick = () => this.upSpin();
+    this.upArc0 = this.upArc0 ?? Math.random() * TAU; this.upAng = this.upAng ?? 0;
+    this.upUpdate();
+  },
+  // the two cards, the chance and the wheel (cheap: no icons of the whole list redrawn)
+  upUpdate() {
+    const app = this.app, P = app.profile, id = this.upSel, s = SKINS[id]; if (!s) return;
+    const ch = this.upChance / 100, opts = this.upTargets(id, ch);
+    const tid = opts.length ? opts[(this.upPick || 0) % opts.length] : null; this.upTarget = tid;
+    const card = (k, label) => { const x = SKINS[k]; return `<canvas width="320" height="200"></canvas><b>${esc(skinTitle(x))}</b><span>${esc(x.name)}</span><small style="--rc:${RARITY[x.rar].col}">${RARITY[x.rar].name} · <span class="coin-i"></span>${label}</small>`; };
+    $('#upFrom').innerHTML = card(id, this.upValue(id)); $('#upFrom').style.setProperty('--rc', RARITY[s.rar].col);
+    $('#upFrom canvas').getContext('2d').drawImage(skinIcon(app, id), 0, 0);
+    const to = $('#upTo');
+    if (tid) { to.innerHTML = card(tid, skinValue(tid)); to.style.setProperty('--rc', RARITY[SKINS[tid].rar].col); $('#upTo canvas').getContext('2d').drawImage(skinIcon(app, tid), 0, 0); }
+    else { to.innerHTML = '<b>Некуда</b><span>это уже один из самых дорогих скинов</span>'; to.style.removeProperty('--rc'); }
+    const r = this.upRes, pv = $('#upPctV');
+    // after a spin the middle of the wheel says how it went
+    pv.textContent = r ? (r.win ? 'Есть!' : 'Мимо') : this.upChance + '%'; pv.className = r ? (r.win ? 'upWin' : 'upLose') : '';
+    pv.nextElementSibling.textContent = r ? 'шанс ' + this.upChance + '%' : 'шанс';
+    $('#upNote').innerHTML = r ? (r.win ? `<b class="upWin">УЛУЧШЕНО!</b> ${esc(skinTitle(SKINS[r.t]))} · ${esc(SKINS[r.t].name)} теперь твой` : `<b class="upLose">НЕ ПОВЕЗЛО</b> — ${esc(skinTitle(SKINS[r.f]))} · ${esc(SKINS[r.f].name)} сгорел`)
+      : tid ? `Шанс ${this.upChance}%: повезёт — получишь скин справа, не повезёт — твой скин сгорит.` : '';
+    const go = $('#upGo'); go.disabled = !tid || this.upBusy || !(P.skins[id] > 0);
+    this.upDraw();
+  },
+  upDraw() {
+    const cv = $('#upWheel'); if (!cv) return;
+    const x = cv.getContext('2d'), W = cv.width, c = W / 2, R = W * 0.42, ch = this.upChance / 100, a0 = this.upArc0 - Math.PI / 2;
+    x.clearRect(0, 0, W, W);
+    x.lineWidth = W * 0.085; x.lineCap = 'butt';
+    x.strokeStyle = 'rgba(30,40,25,.22)'; x.beginPath(); x.arc(c, c, R, 0, TAU); x.stroke();
+    const r = this.upRes, hit = r ? r.win : null;
+    x.strokeStyle = hit === false ? '#ff5b4e' : '#46d160'; x.beginPath(); x.arc(c, c, R, a0, a0 + ch * TAU); x.stroke();
+    // little ticks every 10%
+    x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 3;
+    for (let i = 0; i < 10; i++) { const a = a0 + i / 10 * TAU; x.beginPath(); x.moveTo(c + Math.cos(a) * (R - W * 0.04), c + Math.sin(a) * (R - W * 0.04)); x.lineTo(c + Math.cos(a) * (R + W * 0.04), c + Math.sin(a) * (R + W * 0.04)); x.stroke(); }
+    // the pointer
+    const pa = this.upAng - Math.PI / 2, tip = R + W * 0.075, base = R - W * 0.075;
+    x.fillStyle = '#fff'; x.strokeStyle = '#173b1c'; x.lineWidth = 4;
+    x.beginPath(); x.moveTo(c + Math.cos(pa) * base, c + Math.sin(pa) * base);
+    x.lineTo(c + Math.cos(pa + 0.09) * tip, c + Math.sin(pa + 0.09) * tip); x.lineTo(c + Math.cos(pa - 0.09) * tip, c + Math.sin(pa - 0.09) * tip); x.closePath(); x.fill(); x.stroke();
+  },
+  upSpin() {
+    const app = this.app, P = app.profile, id = this.upSel, tid = this.upTarget;
+    if (this.upBusy || !id || !tid || !(P.skins[id] > 0)) return;
+    const ch = this.upChance / 100, roll = Math.random(), win = roll < ch;
+    // the result is settled and saved before the spin: closing the game halfway changes nothing
+    P.skins[id]--;
+    if (P.skins[id] <= 0) { delete P.skins[id]; if (P.st) delete P.st[id]; for (const g in P.equip) if (P.equip[g] === id) delete P.equip[g]; }
+    if (win) P.skins[tid] = (P.skins[tid] || 0) + 1;
+    app.save(); if (Net.status === 'connected') Net.send(Net.hello());
+    this.upBusy = true; this.upRes = null; this.upUpdate(); $('#upGo').disabled = true;
+    const wh = $('#upWheel'); if (wh && wh.scrollIntoView) wh.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    // the pointer stops at "roll" around the circle; the green part covers the first `chance` of it
+    const start = this.upAng, delta = ((this.upArc0 + roll * TAU - start) % TAU + TAU) % TAU, end = start + 4 * TAU + delta;
+    const T = 3600, t0 = performance.now(), ease = t => 1 - Math.pow(1 - t, 4); let lastTick = Math.floor(start / (TAU / 20));
+    Sfx.resume();
+    const step = () => {
+      const t = clamp((performance.now() - t0) / T, 0, 1);
+      this.upAng = start + (end - start) * ease(t); this.upDraw();
+      const tk = Math.floor(this.upAng / (TAU / 20)); if (tk !== lastTick) { lastTick = tk; Sfx.click(null, 0.2 + 0.25 * (1 - t)); }
+      if (t < 1) return requestAnimationFrame(step);
+      this.upAng %= TAU; this.upBusy = false; this.upRes = { win, f: id, t: tid };
+      if (win) { Sfx.roundEnd(true); if (SKINS[tid].rar === 'gold') setTimeout(() => Sfx.defused(), 450); } else Sfx.roundEnd(false);
+      // keep the fresh skin selected after a win (so you can push your luck again)
+      if (win) { this.upSel = tid; this.upPick = 0; }
+      const sc = $('#shopDetail').scrollTop; this.renderUp(); $('#shopDetail').scrollTop = sc;
+    };
+    requestAnimationFrame(step);
+  },
+});
 
 // ---- 14_main.js ----
 // ===== app boot =====
