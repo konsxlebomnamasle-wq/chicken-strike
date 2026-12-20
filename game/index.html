@@ -153,6 +153,17 @@ input[type=range][disabled]{opacity:.55}
 .item{position:relative;border:3px solid var(--dark);border-radius:16px;background:#fff;padding:8px 8px 10px;text-align:left;display:flex;flex-direction:column;gap:2px;box-shadow:0 4px 0 var(--dark);transition:transform .08s}
 .item:hover{transform:translateY(-2px)}
 .item.sel{background:#fff6cf;box-shadow:0 4px 0 var(--dark),0 0 0 4px var(--yel)}
+/* case loot view */
+.lootHead{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lootHead b{font:400 18px var(--fh);color:var(--ink)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.lootRar{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:6px;padding:6px 10px;border-radius:10px;background:#fff;box-shadow:inset 4px 0 0 var(--rc);font-weight:800;color:#3d3a2c}
+.lootRar i{width:12px;height:12px;border-radius:3px;background:var(--rc)}
+.lootRar b{margin-left:auto}
+.lootRar small{font-weight:700;color:#6b6450}
+.item.loot{cursor:default}
+#codeInfo.good{color:#2e9a3a;font-weight:800}
+#codeInfo.bad{color:#d9372b;font-weight:800}
 /* upgrader */
 .upw{position:relative;width:min(200px,60%);margin:6px auto 2px;aspect-ratio:1}
 .upw canvas{width:100%;height:100%;display:block}
@@ -167,6 +178,8 @@ input[type=range][disabled]{opacity:.55}
 .upCard span{font-size:12px;font-weight:700;color:#4c5c3e}
 .upCard small{font-size:11px;font-weight:800;color:#6b6450;display:block}
 #pShop .ph h2{display:none}
+#pShop .ph .wallet.sm{display:none}
+#shopTabs button{white-space:nowrap}
 body.short .upw{width:min(128px,48%)}
 body.short .upPct b,body.short .upPct b.upWin,body.short .upPct b.upLose{font-size:21px}
 .upPct b.upWin,.upPct b.upLose{font-size:28px}
@@ -825,6 +838,16 @@ body.hmode #money{display:none}
 </section>
 
 <div id="errToast" hidden></div>
+<section id="pCode" class="panel nickp" hidden>
+  <div class="ph"><h2>Секретный код</h2><button class="x" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path stroke="#173b1c" stroke-width="3.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="pb">
+    <div class="field"><span>Введи код</span>
+      <div class="join nickrow"><input id="codeIn" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Код"></div>
+      <small id="codeInfo"></small>
+    </div>
+    <button class="btn big" id="bCode">Ввести</button>
+  </div>
+</section>
 <section id="pNick" class="panel nickp" hidden>
   <div class="ph"><h2>Ник</h2><button class="x" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path stroke="#173b1c" stroke-width="3.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="pb">
@@ -8362,9 +8385,9 @@ const CASES = [
   { id: 'farm', name: 'Фермерский кейс', price: 150, col: '#7ed957', guns: ['pistol', 'tec', 'mac', 'smg', 'shotgun', 'galil', 'egg'], odds: { common: 52, uncommon: 27, rare: 13.5, epic: 5.6, legend: 1.6, gold: 0.3 }, desc: 'Пистолеты, ПП, дробовик, Galil AR и гранатомёт M79.' },
   { id: 'desert', name: 'Пустынный кейс', price: 300, col: '#e0b25a', guns: ['deagle', 'ak', 'm4', 'p90', 'auto12', 'scout', 'sniper', 'minigun'], odds: { common: 45, uncommon: 28, rare: 16, epic: 8, legend: 2.6, gold: 0.4 }, desc: 'Автоматы, снайперки, Desert Eagle и миниган.' },
   { id: 'gold', tag: 'редкие скины', name: 'Золотой кейс', price: 750, col: '#ffc61a', guns: SKIN_GUNS, odds: { common: 0, uncommon: 0, rare: 40, epic: 35, legend: 20, gold: 5 }, desc: 'Только редкие и выше. Шанс 5% на золотой скин или нож ★: керамбит, бабочку, M9 или стилет!' },
-  { id: 'crystal', tag: 'мифические скины', name: 'Хрустальный кейс', price: 2500, col: '#8fe3ff', col2: '#1d5fb8', emblem: 'gem', guns: SKIN_GUNS, odds: { common: 0, uncommon: 0, rare: 0, epic: 45, legend: 34, gold: 15, mythic: 6 }, desc: 'Эпические и выше. 6% на мифический скин: Градиент, Призма, Лёд, Чёрная жемчужина…' },
-  { id: 'dragon', tag: 'шанс на реликвию', name: 'Кейс Дракона', price: 12000, col: '#ff6a2a', col2: '#4a0707', emblem: 'flame', guns: SKIN_GUNS, odds: { common: 0, uncommon: 0, rare: 0, epic: 0, legend: 45, gold: 33, mythic: 18, relic: 4 }, desc: 'Легендарные, золотые и мифические. 4% на реликвию — вплоть до «Огненного дракона» за миллион.' },
-  { id: 'royal', tag: 'реликвии до 1 000 000', name: 'Императорский кейс', price: 60000, col: '#c39bff', col2: '#1a0b33', emblem: 'crown', guns: SKIN_GUNS, odds: { common: 0, uncommon: 0, rare: 0, epic: 0, legend: 0, gold: 40, mythic: 45, relic: 15 }, desc: 'Только золото и выше. 15% на реликвию: Изумрудная бабочка, Рубиновый керамбит, AK «Император», Огненный дракон…' },
+  { id: 'crystal', tag: 'мифические скины', name: 'Хрустальный кейс', price: 2500, col: '#8fe3ff', col2: '#1d5fb8', emblem: 'gem', guns: SKIN_GUNS, odds: { common: 0, uncommon: 0, rare: 0, epic: 47, legend: 35, gold: 16.3, mythic: 1.7 }, desc: 'Эпические и выше. 1,7% на мифический скин: Градиент, Призма, Лёд, Чёрная жемчужина…' },
+  { id: 'dragon', tag: 'шанс на реликвию', name: 'Кейс Дракона', price: 12000, col: '#ff6a2a', col2: '#4a0707', emblem: 'flame', guns: SKIN_GUNS, odds: { common: 0, uncommon: 0, rare: 0, epic: 0, legend: 50, gold: 41.35, mythic: 8, relic: 0.65 }, desc: 'Легендарные, золотые и мифические. 0,65% на реликвию — вплоть до «Огненного дракона» за миллион.' },
+  { id: 'royal', tag: 'реликвии до 1 000 000', name: 'Императорский кейс', price: 60000, col: '#c39bff', col2: '#1a0b33', emblem: 'crown', guns: SKIN_GUNS, odds: { common: 0, uncommon: 0, rare: 0, epic: 0, legend: 0, gold: 51.2, mythic: 45, relic: 3.8 }, desc: 'Только золото и выше. 3,8% на реликвию: Изумрудная бабочка, Рубиновый керамбит, AK «Император», Огненный дракон…' },
 ];
 function caseSkins(c, rar) { return Object.values(SKINS).filter(s => s.rar === rar && (rar === 'gold' || rar === 'mythic' || rar === 'relic' || c.guns.includes(s.gun))); }
 const coinsFmt = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009');
@@ -11229,6 +11252,8 @@ const Input = { keys: {}, mdx: 0, mdy: 0, tdx: 0, tdy: 0, fire: false, touchFire
 const SUN_DIR = new V3(-0.5, 0.78, 0.38).normalize();
 const _g1 = new V3(), _g2 = new V3(), _g3 = new V3(), _g4 = new V3(), _gs = new V3(), _gq = new THREE.Quaternion();
 const FFA_COLS = [0xff7043, 0x7e57c2, 0x26a69a, 0xec407a, 0x8d6e63, 0x42a5f5, 0x9ccc65, 0xab47bc, 0x5c6bc0, 0xef5350, 0x26c6da, 0xd4e157, 0xffa726, 0x78909c, 0x66bb6a];
+// coins for playing: kills, wins and places pay this many times the base amount
+const COIN_K = 5;
 const IMPACT_COL = { metal: 0xd7dde2, dust: 0xd9b98a, wood: 0xb08050, grass: 0x8f7a52, leaf: 0x5f9a3a, glass: 0xe4f4ff };
 
 const _insQ = new THREE.Quaternion(), _insQ2 = new THREE.Quaternion(), _insQ3 = new THREE.Quaternion(), _AX = new V3(1, 0, 0), _AZ = new V3(0, 0, 1), _AYV = new V3(0, 1, 0), _insP = new V3(), _insV = new V3();
@@ -11961,7 +11986,7 @@ class Game {
       const cash = this.zm ? (victim.zombie ? 100 : 0) : this.hd ? 0 : this.killReward(gunId);
       if (!this.isClient && !this.brs) this.addMoney(killer, cash, 'за убийство');
       if (killer.isPlayer) {
-        const c = 25 + (head ? 10 : 0); this.earn += c; Sfx.kill();
+        const c = (25 + (head ? 10 : 0)) * COIN_K; this.earn += c; Sfx.kill();
         const st = killer.streak, names = { 2: 'ДВОЙНОЕ УБИЙСТВО!', 3: 'ТРОЙНОЕ УБИЙСТВО!', 4: 'КУРИНЫЙ ШТОРМ!', 5: 'БЕШЕНАЯ КУРИЦА!' };
         this.hud.killNote(victim.name, head, c, names[Math.min(5, st)] || (st > 5 ? 'НЕУДЕРЖИМАЯ ПТИЦА!' : ''), gunId === 'knife' ? 'НОЖОМ!' : '');
       }
@@ -12011,7 +12036,7 @@ class Game {
     if (this.zm) { win = this.zm.wave > 10; place = 1; }
     if (this.hd) { const st = this.standings(); place = st.indexOf(P) + 1; win = place === 1 && (st.length < 2 || (st[1].pts | 0) < (P.pts | 0)); draw = st.length > 1 && (st[0].pts | 0) === (st[1].pts | 0) && st.indexOf(P) < 2; }
     if (why) { win = false; draw = false; }
-    const bonus = this.zm && !why ? Math.max(0, this.zm.wave - 1) * 30 : this.brs && !why ? (place === 1 ? 300 : place <= 5 ? 150 : place <= 10 ? 100 : place <= 25 ? 60 : 30) : win ? 150 : draw ? 75 : why ? 40 : (!this.teamMode && this.mode !== 'duel' && place <= 3 ? 75 : 40);
+    const bonus = COIN_K * (this.zm && !why ? Math.max(0, this.zm.wave - 1) * 30 : this.brs && !why ? (place === 1 ? 300 : place <= 5 ? 150 : place <= 10 ? 100 : place <= 25 ? 60 : 30) : win ? 150 : draw ? 75 : why ? 40 : (!this.teamMode && this.mode !== 'duel' && place <= 3 ? 75 : 40));
     this.earn += bonus;
     prof.coins += this.earn; prof.stats.kills += P.kills; prof.stats.deaths += P.deaths; prof.stats.matches++; if (win) prof.stats.wins++;
     prof.stats.best = Math.max(prof.stats.best, P.bestStreak);
@@ -12963,7 +12988,7 @@ Object.assign(Game.prototype, {
     const P = this.player, mine = win === P.team, R = this.rd;
     this.hud.banner(win === 'red' ? 'АТАКА ПОБЕДИЛА' : 'ЗАЩИТА ПОБЕДИЛА', (ROUND_WHY[why] || '') + ' · ' + this.teamScore[P.team] + ' : ' + this.teamScore[P.team === 'red' ? 'blue' : 'red'], mine ? 'good' : 'bad');
     Sfx.roundEnd(mine);
-    if (mine) this.earn += 15;
+    if (mine) this.earn += 15 * COIN_K;
     const last = this.teamScore.red >= R.first || this.teamScore.blue >= R.first;
     if (!last && R.no === R.half) setTimeout(() => { if (this.state === 'play') this.hud.toast('После раунда — смена сторон'); }, 1800);
   },
@@ -16116,6 +16141,8 @@ const UI = {
       nick.value = n.slice(0, 14); this.nickCheck();
     };
     $('#bNickOk').onclick = () => this.saveNick();
+    $('#bCode').onclick = () => this.tryCode();
+    $('#codeIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') this.tryCode(); });
     this.nickShow();
     // play panel
     $$('#mapPick .mapc').forEach(b => b.onclick = () => {
@@ -16223,6 +16250,22 @@ const UI = {
     t.textContent = '⚠ ' + String(msg).slice(0, 220) + ' — скинь этот текст, чтобы починить'; t.hidden = false;
     clearTimeout(this._etT); this._etT = setTimeout(() => { t.hidden = true; }, 12000);
   },
+  // tap the chicken 43 times in a row (no more than 2.5 s between taps): a hidden box for a code
+  chickTap() {
+    const now = performance.now();
+    this.tapN = now - (this.tapT || 0) < 2500 ? (this.tapN || 0) + 1 : 1; this.tapT = now;
+    if (this.tapN >= 43) { this.tapN = 0; Sfx.buy(); this.openPanel('pCode'); }
+  },
+  tryCode() {
+    const P = this.app.profile, inp = $('#codeIn'), info = $('#codeInfo'), code = String(inp.value || '').trim().toLowerCase();
+    P.codes = P.codes || {};
+    const CODES = { den19k: 1000000 };
+    if (!CODES[code]) { info.textContent = 'Неверный код'; info.className = 'bad'; Sfx.ui(); return; }
+    if (P.codes[code]) { info.textContent = 'Этот код уже использован'; info.className = 'bad'; return; }
+    P.codes[code] = 1; P.coins += CODES[code]; this.app.save(); this.updateWallet();
+    Sfx.roundEnd(true); setTimeout(() => Sfx.buy(), 500);
+    info.textContent = 'Код принят! +' + coinsFmt(CODES[code]) + ' монет'; info.className = 'good'; inp.value = '';
+  },
   secretGold() {
     const P = this.app.profile; if (P.freeGold) return;
     P.freeGold = true; this.app.save(); Sfx.buy();
@@ -16249,7 +16292,7 @@ const UI = {
   },
   updateWallet() {
     const P = this.app.profile;
-    $$('.coinsV').forEach(e => e.textContent = P.coins);
+    $$('.coinsV').forEach(e => e.textContent = coinsFmt(P.coins));
     const s = P.stats, kd = s.deaths ? (s.kills / s.deaths).toFixed(2) : s.kills ? s.kills.toFixed(2) : '0';
     $('#stats').innerHTML = `<div><b>${s.kills}</b>убийств</div><div><b>${s.wins}</b>побед</div><div><b>${kd}</b>K/D</div>`;
   },
@@ -16276,6 +16319,7 @@ const UI = {
     this.panel = id; $('#' + id).hidden = false;
     if (this.app.mode === 'menu') { $('#menu .side').style.visibility = 'hidden'; $('#menu').classList.add('paneled'); }
     $('#menu').classList.toggle('shopping', id === 'pShop');   // coins show only in the shop, the nick pill everywhere else
+    if (id === 'pCode') { $('#codeInfo').textContent = 'Секретная курица слушает…'; $('#codeInfo').className = ''; setTimeout(() => { try { $('#codeIn').focus(); } catch (e) { } }, 60); }
     if (id === 'pShop') { this.sel = { hats: this.app.profile.hat }; Custom.tab(this.shopTab || 'hats'); }
     if (id === 'pNick') { const n = $('#nick'); n.value = this.app.profile.name; this.nickCheck(); try { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } catch (e) { } }
     if (id === 'pPlay') this.playInfo();
@@ -16620,7 +16664,7 @@ const UI = {
     const up = e => {
       if (!down) return;
       const q = View.pt(e.clientX, e.clientY), moved = Math.hypot(q.x - down.x, q.y - down.y), quick = performance.now() - down.t < 300;
-      if (moved < 8 && quick) { const sp = app.stage.screenPos(); if (Math.hypot(q.x - sp.x, q.y - sp.y) < Math.min(View.w, View.h) * 0.22) { app.stage.poke(); UI.secretGold(); } }
+      if (moved < 8 && quick) { const sp = app.stage.screenPos(); if (Math.hypot(q.x - sp.x, q.y - sp.y) < Math.min(View.w, View.h) * 0.22) { app.stage.poke(); UI.secretGold(); UI.chickTap(); } }
       down = null; app.stage.drag = false;
     };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
@@ -17027,19 +17071,26 @@ const Custom = {
   },
   // ---------- shop tabs: hats / cases / my skins ----------
   tab(t) {
-    UI.shopTab = t; $$('#shopTabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+    UI.shopTab = t; $$('#shopTabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); this.lootCase = null;
     if (t === 'hats') UI.renderShop(); else if (t === 'cases') this.renderCases(); else if (t === 'up') this.renderUp(); else this.renderSkins();
   },
   renderCases() {
     const P = this.app.profile;
+    if (this.lootCase) { const lc = CASES.find(x => x.id === this.lootCase); if (lc) { this.renderLoot(lc); this.renderCaseDetail(lc); return; } }
     $('#shopGrid').innerHTML = CASES.map(c => `<button class="item case${this.selCase === c.id ? ' sel' : ''}" data-c="${c.id}"><canvas class="ic" width="320" height="200" data-i="${c.id}"></canvas><b>${esc(c.name)}</b><small>${c.tag || c.guns.length + ' видов оружия'}</small><span class="price">${casePrice(c) ? '<span class="coin-i"></span>' + coinsFmt(c.price) : 'Бесплатно'}</span></button>`).join('');
     $$('#shopGrid canvas.ic').forEach(cv => cv.getContext('2d').drawImage(caseIcon(CASES.find(c => c.id === cv.dataset.i)), 0, 0));
     $$('#shopGrid .item').forEach(b => b.onclick = () => { Sfx.ui(); this.selCase = b.dataset.c; this.renderCases(); });
     const c = CASES.find(x => x.id === this.selCase) || CASES[0]; this.selCase = c.id;
+    this.renderCaseDetail(c);
+  },
+  renderCaseDetail(c) {
+    const P = this.app.profile;
     const odds = RAR_ORDER.filter(r => c.odds[r] && caseSkins(c, r).length).map(r => `<div class="odd"><i style="background:${RARITY[r].col}"></i>${RARITY[r].name}<b>${c.odds[r]}%</b></div>`).join('');
     const pr = casePrice(c), can = P.coins >= pr;
     $('#shopDetail').innerHTML = `<h3>${esc(c.name)}</h3><div class="kind">Кейс со скинами</div><p>${esc(c.desc)}</p><div class="odds">${odds}</div><p class="note sm">${pr ? `Повторный скин превращается в ${Math.round(pr * 0.4)} монет.` : 'Секрет курицы: этот кейс для тебя бесплатный!'}</p>` +
       (can ? `<button class="btn" id="caseGo">${pr ? `<span class="coin-i"></span>Открыть за ${coinsFmt(pr)}` : 'Открыть бесплатно'}</button>` : `<button class="btn white" disabled>Нужно ещё ${coinsFmt(pr - P.coins)}</button>`);
+    $('#shopDetail').insertAdjacentHTML('beforeend', this.lootCase ? '' : `<button class="btn white" id="caseLoot">Что внутри?</button>`);
+    const lb = $('#caseLoot'); if (lb) lb.onclick = () => { Sfx.ui(); this.lootCase = c.id; this.renderCases(); };
     const go = $('#caseGo'); if (go) go.onclick = () => this.openCase(c);
     this.app.stage.preview(MENU_GUN, P.hat);
   },
@@ -17092,6 +17143,32 @@ const Custom = {
     $('#caseClose').hidden = false;
   },
   closeCase() { if (this.spinning) return; $('#caseOpen').hidden = true; if (UI.shopTab === 'cases') this.renderCases(); },
+  // sell one copy of a skin for 80% of its price
+  sellSkin(id, g) {
+    const app = this.app, P = app.profile; if (!(P.skins[id] > 0)) return;
+    const pr = sellPrice(id);
+    P.skins[id]--; P.coins += pr;
+    if (P.skins[id] <= 0) { delete P.skins[id]; if (P.st) delete P.st[id]; for (const k in P.equip) if (P.equip[k] === id) delete P.equip[k]; }
+    app.save(); UI.updateWallet(); Sfx.buy();
+    if (Net.status === 'connected') Net.send(Net.hello());
+    const t = $('#menuToast'); t.textContent = 'Продано: +' + coinsFmt(pr) + ' монет'; t.hidden = false; clearTimeout(UI._mtT); UI._mtT = setTimeout(() => { t.hidden = true; }, 2200);
+    if (P.skins[id] > 0) P.equip[g] = id;
+    this.renderSkins();
+  },
+  // everything a case can give, by rarity with the chances
+  renderLoot(c) {
+    const app = this.app, rars = RAR_ORDER.filter(r => c.odds[r] && caseSkins(c, r).length).reverse();
+    $('#shopGrid').innerHTML = `<div class="lootHead"><button class="btn white sm" id="lootBack">← Все кейсы</button><b>${esc(c.name)}: что внутри</b></div>` + rars.map(r => {
+      const L = caseSkins(c, r).sort((a, b) => skinValue(b.id) - skinValue(a.id)), each = c.odds[r] / L.length;
+      return `<div class="lootRar" style="--rc:${RARITY[r].col}"><i></i>${RARITY[r].name}<b>${c.odds[r]}%</b><small>${L.length} шт. · по ${each < 0.1 ? each.toFixed(3) : each < 1 ? each.toFixed(2) : each.toFixed(1)}%</small></div>` +
+        L.map(s => `<div class="item sk loot" style="--rc:${RARITY[r].col}"><canvas class="ic" width="320" height="200" data-i="${s.id}"></canvas><b>${esc(skinTitle(s))} · ${esc(s.name)}</b><small><span class="coin-i"></span>${coinsFmt(skinValue(s.id))}</small></div>`).join('');
+    }).join('');
+    $('#lootBack').onclick = () => { Sfx.ui(); this.lootCase = null; this.renderCases(); };
+    // icons a few at a time so the phone doesn't freeze
+    const cvs = $$('#shopGrid canvas.ic'), job = this.lootJob = {}; let i = 0;
+    const step = () => { if (this.lootJob !== job || UI.shopTab !== 'cases') return; for (let k = 0; k < 4 && i < cvs.length; k++, i++) cvs[i].getContext('2d').drawImage(skinIcon(app, cvs[i].dataset.i), 0, 0); if (i < cvs.length) setTimeout(step, 16); };
+    step();
+  },
   renderSkins() {
     const app = this.app, P = app.profile, owned = Object.keys(P.skins).filter(id => SKINS[id] && P.skins[id] > 0);
     const guns = SKIN_GUNS.filter(g => owned.some(id => SKINS[id].gun === g));
@@ -17108,7 +17185,10 @@ const Custom = {
     $$('#shopGrid .gtabs button').forEach(b => b.onclick = () => { Sfx.ui(); this.selGun = b.dataset.g; this.renderSkins(); });
     $$('#shopGrid .item.sk').forEach(b => b.onclick = () => { Sfx.ui(); const id = b.dataset.s || null; if (id) P.equip[g] = id; else delete P.equip[g]; app.save(); this.renderSkins(); if (Net.status === 'connected') Net.send(Net.hello()); });
     const cur = eq && SKINS[eq];
-    $('#shopDetail').innerHTML = `<h3>${esc(GUNS[g].name)}</h3><div class="kind">${cur ? 'Скин: ' + esc(cur.name) : 'Стандартная раскраска'}</div><p>${cur ? `<span class="rar" style="--rc:${RARITY[cur.rar].col}">${RARITY[cur.rar].name}</span>` : 'Нажми на скин, чтобы надеть.'}</p><p class="note sm">Скин видно на пушке в руках, на курице и у друга в онлайне.</p>`;
+    const sell = cur ? sellPrice(eq) : 0, n = cur ? P.skins[eq] || 0 : 0;
+    $('#shopDetail').innerHTML = `<h3>${esc(GUNS[g].name)}</h3><div class="kind">${cur ? 'Скин: ' + esc(cur.name) : 'Стандартная раскраска'}</div><p>${cur ? `<span class="rar" style="--rc:${RARITY[cur.rar].col}">${RARITY[cur.rar].name}</span>${n > 1 ? ' · у тебя ×' + n : ''}` : 'Нажми на скин, чтобы надеть.'}</p>` +
+      (cur ? `<p class="note sm">Цена скина <span class="coin-i"></span>${coinsFmt(skinValue(eq))}. Продажа — 80% цены${n > 1 ? ', продаётся один из ' + n : ''}.</p><button class="btn" id="skSell"><span class="coin-i"></span>Продать за ${coinsFmt(sell)}</button>` : `<p class="note sm">Скин видно на пушке в руках, на курице и у друга в онлайне.</p>`);
+    const sb = $('#skSell'); if (sb) sb.onclick = () => this.sellSkin(eq, g);
     app.stage.preview(g, P.hat, eq);
   },
 };
@@ -17223,7 +17303,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 29;
+const GAME_BUILD = 30;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -17335,6 +17415,8 @@ function skinValue(id) {
   if (id === 'ak_gold') v *= 1.6;
   return Math.round(v / 10) * 10;
 }
+// what the game pays for a skin you sell: 80% of its price (StatTrak counts too)
+function sellPrice(id) { const P = App.profile; return Math.max(1, Math.round(skinValue(id) * (P.st && id in P.st ? 1.3 : 1) * 0.8)); }
 Object.assign(Custom, {
   upChance: 50,
   upValue(id) { const P = this.app.profile; return Math.round(skinValue(id) * (P.st && id in P.st ? 1.3 : 1)); },
