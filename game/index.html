@@ -704,7 +704,8 @@ body.short .detail .btn{font-size:17px;min-height:48px;padding:10px 14px}
 #blindScr b{font:400 44px var(--fh);letter-spacing:.04em;color:#ffd54a}
 #blindScr span{font:600 18px var(--fb);opacity:.8}
 body.blind #blindScr{display:flex}
-body.hiding #xh,body.hiding .ammo-box,body.hiding #slots,body.hiding #touch #tFire,body.hiding #touch #tFire2,body.hiding #touch #tAim,body.hiding #touch #tSwitch{display:none!important}
+body.hiding .ammo-box,body.hiding #slots,body.hiding #touch #tFire,body.hiding #touch #tFire2,body.hiding #touch #tAim,body.hiding #touch #tSwitch{display:none!important}
+body.hiding #xh{opacity:.55}
 .stt{color:#ff9d2e;font-weight:800}
 body.hmode #money{display:none}
 </style>
@@ -14633,9 +14634,119 @@ function propMesh(i) {
   }
   return PROP_GEO[i % PROPS.length]();
 }
-// ray against a hider's prop (a box turned with the chicken)
+// ---------- props taken from the map itself: every crate, barrel, bush… standing on the floor ----------
+// maps made of separate objects give whole meshes; maps merged into a few big meshes are cut into connected pieces
+const PROP_WORDS = [[/ammo/i, 'Ящик с патронами'], [/crate|box/i, 'Ящик'], [/barrel|keg|drum/i, 'Бочка'], [/tire|tyre/i, 'Шины'], [/wheel(?!.*barrow)/i, 'Колесо'], [/barrow/i, 'Тачка'],
+  [/bottle/i, 'Бутылка'], [/hay|straw/i, 'Сено'], [/\brock|_rock|boulder/i, 'Камень'], [/spool|reel/i, 'Катушка'], [/trough/i, 'Корыто'], [/grass|plant|leaves|leaf|bush|shrub|fern|flower/i, 'Куст'],
+  [/fence/i, 'Забор'], [/chair|stool/i, 'Стул'], [/table|desk/i, 'Стол'], [/bench/i, 'Скамейка'], [/lamp|lantern|light/i, 'Фонарь'], [/sign/i, 'Табличка'], [/trash|bin|dump|garbage/i, 'Мусорка'],
+  [/pot|vase|jar|urn|amphora/i, 'Горшок'], [/sack|bag/i, 'Мешок'], [/pallet/i, 'Поддон'], [/cone/i, 'Конус'], [/pipe/i, 'Труба'], [/bucket/i, 'Ведро'], [/tree|palm/i, 'Куст'], [/car|truck|veh/i, 'Машина'], [/bed|sofa|couch/i, 'Мебель']];
+const propName = s => { for (const [re, n] of PROP_WORDS) if (re.test(s)) return n; return 'Предмет'; };
+const _hpv = new V3(), _pm = new THREE.Matrix4();
+// never a disguise: building parts, ground pieces, wreck fragments
+const PROP_SKIP = /wall|door|ladder|pond|tile|curtain|chimney|dressing|heli|plane|crash|powerline|power_line|window|roof|floor|stair|step|beam|frame|vine|decal|terrain|ground|road|plank|rail|wire|cable|pole|poster|junk|sky|water/i;
+// size, footprint (turned to fit best), height and how much of its box the surface covers
+function pieceStats(wp, idx, tris, nt) {
+  const mn = new V3(1e9, 1e9, 1e9), mx = new V3(-1e9, -1e9, -1e9), used = [];
+  let area = 0;
+  const each = tris ? tris : null, count = tris ? tris.length : nt;
+  for (let q = 0; q < count; q++) {
+    const t = each ? each[q] : q, a = idx ? idx[t * 3] : t * 3, b = idx ? idx[t * 3 + 1] : t * 3 + 1, c = idx ? idx[t * 3 + 2] : t * 3 + 2;
+    const ax = wp[a * 3], ay = wp[a * 3 + 1], az = wp[a * 3 + 2], ux = wp[b * 3] - ax, uy = wp[b * 3 + 1] - ay, uz = wp[b * 3 + 2] - az, vx = wp[c * 3] - ax, vy = wp[c * 3 + 1] - ay, vz = wp[c * 3 + 2] - az;
+    area += 0.5 * Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
+    for (const v of [a, b, c]) { _hpv.set(wp[v * 3], wp[v * 3 + 1], wp[v * 3 + 2]); mn.min(_hpv); mx.max(_hpv); if (used.length < 3000) used.push(v); }
+  }
+  // the smallest footprint over a few turns (a board standing at 45° is still a board)
+  let best = 1e9, thick = 0, len = 0;
+  for (let k = 0; k < 12; k++) {
+    const th = k / 12 * Math.PI / 2, c = Math.cos(th), s = Math.sin(th); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (const v of used) { const x = wp[v * 3] * c + wp[v * 3 + 2] * s, z = -wp[v * 3] * s + wp[v * 3 + 2] * c; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+    const ex = x1 - x0, ez = z1 - z0; if (ex * ez < best) { best = ex * ez; thick = Math.min(ex, ez); len = Math.max(ex, ez); }
+  }
+  const h = mx.y - mn.y, box = 2 * (thick * len + thick * h + len * h);
+  return { min: mn, max: mx, thick, len, h, fill: box > 0 ? area / box : 0 };
+}
+function mapProps(W) {
+  if (W.props) return W.props;
+  const root = W.root, nav = W.nav, pieces = []; root.updateMatrixWorld(true);
+  const small = (mn, mx) => Math.max(mx.x - mn.x, mx.y - mn.y, mx.z - mn.z) <= 2.7;
+  const grounded = (mn, mx) => { const n = nav.nearest((mn.x + mx.x) / 2, mn.y, (mn.z + mx.z) / 2, 3, false); return n >= 0 && Math.abs(nav.py[n] - mn.y) < 0.6; };
+  root.traverse(o => {
+    if (!o.isMesh || !o.visible || o.userData.ghost || !o.geometry || !o.geometry.attributes.position) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    if (mats.some(m => !m || (m.transparent && m.opacity < 0.9))) return;
+    const tag = o.name + ' ' + (o.parent ? o.parent.name : '') + ' ' + mats.map(m => m.name).join(' ');
+    if (PROP_SKIP.test(tag)) return;
+    const g = o.geometry, pos = g.attributes.position, idx = g.index ? g.index.array : null, nt = Math.floor((idx ? idx.length : pos.count) / 3);
+    if (nt > 80000 || nt < 2) return;
+    const e = o.matrixWorld.elements, n = pos.count, wp = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i); wp[i * 3] = e[0] * x + e[4] * y + e[8] * z + e[12]; wp[i * 3 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; wp[i * 3 + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]; }
+    const box = new THREE.Box3().setFromObject(o);
+    // a small separate mesh is one thing (a crate, a bed…)
+    if (small(box.min, box.max)) { const st = pieceStats(wp, idx, null, nt); pieces.push(Object.assign(st, { mesh: o, tris: null, nt, whole: true, tag })); return; }
+    // a big mesh merged from many things: weld vertices by place and take the connected pieces apart
+    const keys = new Map(), weld = new Int32Array(n);
+    for (let i = 0; i < n; i++) { const k = Math.round(wp[i * 3] * 200) + ',' + Math.round(wp[i * 3 + 1] * 200) + ',' + Math.round(wp[i * 3 + 2] * 200); let w = keys.get(k); if (w === undefined) { w = keys.size; keys.set(k, w); } weld[i] = w; }
+    const par = new Int32Array(keys.size); for (let i = 0; i < par.length; i++) par[i] = i;
+    const find = x => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+    const vi = t => idx ? idx[t] : t;
+    for (let t = 0; t < nt; t++) { const a = find(weld[vi(t * 3)]); for (let k = 1; k < 3; k++) { const b = find(weld[vi(t * 3 + k)]); if (a !== b) par[b] = a; } }
+    const comp = new Map();
+    for (let t = 0; t < nt; t++) { const r = find(weld[vi(t * 3)]); let C = comp.get(r); if (!C) comp.set(r, C = []); C.push(t); }
+    for (const tris of comp.values()) {
+      if (tris.length < 2) continue;
+      const st = pieceStats(wp, idx, tris, nt); if (!small(st.min, st.max)) continue;
+      pieces.push(Object.assign(st, { mesh: o, tris, nt: tris.length, whole: false, tag }));
+    }
+  });
+  // what is worth becoming: solid enough, chicken-ish size, standing on the floor
+  const good = p => p.h >= 0.3 && p.thick >= 0.22 && p.len >= 0.3 && p.fill >= (p.whole ? 0.25 : 0.4) && (p.whole || p.nt >= 8) && grounded(p.min, p.max);
+  const used = new Set(), out = [];
+  for (const c of pieces) {
+    if (used.has(c) || !good(c)) continue;
+    used.add(c);
+    const P = { parts: [{ mesh: c.mesh, tris: c.tris }], min: c.min.clone(), max: c.max.clone(), tag: c.tag };
+    // the bits of the same object painted with other materials (barrel hoops, crate corners) sit inside its box: take them along
+    const lo = c.min.clone().addScalar(-0.06), hi = c.max.clone().addScalar(0.06);
+    for (const q of pieces) {
+      if (used.has(q) || q.mesh === c.mesh && q.whole) continue;
+      if (q.min.x >= lo.x && q.min.y >= lo.y && q.min.z >= lo.z && q.max.x <= hi.x && q.max.y <= hi.y && q.max.z <= hi.z) { used.add(q); P.parts.push({ mesh: q.mesh, tris: q.tris }); P.min.min(q.min); P.max.max(q.max); P.tag += ' ' + q.tag; }
+    }
+    out.push(P);
+    if (out.length >= 400) break;
+  }
+  W.props = out.map(c => ({
+    tag: c.tag, n: propName(c.tag), s: [c.max.x - c.min.x, c.max.y - c.min.y, c.max.z - c.min.z], x: (c.min.x + c.max.x) / 2, y: c.min.y, z: (c.min.z + c.max.z) / 2, min: c.min, max: c.max,
+    make() { return propFromMap(this, c.parts); },
+  }));
+  return W.props;
+}
+// a copy of the map object, standing on its bottom centre
+function propFromMap(P, parts) {
+  const g = new THREE.Group();
+  for (const p of parts) {
+    if (p.tris && !p.geo) p.geo = subGeometry(p.mesh.geometry, p.tris, Array.isArray(p.mesh.material));
+    const m = new THREE.Mesh(p.geo || p.mesh.geometry, p.mesh.material);
+    m.matrixAutoUpdate = false; m.matrix.copy(p.mesh.matrixWorld).premultiply(_pm.makeTranslation(-P.x, -P.y, -P.z));
+    m.castShadow = true; m.receiveShadow = true; g.add(m);
+  }
+  return g;
+}
+// just the listed triangles of a geometry (keeps every attribute and the material groups)
+function subGeometry(src, tris, multi) {
+  const idx = src.index ? src.index.array : null, out = new THREE.BufferGeometry(), N = tris.length * 3;
+  let order = tris;
+  if (multi && src.groups.length) { const gi = t => { for (let k = 0; k < src.groups.length; k++) { const G = src.groups[k]; if (t * 3 >= G.start && t * 3 < G.start + G.count) return k; } return 0; }; order = tris.map(t => [gi(t), t]).sort((a, b) => a[0] - b[0] || a[1] - b[1]); }
+  for (const name in src.attributes) {
+    const A = src.attributes[name], sz = A.itemSize, arr = new A.array.constructor(N * sz);
+    let o = 0; for (const it of order) { const t = Array.isArray(it) ? it[1] : it; for (let k = 0; k < 3; k++) { const v = idx ? idx[t * 3 + k] : t * 3 + k; for (let c = 0; c < sz; c++) arr[o++] = A.array[v * sz + c]; } }
+    out.setAttribute(name, new THREE.BufferAttribute(arr, sz, A.normalized));
+  }
+  if (order !== tris) { let start = 0; for (let i = 0; i <= order.length; i++) if (i === order.length || (i > 0 && order[i][0] !== order[i - 1][0])) { out.addGroup(start * 3, (i - start) * 3, src.groups[order[i - 1][0]].materialIndex || 0); start = i; } }
+  out.computeBoundingSphere(); return out;
+}
+// ray against a hider's prop (its box, turned with the chicken)
 function rayProp(o, d, a) {
-  const S = PROPS[a.prop - 1].s, c = Math.cos(-a.yaw), s = Math.sin(-a.yaw);
+  const S = a.propS || [0.9, 0.9, 0.9], c = Math.cos(-a.yaw), s = Math.sin(-a.yaw);
   const ox = o.x - a.pos.x, oz = o.z - a.pos.z, lx = ox * c + oz * s, lz = -ox * s + oz * c, dx = d.x * c + d.z * s, dz = -d.x * s + d.z * c;
   const L = [lx, o.y - (a.pos.y + S[1] / 2), lz], D = [dx, d.y, dz], H = [S[0] / 2 + 0.04, S[1] / 2 + 0.04, S[2] / 2 + 0.04];
   let t0 = 0, t1 = 1e9;
@@ -14807,14 +14918,32 @@ Object.assign(Game.prototype, {
     else { out.set(me, 'hide'); const k = Math.max(1, Math.round(bots.length / 3)); bots.forEach((b, i) => out.set(b, i < k ? 'seek' : 'hide')); }
     return out;
   },
+  // what can be hidden as on this map: its own objects, or the old hand-made set when the map has too few
+  hdL() {
+    if (this.hdListW !== this.world) {
+      const L = mapProps(this.world);
+      this.hdList = L.length >= 4 ? L : PROPS.map((p, i) => ({ n: p.n, s: p.s, make: () => propMesh(i) }));
+      this.hdListW = this.world;
+    }
+    return this.hdList;
+  },
   hdRound(r) {
     const H = this.hd; H.round = r; H.phase = 'hide'; H.t = HD.hideT; H.tauntT = HD.taunt;
-    const roles = this.hdRoles(r);
+    const roles = this.hdRoles(r), L = this.hdL();
     for (const a of this.actors) {
-      const role = roles.get(a) || 'hide'; this.hdRole(a, role, role === 'hide' ? randi(1, PROPS.length) : 0);
+      const role = roles.get(a) || 'hide'; this.hdRole(a, role, 0);
       if (a.brain) a.brain.reset();
       this.respawn(a, true);
-      if (role === 'hide' && a.isBot) { const n = this.hdSpot(a, 14); if (n >= 0) this.placeActor(a, new V3(this.nav.px[n], this.nav.py[n] + 0.05, this.nav.pz[n]), rand(-Math.PI, Math.PI)); }
+      if (role === 'hide') {
+        let p = randi(1, L.length);
+        if (a.isBot) {
+          // a bot takes some object's look and settles down right next to the real one
+          const n = this.hdSpotBy(L[p - 1], 14);
+          const m = n >= 0 ? n : this.hdSpot(a, 14);
+          if (m >= 0) this.placeActor(a, new V3(this.nav.px[m], this.nav.py[m] + 0.05, this.nav.pz[m]), rand(-Math.PI, Math.PI));
+        } else p = this.hdNearProp(a.pos, 0, 6) || p;   // people start as something that belongs around them
+        this.hdSetProp(a, p);
+      }
       a.protectT = 0;
     }
     this.hdSync();
@@ -14830,16 +14959,57 @@ Object.assign(Game.prototype, {
   },
   hdSetProp(a, p) {
     if (a.propMesh) { a.rig.root.remove(a.propMesh); a.propMesh = null; }
-    a.prop = p | 0; a.rig.lean.visible = !a.prop;
-    if (a.prop) { a.propMesh = propMesh(a.prop - 1); a.rig.root.add(a.propMesh); }
+    const L = this.hdL(), it = L[(p | 0) - 1];
+    a.prop = it ? p | 0 : 0; a.rig.lean.visible = !a.prop; a.propS = it ? it.s : null;
+    if (it) { a.propMesh = it.make(); a.rig.root.add(a.propMesh); }
     if (a.isPlayer) document.body.classList.toggle('hiding', !!a.prop);
   },
-  // next disguise (R / the reload button)
+  // R / the reload button: become the object you look at, or else the next thing standing near you
   hdNextProp(a) {
     if (!a.prop || !a.alive) return;
-    const p = a.prop % PROPS.length + 1; this.hdSetProp(a, p); Sfx.click(null, 0.4);
-    this.hud.banner(PROPS[p - 1].n, 'R — другой предмет', '');
+    const L = this.hdL(), look = a === this.player ? this.hdLookProp() : 0;
+    const p = look && look !== a.prop ? look : this.hdNearProp(a.pos, a.prop, 10) || a.prop % L.length + 1;
+    this.hdSetProp(a, p); Sfx.click(null, 0.4);
+    this.hud.banner(L[p - 1].n, look ? 'Стал тем, на что смотрел' : 'Наведись на предмет и нажми ' + (isTouch ? 'перезарядку' : 'R') + ' — станешь им', '');
     if (this.net) this.net.send({ t: 'pp', i: a.id, p });
+  },
+  // the map object in the middle of the screen, if it is close (index + 1, or 0)
+  hdLookProp() {
+    const L = this.hdL(); if (!L.length || L[0].x === undefined) return 0;
+    const cam = this.camera, o = cam.position, d = cam.getWorldDirection(_hpv.set(0, 0, -1)), far = 9;
+    const wall = this.grid.raycast(o.x, o.y, o.z, d.x, d.y, d.z, far);
+    let best = 0, bt = far;
+    L.forEach((it, i) => {
+      let t0 = 0, t1 = bt;
+      for (const [k, dk, ok] of [['x', d.x, o.x], ['y', d.y, o.y], ['z', d.z, o.z]]) {
+        const mn = it.min[k] - 0.05, mx = it.max[k] + 0.05;
+        if (Math.abs(dk) < 1e-9) { if (ok < mn || ok > mx) { t0 = 1e9; break; } continue; }
+        let a1 = (mn - ok) / dk, a2 = (mx - ok) / dk; if (a1 > a2) { const q = a1; a1 = a2; a2 = q; }
+        t0 = Math.max(t0, a1); t1 = Math.min(t1, a2); if (t0 > t1) break;
+      }
+      if (t0 <= t1 && t0 < bt && wall >= t0 - 0.35) { bt = t0; best = i + 1; }
+    });
+    return best;
+  },
+  // the next object in "nearest first" order after the current one (cycling around you)
+  hdNearProp(pos, cur, k) {
+    const L = this.hdL(); if (!L.length || L[0].x === undefined) return 0;
+    const near = L.map((it, i) => [Math.hypot(it.x - pos.x, it.z - pos.z), i + 1]).sort((a, b) => a[0] - b[0]).slice(0, k).map(q => q[1]);
+    if (!cur) return near[randi(0, near.length - 1)] || 0;
+    const j = near.indexOf(cur); return near[(j + 1) % near.length] || 0;
+  },
+  // a free spot right beside the real object, away from the seekers
+  hdSpotBy(it, minD) {
+    if (!it || it.x === undefined) return -1;
+    const nav = this.nav, seekers = this.actors.filter(s => s.role === 'seek');
+    for (let k = 0; k < 10; k++) {
+      const ang = Math.random() * TAU, r = Math.max(it.s[0], it.s[2]) / 2 + rand(0.7, 1.6);
+      const n = nav.nearest(it.x + Math.cos(ang) * r, it.y, it.z + Math.sin(ang) * r, 2);
+      if (n < 0 || Math.abs(nav.py[n] - it.y) > 0.8) continue;
+      if (seekers.some(s => Math.hypot(s.pos.x - nav.px[n], s.pos.z - nav.pz[n]) < minD)) continue;
+      return n;
+    }
+    return -1;
   },
   // a hiding spot: somewhere along a wall, away from the seekers
   hdSpot(a, minD) {
@@ -14896,7 +15066,7 @@ Object.assign(Game.prototype, {
     const H = this.hd, P = this.player; if (!P) return;
     if (H.phase === 'hide') {
       if (P.role === 'seek') this.hud.banner('ТЫ ИЩЕШЬ', 'Они прячутся — ' + HD.hideT + ' секунд не подглядывай', 'bad');
-      else this.hud.banner('ПРЯЧЬСЯ!', 'Ты — ' + PROPS[P.prop - 1].n.toLowerCase() + '. ' + (isTouch ? 'Кнопка перезарядки' : 'R') + ' — другой предмет', 'good');
+      else { const it = this.hdL()[P.prop - 1]; this.hud.banner('ПРЯЧЬСЯ!', 'Ты — ' + (it ? it.n.toLowerCase() : 'предмет') + '. Наведись на любую вещь на карте и нажми ' + (isTouch ? 'перезарядку' : 'R') + ' — станешь ею', 'good'); }
       Sfx.roundStart();
     } else if (H.phase === 'seek') { this.hud.banner(P.role === 'seek' ? 'ИЩИ!' : 'ИХ ИЩУТ!', P.role === 'seek' ? 'Промахи отнимают здоровье — стреляй по подозрительным предметам' : 'Не шевелись… каждые ' + HD.taunt + ' с ты кудахчешь', P.role === 'seek' ? 'bad' : 'good'); Sfx.roundGo(); }
     else if (H.phase === 'over' && w) {
@@ -15456,7 +15626,7 @@ Object.assign(Game.prototype, {
       case 'tn': { const a = A(m.i); if (this.isClient && a && a.alive) Sfx.cluck(a.pos, 1, rand(0.9, 1.25)); return; }
       case 'pp': {   // a hider changed disguise
         const a = this.isClient ? A(m.i) : this.actors.find(q => q.remote && !q.isBot);
-        if (a && a !== P && a.alive && a.prop && Number.isInteger(m.p) && m.p >= 1 && m.p <= PROPS.length) this.hdSetProp(a, m.p);
+        if (a && a !== P && a.alive && a.prop && Number.isInteger(m.p) && m.p >= 1 && m.p <= this.hdL().length) this.hdSetProp(a, m.p);
         return;
       }
       case 'pm': { if (this.isClient) return; const x = this.actors.find(q => q.remote && !q.isBot); if (x) this.hdMiss(x); return; }
@@ -16758,7 +16928,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 25;
+const GAME_BUILD = 26;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
