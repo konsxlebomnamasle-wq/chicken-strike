@@ -9433,6 +9433,7 @@ class Actor {
     const g = this.g.grid, G = this.g;
     if (this.brs === 'fall' || this.brs === 'glide') return this.airPhysics(dt);
     if (this.brs === 'bus' || this.vehicle) return;
+    if (this.climbing) { this.grounded = false; return; }   // a zombie on a ladder: its brain moves it
     const frozen = G.frozen || !!this.act || !!this.blind;
     const sp = this.maxSpeed();
     // bunny hop (knife in hand): hop again right as you land and the speed carries over and grows
@@ -11621,7 +11622,7 @@ class Game {
     }
     for (const a of this.actors) {
       // don't let a chicken standing right at the lens fill the screen
-      if (a !== P && a.alive && cam.position.distanceTo(a.body(_g1)) < 0.9) a.rig.root.visible = false;
+      if (a !== P && a.alive && cam.position.distanceTo(a.body(_g1)) < 0.6) a.rig.root.visible = false;
       if (!a.tag) continue;
       if (a === P || !a.alive || a.zombie || (a.prop && this.isEnemy(P, a))) { a.tag.visible = false; continue; }
       const ally = !this.isEnemy(P, a);
@@ -14761,8 +14762,10 @@ function rayProp(o, d, a) {
 // ---------- zombie chickens ----------
 class ZombieBrain extends BotBrain {
   update(dt) {
-    const a = this.a, G = this.g; if (!a.alive) return;
-    this.thinkT -= dt; this.repathT -= dt; this.hitT = (this.hitT || 0) - dt;
+    const a = this.a, G = this.g;
+    if (!a.alive) { this.climb = null; a.climbing = false; return; }
+    this.thinkT -= dt; this.repathT -= dt; this.hitT = (this.hitT || 0) - dt; this.leapT = (this.leapT || 0) - dt; this.planT = (this.planT || 0) - dt;
+    if (this.climb) return this.climbStep(dt);
     if (this.thinkT <= 0) {
       this.thinkT = rand(0.25, 0.4); let best = null, bd = 1e9;
       for (const h of G.actors) { if (!h.alive || h.zombie) continue; const d = h.pos.distanceTo(a.pos); if (d < bd) { bd = d; best = h; } }
@@ -14770,24 +14773,68 @@ class ZombieBrain extends BotBrain {
     }
     const t = this.target; this.state = 'roam';
     if (!t || !t.alive) { a.wish.set(0, 0, 0); return; }
-    const dx = t.pos.x - a.pos.x, dz = t.pos.z - a.pos.z, d = Math.hypot(dx, dz) || 1;
+    const dx = t.pos.x - a.pos.x, dz = t.pos.z - a.pos.z, d = Math.hypot(dx, dz) || 1, up = t.pos.y - a.pos.y;
     a.yaw = Math.atan2(dx, dz); a.pitch = 0;
-    const close = d < 4 && Math.abs(t.pos.y - a.pos.y) < 1.5 && G.grid.los(a.pos.x, a.pos.y + 0.6, a.pos.z, t.pos.x, t.pos.y + 0.6, t.pos.z);
-    if (close) a.wish.set(dx / d, 0, dz / d);
-    else {
-      // paths are dear with a dozen zombies: a few per frame, each one reused for a while
-      this.pathCool = (this.pathCool || 0) - dt;
-      if ((!this.path || this.repathT <= 0) && this.pathCool <= 0 && G.pathBudget > 0) { G.pathBudget--; this.goalPos = null; this.setGoal(t.pos.x, t.pos.y, t.pos.z, 1.2, true); this.pathCool = rand(0.4, 0.7); }
-      this.steer(dt);
-      if (!this.path) a.wish.set(dx / d, 0, dz / d);
-    }
-    if (d < 1.3 && Math.abs(t.pos.y - a.pos.y) < 1.2 && this.hitT <= 0) {
+    // up on a roof (off the walkable ground graph): just go straight for them
+    const nav = G.nav, here = nav.nodeAt(a.pos.x, a.pos.y, a.pos.z, 0.7), onTop = here < 0 || !nav.main[here];
+    const los = d < (onTop ? 16 : 6) && Math.abs(up) < 1.1 && G.grid.los(a.pos.x, a.pos.y + 0.6, a.pos.z, t.pos.x, t.pos.y + 0.6, t.pos.z);
+    if (los || (onTop && up < -1.1)) {
+      // stop right in front of them instead of walking into them
+      if (d > 0.8 || up < -1.1) a.wish.set(dx / d, 0, dz / d); else a.wish.set(0, 0, 0);
+    } else if (up > 1.1 && Math.abs(t.vel.y) < 2.5 && !this.pathUp(t)) this.reachUp(t, dt, dx, dz, d, up);
+    else this.chase(t, dt, dx, dz, d);
+    if (d < 1.3 && Math.abs(up) < 1.2 && this.hitT <= 0) {
       this.hitT = 1.0; a.rig.swing(false);
       t.takeDamage(G.zm ? G.zm.dmg : 14, a, _zdir.set(dx / d, 0.1, dz / d), false, 'knife', null);
       Sfx.stab(t.pos);
     }
     this.groanT = (this.groanT ?? rand(1, 6)) - dt;
     if (this.groanT <= 0) { this.groanT = rand(3, 8); Sfx.cluck(a.pos, 0.45, rand(0.42, 0.58)); }
+  }
+  // does our path really end up on their level (stairs, ramps)? then plain walking will do
+  pathUp(t) { const p = this.path, last = p && p[p.length - 1]; return !!last && !this.ladder && Math.abs(last.y - t.pos.y) < 1 && Math.hypot(last.x - t.pos.x, last.z - t.pos.z) < 4; }
+  // walk the graph towards (x,y,z); paths are dear with a dozen zombies: a few per frame, each one reused for a while
+  chase(t, dt, dx, dz, d, gx, gy, gz) {
+    const a = this.a, G = this.g;
+    this.pathCool = (this.pathCool || 0) - dt;
+    if ((!this.path || this.repathT <= 0) && this.pathCool <= 0 && G.pathBudget > 0) { G.pathBudget--; this.goalPos = null; this.setGoal(gx ?? t.pos.x, gy ?? t.pos.y, gz ?? t.pos.z, gx !== undefined ? 0.5 : 1.2, true); this.pathCool = rand(0.4, 0.7); }
+    this.steer(dt);
+    if (!this.path) a.wish.set(dx / d, 0, dz / d);
+  }
+  // they are up on something: take a ladder that leads there, or jump up at them
+  reachUp(t, dt, dx, dz, d, up) {
+    const a = this.a, G = this.g;
+    // a ladder we just climbed and that still didn't bring us to them is no good for a while: leap instead
+    if (this.planT <= 0) { this.planT = 2; this.ladder = G.zmLadderFor(t, a, G.time - (this.climbedAt ?? -99) < 25 ? this.climbedL : null); if (this.ladder !== this.lastLadder) { this.path = null; this.lastLadder = this.ladder; } }
+    const L = this.ladder;
+    if (L) {
+      const fx = L.sx - a.pos.x, fz = L.sz - a.pos.z, fd = Math.hypot(fx, fz) || 1;
+      if (fd < 0.85 && Math.abs(L.by - a.pos.y) < 1.2) { this.climb = { L, k: 0, k2: 0 }; a.climbing = true; this.path = null; return; }
+      if (fd < 3) { a.wish.set(fx / fd, 0, fz / fd); return; }   // the last steps straight to the foot of the ladder
+      return this.chase(t, dt, fx, fz, fd, L.bx, L.by, L.bz);
+    }
+    // no ladder: get under them and leap
+    if (d < 2.8 && a.grounded && this.leapT <= 0 && up < 6.5) {
+      const v = Math.sqrt(2 * PH.grav * (up + 0.9)), hs = clamp(d / (v / PH.grav * 1.15), 2.2, 6);
+      a.vel.set(dx / d * hs, v, dz / d * hs); a.grounded = false; a.jumps = 1; a.groundLock = 0.2;
+      this.leapT = 2.4; Sfx.flap(a.pos); return;
+    }
+    if (d < 2.8) { a.wish.set(dx / d, 0, dz / d); return; }
+    this.chase(t, dt, dx, dz, d);
+  }
+  // up the ladder hand over hand, then onto the roof
+  climbStep(dt) {
+    const a = this.a, c = this.climb, L = c.L, SP = 2.4;
+    a.wish.set(0, 0, 0); a.yaw = L.yaw;
+    if (c.k < 1) {
+      c.k = Math.min(1, c.k + dt * SP / L.len);
+      a.pos.set(lerp(L.sx, L.tx, c.k), lerp(L.by, L.ty, c.k), lerp(L.sz, L.tz, c.k));
+      a.vel.set((L.tx - L.sx) / L.len * SP, (L.ty - L.by) / L.len * SP, (L.tz - L.sz) / L.len * SP);
+      return;
+    }
+    c.k2 = Math.min(1, c.k2 + dt * 3);
+    a.pos.set(lerp(L.tx, L.ex, c.k2), lerp(L.ty, L.ey, c.k2) + Math.sin(c.k2 * Math.PI) * 0.25, lerp(L.tz, L.ez, c.k2));
+    if (c.k2 >= 1) { this.climbedAt = this.g.time; this.climbedL = L; a.vel.set(0, 0, 0); a.climbing = false; this.climb = null; this.path = null; this.repathT = 0; this.planT = 0; a.grounded = false; }
   }
   hear() { } onHurt() { } onKill() { } roundStart() { } roundOver() { }
 }
@@ -14847,6 +14894,36 @@ Object.assign(Game.prototype, {
     const out = []; for (const [x, z] of W.def.zsp || []) { const n = nav.nearestXZ(x, z); if (n >= 0) out.push(n); }
     if (out.length < 4) for (let i = 0; i < 20; i++) out.push(nav.randomMain());
     return (W.zNodes = out);
+  },
+  // the map's ladders: foot on one level, top on a higher one (found from the ladder models themselves)
+  zmLadders() {
+    const W = this.world; if (W.ladders) return W.ladders;
+    const nav = this.nav, out = []; W.root.updateMatrixWorld(true);
+    W.root.traverse(o => {
+      if (!o.isMesh || !/ladder/i.test(o.name + ' ' + (o.parent ? o.parent.name : ''))) return;
+      const pos = o.geometry.attributes.position, e = o.matrixWorld.elements, P = new Float32Array(pos.count * 3); let y0 = 1e9, y1 = -1e9;
+      for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i); P[i * 3] = e[0] * x + e[4] * y + e[8] * z + e[12]; const Y = P[i * 3 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; P[i * 3 + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]; y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); }
+      const h = y1 - y0; if (h < 1.2) return;
+      const avg = (lo, hi) => { let sx = 0, sz = 0, n = 0; for (let i = 0; i < P.length; i += 3) if (P[i + 1] >= lo && P[i + 1] <= hi) { sx += P[i]; sz += P[i + 2]; n++; } return [sx / n, sz / n]; };
+      const b = avg(y0, y0 + h * 0.1), t = avg(y1 - h * 0.1, y1);
+      const nb = nav.nearest(b[0], y0, b[1], 4, false), nt = nav.nearest(t[0], y1, t[1], 4, false);
+      if (nb < 0 || nt < 0 || nav.py[nt] - nav.py[nb] < 1.2 || Math.abs(nav.py[nb] - y0) > 0.8) return;
+      // the top end sits a little out from the wall: the roof spot is where the climb ends
+      const sx = b[0], sz = b[1], tx = t[0], tz = t[1], ty = Math.max(y1 - 0.25, nav.py[nt]);
+      out.push({ sx, sz, by: nav.py[nb], bx: nav.px[nb], bz: nav.pz[nb], tx, ty, tz, ex: nav.px[nt], ey: nav.py[nt], ez: nav.pz[nt], len: Math.max(0.5, Math.hypot(tx - sx, ty - nav.py[nb], tz - sz)), yaw: Math.atan2(tx - sx, tz - sz) });
+    });
+    return (W.ladders = out);
+  },
+  // a ladder that starts on our level and ends next to them
+  zmLadderFor(t, a, skip) {
+    let best = null, bs = 1e9;
+    for (const L of this.zmLadders()) {
+      if (L === skip || Math.abs(L.ey - t.pos.y) > 1.3 || Math.abs(L.by - a.pos.y) > 1.5) continue;
+      const toT = Math.hypot(L.ex - t.pos.x, L.ez - t.pos.z); if (toT > 14) continue;
+      const sc = Math.hypot(L.bx - a.pos.x, L.bz - a.pos.z) + toT * 1.5;
+      if (sc < bs) { bs = sc; best = L; }
+    }
+    return best;
   },
   zmTick(dt) {
     const Z = this.zm; Z.t -= dt;
@@ -16928,7 +17005,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 26;
+const GAME_BUILD = 27;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
