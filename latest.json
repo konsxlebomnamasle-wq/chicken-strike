@@ -1,0 +1,66 @@
+{
+ "build": 23,
+ "date": "2026-12-20",
+ "notes": [
+  "Обновления теперь приходят прямо в игру",
+  "На экране загрузки видно скорость интернета и оператора"
+ ],
+ "files": {
+  "models/chicken.glb": {
+   "h": "8fa6daea6608",
+   "n": 696208
+  },
+  "models/dust2.glb": {
+   "h": "6c7d4cfe5a62",
+   "n": 1502884
+  },
+  "models/arena.glb": {
+   "h": "c13bc9e0065d",
+   "n": 2517032
+  },
+  "models/sandyards.glb": {
+   "h": "c59869845179",
+   "n": 24139232
+  },
+  "models/mirage.glb": {
+   "h": "4a91f2f81463",
+   "n": 4208244
+  },
+  "models/island.glb": {
+   "h": "2fc859d83beb",
+   "n": 36410764
+  },
+  "models/chalo.glb": {
+   "h": "ac37e0e78603",
+   "n": 14245632
+  },
+  "maps/dust2.jpg": {
+   "h": "df706cef8203",
+   "n": 37805
+  },
+  "maps/sandyards.jpg": {
+   "h": "6b886579c64f",
+   "n": 27329
+  },
+  "maps/mirage.jpg": {
+   "h": "29dede78d415",
+   "n": 37043
+  },
+  "maps/arena.jpg": {
+   "h": "45ff27dc75df",
+   "n": 38517
+  },
+  "maps/island.jpg": {
+   "h": "b447671e4dd9",
+   "n": 23709
+  },
+  "maps/chalo.jpg": {
+   "h": "c4fd31bb3d7e",
+   "n": 14396
+  },
+  "index.html": {
+   "h": "7f337e02b2fb",
+   "n": 1777865
+  }
+ }
+}
