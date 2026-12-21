@@ -422,6 +422,59 @@ body.cut #c{z-index:60}
 @keyframes cutShine{to{background-position:300% 0}}
 /* the APK builder's stamp never shows */
 html::before,html::after,body::before,body::after{content:none!important;display:none!important}
+/* АБСОЛЮТ */
+.cres.r-absolute,.rar.rr-absolute,.lootRar.rr-absolute,.odd.rr-absolute{--g:linear-gradient(90deg,#ffffff,#fff2a6,#ffd36a,#ff7ad9,#7dfff0,#b28bff,#ffffff)}
+.cres.r-absolute b{font-size:36px;animation:relicShine 1s linear infinite,absPulse 1.2s ease-in-out infinite}
+@keyframes absPulse{50%{filter:drop-shadow(0 0 26px #fff2a6) drop-shadow(0 0 44px #ff7ad9) drop-shadow(0 0 60px #7dfff0)}}
+.cres.r-absolute canvas{animation:uxGlow 1s linear infinite}
+.rar.rr-absolute{background:var(--g)!important;background-size:300% 100%!important;animation:relicShine 1.8s linear infinite;color:#1a0b2a!important;text-shadow:none}
+.lootRar.rr-absolute i,.odd.rr-absolute i{background:var(--g)!important}.odd.rr-absolute{font-weight:900}
+.ci.rr-absolute{border-bottom-width:8px;background:linear-gradient(180deg,#3a3010,#1a0a2a);box-shadow:inset 0 0 22px rgba(255,242,166,.7)}
+#caseFx.u-absolute::before{background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.26) 0 4deg,rgba(255,242,166,.24) 4deg 8deg,rgba(255,122,217,.22) 8deg 12deg,rgba(125,255,240,.22) 12deg 16deg,rgba(178,139,255,.22) 16deg 20deg,transparent 20deg 30deg);animation-duration:2.6s}
+/* account */
+.field.acc .accF{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}.field.acc input{flex:1;min-width:120px;padding:8px 10px;border-radius:10px;border:2px solid #cfe3c8;font:inherit;font-weight:700}
+.accIn b{color:#2a7d34}.note.bad{color:#d4372b}
+/* the developer console */
+#devCon{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:12px}
+#devCon[hidden]{display:none}
+#devCon .dcp{width:min(780px,100%);max-height:100%;display:flex;flex-direction:column;background:#0d1117;border:2px solid #2ea043;border-radius:14px;color:#c9f7d0;font-family:ui-monospace,Consolas,monospace;box-shadow:0 0 30px rgba(46,160,67,.35)}
+#devCon .dch{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #1f6f2e}#devCon .dch b{color:#56d364}#devCon .dch span{flex:1;font-size:12px;opacity:.8}
+#dcX{background:none;border:0;color:#c9f7d0;font-size:20px;cursor:pointer}
+#dcList{overflow:auto;padding:8px 12px;display:flex;flex-direction:column;gap:8px}
+.dcr{border:1px solid #1f6f2e;border-radius:10px;padding:8px 10px;background:#111a12}
+.dci b{display:block;color:#fff}.dci span{font-size:12px;opacity:.8}
+.dcb{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:6px}.dcb small{opacity:.7;margin-right:2px}
+.dcb button{background:#162b1a;color:#c9f7d0;border:1px solid #2ea043;border-radius:7px;padding:4px 8px;font:inherit;font-size:12px;cursor:pointer}.dcb button.on{background:#2ea043;color:#06140a;font-weight:800}
+.dcb select{flex:1;min-width:160px;max-width:100%;background:#0d1117;color:#c9f7d0;border:1px solid #2ea043;border-radius:7px;padding:4px;font:inherit;font-size:12px}
+.dcEmpty{opacity:.75;font-size:13px}
+/* the golden card of the upgrader */
+.upw{position:relative}
+.upGold{position:absolute;width:13%;aspect-ratio:3/4;transform:translate(-50%,-50%);perspective:300px;pointer-events:none;z-index:2}
+.upGold[hidden]{display:none}
+.upGold i{position:absolute;inset:0;border-radius:12%;background:linear-gradient(135deg,#fff6c4,#ffcf3a 40%,#ff9a00 75%,#fff3b0);border:2px solid #fff;box-shadow:0 0 14px #ffc21a,0 0 28px rgba(255,190,30,.7);display:flex;align-items:center;justify-content:center;animation:ugSpin 1.6s linear infinite;font-style:normal}
+.upGold b{font-weight:900;font-size:clamp(12px,3.2vw,22px);color:#7a4a00;text-shadow:0 1px 0 #fff6c4}
+.upGold.pop{animation:ugPop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes ugSpin{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+@keyframes ugPop{from{transform:translate(-50%,-50%) scale(0)}to{transform:translate(-50%,-50%) scale(1)}}
+.upGoldT{color:#e0a000;text-shadow:0 0 8px rgba(255,200,40,.6)}
+#goldRev{position:fixed;inset:0;z-index:66;background:radial-gradient(circle,rgba(60,35,0,.88),rgba(0,0,0,.94));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;perspective:900px;overflow:hidden}
+#goldRev[hidden]{display:none}
+#goldRev::before{content:'';position:absolute;left:50%;top:45%;width:180vmax;height:180vmax;transform:translate(-50%,-50%);background:repeating-conic-gradient(rgba(255,207,58,.22) 0 7deg,transparent 7deg 15deg);animation:grSpin 7s linear infinite;opacity:0;transition:opacity 1s .6s}
+#goldRev.on::before{opacity:1}
+.grCard{width:min(46vh,52vw);aspect-ratio:16/10;transform-style:preserve-3d;animation:grFly 1.4s cubic-bezier(.2,.8,.2,1) both;z-index:1}
+.grIn{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:grFlip 1.4s cubic-bezier(.6,0,.2,1) .5s both}
+.grF,.grB{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center}
+.grF{background:linear-gradient(135deg,#fff6c4,#ffcf3a 40%,#ff9a00 75%,#fff3b0);border:3px solid #fff;box-shadow:0 0 40px #ffc21a}.grF b{font-size:12vh;font-weight:900;color:#7a4a00}
+.grB{transform:rotateY(180deg);background:radial-gradient(circle,#3a2a10,#120a02);border:3px solid var(--rc);box-shadow:0 0 50px var(--rc)}.grB canvas{width:100%;height:100%}
+.grT{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;opacity:0;animation:grText .6s 1.7s both;z-index:1}
+.grT b{font-weight:900;font-size:clamp(22px,5vh,42px);color:#ffd34d;text-shadow:0 0 16px #ff9a00,0 3px 0 #6a3a00}.grT span{font-weight:800;font-size:clamp(14px,3vh,24px);color:#fff}.grT small{opacity:.7;color:#fff;margin-top:6px}
+#grFx{position:absolute;left:50%;top:45%;width:0;height:0;z-index:2}
+#grFx b{position:absolute;width:var(--s);height:calc(var(--s) * .6);background:var(--c);border-radius:2px;opacity:0;animation:grConf 1.8s cubic-bezier(.1,.8,.3,1) 1.3s both}
+@keyframes grSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes grFly{from{transform:translateY(60vh) scale(.2) rotateZ(-30deg)}60%{transform:translateY(-3vh) scale(1.08) rotateZ(4deg)}to{transform:none}}
+@keyframes grFlip{from{transform:rotateY(0)}to{transform:rotateY(900deg)}}
+@keyframes grText{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes grConf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
 #caseOpen{z-index:9;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#3a2f18,#0f120b 75%)}
 .cbox{width:min(1000px,96vw);display:flex;flex-direction:column;align-items:center;gap:12px;color:#fff}
 .cbox h2{margin:0;font:400 30px var(--fh);color:var(--yel);text-transform:uppercase}
@@ -994,6 +1047,7 @@ body.hmode #money{display:none}
 <section id="pSettings" class="panel" hidden>
   <div class="ph"><h2>Настройки</h2><button class="x" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path stroke="#173b1c" stroke-width="3.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="pb">
+    <div class="field acc"><span>Аккаунт</span><div id="accBody"></div></div>
     <div class="field"><span>Чувствительность мыши <b id="sensV"></b></span><input type="range" id="sSens" min="0.2" max="3" step="0.05"></div>
     <div class="field"><span>Чувствительность касаний <b id="tsensV"></b></span><input type="range" id="sTsens" min="0.3" max="3" step="0.05"></div>
     <div class="field"><span>Поле зрения <b id="fovV"></b></span><input type="range" id="sFov" min="60" max="100" step="1"></div>
@@ -1091,6 +1145,8 @@ body.hmode #money{display:none}
   </div>
 </section>
 
+<div id="devCon" hidden><div class="dcp"><div class="dch"><b>Консоль разработчика</b><span id="dcStat"></span><button id="dcX" aria-label="Закрыть">✕</button></div><div id="dcList"></div></div></div>
+<div id="goldRev" hidden><div id="grFx"></div><div class="grCard"><div class="grIn"><div class="grF"><b>?</b></div><div class="grB"><canvas id="grPic" width="640" height="400"></canvas></div></div></div><div class="grT"><b>ЗОЛОТАЯ КАРТА!</b><span id="grName"></span><em id="grRar" class="rar"></em><small>нажми, чтобы забрать</small></div></div>
 <div id="cutFx" hidden><i class="cb t"></i><i class="cb b"></i><div class="ct"><b id="cutRar"></b><span id="cutName"></span><em id="cutVal"></em></div><i id="cutFlash"></i></div>
 
 <section id="loadScr" class="screen" hidden>
@@ -8548,6 +8604,7 @@ function makeGunInstance(id, skin) {
   if (kn) g.traverse(o => { if (o.isMesh) o.userData.mk = GUN_MAT_KEY.get(o.material); });
   if (skin && !(S && S.pat === 'steel')) applySkin(g, skin, id);
   let tip = null, tipB = null;
+  if (S && S.aura && S.gun === id) skinAura(g, S);
   if (kn) {
     knifeFx(g, S && S.gun === 'knife' ? S : null);
     // the blade tip and a point down the blade: the best knives draw a glowing ribbon between them
@@ -8574,11 +8631,11 @@ const RARITY = {
   common: { name: 'Обычный', col: '#b0c3d9' }, uncommon: { name: 'Необычный', col: '#5e98d9' }, rare: { name: 'Редкий', col: '#4b69ff' },
   epic: { name: 'Эпический', col: '#8847ff' }, legend: { name: 'Легендарный', col: '#d32ce6' }, gold: { name: 'Золотой', col: '#ffc61a' },
   mythic: { name: 'Мифический', col: '#ff4646' }, relic: { name: 'Реликвия', col: '#22e8ff' }, divine: { name: 'Божественный', col: '#ff6bf2' },
-  stellar: { name: 'Звёздный', col: '#5ad1ff' }, ethereal: { name: 'Неземной', col: '#c084ff' }, eternal: { name: 'Вечный', col: '#ffd86b' }, infinity: { name: 'Бесконечность', col: '#ff2d75' },
+  stellar: { name: 'Звёздный', col: '#5ad1ff' }, ethereal: { name: 'Неземной', col: '#c084ff' }, eternal: { name: 'Вечный', col: '#ffd86b' }, infinity: { name: 'Бесконечность', col: '#ff2d75' }, absolute: { name: 'АБСОЛЮТ', col: '#fff2a6' },
 };
-const RAR_ORDER = ['common', 'uncommon', 'rare', 'epic', 'legend', 'gold', 'mythic', 'relic', 'divine', 'stellar', 'ethereal', 'eternal', 'infinity'];
+const RAR_ORDER = ['common', 'uncommon', 'rare', 'epic', 'legend', 'gold', 'mythic', 'relic', 'divine', 'stellar', 'ethereal', 'eternal', 'infinity', 'absolute'];
 // the four top tiers: living shaders with an extra glow at the edges and a shine that runs over the gun
-const RAR_ULTRA = ['stellar', 'ethereal', 'eternal', 'infinity'];
+const RAR_ULTRA = ['stellar', 'ethereal', 'eternal', 'infinity', 'absolute'];
 // skin themes: pattern + palette; every gun gets a few of them
 const SKIN_THEMES = {
   sand: { name: 'Песчаная буря', rar: 'common', pat: 'camo', cols: ['#c9a66b', '#8b6b3d', '#e3cfa0', '#6f5530'] },
@@ -8700,6 +8757,18 @@ const SKINS = {};
     const id = (model ? 'knife_' + model : gun) + '_' + th;
     SKINS[id] = { id, gun, model: model || undefined, title: model ? '★ ' + KT[model] : undefined, theme: th, name, rar, pat, cols, val, hi: true, div: true, ultra: true, set: 'U' };
   }
+  // ✦ АБСОЛЮТ: above everything, with a cloud of sparks floating around the gun
+  for (const [gun, model, th, name, pat, cols, val] of [
+    ['knife', 'butterfly', 'supernova', 'Сверхновая', 'supernova', ['#050008', '#ff3d6e', '#ffd36a', '#ffffff'], 300000000],
+    ['knife', 'karambit', 'dragonsoul', 'Душа дракона', 'dragon', ['#0a0000', '#ff2a00', '#ffb300', '#ffe9b0'], 350000000],
+    ['knife', 'm9', 'matrix', 'Код вселенной', 'matrix', ['#000a04', '#1aff6a', '#b4ffd0', '#00e5ff'], 280000000],
+    ['sniper', 0, 'blackhole', 'Чёрная дыра', 'blackhole', ['#000000', '#ff8a2a', '#ffd9a0', '#6a5cff'], 250000000],
+    ['ak', 0, 'abszero', 'Абсолютный ноль', 'abszero', ['#010614', '#38c8ff', '#c6f6ff', '#ffffff'], 180000000],
+    ['deagle', 0, 'godcrown', 'Корона богов', 'goldflow', ['#140900', '#ffcf3a', '#fff4c8', '#ff7ad9'], 150000000],
+  ]) {
+    const id = (model ? 'knife_' + model : gun) + '_' + th;
+    SKINS[id] = { id, gun, model: model || undefined, title: model ? '★ ' + KT[model] : undefined, theme: th, name, rar: 'absolute', pat, cols, val, hi: true, div: true, ultra: true, set: 'X', aura: true };
+  }
 })();
 const CASES = [
   { id: 'farm', name: 'Фермерский кейс', price: 150, col: '#7ed957', guns: ['pistol', 'tec', 'mac', 'smg', 'shotgun', 'galil', 'egg'], odds: { common: 52, uncommon: 27, rare: 13.5, epic: 5.6, legend: 1.6, gold: 0.3 }, desc: 'Пистолеты, ПП, дробовик, Galil AR и гранатомёт M79.' },
@@ -8710,6 +8779,7 @@ const CASES = [
   { id: 'royal', tag: 'реликвии до 1 000 000', name: 'Императорский кейс', price: 60000, col: '#c39bff', col2: '#1a0b33', emblem: 'crown', guns: SKIN_GUNS, odds: { common: 0, uncommon: 0, rare: 0, epic: 0, legend: 0, gold: 51.2, mythic: 45, relic: 3.8 }, desc: 'Только золото и выше. 3,8% на реликвию: Изумрудная бабочка, Рубиновый керамбит, AK «Император», Огненный дракон…' },
   { id: 'shine', tag: 'божественные скины', name: 'Кейс Сияния', price: 500000, col: '#ff6bf2', col2: '#2a0b4a', emblem: 'star', guns: SKIN_GUNS, sets: ['A'], odds: { mythic: 40, relic: 52, divine: 8 }, desc: 'Новая редкость — Божественный: живые скины, которые двигаются и переливаются. Северное сияние, Плазма, Хамелеон, Магма.' },
   { id: 'cosmos', tag: 'божественные до 2 000 000', name: 'Космический кейс', price: 1000000, col: '#5ab8ff', col2: '#0a0a3a', emblem: 'planet', guns: SKIN_GUNS, sets: ['A', 'B'], odds: { relic: 75, divine: 25 }, desc: 'Реликвии и божественные. Четверть шанса на живой скин: Туманность на AWP, Плазменный керамбит, Магма на AK, Молния на миниган…' },
+  { id: 'absolute', tag: 'новая редкость АБСОЛЮТ · 0,47%', name: 'Кейс Абсолюта', price: 50000000, col: '#fff2a6', col2: '#0a0018', emblem: 'abs', guns: SKIN_GUNS, sets: ['U', 'X'], odds: { eternal: 45, infinity: 54.53, absolute: 0.47 }, desc: 'Самый дорогой кейс в игре. Больше половины — Бесконечность, а 0,47% — новая редкость АБСОЛЮТ: Сверхновая бабочка, Душа дракона, Код вселенной, Чёрная дыра на AWP, Абсолютный ноль на AK и Корона богов на Deagle. Вокруг них летают искры, а выпадение показывают в катсцене.' },
   { id: 'eternal', tag: '4 новые редкости · 0,67% на лучшую', name: 'Кейс Вечности', price: 1500000, col: '#ffe27a', col2: '#14002a', emblem: 'eye', guns: SKIN_GUNS, sets: ['B', 'C', 'U'], odds: { relic: 40, divine: 35, stellar: 14, ethereal: 7, eternal: 3.33, infinity: 0.67 }, desc: 'Самый лучший кейс. Четыре новые редкости выше Божественной: Звёздный, Неземной, Вечный и Бесконечность — 0,67%. Керамбит «Бесконечность» за 50 000 000, AWP «Сингулярность», AK «Феникс», Солнце, Руны вечности…' },
 ];
 function caseSkins(c, rar) { return Object.values(SKINS).filter(s => s.rar === rar && (s.set ? (c.sets || []).includes(s.set) : rar === 'gold' || rar === 'mythic' || rar === 'relic' || c.guns.includes(s.gun))); }
@@ -9030,7 +9100,73 @@ const DIV_PAT = {
     vec3 c = mix(rb, fc, 0.5);
     col = mix(uC0, c, 0.88) + vec3(1.0) * ln * 0.35 + uC3 * fl * 0.5 + st * 0.8;
     glow = c * 0.32 + vec3(1.0) * ln * 0.25 + c * fl * 0.6 + st * 0.7; rough = 0.1; metal = 0.82;`,
+  // ✦ АБСОЛЮТ
+  supernova: `vec2 q = vec2((p.x - 0.176) * 7.0, (p.y + 0.005) * 34.0); float r = length(q), a = atan(q.y, q.x);
+    float core = exp(-r * r * 6.0) * (1.2 + 0.3 * sin(t * 8.0)), ring = 0.0;
+    for (int i = 0; i < 3; i++) { float ph = fract(t * 0.35 + float(i) / 3.0); ring += smoothstep(0.08, 0.0, abs(r - ph * 2.2)) * (1.0 - ph); }
+    float fil = pow(skN(vec2(a * 3.0, r * 2.0 - t * 1.5)), 3.0) * exp(-r * 0.8) * 1.5, st = skStars(p * 1.4, 100.0, t);
+    vec3 hot = mix(uC1, uC2, clamp(1.0 - r * 0.6, 0.0, 1.0));
+    col = uC0 + hot * (fil + ring * 0.8) + uC3 * core + st * 0.8;
+    glow = hot * (fil * 1.2 + ring * 1.1) + uC3 * core * 1.4 + st * 0.7; rough = 0.2; metal = 0.4;`,
+  dragon: `vec2 q = p * vec2(28.0, 40.0); vec2 s = vec2(q.x, q.y + 0.5 * mod(floor(q.x), 2.0)); vec2 f = fract(s) - vec2(0.5, 0.0); float d = length(f * vec2(1.0, 1.2));
+    float sc = smoothstep(0.62, 0.5, d), rimS = smoothstep(0.66, 0.6, d) - sc;
+    float fl = skF(q * 0.25 + vec2(-t * 0.8, t * 0.2)), lava = fl * fl * 2.0;
+    vec3 scl = mix(uC0 + uC1 * 0.15, uC1 * 0.5, f.y + 0.5) * (0.7 + 0.3 * skH(floor(s)));
+    vec3 fire = mix(uC1, uC2, smoothstep(0.3, 0.9, fl)) * (0.7 + 0.6 * sin(t * 3.0 + q.x * 0.3));
+    col = mix(fire, scl, sc) + uC3 * rimS * 0.5;
+    glow = fire * (1.0 - sc) * (0.8 + lava) + uC2 * rimS * 0.4 + uC1 * sc * lava * 0.15; rough = 0.3; metal = 0.6;`,
+  matrix: `vec2 q = p * vec2(40.0, 70.0); float ln = floor(q.y), sp = 2.0 + skH(vec2(ln, 3.0)) * 4.0;
+    float x = q.x + t * sp, cell = floor(x); vec2 cf = fract(vec2(x, q.y));
+    float tail = fract(-cell * 0.07 + t * 0.4 + skH(vec2(ln, 1.0)));
+    float gl = step(0.35, skH(vec2(ln, cell + floor(t * 6.0 + skH(vec2(cell, ln)) * 10.0)))) * smoothstep(0.45, 0.33, abs(cf.x - 0.5)) * smoothstep(0.45, 0.33, abs(cf.y - 0.5));
+    float b = pow(tail, 4.0), hd = pow(tail, 30.0);
+    col = uC0 + uC1 * gl * b * 1.2 + uC2 * gl * hd;
+    glow = uC1 * gl * b * 1.4 + uC2 * gl * hd * 1.5 + uC3 * 0.04; rough = 0.25; metal = 0.5;`,
+  blackhole: `vec2 q = (p - vec2(0.35, 0.12)) * 2.2; float r = length(q), a = atan(q.y, q.x);
+    float hole = smoothstep(0.18, 0.12, r);
+    float disk = exp(-pow((r - 0.45) * 3.2, 2.0)) * (0.6 + 0.4 * skN(vec2(a * 4.0 - t * 2.5 + 1.0 / (r + 0.1), r * 6.0)));
+    float sw = pow(0.5 + 0.5 * sin(a * 3.0 - t * 2.0 + 6.0 / (r + 0.2)), 4.0) * exp(-r * 1.2);
+    vec2 lp = q * (1.0 + 0.15 / (r * r + 0.05));
+    float st = skStars(lp * 0.6 + 5.0, 70.0, t) + skStars(p * 1.5, 90.0, t * 1.2) * 0.5;
+    vec3 hot = mix(uC1, uC2, clamp(1.0 - abs(r - 0.45) * 3.0, 0.0, 1.0));
+    col = (uC0 + hot * (disk * 1.3 + sw * 0.6) + uC3 * st) * (1.0 - hole);
+    glow = (hot * (disk * 1.4 + sw * 0.7) + uC3 * st * 0.8 + uC3 * 0.08 * exp(-r)) * (1.0 - hole) + vec3(1.0, 0.8, 0.5) * smoothstep(0.03, 0.0, abs(r - 0.17)) * 1.2; rough = 0.25; metal = 0.5;`,
+  abszero: `vec2 q = p * 9.0; vec2 ip = floor(q); float d1 = 9.0, d2 = 9.0; vec2 cid = ip;
+    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 c = ip + vec2(float(i), float(j)); float d = length(q - skP(c)); if (d < d1) { d2 = d1; d1 = d; cid = c; } else if (d < d2) d2 = d; }
+    float e = d2 - d1, edge = smoothstep(0.12, 0.0, e), h = skH(cid);
+    float fern = pow(abs(sin((q.x + q.y * 0.6) * 9.0 + skN(q * 2.0) * 6.0)), 18.0) * 0.6, pulse = 0.5 + 0.5 * sin(t * 1.5 + h * 6.28318);
+    vec3 ice = mix(uC0 + uC1 * 0.25, uC1, h * 0.6 + 0.2) * (0.6 + 0.4 * pulse);
+    float st = skStars(p * 2.5, 60.0, t);
+    col = ice + uC2 * (edge * 0.9 + fern) + st;
+    glow = uC1 * (0.12 + 0.25 * pulse) * (1.0 - edge) + uC2 * (edge * 0.8 + fern * 0.9) + st * 0.9; rough = 0.08; metal = 0.7;`,
+  goldflow: `vec2 q = p * 6.0; float w = skF(q + vec2(t * 0.2, -t * 0.15)), w2 = skF(q * 2.0 + w * 2.0 - t * 0.1);
+    float caus = pow(abs(sin((w2 + w) * 12.0)), 6.0);
+    vec3 g = mix(uC1 * 0.55, uC2, w2), leak = skRainbow(q.x * 0.2 + t * 0.15 + w) * smoothstep(0.55, 0.8, w) * 0.5;
+    float st = skStars(p * 2.2, 80.0, t);
+    col = g + uC2 * caus * 0.5 + leak + st;
+    glow = g * 0.25 + uC2 * caus * 0.5 + leak * 0.6 + st * 0.9; rough = 0.08; metal = 1.0;`,
 };
+// ✦ the sparks floating around an АБСОЛЮТ gun: all moved on the graphics card, nothing to update per frame
+function skinAura(root, S) {
+  const b = new THREE.Box3(), tmp = new THREE.Box3();
+  root.updateMatrixWorld(true);
+  root.traverse(o => { if (o.isMesh && !o.material.isMeshBasicMaterial) b.union(tmp.setFromObject(o)); });
+  if (b.isEmpty()) return;
+  const n = 46, P = new Float32Array(n * 3), A = new Float32Array(n * 2), sz = b.getSize(new V3()), c = b.getCenter(new V3());
+  for (let i = 0; i < n; i++) { P[i * 3] = c.x + (Math.random() - 0.5) * (sz.x + 0.06); P[i * 3 + 1] = c.y + (Math.random() - 0.5) * (sz.y + 0.05); P[i * 3 + 2] = c.z + (Math.random() - 0.5) * sz.z * 1.05; A[i * 2] = Math.random(); A[i * 2 + 1] = 0.6 + Math.random() * 0.8; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('ap', new THREE.BufferAttribute(A, 2));
+  const m = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uT: SKIN_TIME, uA: { value: new THREE.Color(S.cols[1]) }, uB: { value: new THREE.Color(S.cols[2]) } },
+    vertexShader: `attribute vec2 ap; uniform float uT; uniform vec3 uA, uB; varying vec3 vC; varying float vK;
+      void main(){ float ph = ap.x, life = fract(uT * 0.32 * ap.y + ph);
+        vec3 p = position + vec3(sin(uT * 0.9 + ph * 6.0), 0.0, cos(uT * 0.7 + ph * 4.0)) * 0.012 + vec3(0.0, life * 0.035 - 0.015, 0.0);
+        vK = sin(life * 3.14159); vC = mix(uA, uB, fract(ph * 3.7));
+        vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_PointSize = clamp(ap.y * 3.2 / max(0.05, -mv.z), 1.0, 20.0); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying vec3 vC; varying float vK; void main(){ float r = length(gl_PointCoord - 0.5), a = smoothstep(0.5, 0.0, r); gl_FragColor = vec4((vC + 0.35) * a * a * vK, 1.0); }`,
+  });
+  const pts = new THREE.Points(g, m); pts.name = 'aura'; root.add(pts);
+}
 function divineMaterial(S, key) {
   const C = S.cols.map(h => new THREE.Color(h).convertSRGBToLinear());
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.5, roughness: 0.3, envMap: GUN_ENV, envMapIntensity: S.pat === 'liquid' || S.pat === 'chroma' ? 1.6 : 1.2 });
@@ -9041,7 +9177,7 @@ function divineMaterial(S, key) {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       vec2 p = vSk * 0.36; float t = uT; vec3 col = vec3(1.0), glow = vec3(0.0); float rough = 0.3, metal = 0.5;
       ${DIV_PAT[S.pat] || DIV_PAT.plasma}
-      ${S.ultra ? `float skRim = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.5); glow += mix(uC1, uC2, 0.5 + 0.5 * sin(t * 1.3)) * skRim * ${S.rar === 'infinity' ? '1.0' : '0.7'};
+      ${S.ultra ? `float skRim = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.5); glow += mix(uC1, uC2, 0.5 + 0.5 * sin(t * 1.3)) * skRim * ${S.rar === 'infinity' || S.rar === 'absolute' ? '1.0' : '0.7'};
       float skSw = smoothstep(0.07, 0.0, abs(fract(dot(p, vec2(0.23, 0.15)) - t * 0.32) - 0.5)); col += vec3(1.0) * skSw * 0.5; glow += vec3(1.0) * skSw * 0.3;` : ''}
       diffuseColor.rgb = col; roughnessFactor = rough; metalnessFactor = metal; vec3 skGlow = glow;`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += skGlow;');
@@ -12368,7 +12504,7 @@ class Game {
     const W = this.worlds[id]; if (!W) throw new Error('map not loaded: ' + id);
     if (this.world === W) return;
     if (this.world) this.scene.remove(this.world.group);
-    this.world = W; this.scene.add(W.group);
+    this.world = W; this.worldId = id; this.scene.add(W.group);
     this.grid = W.grid; this.nav = W.nav; this.zones = W.zones; this.spawnNodes = W.spawnNodes; this.pickups = W.pickups;
     this.radarImg = W.radarImg; this.radarPX = W.radarPX;
     const e = W.def.env, u = this.sky.material.uniforms;
@@ -18902,6 +19038,12 @@ function fancyCaseIcon(c) {
     const pg = x.createRadialGradient(-5, -6, 2, 0, 0, 16); pg.addColorStop(0, '#e8f6ff'); pg.addColorStop(0.5, '#5ab8ff'); pg.addColorStop(1, '#1b2a8a');
     x.fillStyle = pg; x.beginPath(); x.arc(0, 0, 14, 0, TAU); x.fill();
     x.shadowBlur = 0; x.strokeStyle = '#ffe27a'; x.lineWidth = 3; x.beginPath(); x.ellipse(0, 0, 24, 7, -0.35, 0.15 * Math.PI, 1.05 * Math.PI, true); x.stroke();
+  } else if (c.emblem === 'abs') {
+    // a rainbow diamond in a ring of rays
+    x.save(); x.globalCompositeOperation = 'lighter'; for (let i = 0; i < 12; i++) { x.rotate(TAU / 12); x.fillStyle = i % 2 ? 'rgba(255,242,166,.55)' : 'rgba(123,92,255,.45)'; x.beginPath(); x.moveTo(-2, 0); x.lineTo(0, -30); x.lineTo(2, 0); x.fill(); } x.restore();
+    const dg = x.createLinearGradient(-16, -18, 16, 18); dg.addColorStop(0, '#ff2d75'); dg.addColorStop(0.35, '#ffe27a'); dg.addColorStop(0.65, '#4dff8a'); dg.addColorStop(1, '#2dd6ff');
+    x.fillStyle = dg; x.beginPath(); x.moveTo(0, -20); x.lineTo(15, 0); x.lineTo(0, 20); x.lineTo(-15, 0); x.closePath(); x.fill();
+    x.shadowBlur = 0; x.fillStyle = '#ffffff'; x.beginPath(); x.moveTo(0, -9); x.lineTo(6, 0); x.lineTo(0, 9); x.lineTo(-6, 0); x.closePath(); x.fill();
   } else if (c.emblem === 'eye') {
     const eg = x.createLinearGradient(-22, 0, 22, 0); eg.addColorStop(0, '#ff3df5'); eg.addColorStop(0.5, '#fff6c8'); eg.addColorStop(1, '#3dd6ff');
     x.fillStyle = eg; x.beginPath(); x.moveTo(-22, 0); x.quadraticCurveTo(0, -20, 22, 0); x.quadraticCurveTo(0, 20, -22, 0); x.fill();
@@ -19056,7 +19198,7 @@ const Custom = {
     const scr = $('#caseOpen'); scr.hidden = false; $('#caseFx').innerHTML = ''; $('#caseTitle').textContent = c.name; $('#caseRes').hidden = true; $('#caseClose').hidden = true; $('#caseWin').hidden = false;
     const strip = $('#caseStrip');
     strip.style.transform = 'none';
-    strip.innerHTML = items.map((s, i) => i === at && cut ? `<div class="ci rr-infinity" style="--rc:#ffd34d"><canvas width="320" height="200"></canvas><b>★ Особый нож</b><span>???</span></div>` : `<div class="ci" style="--rc:${RARITY[s.rar].col}"><canvas width="320" height="200"></canvas><b>${esc(skinTitle(s))}</b><span>${esc(s.name)}</span></div>`).join('');
+    strip.innerHTML = items.map((s, i) => i === at && cut ? `<div class="ci rr-infinity" style="--rc:#ffd34d"><canvas width="320" height="200"></canvas><b>★ ${s.gun === 'knife' ? 'Особый нож' : 'Особый предмет'}</b><span>???</span></div>` : `<div class="ci" style="--rc:${RARITY[s.rar].col}"><canvas width="320" height="200"></canvas><b>${esc(skinTitle(s))}</b><span>${esc(s.name)}</span></div>`).join('');
     const cvs = $$('#caseStrip canvas');
     items.forEach((s, i) => { if (i === at && cut) { cvs[i].getContext('2d').drawImage(cutMystery(s), 0, 0); return; } cvs[i].getContext('2d').drawImage(skinIcon(app, s.id), 0, 0); if (s.div) cvs[i].parentNode.classList.add('dv'); if (s.ultra) cvs[i].parentNode.classList.add('rr-' + s.rar); });
     const itemW = strip.firstElementChild.getBoundingClientRect().width + 8, box = $('#caseWin').getBoundingClientRect().width;
@@ -19086,10 +19228,10 @@ const Custom = {
     if (at('divine')) { setTimeout(() => Sfx.lap && Sfx.lap(true), 1700); setTimeout(() => Sfx.boost && Sfx.boost(2), 200); }
     if (at('stellar')) { setTimeout(() => Sfx.boost && Sfx.boost(2), 900); setTimeout(() => Sfx.lap && Sfx.lap(true), 2500); }
     if (at('eternal')) { setTimeout(() => Sfx.roundEnd(true), 3100); }
-    if (s.rar === 'infinity') { for (const d of [1500, 2200, 3800]) setTimeout(() => Sfx.lap && Sfx.lap(true), d); const sc = $('#caseOpen'); sc.classList.remove('shake'); void sc.offsetWidth; sc.classList.add('shake'); }
+    if (s.rar === 'infinity' || s.rar === 'absolute') { for (const d of [1500, 2200, 3800]) setTimeout(() => Sfx.lap && Sfx.lap(true), d); const sc = $('#caseOpen'); sc.classList.remove('shake'); void sc.offsetWidth; sc.classList.add('shake'); }
     $('#caseWin').hidden = true;
     const res = $('#caseRes'); res.hidden = false; res.style.setProperty('--rc', RARITY[s.rar].col); res.className = 'cres r-' + s.rar + (s.div ? ' dv' : '') + (s.ultra ? ' ux' : '');
-    if (at('mythic')) { this.caseBurst(s); if (s.rar === 'infinity' || s.rar === 'eternal') setTimeout(() => { if (!$('#caseRes').hidden) this.caseBurst(s, true); }, 900); }
+    if (at('mythic')) { this.caseBurst(s); if (s.rar === 'infinity' || s.rar === 'eternal' || s.rar === 'absolute') setTimeout(() => { if (!$('#caseRes').hidden) this.caseBurst(s, true); }, 900); if (s.rar === 'absolute') setTimeout(() => { if (!$('#caseRes').hidden) this.caseBurst(s, true); }, 1800); }
     const pc = $('#caseResPic').getContext('2d'); pc.clearRect(0, 0, 640, 400); pc.drawImage(skinIcon(app, s.id, null, 640, 400), 0, 0);
     $('#caseResName').textContent = (st ? 'StatTrak™ ' : '') + skinTitle(s) + ' | ' + s.name; $('#caseResRar').textContent = RARITY[s.rar].name + (extra ? ' · ' + extra : '');
     const eq = (P.equip || {})[s.gun] === s.id;
@@ -19101,9 +19243,9 @@ const Custom = {
   closeCase() { if (this.spinning) return; $('#caseOpen').hidden = true; $('#caseFx').innerHTML = ''; if (UI.shopTab === 'cases') this.renderCases(); },
   // a burst of sparks and a flash behind the prize (the best ones get confetti in every colour)
   caseBurst(s, again) {
-    const box = $('#caseFx'), div = s.rar === 'divine', ux = !!s.ultra, inf = s.rar === 'infinity';
+    const box = $('#caseFx'), div = s.rar === 'divine', ux = !!s.ultra, inf = s.rar === 'infinity' || s.rar === 'absolute';
     const n = inf ? 130 : ux ? 90 : div ? 64 : s.rar === 'relic' ? 40 : 26;
-    const UXC = { stellar: ['#5ad1ff', '#ffffff', '#9fe4ff', '#2f8dff'], ethereal: ['#c084ff', '#ff9ef0', '#7ef1ff', '#ffffff'], eternal: ['#ffd86b', '#ff8a1a', '#fff3c4', '#ffffff'], infinity: ['#ff2d75', '#ff9a1a', '#ffe27a', '#4dff8a', '#2dd6ff', '#7b5cff', '#ffffff'] };
+    const UXC = { stellar: ['#5ad1ff', '#ffffff', '#9fe4ff', '#2f8dff'], ethereal: ['#c084ff', '#ff9ef0', '#7ef1ff', '#ffffff'], eternal: ['#ffd86b', '#ff8a1a', '#fff3c4', '#ffffff'], infinity: ['#ff2d75', '#ff9a1a', '#ffe27a', '#4dff8a', '#2dd6ff', '#7b5cff', '#ffffff'], absolute: ['#ffffff', '#fff2a6', '#ffd36a', '#ff7ad9', '#7dfff0', '#b28bff'] };
     const cols = UXC[s.rar] || (div ? ['#ff6bf2', '#6bf0ff', '#ffe27a', '#ffffff', '#a37bff', '#7dff9a'] : [RARITY[s.rar].col, '#ffffff', '#ffe27a']);
     let h = again ? '' : '<i class="flash"></i>';
     for (let i = 0; i < n; i++) { const a = Math.random() * TAU, d = 120 + Math.random() * (div ? 380 : 260), sz = 4 + Math.random() * (div ? 9 : 6); h += `<b style="--x:${(Math.cos(a) * d).toFixed(0)}px;--y:${(Math.sin(a) * d * 0.7).toFixed(0)}px;--r:${(Math.random() * 720 - 360).toFixed(0)}deg;--s:${sz.toFixed(1)}px;--c:${pick(cols)};--d:${(0.9 + Math.random() * 1.1).toFixed(2)}s;--w:${(Math.random() * 0.25).toFixed(2)}s"></b>`; }
@@ -19270,7 +19412,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 45;
+const GAME_BUILD = 46;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -19389,7 +19531,7 @@ function b64buf(t) {
 
 // ---- 13e_upgrade.js ----
 // ===== upgrader: put a skin in, pick your chance — hit and you get a better skin, miss and it burns =====
-const UP_BASE = { common: 40, uncommon: 90, rare: 200, epic: 450, legend: 1000, gold: 2600, mythic: 30000, relic: 300000, divine: 1500000, stellar: 3000000, ethereal: 6000000, eternal: 12000000, infinity: 40000000 };
+const UP_BASE = { common: 40, uncommon: 90, rare: 200, epic: 450, legend: 1000, gold: 2600, mythic: 30000, relic: 300000, divine: 1500000, stellar: 3000000, ethereal: 6000000, eternal: 12000000, infinity: 40000000, absolute: 200000000 };
 const UP_GUN = { knife: 1.5, ak: 1.2, m4: 1.2, sniper: 1.25, deagle: 1.1, minigun: 1.15, egg: 1.1, scout: 1.0, auto12: 1.0, galil: 0.95, p90: 0.95, shotgun: 0.9, smg: 0.9, mac: 0.85, tec: 0.85, pistol: 0.8 };
 const UP_EDGE = 0.9;   // a 50% try aims at a skin worth 1.8× yours
 // what a skin is worth in coins (rarity × gun, ★ knives extra, a little spread so prices differ)
@@ -19427,7 +19569,7 @@ Object.assign(Custom, {
     $$('#shopGrid canvas.ic').forEach(cv => cv.getContext('2d').drawImage(skinIcon(app, cv.dataset.i), 0, 0));
     $$('#shopGrid .item.sk').forEach(b => b.onclick = () => { if (this.upBusy) return; Sfx.ui(); this.upSel = b.dataset.s; this.upPick = 0; this.upRes = null; this.renderUp(); });
     $('#shopDetail').innerHTML = `<h3>Апгрейд</h3>
-      <div class="upw"><canvas id="upWheel" width="440" height="440"></canvas><div class="upPct"><b id="upPctV"></b><small>шанс</small></div></div>
+      <div class="upw"><canvas id="upWheel" width="440" height="440"></canvas><div class="upGold" id="upGold" hidden><i><b>?</b></i></div><div class="upPct"><b id="upPctV"></b><small>шанс</small></div></div>
       <div class="upRow"><div class="upCard" id="upFrom"></div><svg class="upArrow" viewBox="0 0 24 24"><path d="M4 12h14m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="upCard" id="upTo"></div></div>
       <div class="upCtl"><input type="range" id="upRange" min="5" max="80" step="1"><div class="upChips">${[10, 25, 50, 75].map(v => `<button data-v="${v}">${v}%</button>`).join('')}<button id="upOther" title="Другой скин">↻ Другой</button></div></div>
       <p class="note sm" id="upNote"></p>
@@ -19455,7 +19597,7 @@ Object.assign(Custom, {
     // after a spin the middle of the wheel says how it went
     pv.textContent = r ? (r.win ? 'Есть!' : 'Мимо') : this.upChance + '%'; pv.className = r ? (r.win ? 'upWin' : 'upLose') : '';
     pv.nextElementSibling.textContent = r ? 'шанс ' + this.upChance + '%' : 'шанс';
-    $('#upNote').innerHTML = r ? (r.win ? `<b class="upWin">УЛУЧШЕНО!</b> ${esc(skinTitle(SKINS[r.t]))} · ${esc(SKINS[r.t].name)} теперь твой` : `<b class="upLose">НЕ ПОВЕЗЛО</b> — ${esc(skinTitle(SKINS[r.f]))} · ${esc(SKINS[r.f].name)} сгорел`)
+    $('#upNote').innerHTML = r && r.bonus ? `<b class="upGoldT">ЗОЛОТАЯ КАРТА!</b> ${esc(skinTitle(SKINS[r.bonus]))} · ${esc(SKINS[r.bonus].name)} и ${esc(SKINS[r.t].name)} теперь твои` : r ? (r.win ? `<b class="upWin">УЛУЧШЕНО!</b> ${esc(skinTitle(SKINS[r.t]))} · ${esc(SKINS[r.t].name)} теперь твой` : `<b class="upLose">НЕ ПОВЕЗЛО</b> — ${esc(skinTitle(SKINS[r.f]))} · ${esc(SKINS[r.f].name)} сгорел`)
       : tid ? `Шанс ${this.upChance}%: повезёт — получишь скин справа, не повезёт — твой скин сгорит.` : '';
     const go = $('#upGo'); go.disabled = !tid || this.upBusy || !(P.skins[id] > 0);
     this.upDraw();
@@ -19468,6 +19610,9 @@ Object.assign(Custom, {
     x.strokeStyle = 'rgba(30,40,25,.22)'; x.beginPath(); x.arc(c, c, R, 0, TAU); x.stroke();
     const r = this.upRes, hit = r ? r.win : null;
     x.strokeStyle = hit === false ? '#ff5b4e' : '#46d160'; x.beginPath(); x.arc(c, c, R, a0, a0 + ch * TAU); x.stroke();
+    // the golden card's piece of the green
+    const G = this.upGold;
+    if (G) { const gg = x.createLinearGradient(c - R, c - R, c + R, c + R); gg.addColorStop(0, '#fff3b0'); gg.addColorStop(0.5, '#ffc21a'); gg.addColorStop(1, '#ff8a00'); x.strokeStyle = gg; x.beginPath(); x.arc(c, c, R, a0 + G.g0 * TAU, a0 + (G.g0 + G.gw) * TAU); x.stroke(); }
     // little ticks every 10%
     x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 3;
     for (let i = 0; i < 10; i++) { const a = a0 + i / 10 * TAU; x.beginPath(); x.moveTo(c + Math.cos(a) * (R - W * 0.04), c + Math.sin(a) * (R - W * 0.04)); x.lineTo(c + Math.cos(a) * (R + W * 0.04), c + Math.sin(a) * (R + W * 0.04)); x.stroke(); }
@@ -19481,30 +19626,66 @@ Object.assign(Custom, {
     const app = this.app, P = app.profile, id = this.upSel, tid = this.upTarget;
     if (this.upBusy || !id || !tid || !(P.skins[id] > 0)) return;
     // a little luck on top; the pointer still stops on the green part for a win and off it for a miss
-    const ch = this.upChance / 100, win = Math.random() < Math.min(0.97, ch + 0.15), roll = win ? Math.random() * ch : ch + Math.random() * (1 - ch);
+    // the developer console can tilt someone's luck: 1 = twice the chance, 2 = always, 3 = always and onto the golden card
+    const rig = clamp(P.upRig | 0, 0, 3), ch = this.upChance / 100;
+    const win = rig >= 2 || Math.random() < (rig === 1 ? Math.min(0.99, ch * 2 + 0.15) : Math.min(0.97, ch + 0.15));
+    // 15% of spins a golden card turns up on the green part: the pointer landing on it brings a top skin as well
+    const gold = rig === 3 || Math.random() < 0.15, gw = Math.min(0.06, ch * 0.35), g0 = Math.random() * (ch - gw);
+    let roll = win ? Math.random() * ch : ch + Math.random() * (1 - ch);
+    if (rig === 3) roll = g0 + gw * (0.25 + Math.random() * 0.5);
+    const goldHit = gold && win && roll >= g0 && roll <= g0 + gw;
+    if (rig === 3) P.upRig = 0;
+    let bonus = null;
+    if (goldHit) { const top = Object.values(SKINS).filter(k => k.rar === (Math.random() < 0.15 ? 'absolute' : 'infinity')); bonus = pick(top).id; }
+    this.upGold = gold ? { g0, gw } : null;
     // the result is settled and saved before the spin: closing the game halfway changes nothing
     P.skins[id]--;
     if (P.skins[id] <= 0) { delete P.skins[id]; if (P.st) delete P.st[id]; for (const g in P.equip) if (P.equip[g] === id) delete P.equip[g]; }
     if (win) P.skins[tid] = (P.skins[tid] || 0) + 1;
+    if (bonus) P.skins[bonus] = (P.skins[bonus] || 0) + 1;
     app.save(); if (Net.status === 'connected') Net.send(Net.hello());
     this.upBusy = true; this.upRes = null; this.upUpdate(); $('#upGo').disabled = true;
     const wh = $('#upWheel'); if (wh && wh.scrollIntoView) wh.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     // the pointer stops at "roll" around the circle; the green part covers the first `chance` of it
+    this.upGoldCard(); if (gold) Sfx.pickup();
     const start = this.upAng, delta = ((this.upArc0 + roll * TAU - start) % TAU + TAU) % TAU, end = start + 4 * TAU + delta;
-    const T = 3600, t0 = performance.now(), ease = t => 1 - Math.pow(1 - t, 4); let lastTick = Math.floor(start / (TAU / 20));
+    const T = gold ? 4400 : 3600, t0 = performance.now(), ease = t => 1 - Math.pow(1 - t, 4); let lastTick = Math.floor(start / (TAU / 20));
     Sfx.resume();
     const step = () => {
       const t = clamp((performance.now() - t0) / T, 0, 1);
       this.upAng = start + (end - start) * ease(t); this.upDraw();
       const tk = Math.floor(this.upAng / (TAU / 20)); if (tk !== lastTick) { lastTick = tk; Sfx.click(null, 0.2 + 0.25 * (1 - t)); }
       if (t < 1) return requestAnimationFrame(step);
-      this.upAng %= TAU; this.upBusy = false; this.upRes = { win, f: id, t: tid };
+      this.upAng %= TAU; this.upBusy = false; this.upRes = { win, f: id, t: tid, bonus };
       if (win) { Sfx.roundEnd(true); if (SKINS[tid].rar === 'gold') setTimeout(() => Sfx.defused(), 450); } else Sfx.roundEnd(false);
       // keep the fresh skin selected after a win (so you can push your luck again)
       if (win) { this.upSel = tid; this.upPick = 0; }
       const sc = $('#shopDetail').scrollTop; this.renderUp(); $('#shopDetail').scrollTop = sc;
+      if (bonus) this.goldReveal(bonus); else { this.upGold = null; this.upGoldCard(); this.upDraw(); }
     };
     requestAnimationFrame(step);
+  },
+  // the golden 3D card sits on its piece of the green, spinning
+  upGoldCard() {
+    const el = $('#upGold'); if (!el) return; const G = this.upGold;
+    if (!G) { el.hidden = true; return; }
+    const a = this.upArc0 - Math.PI / 2 + (G.g0 + G.gw / 2) * TAU;
+    el.style.left = (50 + 42 * Math.cos(a)).toFixed(2) + '%'; el.style.top = (50 + 42 * Math.sin(a)).toFixed(2) + '%';
+    el.hidden = false; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  },
+  // the pointer hit the golden card: it flies out, spins, flips over and shows the prize
+  goldReveal(id) {
+    const s = SKINS[id], R = RARITY[s.rar], ov = $('#goldRev');
+    ov.style.setProperty('--rc', R.col);
+    $('#grName').textContent = skinTitle(s) + ' | ' + s.name; $('#grRar').textContent = R.name; $('#grRar').className = 'rar rr-' + s.rar;
+    const cv = $('#grPic'), x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(skinIcon(this.app, id, null, 640, 400), 0, 0);
+    let h = ''; const cols = ['#fff3b0', '#ffc21a', '#ff8a00', '#ffffff', R.col];
+    for (let i = 0; i < 90; i++) { const a = Math.random() * TAU, d = 140 + Math.random() * 340; h += `<b style="--x:${(Math.cos(a) * d).toFixed(0)}px;--y:${(Math.sin(a) * d * 0.75).toFixed(0)}px;--r:${(Math.random() * 720 - 360).toFixed(0)}deg;--s:${(4 + Math.random() * 8).toFixed(1)}px;--c:${pick(cols)}"></b>`; }
+    $('#grFx').innerHTML = h;
+    ov.hidden = false; ov.className = ''; void ov.offsetWidth; ov.className = 'on';
+    Sfx.resume(); Sfx.pickup(); setTimeout(() => { Sfx.roundEnd(true); Sfx.lap && Sfx.lap(true); }, 1300); setTimeout(() => Sfx.defused && Sfx.defused(), 1700);
+    const close = () => { if (!ov.classList.contains('done')) return; Sfx.ui(); ov.hidden = true; ov.className = ''; this.upGold = null; this.upGoldCard(); this.upDraw(); };
+    setTimeout(() => ov.classList.add('done'), 2400); ov.onclick = close;
   },
 });
 
@@ -19512,7 +19693,7 @@ Object.assign(Custom, {
 // ===== the cutscene for the very best knives out of the Case of Eternity — it can't be skipped =====
 // a dark void, the case shakes and cracks with light, the lid blows off, the knife rises spinning and flips open under the rays
 const CUT_T = { burst: 4.0, title: 6.1, name: 6.7, val: 7.3, flash: 9.75, end: 10.35 };
-const cutWants = (c, s) => !!(c && s && c.id === 'eternal' && s.gun === 'knife' && (s.rar === 'infinity' || s.rar === 'eternal'));
+const cutWants = (c, s) => !!(c && s && ((c.id === 'eternal' || c.id === 'absolute') && s.gun === 'knife' && (s.rar === 'infinity' || s.rar === 'eternal') || s.rar === 'absolute'));
 const cutSeg = (t, a, b) => clamp((t - a) / (b - a), 0, 1), cutIO = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, cutO = k => 1 - Math.pow(1 - k, 3);
 function cutTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return new THREE.CanvasTexture(c); }
 // the strip tile that hides the prize until the cutscene shows it
@@ -19607,9 +19788,11 @@ class CutScene {
     this.flare = new THREE.Sprite(J(new THREE.SpriteMaterial({ map: glow, color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }))); S.add(this.flare);
     // the knife, big
     const kG = this.kG = new THREE.Group(), kR = this.kR = new THREE.Group(), kO = new THREE.Group(); S.add(kG); kG.add(kR); kR.add(kO);
-    const g = this.g = makeGunInstance('knife', s.id); kO.rotation.y = -Math.PI / 2; kO.scale.setScalar(7.6); kO.add(g.root); kR.rotation.order = 'YZX';
+    const gid = s.gun || 'knife', g = this.g = makeGunInstance(gid, s.id); kO.rotation.y = -Math.PI / 2; kO.add(g.root); kR.rotation.order = 'YZX';
     g.root.traverse(o => { if (o.isMesh) o.castShadow = false; });
-    const bb = new THREE.Box3().setFromObject(gunTemplate('knife', s.id)), ctr = bb.getCenter(new V3()); g.root.position.copy(ctr).multiplyScalar(-1);
+    // centred and scaled so any gun (a knife or an AWP) is about the same size on screen
+    const bb = new THREE.Box3(), tb = new THREE.Box3(); gunTemplate(gid, s.id).traverse(o => { if (o.isMesh && !o.material.isMeshBasicMaterial) bb.union(tb.setFromObject(o)); });
+    const bs = bb.getSize(new V3()), ctr = bb.getCenter(new V3()); g.root.position.copy(ctr).multiplyScalar(-1); kO.scale.setScalar(2.15 / Math.max(0.05, bs.x, bs.y, bs.z));
     kG.visible = false;
     this.halo = new THREE.Sprite(J(new THREE.SpriteMaterial({ map: glow, color: cA, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }))); S.add(this.halo);
     this.rays = [add(rays, cA, 0), add(rays, cB, 0)].map((m, i) => { const r = new THREE.Mesh(J(new THREE.PlaneGeometry(11, 11)), m); r.renderOrder = -1; S.add(r); r.userData.sp = i ? -0.13 : 0.19; return r; });
@@ -19805,6 +19988,237 @@ class CutScene {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 
+// ---- 13h_cloud.js ----
+// ===== the cloud: accounts (coins and skins follow you to another phone), who is online, the developer console =====
+// It all rides the same free public MQTT servers the room search uses. An account is a "retained" message that the
+// servers keep (sent to three of them, the newest copy wins); being online is a heartbeat every few seconds.
+const CLOUD_TOPIC = 'chickstrike/cloud1/';
+const CLOUD_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081'];
+// SHA-256, so the password itself never leaves the phone
+function sha256(str) {
+  const K = [], H = [], fr = x => (x - Math.floor(x)) * 4294967296 | 0;
+  for (let n = 2, c = 0; c < 64; n++) { let p = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) { p = false; break; } if (p) { if (c < 8) H[c] = fr(Math.sqrt(n)); K[c++] = fr(Math.cbrt(n)); } }
+  const b = Array.from(_te.encode(str)), l = b.length * 8; b.push(0x80); while (b.length % 64 !== 56) b.push(0);
+  for (let i = 7; i >= 0; i--) b.push(i > 3 ? 0 : (l >>> (i * 8)) & 255);
+  const w = new Array(64), r = (x, k) => (x >>> k) | (x << (32 - k));
+  for (let i = 0; i < b.length; i += 64) {
+    for (let j = 0; j < 16; j++) w[j] = (b[i + j * 4] << 24) | (b[i + j * 4 + 1] << 16) | (b[i + j * 4 + 2] << 8) | b[i + j * 4 + 3];
+    for (let j = 16; j < 64; j++) { const s0 = r(w[j - 15], 7) ^ r(w[j - 15], 18) ^ (w[j - 15] >>> 3), s1 = r(w[j - 2], 17) ^ r(w[j - 2], 19) ^ (w[j - 2] >>> 10); w[j] = (w[j - 16] + s0 + w[j - 7] + s1) | 0; }
+    let [a, bb, cc, d, e, f, g, h] = H;
+    for (let j = 0; j < 64; j++) {
+      const t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[j] + w[j]) | 0, t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & bb) ^ (a & cc) ^ (bb & cc))) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = cc; cc = bb; bb = a; a = (t1 + t2) | 0;
+    }
+    [a, bb, cc, d, e, f, g, h].forEach((v, k) => { H[k] = (H[k] + v) | 0; });
+  }
+  return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
+// one server: connect, keep alive, subscribe, publish (QoS 0, retained when asked)
+class CloudConn {
+  constructor(url, hub) { this.url = url; this.hub = hub; this.ok = false; this.buf = new Uint8Array(0); this.pid = 1; this.connect(); }
+  connect() {
+    let ws; try { ws = this.ws = new WebSocket(this.url, ['mqtt']); } catch (e) { return this.retry(); }
+    ws.binaryType = 'arraybuffer';
+    ws.onopen = () => this.raw(mqttPacket(0x10, [...mqttStr('MQTT'), 4, 0x02, 0, 60, ...mqttStr('cc' + netRnd(14))]));
+    ws.onmessage = e => { if (typeof e.data !== 'string') this.feed(new Uint8Array(e.data)); };
+    ws.onerror = ws.onclose = () => { if (this.ws !== ws) return; this.ws = null; this.ok = false; clearInterval(this.ping); this.retry(); };
+  }
+  retry() { this.ok = false; clearTimeout(this.rt); this.rt = setTimeout(() => this.connect(), 6000 + Math.random() * 6000); }
+  raw(u) { try { if (this.ws && this.ws.readyState === 1) { this.ws.send(u); return true; } } catch (e) { } return false; }
+  feed(chunk) {
+    const b = new Uint8Array(this.buf.length + chunk.length); b.set(this.buf); b.set(chunk, this.buf.length);
+    let i = 0;
+    while (b.length - i >= 2) {
+      let len = 0, mul = 1, j = i + 1, d;
+      do { if (j >= b.length) { this.buf = b.slice(i); return; } d = b[j++]; len += (d & 127) * mul; mul *= 128; } while (d & 128);
+      if (b.length - j < len) break;
+      this.packet(b[i] >> 4, b[i] & 15, b.subarray(j, j + len)); i = j + len;
+    }
+    this.buf = b.slice(i);
+  }
+  packet(type, flags, body) {
+    if (type === 2) {
+      if (body[1] !== 0) { try { this.ws.close(); } catch (e) { } return; }
+      this.ok = true; clearInterval(this.ping); this.ping = setInterval(() => this.raw(new Uint8Array([0xC0, 0])), 25000);
+      for (const t of this.hub.subs) this.sub(t);
+      this.hub.up(this);
+    } else if (type === 3) {
+      const tl = (body[0] << 8) | body[1], topic = _td.decode(body.subarray(2, 2 + tl)); let k = 2 + tl; if ((flags >> 1) & 3) k += 2;
+      const raw = body.subarray(k); if (!raw.length) return;
+      let m; try { m = JSON.parse(_td.decode(raw)); } catch (e) { return; }
+      if (m && typeof m === 'object' && topic.startsWith(CLOUD_TOPIC)) this.hub.msg(topic.slice(CLOUD_TOPIC.length), m);
+    }
+  }
+  sub(t) { if (!this.ok) return; const id = this.pid++ % 65535 + 1; this.raw(mqttPacket(0x82, [id >> 8, id & 255, ...mqttStr(CLOUD_TOPIC + t), 0])); }
+  pub(t, m, retain) { if (!this.ok) return false; const body = _te.encode(JSON.stringify(m)), tp = mqttStr(CLOUD_TOPIC + t), u = new Uint8Array(tp.length + body.length); u.set(tp); u.set(body, tp.length); return this.raw(mqttPacket(retain ? 0x31 : 0x30, u)); }
+}
+const Cloud = {
+  conns: [], subs: new Set(), on: new Map(), cid: '',
+  start(app) {
+    if (this.app) return; this.app = app;
+    this.cid = Store.get('chickenStrike.cid', null) || ('d' + netRnd(10)); Store.set('chickenStrike.cid', this.cid);
+    this.subs.add('cmd/' + this.cid);
+    const A = app.profile.acc; if (A && A.n) this.subs.add('acc/' + A.n.toLowerCase());
+    try { this.conns = (window.CLOUD_BROKERS || CLOUD_BROKERS).map(u => new CloudConn(u, this)); } catch (e) { }
+    setInterval(() => this.beat(), 8000);
+    setInterval(() => { if (Account.pending) Account.adopt(Account.pending); }, 3000);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) Account.flush(); else this.beat(); });
+    Account.render(); Dev.hook();
+  },
+  live() { return this.conns.some(c => c.ok); },
+  watch(t, again) { const had = this.subs.has(t); this.subs.add(t); if (!had || again) for (const c of this.conns) c.sub(t); },
+  pub(t, m, retain) { let n = 0; for (const c of this.conns) if (c.pub(t, m, retain)) n++; return n; },
+  up() { if (!this.beaten) { this.beaten = true; setTimeout(() => this.beat(), 1500); } Account.render(); },
+  msg(t, m) {
+    if (t.startsWith('on/')) { if (m.id) { m.seen = Date.now(); this.on.set(m.id, m); if (Dev.open) Dev.soon(); } }
+    else if (t === 'cmd/' + this.cid) this.command(m);
+    else if (t.startsWith('acc/')) Account.msg(t.slice(4), m);
+  },
+  where() {
+    const G = this.app.game;
+    if (this.app.mode === 'game' && G && G.state) { const mi = MODE_INFO[G.mode], mp = MAPS[G.worldId]; return (mi ? mi.name : G.mode) + (mp ? ' · ' + mp.name : ''); }
+    return 'в меню';
+  },
+  // "I'm here": name, account, where, coins — every 8 seconds while the game is on screen
+  beat() {
+    if (document.hidden || !this.app) return; const P = this.app.profile;
+    this.pub('on/' + this.cid, { id: this.cid, n: String(P.name || '').slice(0, 24), a: P.acc ? P.acc.n : '', w: this.where(), c: P.coins | 0, r: P.upRig | 0, v: Updater.running(), t: Date.now() });
+  },
+  // orders from the developer console: tilt the upgrade luck, gifts of coins or a skin (each one used once)
+  command(m) {
+    if (!m || !m.k) return; const app = this.app, P = app.profile;
+    P.cmdSeen = Array.isArray(P.cmdSeen) ? P.cmdSeen : []; if (P.cmdSeen.includes(m.k)) return;
+    P.cmdSeen.push(m.k); if (P.cmdSeen.length > 40) P.cmdSeen.shift();
+    if (m.up !== undefined) P.upRig = clamp(m.up | 0, 0, 3);
+    let gift = '';
+    if (m.coins > 0) { const n = Math.min(1000000000, m.coins | 0); P.coins += n; gift = '+' + coinsFmt(n) + ' монет'; }
+    if (m.skin && SKINS[m.skin]) { P.skins[m.skin] = (P.skins[m.skin] || 0) + 1; gift = skinTitle(SKINS[m.skin]) + ' | ' + SKINS[m.skin].name; }
+    app.save();
+    if (gift) { Updater.toast('🎁 Тебе подарок: ' + gift); Sfx.buy && Sfx.buy(); if (UI.updateWallet) UI.updateWallet(); }
+  },
+  send(cid, o) { return this.pub('cmd/' + cid, Object.assign({ k: netRnd(12), t: Date.now() }, o), true); },
+};
+const Account = {
+  hash(login, pass) { return sha256(login.toLowerCase() + '\u0001' + pass + '\u0001chickstrike'); },
+  valid: login => /^[A-Za-z0-9_\u0400-\u04FF]{3,16}$/.test(login),
+  // ask the servers for an account: the newest copy among those that answer within a few seconds
+  fetch(login) {
+    const key = login.toLowerCase();
+    return new Promise(res => { let best = null; this.wait = { key, on: m => { if (!best || (m.t || 0) > (best.t || 0)) best = m; } }; Cloud.watch('acc/' + key, true); setTimeout(() => { this.wait = null; res(best); }, 3500); });
+  },
+  msg(key, m) {
+    if (this.wait && this.wait.key === key) this.wait.on(m);
+    const A = App.profile.acc; if (!A || A.n.toLowerCase() !== key || m.h !== A.h) return;
+    // the same account was saved on another phone more recently: take that progress; ours is newer: send ours
+    if (m.dev !== Cloud.cid && (m.t || 0) > (A.t || 0) + 1000) this.adopt(m);
+    else if ((m.t || 0) < (A.t || 0)) this.soon();
+  },
+  adopt(m) {
+    if (App.mode !== 'menu' || App.cut || Custom.spinning || Custom.upBusy) { this.pending = m; return; }
+    this.pending = null; const d = m.d; if (!d || typeof d !== 'object') return;
+    d.acc = { n: m.n, h: m.h, t: m.t }; Store.set(SAVE_KEY, d); Updater.toast('Загружаю прогресс аккаунта…'); setTimeout(() => location.reload(), 700);
+  },
+  pack() { const d = JSON.parse(JSON.stringify(App.profile)); delete d.acc; delete d.cmdSeen; delete d.upRig; return d; },
+  // every save goes up a few seconds later (bundled)
+  saved() { if (App.profile.acc) this.soon(); },
+  soon() { clearTimeout(this.st); this.st = setTimeout(() => this.flush(), 4000); },
+  flush() {
+    clearTimeout(this.st); const P = App.profile, A = P.acc; if (!A || !Cloud.live()) return;
+    const t = Date.now();
+    if (Cloud.pub('acc/' + A.n.toLowerCase(), { v: 1, n: A.n, h: A.h, t, dev: Cloud.cid, d: this.pack() }, true)) { A.t = t; Store.set(SAVE_KEY, P); this.render(true); }
+  },
+  async register(login, pass) {
+    if (!this.valid(login)) return 'Ник: 3–16 букв или цифр, без пробелов';
+    if (pass.length < 4) return 'Пароль: минимум 4 символа';
+    if (!Cloud.live()) return 'Нет связи с сервером — проверь интернет';
+    if (await this.fetch(login)) return 'Такой ник уже занят';
+    const P = App.profile; P.acc = { n: login, h: this.hash(login, pass), t: 0 }; Cloud.watch('acc/' + login.toLowerCase());
+    App.save(); this.flush(); return '';
+  },
+  async login(login, pass) {
+    if (!this.valid(login) || !pass) return 'Введи ник и пароль';
+    if (!Cloud.live()) return 'Нет связи с сервером — проверь интернет';
+    const m = await this.fetch(login);
+    if (!m) return 'Аккаунт не найден';
+    if (m.h !== this.hash(login, pass)) return 'Неверный пароль';
+    const d = m.d; if (!d || typeof d !== 'object') return 'Аккаунт повреждён';
+    d.acc = { n: m.n, h: m.h, t: m.t }; Store.set(SAVE_KEY, d); setTimeout(() => location.reload(), 900); return '';
+  },
+  logout() { this.flush(); delete App.profile.acc; Store.set(SAVE_KEY, App.profile); this.render(); },
+  render(quiet) {
+    const box = $('#accBody'); if (!box) return; const A = App.profile.acc;
+    if (A) {
+      if (quiet && $('#accSync')) { $('#accSync').textContent = 'сохранено в ' + new Date(A.t || Date.now()).toTimeString().slice(0, 5); return; }
+      box.innerHTML = `<p class="accIn">Ты в аккаунте <b>${esc(A.n)}</b> · <span id="accSync">${A.t ? 'сохранено в ' + new Date(A.t).toTimeString().slice(0, 5) : Cloud.live() ? 'сохраняю…' : 'нет связи'}</span></p><p class="note sm">Скины и монеты сохраняются в аккаунт сами. На другом телефоне просто войди с тем же ником и паролем.</p><button class="btn white sm" id="accOut">Выйти из аккаунта</button>`;
+      $('#accOut').onclick = () => { Sfx.ui(); this.logout(); };
+      return;
+    }
+    box.innerHTML = `<div class="accF"><input id="accLogin" maxlength="16" placeholder="Ник для входа" autocomplete="username"><input id="accPass" type="password" maxlength="32" placeholder="Пароль" autocomplete="current-password"></div>
+      <div class="row2"><button class="btn sm" id="accGo">Войти</button><button class="btn white sm" id="accReg">Зарегистрироваться</button></div>
+      <p class="note sm" id="accMsg">Зарегистрируйся — и скины с монетами будут с тобой на любом телефоне. Придумай отдельный пароль только для игры.</p>`;
+    const go = async reg => {
+      const l = $('#accLogin').value.trim(), p = $('#accPass').value, msg = $('#accMsg'); Sfx.ui();
+      msg.textContent = reg ? 'Создаю аккаунт…' : 'Вхожу…'; msg.className = 'note sm';
+      const err = await (reg ? this.register(l, p) : this.login(l, p));
+      if (err) { msg.textContent = err; msg.className = 'note sm bad'; return; }
+      if (reg) { Updater.toast('Аккаунт ' + l + ' создан!'); this.render(); } else msg.textContent = 'Вход выполнен! Загружаю твой прогресс…';
+    };
+    $('#accGo').onclick = () => go(false); $('#accReg').onclick = () => go(true);
+  },
+};
+// ===== the developer console: 20 taps on the version number. Who is playing right now, their luck in the upgrader, gifts =====
+const Dev = {
+  open: false, taps: 0, rows: new Map(),
+  hook() {
+    const v = $('#setVer'); if (v) v.textContent = 'Версия ' + Updater.running();
+    const tap = e => { if (e.target.closest('#setVer, .credits .ver')) this.tap(); };
+    document.addEventListener('click', tap, true);
+    $('#dcX').onclick = () => { Sfx.ui(); this.hide(); };
+  },
+  tap() { const now = Date.now(); if (now - (this.t0 || 0) > 8000) { this.taps = 0; this.t0 = now; } if (++this.taps >= 20) { this.taps = 0; this.show(); } },
+  show() { this.open = true; Cloud.watch('on/+'); Cloud.beat(); $('#devCon').hidden = false; this.render(); clearInterval(this.iv); this.iv = setInterval(() => this.render(), 2000); Sfx.buy && Sfx.buy(); },
+  hide() { this.open = false; $('#devCon').hidden = true; clearInterval(this.iv); },
+  soon() { if (!this.rq) this.rq = setTimeout(() => { this.rq = 0; this.render(); }, 300); },
+  skinOpts() {
+    if (this._opt) return this._opt;
+    const top = Object.values(SKINS).filter(s => RAR_ORDER.indexOf(s.rar) >= RAR_ORDER.indexOf('relic')).sort((a, b) => RAR_ORDER.indexOf(b.rar) - RAR_ORDER.indexOf(a.rar) || (b.val || 0) - (a.val || 0));
+    return (this._opt = top.map(s => `<option value="${s.id}">${esc(RARITY[s.rar].name)} · ${esc(skinTitle(s))} | ${esc(s.name)}</option>`).join(''));
+  },
+  render() {
+    const list = $('#dcList'), now = Date.now(), live = [...Cloud.on.values()].filter(p => now - p.seen < 25000).sort((a, b) => (a.id === Cloud.cid ? -1 : b.id === Cloud.cid ? 1 : (a.n || '').localeCompare(b.n || '')));
+    $('#dcStat').textContent = (Cloud.live() ? '● на связи' : '○ нет связи') + ' · в игре сейчас: ' + live.length;
+    for (const [id, el] of this.rows) if (!live.some(p => p.id === id)) { el.remove(); this.rows.delete(id); }
+    if (!live.length && !list.querySelector('.dcEmpty')) list.innerHTML = '<p class="dcEmpty">Пока никого. Игроки появятся здесь через несколько секунд (у них должна быть версия 46 или новее).</p>';
+    if (live.length) { const e = list.querySelector('.dcEmpty'); if (e) e.remove(); }
+    for (const p of live) {
+      let el = this.rows.get(p.id);
+      if (!el) {
+        el = document.createElement('div'); el.className = 'dcr'; el.dataset.id = p.id;
+        el.innerHTML = `<div class="dci"><b></b><span></span></div>
+          <div class="dcb"><small>Апгрейд:</small>${[['обычно', 0], ['шанс ×2', 1], ['100% залетит', 2], ['★ золотая карта', 3]].map(([l, v]) => `<button data-up="${v}">${l}</button>`).join('')}</div>
+          <div class="dcb"><small>Подарить:</small><button data-c="1000000">+1 млн</button><button data-c="10000000">+10 млн</button><button data-c="100000000">+100 млн</button></div>
+          <div class="dcb"><select>${this.skinOpts()}</select><button data-skin>Выдать скин</button></div>`;
+        el.onclick = e => {
+          const b = e.target.closest('button'); if (!b) return; Sfx.ui(); let o = null, txt = '';
+          if (b.dataset.up !== undefined) { o = { up: +b.dataset.up }; txt = 'Удача в апгрейде: ' + b.textContent; }
+          else if (b.dataset.c) { o = { coins: +b.dataset.c }; txt = 'Подарок ' + b.textContent; }
+          else if (b.dataset.skin !== undefined) { const id = el.querySelector('select').value; o = { skin: id }; txt = 'Скин отправлен'; }
+          if (!o) return;
+          const n = Cloud.send(p.id, o); Updater.toast(n ? txt + ' → ' + (Cloud.on.get(p.id) || p).n : 'Нет связи с сервером');
+          if (o.up !== undefined) { const q = Cloud.on.get(p.id); if (q) q.r = o.up; this.paint(el, q || p); }
+        };
+        this.rows.set(p.id, el); list.appendChild(el);
+      }
+      this.paint(el, p);
+    }
+  },
+  paint(el, p) {
+    el.querySelector('.dci b').textContent = (p.n || 'Курочка') + (p.id === Cloud.cid ? ' (это ты)' : '') + (p.a ? ' · @' + p.a : '');
+    el.querySelector('.dci span').textContent = p.w + ' · ' + coinsFmt(p.c || 0) + ' монет · версия ' + p.v;
+    el.querySelectorAll('[data-up]').forEach(b => b.classList.toggle('on', +b.dataset.up === (p.r | 0)));
+  },
+};
+
 // ---- 14_main.js ----
 // ===== app boot =====
 Game.prototype.render = function () {
@@ -19889,7 +20303,7 @@ const App = {
     job.catch(() => { delete this.mapLoads[id]; });
     return job;
   },
-  save() { Store.set(SAVE_KEY, this.profile); },
+  save() { Store.set(SAVE_KEY, this.profile); Account.saved(); },
   qualityLevel() { const q = this.profile.settings.quality; return q === 'low' ? 0 : q === 'medium' ? 1 : q === 'high' ? 2 : (isTouch ? 1 : 2); },
   applyQuality() {
     const q = this.qualityLevel(), r = this.renderer;
@@ -19998,7 +20412,7 @@ async function boot(hot) {
   try { App.game.camera.position.set(0, 10, 30); App.game.camera.lookAt(0, 0, 0); r.compile(App.game.scene, App.game.camera); } catch (e) { }
   setLoad(1, 'Готово!');
   UI.show('menu'); UI.layout();
-  Updater.start();
+  Updater.start(); try { Cloud.start(App); } catch (e) { console.error(e); }
   let last = performance.now();
   const loop = t => {
     requestAnimationFrame(loop);
@@ -20019,7 +20433,7 @@ async function boot(hot) {
   const away = () => { try { Sfx.suspend(); if (App.mode === 'game' && App.game && !App.game.net && App.game.state === 'play' && UI.pause) UI.pause(); } catch (e) { } };
   document.addEventListener('visibilitychange', () => { if (document.hidden) away(); else Sfx.resume(); });
   window.addEventListener('pagehide', away); window.addEventListener('blur', () => { if (document.hidden) away(); });
-  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { ka: { KA, SHOW, kaInspect, kaDraw }, cut: (id, cb) => playCut(App, SKINS[id], cb || (() => { })), cutWants, KnifeTrail, GOLD, SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null };
+  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { Cloud, Account, Dev, sha256, ka: { KA, SHOW, kaInspect, kaDraw }, cut: (id, cb) => playCut(App, SKINS[id], cb || (() => { })), cutWants, KnifeTrail, GOLD, SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null };
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 
