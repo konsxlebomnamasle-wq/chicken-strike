@@ -405,6 +405,23 @@ body.short .layBar{padding:8px 12px;gap:4px}
 .odd{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center;font-weight:700;font-size:14px}
 .odd i{width:14px;height:14px;border-radius:4px}
 .rar{display:inline-block;padding:2px 8px;border-radius:7px;background:var(--rc);color:#fff;font-weight:800;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+/* the knife cutscene: the 3D canvas comes up over everything, letterbox bars, titles, flashes; taps do nothing */
+body.cut #c{z-index:60}
+#cutFx{position:fixed;inset:0;z-index:61;pointer-events:auto;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none}
+#cutFx .cb{position:absolute;left:0;right:0;height:11vh;background:#000;transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
+#cutFx .cb.t{top:0;transform:translateY(-100%)}#cutFx .cb.b{bottom:0;transform:translateY(100%)}#cutFx.on .cb{transform:none}
+#cutFx .ct{position:absolute;left:0;right:0;bottom:calc(11vh + 2.5vh);display:flex;flex-direction:column;align-items:center;gap:.8vh;text-align:center;pointer-events:none;padding:0 16px}
+#cutRar{font-family:var(--fh);font-weight:900;font-size:clamp(24px,7vh,68px);line-height:1.05;letter-spacing:1em;opacity:0;transform:scale(1.35);background:linear-gradient(90deg,var(--c1),#fff,var(--c2),#fff,var(--c1));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px var(--c1)) drop-shadow(0 2px 0 rgba(0,0,0,.6));transition:opacity .6s,letter-spacing 1.5s cubic-bezier(.2,.8,.2,1),transform 1.3s cubic-bezier(.2,.8,.2,1);animation:cutShine 2.4s linear infinite;white-space:nowrap}
+#cutFx.r1 #cutRar{opacity:1;letter-spacing:.2em;transform:none}
+#cutName{font-family:var(--fh);font-size:clamp(16px,4.4vh,40px);line-height:1.1;color:#fff;text-shadow:0 2px 0 #000,0 0 16px rgba(255,255,255,.45);opacity:0;transform:translateY(14px);transition:opacity .6s,transform .9s cubic-bezier(.2,.8,.2,1)}
+#cutFx.r2 #cutName{opacity:1;transform:none}
+#cutVal{font-style:normal;font-weight:800;font-size:clamp(13px,3.1vh,26px);color:#ffe27a;text-shadow:0 2px 0 #3a2400;opacity:0;transition:opacity .7s}
+#cutFx.r3 #cutVal{opacity:1}
+#cutFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#cutFx.out{pointer-events:none}#cutFx.out .cb,#cutFx.out .ct{opacity:0;transition:opacity .4s}#cutFx.out #cutFlash{opacity:0!important;transition:opacity .8s ease-out}
+@keyframes cutShine{to{background-position:300% 0}}
+/* the APK builder's stamp never shows */
+html::before,html::after,body::before,body::after{content:none!important;display:none!important}
 #caseOpen{z-index:9;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#3a2f18,#0f120b 75%)}
 .cbox{width:min(1000px,96vw);display:flex;flex-direction:column;align-items:center;gap:12px;color:#fff}
 .cbox h2{margin:0;font:400 30px var(--fh);color:var(--yel);text-transform:uppercase}
@@ -509,6 +526,18 @@ body.driving #tJump::after{content:'ДРИФТ';font:900 13px/1 var(--fb);letter
 /* races */
 .mapc.rc .mt b{color:#ff8a65}
 body.racemode #money,body.racemode .hp-box,body.racemode .ammo-box,body.racemode #slots,body.racemode #xh,body.racemode #carBox,body.racemode #feed,body.racemode #moneyPop,body.racemode #hint{display:none!important}
+#goldHud{position:absolute;top:calc(var(--sat) + 64px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+#goldHud .gb{display:flex;align-items:center;gap:8px;padding:5px 16px 5px 10px;border-radius:999px;background:linear-gradient(180deg,rgba(70,44,0,.85),rgba(28,16,0,.85));border:2px solid #ffcf4d;box-shadow:0 0 18px rgba(255,190,40,.45)}
+#goldHud .gb b{font-weight:900;font-size:26px;line-height:1;color:#ffe27a;text-shadow:0 2px 0 #7a4a00,0 0 12px rgba(255,200,60,.6);letter-spacing:.5px}
+#goldHud .gx{display:flex;gap:6px;font-weight:800;font-size:12px;line-height:1}
+#goldHud .gx i{font-style:normal;padding:3px 8px;border-radius:6px;background:#c8780f;color:#fff}
+#goldHud .gx i.hot{background:linear-gradient(90deg,#ff2d75,#ff9a1a);animation:gpulse .6s infinite alternate}
+#goldHud .gx span{padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.5);color:#ffe9b0}
+#goldPop{position:absolute;top:100%;margin-top:6px;white-space:nowrap;font-weight:900;font-size:21px;line-height:1;color:#ffe27a;text-shadow:0 2px 0 #6a4000,0 0 10px rgba(255,190,40,.7);opacity:0}
+#goldPop.on{animation:gpop 1.2s ease-out}#goldPop.gem{color:#aef6ff;text-shadow:0 2px 0 #0a4a60,0 0 12px rgba(120,240,255,.8)}
+@keyframes gpop{0%{opacity:0;transform:translateY(8px) scale(.8)}15%{opacity:1;transform:translateY(0) scale(1.15)}70%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+@keyframes gpulse{to{filter:brightness(1.35)}}
+body.touch #goldHud{top:calc(var(--sat) + 54px)}body.touch #goldHud .gb b{font-size:20px}body.touch #goldPop{font-size:17px}
 #rcList{position:absolute;left:calc(var(--sal) + 14px);top:calc(var(--sat) + 24px + clamp(110px,calc(var(--vw)*15),170px));display:flex;flex-direction:column;gap:3px;pointer-events:none;font:800 13px/1 var(--fb)}
 #rcList div{display:flex;align-items:center;gap:6px;background:rgba(10,15,8,.58);border-radius:9px;padding:3px 9px 3px 3px;min-width:150px}
 #rcList b{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:6px;background:rgba(255,255,255,.2);font:400 13px var(--fh)}
@@ -1003,6 +1032,7 @@ body.hmode #money{display:none}
   <div id="stormVig"></div>
   <div id="knockVig"></div>
   <div id="wmarks"></div>
+  <div id="goldHud" hidden><div class="gb"><span class="coin-i"></span><b id="goldV">0</b></div><div class="gx"><i id="goldX">×1</i><span id="goldI"></span></div><div id="goldPop"></div></div>
   <div id="rcList" hidden></div>
   <div id="rcSpd" hidden><div class="rk"><b id="rcKmh">0</b><small>км/ч</small></div><div class="rd"><span>ТУРБО</span><div class="rdb"><i id="rcDriftB"></i></div></div></div>
   <div id="rcCount"></div>
@@ -1060,6 +1090,8 @@ body.hmode #money{display:none}
       <div class="cbtns"><button class="btn" id="caseEquip">Надеть</button><button class="btn white" id="caseAgain">Открыть ещё</button><button class="btn white" id="caseClose">Закрыть</button></div></div>
   </div>
 </section>
+
+<div id="cutFx" hidden><i class="cb t"></i><i class="cb b"></i><div class="ct"><b id="cutRar"></b><span id="cutName"></span><em id="cutVal"></em></div><i id="cutFlash"></i></div>
 
 <section id="loadScr" class="screen" hidden>
   <canvas id="loadPic" width="960" height="540"></canvas>
@@ -8374,8 +8406,17 @@ function makeFlashTexture() {
 // Instance of a gun for holding (clone + flash)
 let FLASH_MAT = null; const FLASH_GEO = {};
 function makeGunInstance(id, skin) {
-  const S = skin && SKINS[skin], g = gunTemplate(id, skin).clone(true);
+  const S = skin && SKINS[skin], g = gunTemplate(id, skin).clone(true), kn = id === 'knife';
+  if (kn) g.traverse(o => { if (o.isMesh) o.userData.mk = GUN_MAT_KEY.get(o.material); });
   if (skin && !(S && S.pat === 'steel')) applySkin(g, skin, id);
+  let tip = null, tipB = null;
+  if (kn) {
+    knifeFx(g, S && S.gun === 'knife' ? S : null);
+    // the blade tip and a point down the blade: the best knives draw a glowing ribbon between them
+    let e = null; g.traverse(o => { if (!e && o.isMesh && o.userData.mk === 'edge') e = o; });
+    if (e) { const b = (e.geometry.boundingBox || (e.geometry.computeBoundingBox(), e.geometry.boundingBox)), cx = (b.min.x + b.max.x) / 2, cy = (b.min.y + b.max.y) / 2;
+      tip = new THREE.Object3D(); tip.position.set(cx, cy, b.max.z - 0.004); tipB = new THREE.Object3D(); tipB.position.set(cx, cy, b.min.z + (b.max.z - b.min.z) * 0.5); e.parent.add(tip, tipB); }
+  }
   const muzzle = g.getObjectByName('muzzle');
   if (!FLASH_TEX) FLASH_TEX = makeFlashTexture();
   // the flash planes and material are shared by every gun (a new set per gun swap would pile up on the GPU)
@@ -8386,7 +8427,7 @@ function makeGunInstance(id, skin) {
   for (let i = 0; i < 2; i++) { const p = new THREE.Mesh(fg.side, fm); p.position.z = 0.06 * s; p.rotation.y = Math.PI / 2; p.rotation.x = i * Math.PI / 2; flash.add(p); }
   const front = new THREE.Mesh(fg.front, fm); flash.add(front);
   flash.visible = false; muzzle.add(flash);
-  return { root: g, muzzle, flash, slide: g.getObjectByName('slide'), pump: g.getObjectByName('pump'), drum: g.getObjectByName('drum'), spin: g.getObjectByName('spin'), led: g.getObjectByName('led'), blade: g.getObjectByName('blade'), h1: g.getObjectByName('h1'), h2: g.getObjectByName('h2'), model: (S && S.gun === id && S.model) || null, id };
+  return { root: g, muzzle, flash, slide: g.getObjectByName('slide'), pump: g.getObjectByName('pump'), drum: g.getObjectByName('drum'), spin: g.getObjectByName('spin'), led: g.getObjectByName('led'), blade: g.getObjectByName('blade'), h1: g.getObjectByName('h1'), h2: g.getObjectByName('h2'), model: (S && S.gun === id && S.model) || null, id, tip, tipB };
 }
 
 // ---- 04b_skins.js ----
@@ -8511,6 +8552,12 @@ const SKINS = {};
     ['infinity', 'knife', 'karambit', 'infinity', 'Бесконечность', 'kaleido', ['#05010f', '#ff2d75', '#2dd6ff', '#ffe27a'], 50000000],
     ['infinity', 'sniper', 0, 'singular', 'Сингулярность', 'singular', ['#02010a', '#ff8a2a', '#7b5cff', '#1a1040'], 40000000],
     ['infinity', 'ak', 0, 'multiverse', 'Мультивселенная', 'multiverse', ['#03020f', '#ff4fd8', '#4fe3ff', '#1a1050'], 35000000],
+    // ✦ five butterflies at the very top
+    ['infinity', 'knife', 'butterfly', 'morpho', 'Морфо', 'morpho', ['#020617', '#1f6bff', '#45f2ff', '#8a4dff'], 45000000],
+    ['infinity', 'knife', 'butterfly', 'monarch', 'Огненный монарх', 'monarch', ['#0a0200', '#ff6a00', '#ffc93d', '#fff6e0'], 42000000],
+    ['infinity', 'knife', 'butterfly', 'icefire', 'Лёд и пламя', 'icefire', ['#06020a', '#ff3200', '#ffcf3a', '#2a8cff'], 48000000],
+    ['infinity', 'knife', 'butterfly', 'spiral', 'Спиральная галактика', 'spiral', ['#01000a', '#7a4dff', '#ff6ad5', '#fff1c4'], 55000000],
+    ['infinity', 'knife', 'butterfly', 'holo', 'Голопризма', 'holo', ['#0b0a14', '#ff4fd8', '#3dfcff', '#ffffff'], 52000000],
   ]) {
     const id = (model ? 'knife_' + model : gun) + '_' + th;
     SKINS[id] = { id, gun, model: model || undefined, title: model ? '★ ' + KT[model] : undefined, theme: th, name, rar, pat, cols, val, hi: true, div: true, ultra: true, set: 'U' };
@@ -8792,6 +8839,59 @@ const DIV_PAT = {
     vec3 core = mix(uC1, uC2, skF(q * 6.0 + t * 0.2)) * smoothstep(0.12, 0.0, r) * 1.2; float st = skStars(p * 3.0, 8.0, t);
     vec3 bg = mix(uC0, uC3, 0.3 + 0.7 * skF(p * 3.0 - t * 0.03)) + skRainbow(skF(p * 1.5) + t * 0.05) * 0.08;
     col = bg + c + core + st; glow = c * 0.85 + core * 0.8 + st + bg * 0.12; rough = 0.2; metal = 0.45;`,
+  // ✦ the butterflies: blue morpho wing scales that shift colour as you turn the blade
+  morpho: `vec2 q = p * vec2(30.0, 34.0); vec3 V = normalize(vViewPosition); float nv = abs(dot(normalize(normal), V));
+    vec2 s = vec2(q.x * 1.6, q.y * 2.6); s.x += 0.5 * mod(floor(s.y), 2.0);
+    vec2 sf = fract(s) - vec2(0.5, 0.35); float sc = smoothstep(0.62, 0.12, length(sf * vec2(1.0, 1.5)));
+    float rdg = 0.5 + 0.5 * sin(q.y * 46.0 + skN(q * 2.0) * 4.0);
+    float h = 0.52 - (1.0 - nv) * 0.24 + (skF(q * 0.22 + vec2(t * 0.06, -t * 0.04)) - 0.5) * 0.24 + sin(t * 0.9 + q.x * 0.35) * 0.04;
+    vec3 ir = 0.5 + 0.5 * cos(6.28318 * (h + vec3(0.0, 0.18, 0.42)));
+    ir = mix(ir, uC1, 0.25) * (0.55 + 0.45 * sc) * (0.8 + 0.2 * rdg);
+    float vn = smoothstep(0.07, 0.0, abs(fract(q.x * 0.35 + skN(q * vec2(0.3, 0.9)) * 0.6) - 0.5));
+    float tw = pow(skN(q * 0.9 + vec2(t * 1.1, -t * 0.7)), 7.0) * 4.0, st = skStars(p * 2.0, 70.0, t);
+    col = mix(ir, uC0, vn * 0.8) + uC2 * tw * 0.35 + st * 0.7;
+    glow = ir * (0.14 + 0.18 * sc) * (1.0 - vn * 0.8) + uC2 * tw * 0.45 + uC3 * vn * 0.14 * (0.5 + 0.5 * sin(t * 2.0 + q.x)) + st * 0.6; rough = 0.16; metal = 0.55;`,
+  // monarch wing: glowing orange cells with fire flowing inside, black veins with white dots and embers
+  monarch: `vec2 q = p * vec2(16.0, 30.0); vec2 ip = floor(q); float d1 = 9.0, d2 = 9.0; vec2 cid = ip;
+    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 c = ip + vec2(float(i), float(j)); float d = length(q - skP(c)); if (d < d1) { d2 = d1; d1 = d; cid = c; } else if (d < d2) d2 = d; }
+    float e = d2 - d1, vn = smoothstep(0.2, 0.06, e), h = skH(cid);
+    float fl = skF(q * 0.45 + vec2(-t * 0.55, h * 9.0 + t * 0.12));
+    vec3 cell = mix(uC1, uC2, smoothstep(0.3, 0.85, fl + e * 0.25)) * (0.55 + 0.7 * smoothstep(0.0, 0.7, e)) * (0.72 + 0.28 * sin(t * 1.8 + h * 6.28318));
+    vec2 dq = q * 1.7 + 0.5; float dots = smoothstep(0.14, 0.05, length(fract(dq) - 0.5)) * step(0.72, skH(floor(dq)));
+    float emb = pow(skN(vec2(e * 14.0 - t * 2.5, h * 31.0)), 6.0) * vn;
+    col = mix(cell, uC0, vn) + uC3 * dots * vn * 0.9 + uC2 * emb * 0.6;
+    glow = cell * (1.0 - vn) * 0.8 + uC3 * dots * vn * 0.55 + mix(uC1, uC2, 0.5) * emb * 0.9; rough = 0.32; metal = 0.3;`,
+  // fire and ice churning like marble, a white-hot seam where they meet
+  icefire: `vec2 q = p * 8.0;
+    vec2 w = vec2(skF(q + vec2(t * 0.11, 0.0)), skF(q + vec2(5.2, 1.3) - vec2(0.0, t * 0.09)));
+    float m = skF(q * 1.1 + w * 2.6 + vec2(t * 0.04, 0.0)), sd = smoothstep(0.37, 0.53, m);
+    vec3 fire = mix(uC1 * 0.8, uC2, smoothstep(0.5, 0.8, m)) * (0.8 + 0.4 * skN(q * 6.0 - vec2(0.0, t * 1.4)));
+    vec3 ice = mix(uC3, vec3(0.85, 0.96, 1.0), smoothstep(0.45, 0.15, m));
+    float sm = smoothstep(0.035, 0.0, abs(m - 0.45)), st = skStars(p * 1.5, 80.0, t);
+    vec3 c = mix(ice, fire, sd);
+    col = mix(uC0, c, 0.85) + vec3(1.0, 0.92, 0.8) * sm * 0.9 + st * 0.8;
+    glow = c * (0.22 + 0.28 * sd) + vec3(1.0, 0.85, 0.7) * sm * 1.2 + st * 0.6; rough = 0.16; metal = 0.55;`,
+  // a spiral galaxy turning slowly in the middle of the blade
+  spiral: `vec2 q = vec2((p.x - 0.176) * 6.5, (p.y + 0.005) * 34.0);
+    float r = length(q), a = atan(q.y, q.x) - t * 0.35, lr = log(r + 0.03);
+    float arm = 0.5 + 0.5 * cos(2.0 * a + 4.5 * lr), dust = skF(vec2(a * 2.0, lr * 3.0) + t * 0.02);
+    float br = pow(arm, 3.0) * exp(-r * 0.75) * (0.6 + 0.8 * dust);
+    vec3 armC = mix(uC1, uC2, clamp(smoothstep(0.2, 1.6, r) + 0.2 * sin(a * 3.0), 0.0, 1.0));
+    float core = exp(-r * r * 5.0), lanes = smoothstep(0.55, 0.75, dust) * pow(arm, 1.5) * exp(-r * 0.5);
+    float st = skStars(p * 1.2, 110.0, t) + skStars(p * 0.6 + 3.1, 90.0, t * 1.3) * 0.7;
+    vec3 bg = uC0 + mix(uC1, uC2, skF(p * 6.0 + t * 0.03)) * 0.06;
+    col = bg + armC * br * 1.3 + uC3 * core * 1.4 - vec3(0.15, 0.1, 0.05) * lanes + st;
+    glow = armC * br * 1.1 + uC3 * core * 1.5 + st * 0.9; rough = 0.22; metal = 0.4;`,
+  // a holographic prism: rainbow facets that change with the angle, bright edges, flashes
+  holo: `vec2 q = p * 46.0; vec3 V = normalize(vViewPosition); float nv = dot(normalize(normal), V);
+    vec2 s = vec2(q.x + q.y * 0.57735, q.y * 1.1547); vec2 si = floor(s), sf = fract(s); float up = step(sf.y, sf.x);
+    float fid = skH(si + up * 17.0), ed = min(min(sf.x, sf.y), abs(sf.x - sf.y)), ln = smoothstep(0.07, 0.0, ed);
+    vec3 rb = skRainbow(q.x * 0.09 + q.y * 0.26 + nv * 2.2 + t * 0.25 + skF(q * 0.15) * 0.5);
+    vec3 fc = skRainbow(fid * 1.7 + nv * 1.6 + t * 0.18);
+    float fl = pow(max(0.0, sin(t * 2.4 + fid * 40.0)), 20.0), st = skStars(p * 1.3, 90.0, t);
+    vec3 c = mix(rb, fc, 0.5);
+    col = mix(uC0, c, 0.88) + vec3(1.0) * ln * 0.35 + uC3 * fl * 0.5 + st * 0.8;
+    glow = c * 0.32 + vec3(1.0) * ln * 0.25 + c * fl * 0.6 + st * 0.7; rough = 0.1; metal = 0.82;`,
 };
 function divineMaterial(S, key) {
   const C = S.cols.map(h => new THREE.Color(h).convertSRGBToLinear());
@@ -8850,6 +8950,42 @@ function skinMaterial(skin, key) {
   if (base && base.transparent) { m.transparent = true; m.opacity = base.opacity; }
   return (SKIN_MATS[id] = skinUVHook(m));
 }
+// ★ knives only: a light sweep running down the blade, a coloured glowing rim and tiny twinkling sparkles (every knife, skinned or not)
+const KNIFE_FX_GLSL = `{
+  vec3 kV = normalize(vViewPosition), kN = normalize(normal);
+  float kF = 1.0 - abs(dot(kN, kV)); kF = kF * kF * kF;
+  float kU = vKnP.z * 6.0 + vKnP.y * 3.0, kPh = fract(uKT * 0.31);
+  float kB = exp(-pow((kU - kPh * 3.4 + 1.3) * 6.5, 2.0));
+  vec2 kq = vec2(vKnP.z, vKnP.y + vKnP.x * 0.7) * 240.0, kc = floor(kq); float kh = fract(sin(dot(kc, vec2(12.9898, 78.233))) * 43758.5453);
+  float ks = step(0.9, kh) * pow(max(0.0, sin(uKT * (2.5 + kh * 5.0) + kh * 50.0)), 18.0) * smoothstep(0.45, 0.0, length(fract(kq) - 0.5));
+  vec3 kIr = 0.5 + 0.5 * cos(6.28318 * (kF * 1.3 + uKT * 0.07 + vec3(0.0, 0.33, 0.67)));
+  totalEmissiveRadiance += uKS * (uKC * kF * 1.1 + kIr * kF * 0.45 + mix(uKC, vec3(1.0), 0.65) * kB * 1.1 + mix(uKC, vec3(1.0), 0.5) * ks * 2.2);
+}`;
+const KNIFE_FX = new Map();
+// the knife's own colour for the glow: the most vivid colour of its skin (cool steel-blue when plain)
+function knifeAccent(S) {
+  if (!S || S.pat === 'steel' || !S.cols) return '#bfe6ff';
+  if (S.pat === 'gold') return '#ffd34d';
+  let best = S.cols[0], bs = -1; const c = new THREE.Color(), hsl = {};
+  for (const h of S.cols) { c.set(h).getHSL(hsl); const v = hsl.s * (1 - Math.abs(hsl.l - 0.55) * 1.6); if (v > bs) { bs = v; best = h; } }
+  return best;
+}
+function knifeFxMat(m, key, S) {
+  const id = m.uuid + '|' + (S ? S.id : '-'); let k = KNIFE_FX.get(id); if (k) return k;
+  const blade = key === 'edge' || key === 'steel' || key === 'chrome' || key === 'metal' || key === 'gold';
+  const U = { uKC: { value: new THREE.Color(knifeAccent(S)).convertSRGBToLinear() }, uKS: { value: (blade ? 1 : 0.4) * (S && S.div ? 0.55 : 1) } };
+  const ob = m.onBeforeCompile, ck = m.customProgramCacheKey.call(m);
+  k = m.clone();
+  k.onBeforeCompile = (sh, r) => {
+    ob.call(m, sh, r);
+    Object.assign(sh.uniforms, { uKT: SKIN_TIME, uKC: U.uKC, uKS: U.uKS });
+    sh.vertexShader = 'varying vec3 vKnP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvKnP = position;');
+    sh.fragmentShader = 'uniform float uKT, uKS; uniform vec3 uKC; varying vec3 vKnP;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + KNIFE_FX_GLSL);
+  };
+  k.customProgramCacheKey = () => 'kfx|' + ck;
+  KNIFE_FX.set(id, k); return k;
+}
+function knifeFx(root, S) { root.traverse(o => { if (o.isMesh && o.userData.mk && !o.material.isMeshBasicMaterial) o.material = knifeFxMat(o.material, o.userData.mk, S); }); }
 const GUN_MAT_KEY = new Map();
 // box-projected UVs on every gun mesh (one tile ≈ 14 cm), stored as `uvb`
 function addSkinUVs(root) {
@@ -9774,7 +9910,7 @@ const Sfx = (() => {
     f.frequency.setValueAtTime(o.f0, t0); f.frequency.exponentialRampToValueAtTime(Math.max(30, o.f1 || o.f0), t0 + dur);
     const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(o.gain || 1, t0 + (o.att || 0.002));
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    s.connect(f); f.connect(g); g.connect(dst);
+    s.connect(f); f.connect(g); g.connect(dst); if (dur > 1.2) s.loop = true;
     s.start(t0, Math.random() * 1.5); s.stop(t0 + dur + 0.05);
   }
   function tone(dst, t0, dur, o) {
@@ -9939,9 +10075,27 @@ const Sfx = (() => {
   // race start lights: three low beeps and a high one for go
   function count(n) { const d = out(null, 0.5); if (!d) return; const t = ctx.currentTime; tone(d, t, n ? 0.28 : 0.75, { wave: 'square', f0: n ? 523 : 1046, gain: 0.26, filt: n ? 1000 : 1900, fq: 1.3 }); }
   function lap(last) { const d = out(null, 0.45); if (!d) return; const t = ctx.currentTime; (last ? [523, 659, 784, 1046] : [659, 988]).forEach((f, i) => tone(d, t + i * 0.09, 0.22, { wave: 'triangle', f0: f, gain: 0.38 })); }
+  // the knife cutscene, all timed to the picture: rumble and heartbeat building up, cracking, the blast, a shining chord, the title hits
+  function cine() {
+    const d = out(null, 0.9); if (!d) return; const t = ctx.currentTime;
+    tone(d, t + 0.2, 3.9, { wave: 'sawtooth', f0: 42, f1: 88, gain: 0.22, att: 3.4, filt: 220, fq: 0.8 });
+    noise(d, t + 0.3, 3.75, { type: 'bandpass', f0: 160, f1: 2600, q: 1.4, gain: 0.45, att: 3.5 });
+    [1.2, 2.0, 2.7, 3.2, 3.55, 3.8].forEach(k => { tone(d, t + k, 0.2, { wave: 'sine', f0: 70, f1: 38, gain: 0.95 }); tone(d, t + k + 0.14, 0.16, { wave: 'sine', f0: 62, f1: 36, gain: 0.6 }); });
+    for (let i = 0; i < 10; i++) noise(d, t + 1.8 + i * 0.22, 0.06, { type: 'bandpass', f0: 2500 + i * 300, q: 4, gain: 0.25 + i * 0.03 });
+    const b = t + 4.0;
+    noise(d, b, 2.6, { type: 'lowpass', f0: 5000, f1: 40, gain: 1.9, att: 0.003 });
+    tone(d, b, 1.5, { wave: 'sine', f0: 80, f1: 20, gain: 1.6 });
+    noise(d, b, 0.12, { type: 'highpass', f0: 3000, gain: 1.0 });
+    [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach((f, i) => { tone(d, b + 0.1 + i * 0.05, 5.6, { wave: 'sine', f0: f, gain: 0.1, att: 0.9, vib: 5, vibD: f * 0.006 }); tone(d, b + 0.1 + i * 0.05, 5.6, { wave: 'triangle', f0: f * 1.003, gain: 0.05, att: 1.2 }); });
+    noise(d, b + 0.2, 2.4, { type: 'bandpass', f0: 6000, f1: 9000, q: 2, gain: 0.18, att: 0.8 });
+    [6.1, 6.7, 7.3].forEach((k, i) => { tone(d, t + k, 0.9, { wave: 'triangle', f0: [1046.5, 1318.5, 1568][i], gain: 0.3 }); tone(d, t + k, 0.5, { wave: 'sine', f0: 110, f1: 55, gain: 0.5 }); });
+    noise(d, t + 7.7, 0.6, { type: 'bandpass', f0: 900, f1: 3000, q: 1.5, gain: 0.3, att: 0.25 });
+    noise(d, t + 8.6, 1.3, { type: 'bandpass', f0: 300, f1: 3000, q: 1.2, gain: 0.35, att: 1.1 });
+    [2093, 2637, 3136].forEach((f, i) => tone(d, t + 9.75 + i * 0.07, 1.6, { wave: 'triangle', f0: f, gain: 0.18 }));
+  }
   function stopWind() { engine(0); skid(0); if (wind) { try { wind.s.stop(); wind.lfo.stop(); } catch (e) { } wind = null; } spin(0); storm(0); }
   return { init, resume, suspend, setVolume, setListener, shot, click, reload, pump, bolt, cluck, squawk, explosion, hit, kill, hurt, pickup, ui, buy, step, land, flap, empty, spin, startWind, stopWind,
-    stab, bounce, smoke, money, beep, keypad, plantStart, defuseStart, planted, defused, bigBoom, roundStart, roundGo, roundEnd, chestHum, chestOpen, build, woodBreak, chop, shield, storm, engine, horn, skid, boost, count, lap, get ready() { return !!ctx && ctx.state === 'running'; } };
+    stab, bounce, smoke, money, beep, keypad, plantStart, defuseStart, planted, defused, bigBoom, roundStart, roundGo, roundEnd, chestHum, chestOpen, build, woodBreak, chop, shield, storm, engine, horn, skid, boost, count, lap, cine, get ready() { return !!ctx && ctx.state === 'running'; } };
 })();
 
 // ---- 07a_sounds.js ----
@@ -10449,6 +10603,7 @@ class Actor {
     if (G.brs && this.shield > 0) { const s = Math.min(this.shield, amount); this.shield -= s; amount -= s; if (this.isPlayer || attacker === G.player) G.fx.shieldHit && G.fx.shieldHit(point || this.body(_tmp)); if (amount <= 0) { this.lastHurt = G.time; if (attacker && attacker !== this) this.lastAttacker = attacker; if (attacker && attacker.isPlayer) G.hud.hitMarker(head, false); if (this.isPlayer) G.onPlayerHurt(attacker, s); if (this.brain) this.brain.onHurt(attacker, s); if (G.net) G.net.send({ t: 'hu', i: this.id, a: attacker ? attacker.id : -1, d: +s.toFixed(1), hp: +this.hp.toFixed(1), hd: head ? 1 : 0, ar: 0, sh: Math.round(this.shield) }); return; } }
     // body armor (and a helmet for head shots) soaks part of the damage
     if (this.zombie && G.zm) amount /= G.zm.tough;
+    if (this.goldBoss) amount *= 0.34;   // «Золотая лихорадка»: the golden chicken takes three times the hits
     if (this.armor > 0 && (!head || this.helmet)) {
       const pen = (GUNS[gunId] && GUNS[gunId].pen) || 0.75, absorbed = amount * (1 - pen);
       amount -= absorbed; this.armor = Math.max(0, this.armor - absorbed * 0.5);
@@ -12117,6 +12272,7 @@ class Game {
     else if (MI.zombie) { this.timeLimit = 3 * 3600; this.zmStart(o); }
     else if (MI.hide) { this.timeLimit = 3 * 3600; this.hdStart(o); }
     else if (MI.race) this.raceStart(o);
+    else if (MI.gold) { this.gold = { pre: true }; for (const a of this.actors) a.gg = 0; if (!this.isClient) for (const a of this.actors) this.respawn(a, true); this.goldStart(o); }
     else {
       for (const a of this.actors) a.gg = 0;
       if (!this.isClient) for (const a of this.actors) this.respawn(a, true);
@@ -12164,7 +12320,7 @@ class Game {
     });
   }
   stop() {
-    this.modeStop();
+    this.modeStop(); if (this.gold) this.goldStop();
     for (const a of this.actors) {
       this.scene.remove(a.rig.root); a.rig.dispose();
       if (a.tag) { this.scene.remove(a.tag); a.tag.material.map.dispose(); a.tag.material.dispose(); }
@@ -12226,6 +12382,7 @@ class Game {
     this.placeActor(a, p, yaw);
     if (this.mode === 'gg') { a.buyUntil = 0; this.ggEquip(a); return; }
     if (this.hd) { a.buyUntil = 0; if (a.remote && !a.isBot) this.netInv(a); return; }
+    if (this.gold && a.isPlayer) { a.setLoadout(['ak', 'deagle', 'knife']); a.switchId('ak'); a.reloadT = 0; }
     // respawn modes: a short buy window after every (re)spawn; bots shop right away
     a.buyUntil = this.time + ECON.resp.buyTime;
     if (a.isBot) this.botBuy(a);
@@ -12249,6 +12406,7 @@ class Game {
       if (this.brs) this.brTick(dt);
       if (this.zm || this.hd) this.modeTick(dt);
       if (this.race) this.raceTick(dt);
+      if (this.gold) this.goldTick(dt);
       this.playerInput(dt);
       if (!client) for (const a of this.actors) if (a.brain) a.brain.update(dt);
     } else { for (const a of this.actors) { if (a.remote) continue; a.fire = false; a.wish.set(0, 0, 0); } }
@@ -12519,6 +12677,13 @@ class Game {
       else this.knifePose(KA.insp[ins.m] || KA.insp.knife, k, g);
     }
     if (def.throwable && this.vmThrow > 0) { const k = Math.sin((1 - this.vmThrow) * Math.PI); this.vm.position.z -= k * 0.2; this.vm.position.y += k * 0.08; this.vm.rotation.x -= k * 0.9; }
+    // ✦ the best knives leave a glowing ribbon behind the blade in the tricks and slashes
+    const tS = kn && vsk && SKINS[vsk];
+    if (tS && tS.ultra && g.tip) {
+      if (!this.vmTrail || this.vmTrail.sk !== vsk) { if (this.vmTrail) this.vmTrail.dispose(); this.vmTrail = new KnifeTrail(this.vmScene, tS); this.vmTrail.sk = vsk; }
+      this.vm.updateMatrixWorld(true);
+      this.vmTrail.update(dt, g.tip.getWorldPosition(_trA), g.tipB.getWorldPosition(_trB), !!(this.vmDraw || this.vmInsp || this.vmSwing > 0));
+    } else if (this.vmTrail) { this.vmTrail.dispose(); this.vmTrail = null; }
     const fm = meta.fore;
     this.wGrip.position.set(0.0, -0.045, 0.03); this.wGrip.rotation.set(-0.5, 0.15, 0.2);
     if (meta.hand) { this.wFore.position.set(-0.16, -0.18, 0.06); this.wFore.rotation.set(0.4, -0.3, -0.6); }
@@ -12744,15 +12909,16 @@ class Game {
       const cash = this.zm ? (victim.zombie ? 100 : 0) : this.hd ? 0 : this.killReward(gunId);
       if (!this.isClient && !this.brs) this.addMoney(killer, cash, 'за убийство');
       if (killer.isPlayer) {
-        const c = (25 + (head ? 10 : 0)) * COIN_K; this.earn += c; Sfx.kill();
+        const c = this.gold ? this.goldKill(victim, head) : (25 + (head ? 10 : 0)) * COIN_K; this.earn += c; Sfx.kill();
         const st = killer.streak, names = { 2: 'ДВОЙНОЕ УБИЙСТВО!', 3: 'ТРОЙНОЕ УБИЙСТВО!', 4: 'КУРИНЫЙ ШТОРМ!', 5: 'БЕШЕНАЯ КУРИЦА!' };
-        this.hud.killNote(victim.name, head, c, names[Math.min(5, st)] || (st > 5 ? 'НЕУДЕРЖИМАЯ ПТИЦА!' : ''), gunId === 'knife' ? 'НОЖОМ!' : '');
+        this.hud.killNote(victim.name, head, this.gold ? coinsFmt(c) + (st > 1 ? ' ×' + String(this.goldMult()).replace('.', ',') : '') : c, names[Math.min(5, st)] || (st > 5 ? 'НЕУДЕРЖИМАЯ ПТИЦА!' : ''), gunId === 'knife' ? 'НОЖОМ!' : '');
       }
       if (killer.brain) killer.brain.onKill(victim);
       if (this.mode === 'gg') this.ggKill(victim, killer, gunId);
     } else if (victim.kills > 0 && !this.teamMode) victim.kills--;
     if (!this.brs) this.hud.feed(killer, victim, gunId, head);   // the royale has no kill feed
     if (victim.isPlayer) this.hud.died(killer, gunId);
+    if (victim.goldBoss && this.gold) this.goldUnboss(killer && killer !== victim ? killer.name + ' забрал золотую курицу' : '');
     if (this.brs) { this.brOnKill(victim, killer); return; }
     if (this.zm || this.hd) { if (victim.prop) this.hdSetProp(victim, 0); if (victim.isPlayer) { this.specT = 0; this.spec = null; } return; }
     // teammates of the victim learn where the killer is
@@ -12798,6 +12964,7 @@ class Game {
     if (why) { win = false; draw = false; }
     let bonus = COIN_K * (this.zm && !why ? Math.max(0, this.zm.wave - 1) * 30 : this.brs && !why ? (place === 1 ? 300 : place <= 5 ? 150 : place <= 10 ? 100 : place <= 25 ? 60 : 30) : win ? 150 : draw ? 75 : why ? 40 : (!this.teamMode && this.mode !== 'duel' && place <= 3 ? 75 : 40));
     if (rc && !why) bonus = rc.fin ? (RACE_PRIZE[place - 1] || 1500) : 800;
+    if (this.gold) { bonus = 0; const g = this.gold; this.goldEnd = { eggs: g.eggs, gems: g.gems, bosses: g.bosses, best: g.best }; this.goldUnboss(); } else this.goldEnd = null;
     this.earn += bonus;
     prof.coins += this.earn; prof.stats.kills += P.kills; prof.stats.deaths += P.deaths; prof.stats.matches++; if (win) prof.stats.wins++;
     prof.stats.best = Math.max(prof.stats.best, P.bestStreak);
@@ -12853,7 +13020,7 @@ class HUD {
       const mid = `<span class="t${H.phase === 'hide' ? ' frz' : ''}">${H.phase === 'over' ? '—' : Math.floor(tt / 60) + ':' + String(tt % 60).padStart(2, '0')}<i>${H.phase === 'hide' ? 'прячутся' : H.phase === 'seek' ? 'поиск' : 'раунд'} · ${Math.max(1, H.round)}/${H.total}</i></span>`;
       return box(P.role === 'seek' ? 'b' : 'r', P.pts | 0, P.role === 'seek' ? 'ты ищешь' : 'ты прячешься') + mid + box('o', hid, 'спрятано');
     }
-    const lim = G.mode === 'gg' ? `<i>ур. ${Math.min((P.gg | 0) + 1, GG_LADDER.length)} · ${esc(GUNS[G.ggGun(P)].name)}</i>` : `<i>до ${G.scoreLimit}</i>`;
+    const lim = G.mode === 'gg' ? `<i>ур. ${Math.min((P.gg | 0) + 1, GG_LADDER.length)} · ${esc(GUNS[G.ggGun(P)].name)}</i>` : `<i>${G.gold ? 'лихорадка' : 'до ' + G.scoreLimit}</i>`;
     if (G.teamMode) {
       const mine = P.team, other = mine === 'red' ? 'blue' : 'red';
       const cap = t => G.mode === 'coop' ? (t === mine ? 'мы' : 'боты') : TEAM_NAMES[t];
@@ -13071,7 +13238,7 @@ class HUD {
       const t = team => G.actors.filter(a => a.team === team).sort((a, b) => b.kills - a.kills || a.deaths - b.deaths);
       const nm = team => G.rounds ? TEAM_NAMES[team] + ' · ' + SIDE_NAME[team].toLowerCase() : TEAM_NAMES[team];
       el.innerHTML = `<div class="teams"><div class="tm r"><h3>${nm('red')} <b>${G.teamScore.red}</b></h3><table>${head}${t('red').map(row).join('')}</table></div><div class="tm b"><h3>${nm('blue')} <b>${G.teamScore.blue}</b></h3><table>${head}${t('blue').map(row).join('')}</table></div></div>`;
-    } else el.innerHTML = `<div class="tm n"><h3>${G.mode === 'duel' ? 'Дуэль' : G.mode === 'gg' ? 'Гонка вооружений' : 'Каждый за себя'}</h3><table>${head}${G.standings().map(row).join('')}</table></div>`;
+    } else el.innerHTML = `<div class="tm n"><h3>${G.mode === 'duel' ? 'Дуэль' : G.mode === 'gg' ? 'Гонка вооружений' : G.gold ? 'Золотая лихорадка' : 'Каждый за себя'}</h3><table>${head}${G.standings().map(row).join('')}</table></div>`;
   }
   end(r) {
     const G = this.g, P = G.player, s = $('#endScreen'); s.hidden = false;
@@ -13082,13 +13249,15 @@ class HUD {
     else if (G.race) { const rc = P.vehicle && P.vehicle.rc; title = !rc || !rc.fin ? 'НЕ ДОЕХАЛ' : r.place === 1 ? 'ПОБЕДА! 1 МЕСТО' : r.place + ' МЕСТО'; sub = rc && rc.fin ? 'Время ' + raceTime(rc.fin) + ' · лучший круг ' + raceTime(rc.best) : 'Гонка закончилась раньше, чем ты доехал'; }
     else if (G.brs) { const pl = r.place; title = pl === 1 ? 'ПОБЕДА! #1' : '#' + pl + ' МЕСТО'; sub = pl === 1 ? 'Курица не на ужин — вы последние на острове!' : 'Из ' + G.brs.total + ' куриц на острове'; }
     else if (G.teamMode) { title = r.draw ? 'НИЧЬЯ' : r.win ? 'ПОБЕДА!' : 'ПОРАЖЕНИЕ'; sub = G.rounds ? `Раунды — ${TEAM_NAMES[P.team]} ${G.teamScore[P.team]} : ${G.teamScore[P.team === 'red' ? 'blue' : 'red']} ${TEAM_NAMES[P.team === 'red' ? 'blue' : 'red']}` : `Гребешки ${G.teamScore.red} : ${G.teamScore.blue} Клювы`; }
+    else if (G.goldEnd) { const have = G.app.profile.coins || 0; title = 'ЗОЛОТАЯ ЛИХОРАДКА'; sub = have >= 1500000 ? 'Теперь хватает на Кейс Вечности!' : 'До Кейса Вечности — ещё ' + coinsFmt(1500000 - have) + ' монет'; }
     else if (G.mode === 'duel') { const rv = G.rival(); title = r.draw ? 'НИЧЬЯ' : r.win ? 'ПОБЕДА!' : 'ПОРАЖЕНИЕ'; sub = rv ? `Ты ${P.kills} : ${rv.kills} ${rv.name}` : ''; }
     else { title = r.draw ? 'НИЧЬЯ' : r.place === 1 ? 'ТЫ ЛУЧШАЯ КУРИЦА!' : `${r.place} МЕСТО`; sub = `Победитель: ${G.standings()[0].name}`; }
     $('#endTitle').textContent = title; $('#endTitle').className = r.win ? 'win' : r.draw ? '' : 'lose'; $('#endSub').textContent = sub;
     const rc = G.race && P.vehicle && P.vehicle.rc;
-    $('#endStats').innerHTML = rc ? `<div><b>${rc.place}</b>место</div><div><b>${raceTime(rc.fin)}</b>время</div><div><b>${raceTime(rc.best)}</b>лучший круг</div><div><b>${G.cars.length}</b>машин</div>`
+    const GD = G.goldEnd;
+    $('#endStats').innerHTML = GD ? `<div><b>${P.kills}</b>убийств</div><div><b>${GD.eggs + GD.gems}</b>яиц</div><div><b>${GD.bosses}</b>золотых куриц</div><div><b>×${String(GD.best).replace('.', ',')}</b>лучшая серия</div>` : rc ? `<div><b>${rc.place}</b>место</div><div><b>${raceTime(rc.fin)}</b>время</div><div><b>${raceTime(rc.best)}</b>лучший круг</div><div><b>${G.cars.length}</b>машин</div>`
       : `<div><b>${P.kills}</b>убийств</div><div><b>${P.deaths}</b>смертей</div><div><b>${P.hs}</b>в голову</div><div><b>${P.bestStreak}</b>серия</div>`;
-    $('#endCoins').innerHTML = rc ? `<span class="coin-i"></span>+${coinsFmt(r.earn)} <small>${r.place === 1 && rc.fin ? 'приз за первое место' : rc.fin ? 'приз за ' + r.place + ' место' : 'за участие'}</small>` : `<span class="coin-i"></span>+${r.earn} <small>(за бой ${r.earn - r.bonus} + бонус ${r.bonus})</small>`;
+    $('#endCoins').innerHTML = GD ? `<span class="coin-i"></span>+${coinsFmt(r.earn)} <small>в банке за ${GOLD.min} минут</small>` : rc ? `<span class="coin-i"></span>+${coinsFmt(r.earn)} <small>${r.place === 1 && rc.fin ? 'приз за первое место' : rc.fin ? 'приз за ' + r.place + ' место' : 'за участие'}</small>` : `<span class="coin-i"></span>+${r.earn} <small>(за бой ${r.earn - r.bonus} + бонус ${r.bonus})</small>`;
     this.renderBoard($('#endBoard'));
     this.r.death.hidden = true; this.r.net.hidden = true; this.r.act.hidden = true; this.r.hint.hidden = true;
     UI.endButtons(G);
@@ -16242,6 +16411,33 @@ const PI_ = Math.PI;
 // the "look at it" spot in front of the face that the inspects keep coming back to
 const SHOW = [-0.085, 0.055, 0.02, 0.12, -0.45, 0.32];
 const show = (t, dx = 0, dy = 0, rest = []) => [t, SHOW[0] + dx, SHOW[1] + dy, SHOW[2], SHOW[3], SHOW[4], SHOW[5], ...rest];
+// the butterfly's inspect, beat by beat: [t, dx, dy (around the show spot), knife x-spin, y-spin, z-roll, blade, handle 2] (+ free view rows)
+function bfRoutine() {
+  const S = (t, dx, dy, kx, ky, kz, bl, h2) => show(t, dx, dy, [kx, ky, kz, bl, 0, h2]);
+  const V = (t, x, y, z, p, yw, r, kx, ky, kz, bl, h2) => [t, x, y, z, p, yw, r, kx, ky, kz, bl, 0, h2];
+  const A = SHOW;
+  return [[0],
+    S(0.06, 0, 0, 0, 0, 0, 0, 0), S(0.08, 0, 0.004, 0, 0, 0, 0, 0),
+    // four rollovers and a catch
+    S(0.115, 0, 0.006, 0, 0, 0, PI_, -TAU), S(0.15, 0, 0, 0, 0, 0, 2 * PI_, -2 * TAU), S(0.185, 0, 0.006, 0, 0, 0, 3 * PI_, -3 * TAU), S(0.22, 0, 0, 0, 0, 0, 4 * PI_, -4 * TAU), S(0.25, 0, 0.003, 0, 0, 0, 4 * PI_, -4 * TAU),
+    // the fan: the whole knife turns around the finger, flipping once on the way
+    S(0.29, 0.005, 0.008, -PI_, 0, 0, 5 * PI_, -5 * TAU), S(0.33, 0, 0.004, -TAU, 0, 0, 6 * PI_, -6 * TAU), S(0.35, 0, 0.002, -TAU, 0, 0, 6 * PI_, -6 * TAU),
+    // the aerial: tossed up closed, two spins in the air, caught and snapped open
+    V(0.385, A[0] + 0.01, A[1] + 0.06, A[2], A[3] + 0.1, A[4], A[5], -TAU - 2.2, 0, 0, 7 * PI_, -7 * TAU),
+    V(0.435, A[0] + 0.015, A[1] + 0.1, A[2], A[3] + 0.16, A[4] + 0.1, A[5], -TAU - 6.6, 0, 0.2, 7 * PI_, -7 * TAU),
+    V(0.485, A[0] + 0.005, A[1] - 0.01, A[2], A[3] - 0.05, A[4], A[5] + 0.05, -3 * TAU, 0, 0, 8 * PI_, -8 * TAU),
+    S(0.52, 0, 0.004, -3 * TAU, 0, 0, 8 * PI_, -8 * TAU),
+    // the show: turn it slowly to see both sides of the blade
+    V(0.58, A[0] - 0.01, A[1] + 0.01, A[2] + 0.01, A[3] + 0.05, A[4] - 0.15, A[5] + 0.15, -3 * TAU, 0, PI_ * 0.5, 8 * PI_, -8 * TAU),
+    V(0.66, A[0] - 0.012, A[1] + 0.012, A[2] + 0.01, A[3] + 0.04, A[4] - 0.25, A[5] + 0.2, -3 * TAU, 0, PI_, 8 * PI_, -8 * TAU),
+    S(0.73, 0, 0.004, -3 * TAU, 0, TAU, 8 * PI_, -8 * TAU),
+    // the chaplin: two flips one way, two back, swaying
+    S(0.765, -0.01, 0.006, -3 * TAU, 0, TAU, 9 * PI_, -9 * TAU), S(0.8, 0.01, 0, -3 * TAU, 0, TAU, 10 * PI_, -10 * TAU),
+    S(0.835, -0.01, 0.006, -3 * TAU, 0, TAU, 9 * PI_, -9 * TAU), S(0.87, 0.005, 0, -3 * TAU, 0, TAU, 8 * PI_, -8 * TAU),
+    // a last twirl and back down
+    [0.93, -0.03, 0.025, 0.01, 0.05, -0.12, 0.12, -3 * TAU, -TAU, TAU, 8 * PI_, 0, -8 * TAU],
+    [1, 0, 0, 0, 0, 0, 0, -3 * TAU, -TAU, TAU, 8 * PI_, 0, -8 * TAU]];
+}
 const KA = {
   // quick slash right-to-left, then the backhand left-to-right (they alternate)
   slashR: { dur: 0.38, k: kaRows([[0], [0.1, 0.07, 0.045, 0.02, 0.3, -0.4, -0.35], [0.3, -0.04, 0, -0.08, -0.1, 0.45, -0.75], [0.52, -0.17, -0.06, -0.03, -0.4, 0.95, -1.05], [0.78, -0.08, -0.03, 0, -0.15, 0.35, -0.35], [1]]) },
@@ -16252,7 +16448,8 @@ const KA = {
   draw: {
     knife: { dur: 0.7, k: kaRows([[0, 0.05, -0.22, 0.05, -0.8, 0.25, -0.5, 0, 0, -PI_], [0.45, 0, 0.012, 0, 0.08, 0, 0.05, 0, 0, -0.25], [0.7, 0, 0.003, 0, 0.02, 0, 0, 0, 0, 0.04], [1]]) },
     karambit: { dur: 0.9, k: kaRows([[0, 0.06, -0.24, 0.06, -0.9, 0.3, -0.5], [0.25, 0.02, -0.06, 0.02, -0.2, 0.1, -0.2, -2.5], [0.5, -0.01, 0.015, 0, 0.1, -0.05, 0.1, -5.6], [0.7, 0, 0.005, 0, 0.03, 0, 0.03, -6.2], [1, 0, 0, 0, 0, 0, 0, -TAU]]) },
-    butterfly: { dur: 1.0, k: kaRows([[0, 0.05, -0.22, 0.05, -0.8, 0.25, -0.4, 0, 0, 0, PI_, 0, 0], [0.3, 0, -0.03, 0, -0.05, 0.1, -0.1, 0, 0, 0.25, PI_, 0, -2], [0.48, -0.01, 0.01, -0.01, 0.12, 0, 0.2, 0, 0, -0.2, 1.6, 0, -4.4], [0.62, 0, 0, 0, 0.05, 0, 0.05, 0, 0, 0.1, 0, 0, -TAU], [0.8, 0, 0, 0, -0.03, 0, 0, 0, 0, 0, -0.12, 0, -TAU], [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -TAU]]) },
+    // comes up closed with a fan turn of the whole knife, swings the handle round and snaps open
+    butterfly: { dur: 1.1, k: kaRows([[0, 0.05, -0.22, 0.05, -0.8, 0.25, -0.4, -PI_, 0, 0, PI_, 0, 0], [0.22, 0.012, -0.05, 0, -0.12, 0.1, -0.12, -1.75 * PI_, 0, 0.2, PI_, 0, -2.2], [0.4, -0.01, 0.012, -0.01, 0.12, 0, 0.18, -TAU, 0, -0.15, 1.4, 0, -4.6], [0.53, 0, 0.004, 0, 0.05, 0, 0.05, -TAU, 0, 0.05, 0, 0, -TAU], [0.66, 0, 0, 0, -0.02, 0, 0, -TAU, 0, 0, -0.1, 0, -TAU], [0.8, 0, 0, 0, 0, 0, 0, -TAU, 0, 0, 0.03, 0, -TAU], [1, 0, 0, 0, 0, 0, 0, -TAU, 0, 0, 0, 0, -TAU]]) },
     m9: { dur: 0.85, k: kaRows([[0, 0.05, -0.24, 0.05, -0.8, 0.2, -0.4], [0.3, 0, -0.02, 0, 0.05, 0, 0, 0, 0, 2.6], [0.5, -0.01, 0.03, 0, 0.12, 0, 0.05, 0, 0, 5.0], [0.7, 0, 0.005, 0, 0.02, 0, 0, 0, 0, 6.2], [1, 0, 0, 0, 0, 0, 0, 0, 0, TAU]]) },
     stiletto: { dur: 0.9, k: kaRows([[0, 0.05, -0.2, 0.05, -0.7, 0.2, -0.35, 0, 0, 0, PI_], [0.3, 0, -0.02, 0, 0, 0, -0.05, 0, 0, 0, PI_], [0.4, 0, 0, 0, 0.08, 0, 0, 0, 0, 0, 2.2], [0.48, 0, 0.012, 0, 0.12, 0, 0.03, 0, 0, 0, -0.25], [0.58, 0, 0.004, 0, 0.04, 0, 0, 0, 0, 0, 0.1], [0.7, 0, 0, 0, 0, 0, 0, 0, 0, 0, -0.04], [1]]) },
   },
@@ -16261,12 +16458,9 @@ const KA = {
     knife: { dur: 2.2, k: kaRows([[0], show(0.15, 0, 0, [0, 0, 1.3]), show(0.4, 0, 0.005, [0, 0, 1.5]), [0.55, -0.07, 0.05, 0.02, 0.1, -0.2, -0.3, 0, 0, 4.6], [0.75, -0.07, 0.05, 0.02, 0.1, -0.2, -0.3, 0, 0, 4.75], [0.9, -0.02, 0.01, 0, 0.02, 0, 0, 0, 0, 6.0], [1, 0, 0, 0, 0, 0, 0, 0, 0, TAU]]) },
     // two spins on the finger ring, a look at the other side, one spin back
     karambit: { dur: 2.8, k: kaRows([[0], show(0.1), show(0.18, 0, 0, [-0.8]), show(0.32, 0, 0.012, [-TAU]), show(0.44, 0, 0.012, [-2 * TAU]), [0.52, -0.08, 0.06, 0.02, 0.1, -0.2, -0.3, -2 * TAU], [0.62, -0.06, 0.05, 0.02, 0.05, 0.2, -0.8, -2 * TAU], [0.74, -0.07, 0.06, 0.02, 0.1, 0, -0.4, -TAU - 2.5], [0.84, -0.05, 0.04, 0.01, 0.06, -0.1, 0, -TAU], [1, 0, 0, 0, 0, 0, 0, -TAU]]) },
-    // the aerial: four quick flips, a fan turn of the whole knife, two more flips
-    butterfly: {
-      dur: 3.0, k: kaRows([[0], show(0.08), show(0.16, 0, 0, [0, 0, 0, PI_, 0, -TAU]), show(0.24, 0, 0.006, [0, 0, 0, 2 * PI_, 0, -2 * TAU]), show(0.32, 0, 0, [0, 0, 0, 3 * PI_, 0, -3 * TAU]), show(0.4, 0, 0.006, [0, 0, 0, 4 * PI_, 0, -4 * TAU]),
-      show(0.55, 0.01, 0.01, [0, 0, TAU, 4 * PI_, 0, -4 * TAU]), [0.62, -0.07, 0.05, 0.02, 0.1, 0.1, -0.5, 0, 0, TAU, 4 * PI_, 0, -4 * TAU], show(0.7, 0, 0, [0, 0, TAU, 5 * PI_, 0, -5 * TAU]), show(0.78, 0, 0.006, [0, 0, TAU, 6 * PI_, 0, -6 * TAU]),
-      [0.88, -0.03, 0.02, 0.01, 0.04, -0.1, 0.1, 0, 0, TAU, 6 * PI_, 0, -6 * TAU], [1, 0, 0, 0, 0, 0, 0, 0, 0, TAU, 6 * PI_, 0, -6 * TAU]])
-    },
+    // a real balisong routine: four rollovers, a fan around the finger, an aerial toss with two spins, a slow turn to show both sides,
+    // a back-and-forth chaplin and a last twirl
+    butterfly: { dur: 4.8, k: kaRows(bfRoutine()) },
     // show one flat, turn it over, toss it up and catch
     m9: { dur: 2.6, k: kaRows([[0], show(0.12, 0, 0, [0, 0, 1.2]), show(0.3, -0.005, 0.005, [0, 0, 1.5]), show(0.42, 0, 0, [0, 0, 1.5 + PI_]), show(0.55, 0, 0.008, [0, 0, 4.7]), [0.65, -0.05, 0.12, 0, 0.2, -0.2, 0.2, -3.2, 0, 4.7], [0.75, -0.04, 0.08, 0, 0.15, -0.1, 0.1, -TAU, 0, 5.6], [0.88, -0.02, 0.02, 0, 0.05, 0, 0.05, -TAU, 0, TAU], [1, 0, 0, 0, 0, 0, 0, -TAU, 0, TAU]]) },
     // fold the blade, twirl, flick it open, show the other side
@@ -16292,6 +16486,46 @@ Object.assign(Game.prototype, {
     if (g.blade) g.blade.rotation.x = o[9]; if (g.h1) g.h1.rotation.x = o[10]; if (g.h2) g.h2.rotation.x = o[11];
   },
 });
+// ✦ the best knives draw a glowing ribbon behind the blade while they spin and slash
+const TRAIL_N = 16, TRAIL_SUB = 3, _trC = new THREE.Color(), _trA = new V3(), _trB = new V3();
+class KnifeTrail {
+  constructor(scene, S) {
+    const M = (TRAIL_N - 1) * TRAIL_SUB + 1; this.M = M;
+    this.tip = Array.from({ length: TRAIL_N }, () => new V3()); this.base = Array.from({ length: TRAIL_N }, () => new V3()); this.n = 0;
+    const g = new THREE.BufferGeometry(); this.pos = new Float32Array(M * 6); this.col = new Float32Array(M * 6);
+    g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(this.col, 3));
+    const idx = []; for (let i = 0; i < M - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(idx);
+    this.mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+    this.mesh.frustumCulled = false; this.mesh.renderOrder = 5; scene.add(this.mesh);
+    const c = S.cols; this.c0 = new THREE.Color(c[2] || c[1]); this.c1 = new THREE.Color(c[1]); this.c2 = new THREE.Color(c[3] || c[1]);
+    this.on = 0; this.scene = scene;
+  }
+  dispose() { this.scene.remove(this.mesh); this.mesh.geometry.dispose(); this.mesh.material.dispose(); }
+  update(dt, tipW, baseW, active) {
+    this.on = damp(this.on, active ? 1 : 0, active ? 12 : 5, dt);
+    const T = this.tip, B = this.base, last = T[TRAIL_N - 1], lastB = B[TRAIL_N - 1];
+    for (let i = TRAIL_N - 1; i > 0; i--) { T[i] = T[i - 1]; B[i] = B[i - 1]; }
+    T[0] = last.copy(tipW); B[0] = lastB.copy(baseW); this.n = Math.min(TRAIL_N, this.n + 1);
+    // a smooth ribbon through the samples (Catmull-Rom), bright at the tip edge, fading with age
+    const n = this.n, P = this.pos, C = this.col, tc = _trC, last1 = Math.max(0, n - 1);
+    const ii = k => Math.min(Math.max(k, 0), last1);
+    for (let j = 0; j < this.M; j++) {
+      const f = j / TRAIL_SUB, i = Math.min(Math.floor(f), TRAIL_N - 2), u = f - i, u2 = u * u, u3 = u2 * u;
+      for (let s = 0; s < 2; s++) {
+        const L = s ? B : T, a = L[ii(i - 1)], b = L[ii(i)], c = L[ii(i + 1)], d = L[ii(i + 2)], o = j * 6 + s * 3;
+        P[o] = 0.5 * (2 * b.x + (-a.x + c.x) * u + (2 * a.x - 5 * b.x + 4 * c.x - d.x) * u2 + (-a.x + 3 * b.x - 3 * c.x + d.x) * u3);
+        P[o + 1] = 0.5 * (2 * b.y + (-a.y + c.y) * u + (2 * a.y - 5 * b.y + 4 * c.y - d.y) * u2 + (-a.y + 3 * b.y - 3 * c.y + d.y) * u3);
+        P[o + 2] = 0.5 * (2 * b.z + (-a.z + c.z) * u + (2 * a.z - 5 * b.z + 4 * c.z - d.z) * u2 + (-a.z + 3 * b.z - 3 * c.z + d.z) * u3);
+      }
+      const age = f / (TRAIL_N - 1), k = f < last1 ? Math.pow(1 - age, 1.6) * this.on : 0;
+      tc.copy(this.c0).lerp(this.c1, Math.min(1, age * 1.6)).lerp(this.c2, Math.max(0, age * 2 - 1));
+      C[j * 6] = tc.r * k; C[j * 6 + 1] = tc.g * k; C[j * 6 + 2] = tc.b * k;
+      C[j * 6 + 3] = tc.r * k * 0.06; C[j * 6 + 4] = tc.g * k * 0.06; C[j * 6 + 5] = tc.b * k * 0.06;
+    }
+    this.mesh.geometry.attributes.position.needsUpdate = true; this.mesh.geometry.attributes.color.needsUpdate = true;
+    this.mesh.visible = this.on > 0.01;
+  }
+}
 
 // ---- 11l_race.js ----
 // ===== Гонки: three laps on the track in race cars — start lights, laps and times, places, AI racers, a friend online =====
@@ -16707,6 +16941,119 @@ Object.assign(HUD.prototype, {
       x.beginPath(); x.arc(mx(v.pos.x), mz(v.pos.z), r, 0, TAU); x.fill(); x.stroke();
     }
   },
+});
+
+// ---- 11m_gold.js ----
+// ===== «Золотая лихорадка»: ten minutes to farm coins for the best case =====
+// kills pay big (more with every kill you stay alive), golden eggs lie around the map, and every minute one chicken turns golden
+const GOLD = { min: 10, kill: 9000, head: 4000, egg: 5000, gem: 25000, gemP: 0.12, boss: 75000, eggs: 10, eggT: 7, bossEvery: 60, bossFirst: 40, bossLife: 45, step: 0.25, max: 3 };
+MODE_INFO.gold = { name: 'Золотая лихорадка', team: false, limit: 9999, gold: true };
+for (const id of ['dust2', 'mirage', 'sandyards', 'arena']) if (MAPS[id] && !MAPS[id].modes.includes('gold')) MAPS[id].modes.push('gold');
+let GOLD_RES = null;
+function goldRes() {
+  if (GOLD_RES) return GOLD_RES;
+  const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); return new THREE.CanvasTexture(c); };
+  const glow = cv(64, 64, x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.3, 'rgba(255,255,255,0.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
+  const beam = cv(8, 128, x => { const g = x.createLinearGradient(0, 128, 0, 0); g.addColorStop(0, 'rgba(255,255,255,0.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 8, 128); });
+  const add = (c, o) => new THREE.MeshBasicMaterial({ color: c, map: beam, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+  const spr = c => new THREE.SpriteMaterial({ map: glow, color: c, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  return (GOLD_RES = {
+    eggGeo: new THREE.SphereGeometry(0.2, 18, 14).scale(1, 1.32, 1), gemGeo: new THREE.OctahedronGeometry(0.24, 0).scale(1, 1.45, 1), beamGeo: new THREE.CylinderGeometry(0.06, 0.3, 5, 14, 1, true).translate(0, 2.5, 0),
+    egg: new THREE.MeshStandardMaterial({ color: 0xffc83d, metalness: 1, roughness: 0.16, envMap: GUN_ENV, envMapIntensity: 1.6, emissive: 0x8a5200, emissiveIntensity: 0.6 }),
+    gem: new THREE.MeshStandardMaterial({ color: 0xaef6ff, metalness: 0.5, roughness: 0.04, envMap: GUN_ENV, envMapIntensity: 2.2, emissive: 0x2a9fc0, emissiveIntensity: 0.8, flatShading: true }),
+    chick: new THREE.MeshStandardMaterial({ color: 0xffcf40, metalness: 1, roughness: 0.2, envMap: GUN_ENV, envMapIntensity: 1.5, emissive: 0x7a4800, emissiveIntensity: 0.55 }),
+    beamY: add(0xffc83d, 0.5), beamC: add(0x6ff3ff, 0.55), glowY: spr(0xffcf4d), glowC: spr(0x7ff5ff),
+  });
+}
+Object.assign(Game.prototype, {
+  goldStart() {
+    this.timeLimit = GOLD.min * 60; this.scoreLimit = 9999;
+    this.gold = { items: [], pend: [], bossT: GOLD.bossFirst, boss: null, bossT2: 0, bossFx: null, eggs: 0, gems: 0, bosses: 0, best: 1 };
+    for (let i = 0; i < GOLD.eggs; i++) this.goldSpawnItem();
+    $('#goldHud').hidden = false; this.hud.goldShown = null;
+    this.hud.banner('ЗОЛОТАЯ ЛИХОРАДКА!', `${GOLD.min} минут · ${coinsFmt(GOLD.kill)} за убийство · собирай золотые яйца`, 'good');
+  },
+  goldStop() {
+    const G = this.gold; if (!G) return;
+    this.goldUnboss();
+    for (const it of G.items) this.scene.remove(it.g);
+    this.gold = null; $('#goldHud').hidden = true;
+  },
+  // the combo: every kill without dying adds ×0.25, up to ×3
+  goldMult() { const P = this.player; return P ? Math.min(GOLD.max, 1 + GOLD.step * Math.max(0, P.streak - 1)) : 1; },
+  goldKill(victim, head) {
+    const G = this.gold, m = this.goldMult();
+    let c = Math.round((GOLD.kill + (head ? GOLD.head : 0)) * m / 100) * 100;
+    G.best = Math.max(G.best, m);
+    if (victim.goldBoss) { c += GOLD.boss; G.bosses++; this.goldUnboss(); this.hud.banner('ЗОЛОТАЯ КУРИЦА ТВОЯ!', '+' + coinsFmt(GOLD.boss) + ' монет', 'good'); Sfx.lap && Sfx.lap(true); }
+    return c;
+  },
+  // a free spot for an egg: away from the player and from the other eggs
+  goldSpot() {
+    const nav = this.nav, P = this.player, G = this.gold; let best = nav.randomMain(), bs = -1e9;
+    for (let i = 0; i < 14; i++) {
+      const n = nav.randomMain(), x = nav.px[n], z = nav.pz[n]; let sc = Math.random() * 4;
+      if (P) { const d = Math.hypot(P.pos.x - x, P.pos.z - z); sc += d < 6 ? -50 : Math.min(d, 25) * 0.3; }
+      for (const it of G.items) { const d = Math.hypot(it.g.position.x - x, it.g.position.z - z); if (d < 7) sc -= (7 - d) * 6; }
+      if (sc > bs) { bs = sc; best = n; }
+    }
+    return new V3(nav.px[best], nav.py[best], nav.pz[best]);
+  },
+  goldSpawnItem() {
+    const R = goldRes(), gem = Math.random() < GOLD.gemP, g = new THREE.Group();
+    const m = new THREE.Mesh(gem ? R.gemGeo : R.eggGeo, gem ? R.gem : R.egg); m.position.y = 0.55; m.castShadow = true; g.add(m);
+    g.add(new THREE.Mesh(R.beamGeo, gem ? R.beamC : R.beamY));
+    const s = new THREE.Sprite(gem ? R.glowC : R.glowY); s.position.y = 0.55; g.add(s);
+    g.position.copy(this.goldSpot()); this.scene.add(g);
+    this.gold.items.push({ g, m, s, gem, ph: Math.random() * TAU });
+  },
+  goldTick(dt) {
+    const G = this.gold, P = this.player, t = this.time;
+    for (let i = G.items.length - 1; i >= 0; i--) {
+      const it = G.items[i]; it.m.rotation.y += dt * 1.8; it.m.position.y = 0.55 + Math.sin(t * 2.6 + it.ph) * 0.1; it.s.position.y = it.m.position.y;
+      it.s.scale.setScalar((it.gem ? 1.7 : 1.25) * (1 + Math.sin(t * 5 + it.ph) * 0.12));
+      if (!P || !P.alive || Math.hypot(P.pos.x - it.g.position.x, P.pos.z - it.g.position.z) > 1.15 || Math.abs(P.pos.y - it.g.position.y) > 1.6) continue;
+      const c = it.gem ? GOLD.gem : GOLD.egg; this.earn += c; if (it.gem) G.gems++; else G.eggs++;
+      this.scene.remove(it.g); G.items.splice(i, 1); G.pend.push(GOLD.eggT + Math.random() * 3);
+      Sfx.money(); if (it.gem) Sfx.pickup();
+      this.hud.goldPop('+' + coinsFmt(c) + (it.gem ? ' алмазное яйцо!' : ''), it.gem);
+    }
+    for (let i = G.pend.length - 1; i >= 0; i--) { G.pend[i] -= dt; if (G.pend[i] <= 0) { G.pend.splice(i, 1); this.goldSpawnItem(); } }
+    if (G.boss) {
+      G.bossT2 -= dt; const a = G.boss;
+      if (G.bossFx) { G.bossFx.position.copy(a.pos); G.bossFx.visible = a.alive; G.bossFx.children[1].scale.setScalar(2.4 * (1 + Math.sin(t * 6) * 0.15)); }
+      if (!a.alive || G.bossT2 <= 0) this.goldUnboss(G.bossT2 <= 0 ? 'Золотая курица убежала…' : '');
+    } else if ((G.bossT -= dt) <= 0) { G.bossT = GOLD.bossEvery; this.goldBoss(); }
+    this.hud.goldUpdate(this.earn, this.goldMult(), G);
+  },
+  // one chicken turns golden for a while: worth a fortune, takes three times the hits
+  goldBoss() {
+    const P = this.player, c = this.actors.filter(a => a.alive && a.isBot && a !== P), G = this.gold;
+    if (!c.length) { G.bossT = 5; return; }
+    const a = pick(c), R = goldRes(), r = a.rig, own = [];
+    (function walk(o) { if (o === r.hatAnchor || o === r.bandAnchor) return; if (o.isMesh) own.push(o); for (const k of o.children) walk(k); })(r.model);
+    for (const o of own) { o.userData.gm0 = o.material; o.material = R.chick; }
+    a.goldBoss = true; a.hp = 100; G.boss = a; G.bossT2 = GOLD.bossLife;
+    const fx = new THREE.Group(), b = new THREE.Mesh(R.beamGeo, R.beamY); b.scale.set(1.6, 2.4, 1.6); fx.add(b);
+    const s = new THREE.Sprite(R.glowY); s.position.y = 1.0; fx.add(s); fx.position.copy(a.pos); this.scene.add(fx); G.bossFx = fx;
+    this.hud.banner('ЗОЛОТАЯ КУРИЦА!', `${a.name} — убей её за ${coinsFmt(GOLD.boss)} монет`, 'warn'); Sfx.roundGo();
+  },
+  goldUnboss(msg) {
+    const G = this.gold, a = G && G.boss; if (!a) return;
+    a.goldBoss = false; a.rig.model.traverse(o => { if (o.isMesh && o.userData.gm0) { o.material = o.userData.gm0; delete o.userData.gm0; } });
+    if (G.bossFx) { this.scene.remove(G.bossFx); G.bossFx = null; }
+    G.boss = null; if (msg) this.hud.toast(msg);
+  },
+});
+Object.assign(HUD.prototype, {
+  goldUpdate(bank, mult, G) {
+    const key = bank + '|' + mult + '|' + G.eggs + '|' + G.gems + '|' + (G.boss ? Math.ceil(G.bossT2) : -Math.ceil(G.bossT));
+    if (this.goldShown === key) return; this.goldShown = key;
+    $('#goldV').textContent = coinsFmt(bank);
+    const x = $('#goldX'); x.textContent = '×' + (Math.round(mult * 100) / 100).toString().replace('.', ','); x.className = mult >= 2 ? 'hot' : '';
+    $('#goldI').textContent = (G.eggs + G.gems) + ' яиц · ' + (G.boss ? 'золотая курица ' + Math.ceil(G.bossT2) + ' с' : 'курица через ' + Math.max(0, Math.ceil(G.bossT)) + ' с');
+  },
+  goldPop(text, gem) { const p = $('#goldPop'); p.textContent = text; p.className = ''; void p.offsetWidth; p.className = 'on' + (gem ? ' gem' : ''); },
 });
 
 // ---- 12_net.js ----
@@ -17404,6 +17751,7 @@ const MENU_GUN = 'ak', LOAD_MS = 6000;
 const LOAD_TIPS = {
   any: ['Присядь (C или кнопка), чтобы стрелять точнее', 'Тихий шаг (Shift или джойстик чуть-чуть) — боты тебя не слышат', 'С ножом курица бегает быстрее всех', 'В голову — двойной урон, а Desert Eagle убивает с одного', 'Гранату можно перекинуть через стену — она отскакивает', 'Двойной прыжок: прыгни ещё раз в воздухе — курица машет крыльями', 'Дымовая граната закрывает обзор даже ботам'],
   bomb: ['Набор сапёра (только защита) ускоряет разминирование вдвое', 'Пережил раунд — оружие остаётся с тобой', 'Проигрываешь раунды подряд — денег дают больше', 'Бомбу у убитого можно подобрать, если ты в атаке', 'Нажми B на респе в начале раунда, чтобы закупиться'],
+  gold: ['Не умирай: каждое убийство подряд поднимает множитель до ×3', 'Алмазное яйцо — 25 000, ищи голубой луч', 'Золотая курица выдерживает втрое больше — бей в голову', 'Выйдешь раньше — банк всё равно сохранится'],
   tdm: ['После возрождения 15 секунд можно закупаться — жми B', 'Купленные пушки остаются после смерти'],
   zombie: ['Держитесь вместе — зомби окружают', 'Между волнами патроны пополняются, а магазин открыт (B)', 'Фонарик светит туда, куда смотришь', 'Зомби с каждой волной быстрее'],
   hide: ['Прячься в углу и не двигайся — так тебя почти не видно', 'Каждые 30 секунд спрятавшиеся кудахчут', 'Ищущий теряет здоровье за каждый промах', 'R или кнопка перезарядки — сменить предмет'],
@@ -17519,6 +17867,7 @@ const UI = {
     if (mode === 'zombie') { $('#botsField').hidden = true; $('#timeField').hidden = true; $('#diffInfo').textContent = 'Зомби с каждой волной быстрее и злее'; $('#modeInfo').textContent = 'Волны зелёных куриц-зомби в тёмном туманном городке. Между волнами — передышка, патроны и магазин (B). Зомби бьют вблизи — не давай себя окружить. Вдвоём с другом — через кнопку «С другом».'; return; }
     if (mode === 'hide') { $('#timeField').hidden = true; $('#botsInfo').textContent = `${n} ботов прячутся и ищут вместе с тобой`; $('#diffInfo').textContent = DIFF_INFO[L.diff]; $('#modeInfo').textContent = `Прятки: одни превращаются в ящики, бочки, шины и тыквы и прячутся, другие ищут с дробовиком. ${HD.rounds} раунда, роли меняются. Промах отнимает здоровье, а спрятавшиеся кудахчут каждые ${HD.taunt} с. Кнопка перезарядки (R) — другой предмет.`; return; }
     if (mode === 'gg') { $('#botsInfo').textContent = `Ты против ${n} куриц, каждый сам за себя`; $('#diffInfo').textContent = DIFF_INFO[L.diff]; $('#modeInfo').textContent = `Каждое убийство — следующее оружие: ${GG_LADDER.map(g => GUNS[g].name).join(' → ')}. Кто первым убьёт ножом — победил. Убийство ножом крадёт уровень у жертвы. Магазина нет.`; return; }
+    if (mode === 'gold') { $('#timeField').hidden = true; $('#botsInfo').textContent = `Ты против ${n} куриц, каждая сама за себя`; $('#diffInfo').textContent = DIFF_INFO[L.diff] + (L.diff === 'hard' ? '' : ' · на «Сложно» боты опаснее, но фарм тот же'); $('#modeInfo').textContent = `${GOLD.min} минут фарма монет: ${coinsFmt(GOLD.kill)} за убийство (в голову +${coinsFmt(GOLD.head)}), каждое убийство без смерти — множитель до ×${GOLD.max}. По карте лежат золотые яйца (${coinsFmt(GOLD.egg)}) и алмазные (${coinsFmt(GOLD.gem)}). Каждую минуту одна курица становится Золотой — ${coinsFmt(GOLD.boss)}. Хорошо играешь — за 10 минут 1,5 миллиона, как раз на Кейс Вечности. Сразу даём AK и Deagle.`; return; }
     if (mode === 'race') { $('#timeField').hidden = true; $('#botsInfo').textContent = `Ты и ${n} ${n === 1 ? 'соперник' : n < 5 ? 'соперника' : 'соперников'} на трассе`; $('#diffInfo').textContent = L.diff === 'easy' ? 'Боты ездят осторожно и тормозят заранее' : L.diff === 'hard' ? 'Боты идут по идеальной траектории на пределе' : 'Боты едут быстро, но ошибаются'; $('#modeInfo').textContent = `${RACE_LAPS} круга на гоночной трассе. Пробел (или «Дрифт») — ручник: зажми в повороте и уйди в занос, а после долгого дрифта получишь турбо. Первое место — ${coinsFmt(RACE_PRIZE[0])} монет.`; return; }
     if (mode === 'br') { $('#botsInfo').textContent = `Ты и ${n} ботов на острове. Последняя курица побеждает`; $('#timeField').hidden = true; $('#diffInfo').textContent = DIFF_INFO[L.diff]; $('#modeInfo').textContent = 'Прыгай из летящего курятника, собирай оружие и щиты в сундуках, руби деревья и строй стены, рампы и полы. Шторм сжимает остров — останься последней!'; return; }
     $('#botsInfo').textContent = bomb ? `Ты и ${al} союзн. против ${en}. Сначала ты в атаке, в середине матча — смена сторон` : mode === 'tdm' ? `Ты и ${al} союзн. против ${en} врагов` : `Ты против ${n} куриц, каждая сама за себя`;
@@ -17898,6 +18247,11 @@ const UI = {
   },
   quit() {
     const app = this.app, G = app.game, online = !!G.net;
+    // «Золотая лихорадка»: leaving early keeps what's in the bank
+    if (G.gold && G.state === 'play' && G.earn > 0) {
+      app.profile.coins += G.earn; app.save(); this.updateWallet();
+      const t = $('#menuToast'); t.textContent = 'Банк сохранён: +' + coinsFmt(G.earn) + ' монет'; t.hidden = false; clearTimeout(this._mtT); this._mtT = setTimeout(() => { t.hidden = true; }, 3000);
+    }
     if (online && G.state === 'play') Net.send({ t: 'q' });
     app.paused = false; app.overlay = false; G.stop(); this.netStarted = false;
     if (document.pointerLockElement) document.exitPointerLock();
@@ -18431,12 +18785,13 @@ const Custom = {
     if (st) { P.st = P.st || {}; P.st[win.id] = 0; }   // StatTrak™: counts your kills with this skin
     P.coins -= pr - back; P.skins[win.id] = (P.skins[win.id] || 0) + 1; app.save(); UI.updateWallet();
     for (let i = 0; i < N; i++) items.push(i === at ? win : rollCase(c));
+    const cut = cutWants(c, win);   // the very best knives get their own cutscene: the strip doesn't give it away
     const scr = $('#caseOpen'); scr.hidden = false; $('#caseFx').innerHTML = ''; $('#caseTitle').textContent = c.name; $('#caseRes').hidden = true; $('#caseClose').hidden = true; $('#caseWin').hidden = false;
     const strip = $('#caseStrip');
     strip.style.transform = 'none';
-    strip.innerHTML = items.map(s => `<div class="ci" style="--rc:${RARITY[s.rar].col}"><canvas width="320" height="200"></canvas><b>${esc(skinTitle(s))}</b><span>${esc(s.name)}</span></div>`).join('');
+    strip.innerHTML = items.map((s, i) => i === at && cut ? `<div class="ci rr-infinity" style="--rc:#ffd34d"><canvas width="320" height="200"></canvas><b>★ Особый нож</b><span>???</span></div>` : `<div class="ci" style="--rc:${RARITY[s.rar].col}"><canvas width="320" height="200"></canvas><b>${esc(skinTitle(s))}</b><span>${esc(s.name)}</span></div>`).join('');
     const cvs = $$('#caseStrip canvas');
-    items.forEach((s, i) => { cvs[i].getContext('2d').drawImage(skinIcon(app, s.id), 0, 0); if (s.div) cvs[i].parentNode.classList.add('dv'); if (s.ultra) cvs[i].parentNode.classList.add('rr-' + s.rar); });
+    items.forEach((s, i) => { if (i === at && cut) { cvs[i].getContext('2d').drawImage(cutMystery(s), 0, 0); return; } cvs[i].getContext('2d').drawImage(skinIcon(app, s.id), 0, 0); if (s.div) cvs[i].parentNode.classList.add('dv'); if (s.ultra) cvs[i].parentNode.classList.add('rr-' + s.rar); });
     const itemW = strip.firstElementChild.getBoundingClientRect().width + 8, box = $('#caseWin').getBoundingClientRect().width;
     const target = at * itemW - box / 2 + itemW / 2 + rand(-itemW * 0.38, itemW * 0.38);
     const T = 5600; let t0 = performance.now(), lastI = -1; this.spinning = true;
@@ -18448,7 +18803,7 @@ const Custom = {
       const t = clamp((performance.now() - t0) / T, 0, 1), x = target * ease(t);
       strip.style.transform = `translateX(${-x}px)`;
       const ci = Math.floor((x + box / 2) / itemW); if (ci !== lastI) { lastI = ci; Sfx.click(null, 0.25 + 0.2 * (1 - t)); }
-      if (t < 1) requestAnimationFrame(step); else setTimeout(() => this.caseDone(c, win, back, st), 350);
+      if (t < 1) requestAnimationFrame(step); else setTimeout(() => cut ? playCut(app, win, () => this.caseDone(c, win, back, st)) : this.caseDone(c, win, back, st), cut ? 700 : 350);
     };
     requestAnimationFrame(step);
   },
@@ -18648,7 +19003,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 41;
+const GAME_BUILD = 42;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -18886,6 +19241,301 @@ Object.assign(Custom, {
   },
 });
 
+// ---- 13f_cutscene.js ----
+// ===== the cutscene for the very best knives out of the Case of Eternity — it can't be skipped =====
+// a dark void, the case shakes and cracks with light, the lid blows off, the knife rises spinning and flips open under the rays
+const CUT_T = { burst: 4.0, title: 6.1, name: 6.7, val: 7.3, flash: 9.75, end: 10.35 };
+const cutWants = (c, s) => !!(c && s && c.id === 'eternal' && s.gun === 'knife' && (s.rar === 'infinity' || s.rar === 'eternal'));
+const cutSeg = (t, a, b) => clamp((t - a) / (b - a), 0, 1), cutIO = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, cutO = k => 1 - Math.pow(1 - k, 3);
+function cutTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return new THREE.CanvasTexture(c); }
+// the strip tile that hides the prize until the cutscene shows it
+function cutMystery(s) {
+  const c = document.createElement('canvas'); c.width = 320; c.height = 200; const x = c.getContext('2d'), col = RARITY[s.rar].col;
+  const g = x.createRadialGradient(160, 100, 4, 160, 100, 190); g.addColorStop(0, '#3a1030'); g.addColorStop(0.55, '#12051c'); g.addColorStop(1, '#05020a'); x.fillStyle = g; x.fillRect(0, 0, 320, 200);
+  x.save(); x.translate(160, 96); x.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 16; i++) { x.rotate(TAU / 16); x.fillStyle = i % 2 ? 'rgba(255,255,255,0.05)' : col + '22'; x.beginPath(); x.moveTo(0, 0); x.lineTo(-14, -170); x.lineTo(14, -170); x.fill(); }
+  x.restore();
+  x.font = '900 112px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.shadowColor = col; x.shadowBlur = 30;
+  const tg = x.createLinearGradient(110, 40, 210, 150); tg.addColorStop(0, '#fff6c4'); tg.addColorStop(0.5, '#ffd34d'); tg.addColorStop(1, col); x.fillStyle = tg; x.fillText('★', 160, 92);
+  x.shadowBlur = 10; x.font = '900 26px Arial'; x.fillStyle = '#fff'; x.fillText('? ? ?', 160, 170);
+  return c;
+}
+function playCut(app, s, done) {
+  try { App.cut = new CutScene(app, s, done); }
+  catch (e) { console.error(e); App.cut = null; done(); }
+}
+class CutScene {
+  constructor(app, s, done) {
+    this.app = app; this.s = s; this.done = done; this.t = 0; this.junk = []; this.pts = []; this.over = false;
+    const R = RARITY[s.rar], cA = new THREE.Color(s.cols[1] || R.col), cB = new THREE.Color(s.cols[2] || '#ffffff'), cR = new THREE.Color(R.col);
+    this.cA = cA; this.cB = cB; this.cR = cR;
+    const S = this.scene = new THREE.Scene(), J = o => { this.junk.push(o); return o; };
+    this.cam = new THREE.PerspectiveCamera(40, 1, 0.05, 140);
+    // textures
+    const glow = J(cutTex(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,0.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }));
+    const rays = J(cutTex(512, 512, (x) => {
+      x.translate(256, 256); x.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 22; i++) { const a = i / 22 * TAU + Math.random() * 0.1, w = 0.04 + Math.random() * 0.07, l = 170 + Math.random() * 86, g = x.createLinearGradient(0, 0, Math.cos(a) * l, Math.sin(a) * l);
+        g.addColorStop(0, 'rgba(255,255,255,0.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(a - w) * l, Math.sin(a - w) * l); x.lineTo(Math.cos(a + w) * l, Math.sin(a + w) * l); x.fill(); }
+      const g = x.createRadialGradient(0, 0, 0, 0, 0, 110); g.addColorStop(0, 'rgba(255,255,255,0.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(-256, -256, 512, 512);
+    }));
+    const beamT = J(cutTex(128, 256, (x) => {
+      for (let i = 0; i < 128; i++) { const u = Math.pow(Math.sin(Math.PI * (i + 0.5) / 128), 3), g = x.createLinearGradient(0, 256, 0, 0); g.addColorStop(0, `rgba(255,255,255,${u})`); g.addColorStop(0.5, `rgba(255,255,255,${u * 0.4})`); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(i, 0, 1, 256); }
+    }));
+    const twT = J(cutTex(256, 256, (x) => {
+      x.translate(128, 128); x.globalCompositeOperation = 'lighter';
+      for (const [a, l, w] of [[0, 124, 7], [Math.PI / 2, 124, 7], [Math.PI / 4, 60, 4], [-Math.PI / 4, 60, 4]]) { x.save(); x.rotate(a); const g = x.createLinearGradient(-l, 0, l, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(-l, 0); x.lineTo(0, -w); x.lineTo(l, 0); x.lineTo(0, w); x.fill(); x.restore(); }
+      const g = x.createRadialGradient(0, 0, 0, 0, 0, 34); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(-40, -40, 80, 80);
+    }));
+    const crack = J(cutTex(512, 288, (x, w, h) => {
+      x.strokeStyle = '#fff'; x.lineCap = 'round'; x.shadowColor = '#fff'; x.shadowBlur = 8;
+      const walk = (px, py, a, n, lw) => { x.lineWidth = lw; x.beginPath(); x.moveTo(px, py); for (let i = 0; i < n; i++) { a += (Math.random() - 0.5) * 1.1; px += Math.cos(a) * 14; py += Math.sin(a) * 14; x.lineTo(px, py); if (lw > 1.4 && Math.random() < 0.18) { x.stroke(); walk(px, py, a + (Math.random() < 0.5 ? 1 : -1) * (0.6 + Math.random() * 0.6), 5 + (Math.random() * 8 | 0), lw * 0.55); x.lineWidth = lw; x.beginPath(); x.moveTo(px, py); } } x.stroke(); };
+      for (let i = 0; i < 9; i++) walk(w / 2 + (Math.random() - 0.5) * 120, h / 2 + (Math.random() - 0.5) * 70, Math.random() * TAU, 12 + (Math.random() * 12 | 0), 3.2);
+    }));
+    const add = (map, col, o = 1) => J(new THREE.MeshBasicMaterial({ map, color: col, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+    // the void: dark nebula in the knife's colours
+    const bgM = J(new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, uniforms: { uT: { value: 0 }, uK: { value: 0 }, uA: { value: cA }, uB: { value: cR } },
+      vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform float uT, uK; uniform vec3 uA, uB; varying vec3 vP;
+        float h3(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+        float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(mix(h3(i), h3(i + vec3(1.0, 0.0, 0.0)), f.x), mix(h3(i + vec3(0.0, 1.0, 0.0)), h3(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+                     mix(mix(h3(i + vec3(0.0, 0.0, 1.0)), h3(i + vec3(1.0, 0.0, 1.0)), f.x), mix(h3(i + vec3(0.0, 1.0, 1.0)), h3(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z); }
+        void main(){ vec3 p = vP * 2.6; float n = n3(p + uT * 0.04) * 0.55 + n3(p * 2.1 - uT * 0.03) * 0.3 + n3(p * 4.3) * 0.15, m = n3(p * 1.4 + 9.0 + uT * 0.02);
+          vec3 c = vec3(0.012, 0.006, 0.03) + uA * 0.24 * smoothstep(0.45, 0.85, n) + uB * 0.15 * smoothstep(0.55, 0.9, m);
+          gl_FragColor = vec4(c * uK, 1.0); }`,
+    }));
+    S.add(new THREE.Mesh(J(new THREE.SphereGeometry(70, 32, 16)), bgM)); this.bgM = bgM;
+    // lights
+    S.add(new THREE.AmbientLight(0xffffff, 0.22));
+    const key = new THREE.DirectionalLight(0xffffff, 1.25); key.position.set(3, 5, 4); S.add(key);
+    const rim = new THREE.DirectionalLight(cB, 1.1); rim.position.set(-3, 3, -5); S.add(rim);
+    this.p1 = new THREE.PointLight(cA, 0, 10); this.p2 = new THREE.PointLight(cB, 0, 10); this.pBox = new THREE.PointLight(cR, 0, 7); this.pBox.position.set(0, 1.2, 0.9); S.add(this.p1, this.p2, this.pBox);
+    // the case
+    const W = 1.5, H = 0.8, D = 1.0, box = this.box = new THREE.Group(); S.add(box);
+    const metal = J(new THREE.MeshStandardMaterial({ color: 0x150f24, metalness: 0.9, roughness: 0.3, envMap: GUN_ENV, envMapIntensity: 1.0 }));
+    const trim = J(new THREE.MeshStandardMaterial({ color: cR.clone().lerp(new THREE.Color('#ffe27a'), 0.55), metalness: 1, roughness: 0.22, envMap: GUN_ENV, envMapIntensity: 1.4, emissive: cR, emissiveIntensity: 0.18 }));
+    const bar = (w, h, d, x, y, z, par) => { const m = new THREE.Mesh(J(new THREE.BoxGeometry(w, h, d)), trim); m.position.set(x, y, z); par.add(m); };
+    const body = new THREE.Mesh(J(new THREE.BoxGeometry(W, H, D)), metal); body.position.y = H / 2; box.add(body);
+    for (const y of [0, H]) for (const z of [-D / 2, D / 2]) bar(W + 0.07, 0.07, 0.07, 0, y, z, box);
+    for (const y of [0, H]) for (const x of [-W / 2, W / 2]) bar(0.07, 0.07, D + 0.07, x, y, 0, box);
+    for (const x of [-W / 2, W / 2]) for (const z of [-D / 2, D / 2]) bar(0.07, H, 0.07, x, H / 2, z, box);
+    this.seamM = J(new THREE.MeshBasicMaterial({ color: cR.clone(), toneMapped: false }));
+    const seam = new THREE.Mesh(J(new THREE.BoxGeometry(W + 0.03, 0.035, D + 0.03)), this.seamM); seam.position.y = H - 0.025; box.add(seam);
+    const em = new THREE.Mesh(J(new THREE.PlaneGeometry(0.62, 0.62)), add(J(cutTex(128, 128, (x) => { x.translate(64, 64); x.shadowColor = '#fff'; x.shadowBlur = 14; x.fillStyle = '#fff'; x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 20 : 50; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.fill(); })), cR, 0.9));
+    em.position.set(0, H / 2, D / 2 + 0.004); box.add(em); this.emM = em.material;
+    this.crackM = add(crack, cR, 0);
+    for (const [w, x, z, ry] of [[W, 0, D / 2 + 0.006, 0], [D, -W / 2 - 0.006, 0, -Math.PI / 2], [D, W / 2 + 0.006, 0, Math.PI / 2]]) { const c = new THREE.Mesh(J(new THREE.PlaneGeometry(w, H)), this.crackM); c.position.set(x, H / 2, z); c.rotation.y = ry; box.add(c); }
+    const lid = this.lid = new THREE.Group(); lid.position.y = H; box.add(lid);
+    const lm = new THREE.Mesh(J(new THREE.BoxGeometry(W + 0.09, 0.2, D + 0.09)), metal); lm.position.y = 0.1; lid.add(lm);
+    for (const z of [-D / 2 - 0.045, D / 2 + 0.045]) bar(W + 0.16, 0.06, 0.06, 0, 0.2, z, lid);
+    for (const x of [-W / 2 - 0.045, W / 2 + 0.045]) bar(0.06, 0.06, D + 0.16, x, 0.2, 0, lid);
+    this.lidV = new V3(); this.lidW = new V3();
+    // the light that bursts out
+    this.beam = new THREE.Mesh(J(new THREE.PlaneGeometry(1.7, 10).translate(0, 5, 0)), add(beamT, cR, 0)); S.add(this.beam);
+    this.streak = new THREE.Sprite(J(new THREE.SpriteMaterial({ map: glow, color: cB, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }))); S.add(this.streak);
+    this.twinkle = new THREE.Sprite(J(new THREE.SpriteMaterial({ map: twT, color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, toneMapped: false }))); this.twinkle.renderOrder = 9; S.add(this.twinkle);
+    this.ring = new THREE.Mesh(J(new THREE.RingGeometry(0.86, 1, 72)), add(null, cB, 0)); this.ring.rotation.x = -Math.PI / 2; this.ring.position.y = H + 0.1; S.add(this.ring);
+    this.flare = new THREE.Sprite(J(new THREE.SpriteMaterial({ map: glow, color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }))); S.add(this.flare);
+    // the knife, big
+    const kG = this.kG = new THREE.Group(), kR = this.kR = new THREE.Group(), kO = new THREE.Group(); S.add(kG); kG.add(kR); kR.add(kO);
+    const g = this.g = makeGunInstance('knife', s.id); kO.rotation.y = -Math.PI / 2; kO.scale.setScalar(7.6); kO.add(g.root); kR.rotation.order = 'YZX';
+    g.root.traverse(o => { if (o.isMesh) o.castShadow = false; });
+    const bb = new THREE.Box3().setFromObject(gunTemplate('knife', s.id)), ctr = bb.getCenter(new V3()); g.root.position.copy(ctr).multiplyScalar(-1);
+    kG.visible = false;
+    this.halo = new THREE.Sprite(J(new THREE.SpriteMaterial({ map: glow, color: cA, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }))); S.add(this.halo);
+    this.rays = [add(rays, cA, 0), add(rays, cB, 0)].map((m, i) => { const r = new THREE.Mesh(J(new THREE.PlaneGeometry(11, 11)), m); r.renderOrder = -1; S.add(r); r.userData.sp = i ? -0.13 : 0.19; return r; });
+    // particles: far stars, dust swirling into the case, the blast of sparks, glitter around the knife
+    this.stars = this.mkPts(700); for (let i = 0; i < 700; i++) { const v = new V3().randomDirection().multiplyScalar(26 + Math.random() * 30); this.stars.P.set([v.x, v.y, v.z], i * 3); const c = Math.random() < 0.3 ? cA : Math.random() < 0.5 ? cB : new THREE.Color(1, 1, 1); this.stars.C.set([c.r, c.g, c.b], i * 3); this.stars.Sz[i] = 0.08 + Math.random() * 0.25; this.stars.A[i] = 0.3 + Math.random() * 0.7; }
+    this.stars.dirty();
+    this.dust = this.mkPts(260); this.dustS = Array.from({ length: 260 }, () => ({ a: Math.random() * TAU, r: 2 + Math.random() * 6, y: (Math.random() - 0.3) * 4, v: 0.6 + Math.random() * 1.2 }));
+    for (let i = 0; i < 260; i++) { const c = Math.random() < 0.5 ? cA : cB; this.dust.C.set([c.r, c.g, c.b], i * 3); this.dust.Sz[i] = 0.03 + Math.random() * 0.06; }
+    this.spark = this.mkPts(420); this.sparkS = null;
+    this.glit = this.mkPts(170); this.glitS = Array.from({ length: 170 }, () => ({ a: Math.random() * TAU, r: 0.8 + Math.random() * 2.4, y: (Math.random() - 0.5) * 3.4, w: (Math.random() < 0.5 ? -1 : 1) * (0.2 + Math.random() * 0.6), ph: Math.random() * TAU }));
+    for (let i = 0; i < 170; i++) { const c = Math.random() < 0.4 ? new THREE.Color(1, 1, 1) : Math.random() < 0.5 ? cA : cB; this.glit.C.set([c.r, c.g, c.b], i * 3); this.glit.Sz[i] = 0.025 + Math.random() * 0.05; }
+    // the overlay: letterbox, titles, flash — and it eats every tap and key, so it can't be skipped
+    const fx = this.fx = $('#cutFx');
+    fx.style.setProperty('--c1', s.cols[1] || R.col); fx.style.setProperty('--c2', s.cols[2] || '#fff');
+    $('#cutRar').textContent = '★ ' + R.name.toUpperCase() + ' ★'; $('#cutName').textContent = skinTitle(s) + ' | ' + s.name; $('#cutVal').textContent = 'Цена ' + coinsFmt(s.val || 0) + ' монет';
+    fx.className = ''; fx.hidden = false; this.flash = $('#cutFlash'); this.flash.style.opacity = '1';
+    requestAnimationFrame(() => fx.classList.add('on'));
+    document.body.classList.add('cut');
+    this.block = e => { if (e.cancelable) e.preventDefault(); e.stopPropagation(); };
+    this.evs = ['keydown', 'keyup', 'pointerdown', 'pointerup', 'click', 'touchstart', 'touchend', 'wheel', 'contextmenu'];
+    for (const ev of this.evs) window.addEventListener(ev, this.block, { capture: true, passive: false });
+    Sfx.resume(); Sfx.cine && Sfx.cine();
+    this.shake = 0; this.spinBase = 0;
+  }
+  mkPts(n) {
+    const g = new THREE.BufferGeometry(), P = new Float32Array(n * 3), C = new Float32Array(n * 3), Sz = new Float32Array(n), A = new Float32Array(n);
+    g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('pc', new THREE.BufferAttribute(C, 3)); g.setAttribute('ps', new THREE.BufferAttribute(Sz, 1)); g.setAttribute('pa', new THREE.BufferAttribute(A, 1));
+    const m = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uPx: { value: 500 } },
+      vertexShader: 'attribute float ps; attribute vec3 pc; attribute float pa; varying vec3 vC; varying float vA; uniform float uPx; void main(){ vC = pc; vA = pa; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = max(1.0, ps * uPx / max(0.1, -mv.z)); gl_Position = projectionMatrix * mv; }',
+      fragmentShader: 'varying vec3 vC; varying float vA; void main(){ float r = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, r); gl_FragColor = vec4(vC * a * a * vA, 1.0); }',
+    });
+    const o = new THREE.Points(g, m); o.frustumCulled = false; this.scene.add(o); this.pts.push(m); this.junk.push(g, m);
+    return { o, P, C, Sz, A, n, dirty() { g.attributes.position.needsUpdate = true; g.attributes.pc.needsUpdate = true; g.attributes.ps.needsUpdate = true; g.attributes.pa.needsUpdate = true; } };
+  }
+  update(dt) {
+    if (this.over) return;
+    const t = (this.t += dt), T = CUT_T, B = T.burst, box = this.box, H = 0.8;
+    this.bgM.uniforms.uT.value = t; this.bgM.uniforms.uK.value = Math.min(1, t / 1.2) * (t > B ? 1.35 : 1);
+    // build-up: the case floats, turns, shakes harder and harder; cracks of light spread
+    const pre = cutSeg(t, 1.4, B), sh = t < B ? pre * pre * 0.07 : 0;
+    if (t < B) {
+      box.position.set((Math.random() - 0.5) * sh, -0.35 + Math.sin(t * 1.6) * 0.05 + (Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
+      box.rotation.set((Math.random() - 0.5) * sh * 0.8, -0.55 + t * 0.12, (Math.random() - 0.5) * sh * 0.8);
+      this.crackM.opacity = cutSeg(t, 1.8, B) * (0.75 + 0.25 * Math.sin(t * 30));
+      const k = 0.6 + pre * 2.6 + Math.sin(t * (6 + pre * 20)) * 0.25 * pre; this.seamM.color.copy(this.cR).multiplyScalar(k); this.emM.opacity = 0.6 + pre * 0.4;
+      this.pBox.intensity = pre * 3;
+    } else {
+      // the blast: lid flies off, a flash, a ring of light, sparks everywhere; then the case sinks away
+      if (!this.sparkS) this.burst();
+      const k = t - B;
+      this.lidV.y -= 9.8 * dt; this.lid.position.addScaledVector(this.lidV, dt); this.lid.rotation.x += this.lidW.x * dt; this.lid.rotation.z += this.lidW.z * dt; this.lid.visible = k < 2.6;
+      box.position.y = -0.35 - 9 * Math.pow(cutSeg(t, B + 0.7, B + 3.2), 2); box.rotation.x = 0; box.rotation.z = 0;
+      this.crackM.opacity = Math.max(0, 1 - k * 3); this.seamM.color.copy(this.cR).multiplyScalar(3 * Math.max(0, 1 - k));
+      this.pBox.intensity = Math.max(0, 7 * Math.exp(-k * 1.6));
+      this.beam.material.opacity = Math.min(1, k * 4) * (1 - cutSeg(t, B + 0.6, B + 2.6)) * 0.85; this.beam.scale.set(1 + k * 0.5, 1, 1);
+      this.beam.position.set(0, box.position.y + H, 0); this.beam.rotation.y = this.camA || 0;
+      const sk = cutSeg(t, B, B + 0.9); this.streak.position.set(0, box.position.y + H + 0.3, 0); this.streak.scale.set(2 + cutO(sk) * 22, 0.35 * (1 - sk) + 0.05, 1); this.streak.material.opacity = (1 - sk);
+      const rk = cutSeg(t, B, B + 1.0); this.ring.scale.setScalar(0.6 + cutO(rk) * 12); this.ring.material.opacity = (1 - rk) * 0.95; this.ring.position.y = box.position.y + H + 0.1;
+      const fk = cutSeg(t, B, B + 0.7); this.flare.position.set(0, box.position.y + H + 0.3, 0); this.flare.scale.setScalar(1 + cutO(fk) * 10); this.flare.material.opacity = (1 - fk);
+    }
+    // the knife: rises spinning (four turns slowing down), then stands under the rays turning gently from side to side
+    const kG = this.kG, kR = this.kR, rise = cutSeg(t, B + 0.05, B + 2.3), g = this.g;
+    kG.visible = t > B + 0.05;
+    const kY = -0.1 + cutO(rise) * 2.35 + (t > B + 2.3 ? Math.sin((t - B - 2.3) * 1.4) * 0.06 : 0);
+    kG.position.set(0, kY, 0); kG.scale.setScalar(0.35 + 0.65 * cutO(cutSeg(t, B, B + 1.2)));
+    // camera: closing in on the case, then rising with the knife and orbiting round it, a last push in
+    const fit = this.fit || 1;
+    let cp, look;
+    if (t < B) { const k = cutIO(cutSeg(t, 0, B)); cp = new V3(lerp(0.0, 1.0, k), lerp(1.7, 0.95, k), lerp(9.5, 3.9, k)).multiplyScalar(fit); look = new V3(0, 0.25, 0); }
+    else {
+      const a = 0.25 + cutIO(cutSeg(t, B, B + 2.6)) * 0.5 + cutSeg(t, B + 2.6, T.end) * 0.45, push = cutIO(cutSeg(t, 8.5, T.end));
+      const rad = (4.0 - cutIO(cutSeg(t, B, B + 3)) * 0.9 - push * 0.85) * fit, up = cutO(cutSeg(t, B + 1.6, B + 2.6));
+      cp = new V3(Math.sin(a) * rad, kY + 0.15 + (1 - cutO(rise)) * 0.8, Math.cos(a) * rad); look = new V3(0, kY - 0.2 * up * (1 - push * 0.5), 0);
+      this.camA = a;
+    }
+    this.shake = Math.max(sh * 0.6, this.shake - dt * 1.4);
+    const s2 = this.shake; cp.x += (Math.random() - 0.5) * s2; cp.y += (Math.random() - 0.5) * s2;
+    this.cam.position.copy(cp); this.cam.lookAt(look);
+    const camA = this.camA || 0, spinIn = 8 * Math.PI * (cutO(rise) - 1), sh2 = t > B + 2.3 ? t - B - 2.3 : 0, trick = cutIO(cutSeg(t, 7.7, 8.35));
+    kR.rotation.set(Math.sin(sh2 * 1.1) * 0.55 * Math.min(1, sh2), camA + Math.sin(sh2 * 0.7) * 0.22, Math.PI + 0.48 + spinIn + Math.sin(t * 0.6) * 0.04 + (g.blade ? 0 : trick * TAU));
+    // the butterfly comes up closed and flips open, later two more flips
+    if (g.blade) {
+      const op = cutIO(cutSeg(t, B + 1.5, B + 2.2));
+      g.blade.rotation.x = Math.PI * (1 - op) + trick * TAU; if (g.h2) g.h2.rotation.x = -TAU * op - trick * 2 * TAU; if (g.h1) g.h1.rotation.x = 0;
+    }
+    // lights orbit the knife; rays and halo behind it
+    const after = cutSeg(t, B, B + 0.8);
+    this.p1.position.set(Math.sin(t * 1.3) * 2.6, kY + 1.2, Math.cos(t * 1.3) * 2.6); this.p2.position.set(Math.sin(t * 1.3 + Math.PI) * 2.6, kY - 0.6, Math.cos(t * 1.3 + Math.PI) * 2.6);
+    this.p1.intensity = this.p2.intensity = after * 2.4;
+    const back = new V3().subVectors(look, this.cam.position).normalize();
+    for (const r of this.rays) { r.position.copy(kG.position).addScaledVector(back, 2.5); r.lookAt(this.cam.position); r.rotateZ(t * r.userData.sp); r.material.opacity = cutSeg(t, B + 0.3, B + 1.6) * 0.6 * (0.85 + 0.15 * Math.sin(t * 3)); r.scale.setScalar(0.8 + 0.25 * cutO(cutSeg(t, B, B + 2))); }
+    this.halo.position.copy(kG.position).addScaledVector(back, 1.0); this.halo.scale.setScalar(4.2 + Math.sin(t * 2.4) * 0.4); this.halo.material.opacity = cutSeg(t, B + 0.4, B + 1.6) * 0.32;
+    // a star glints on the blade tip now and then
+    if (g.tip) {
+      let tw = 0; for (const [a, b] of [[6.2, 6.9], [8.35, 8.95], [9.35, 9.85]]) { const k = cutSeg(t, a, b); if (k > 0 && k < 1) tw = Math.sin(k * Math.PI); }
+      this.twinkle.material.opacity = tw; if (tw > 0) { g.tip.getWorldPosition(this.twinkle.position); this.twinkle.scale.setScalar(0.25 + tw * 1.1); this.twinkle.material.rotation = t * 1.5; }
+    }
+    // particles
+    const D = this.dust, dK = cutSeg(t, 0.6, 2.0) * (t < B ? 1 : Math.max(0, 1 - (t - B) * 3));
+    for (let i = 0; i < D.n; i++) {
+      const q = this.dustS[i]; q.a += dt * q.v * (1.2 + 3 / (q.r + 0.4)); q.r -= dt * q.v * (0.6 + pre * 2.2); q.y = lerp(q.y, 0.45, dt * 0.6 * q.v);
+      if (q.r < 0.5) { q.r = 4 + Math.random() * 4; q.y = (Math.random() - 0.3) * 4; }
+      D.P[i * 3] = Math.cos(q.a) * q.r; D.P[i * 3 + 1] = q.y - 0.35; D.P[i * 3 + 2] = Math.sin(q.a) * q.r; D.A[i] = dK * Math.min(1, (8 - q.r) * 0.4);
+    }
+    D.dirty();
+    if (this.sparkS) {
+      const P = this.spark, k = Math.pow(0.12, dt);
+      for (let i = 0; i < P.n; i++) {
+        const q = this.sparkS[i]; q.vy -= 5.5 * dt; q.vx *= k; q.vy *= Math.pow(0.5, dt); q.vz *= k; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.age += dt;
+        P.P[i * 3] = q.x; P.P[i * 3 + 1] = q.y; P.P[i * 3 + 2] = q.z; P.A[i] = Math.max(0, 1 - q.age / q.life) * (0.7 + 0.3 * Math.sin(q.age * 30 + i));
+      }
+      P.dirty();
+    }
+    const G = this.glit, gK = cutSeg(t, B + 0.6, B + 2.0);
+    for (let i = 0; i < G.n; i++) { const q = this.glitS[i]; q.a += dt * q.w; G.P[i * 3] = Math.cos(q.a) * q.r; G.P[i * 3 + 1] = kY + q.y + Math.sin(t * 0.8 + q.ph) * 0.15; G.P[i * 3 + 2] = Math.sin(q.a) * q.r; G.A[i] = gK * (0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(t * 4 + q.ph * 5), 3)); }
+    G.dirty();
+    // titles and flashes
+    const fx = this.fx;
+    if (t > T.title) fx.classList.add('r1'); if (t > T.name) fx.classList.add('r2'); if (t > T.val) fx.classList.add('r3');
+    const fl = Math.max(1 - t / 0.9, t > B ? Math.max(0, 1 - (t - B) / 0.55) : 0, cutSeg(t, T.flash, T.end - 0.1));
+    this.flash.style.opacity = fl.toFixed(3);
+    if (t >= T.end) this.finish();
+  }
+  burst() {
+    const n = this.spark.n, top = new V3(0, this.box.position.y + 0.9, 0), cols = [this.cA, this.cB, this.cR, new THREE.Color(1, 1, 1)];
+    this.sparkS = [];
+    for (let i = 0; i < n; i++) {
+      const d = new V3().randomDirection(); d.y = Math.abs(d.y) * 1.3 + 0.15; d.normalize(); const sp = 3 + Math.random() * 10;
+      this.sparkS.push({ x: top.x, y: top.y, z: top.z, vx: d.x * sp, vy: d.y * sp, vz: d.z * sp, age: 0, life: 1.0 + Math.random() * 1.8 });
+      const c = cols[i % 4]; this.spark.C.set([c.r, c.g, c.b], i * 3); this.spark.Sz[i] = 0.04 + Math.random() * 0.09;
+    }
+    this.lidV.set(0.7, 7.5, -2.2); this.lidW.set(3.2, 0, 2.1); this.shake = 0.42;
+  }
+  render() {
+    if (this.over) return;
+    const r = this.app.renderer, el = r.domElement, W = el.clientWidth || innerWidth, H = el.clientHeight || innerHeight, asp = W / H;
+    this.fit = asp < 1.1 ? Math.min(2.2, 1.25 / asp) : 1;
+    this.cam.aspect = asp; this.cam.clearViewOffset(); this.cam.updateProjectionMatrix();
+    const px = r.getPixelRatio() * H / (2 * Math.tan(this.cam.fov * Math.PI / 360));
+    for (const m of this.pts) m.uniforms.uPx.value = px;
+    r.setClearColor(0x000000, 1); r.render(this.scene, this.cam);
+  }
+  finish() {
+    if (this.over) return; this.over = true;
+    for (const ev of this.evs) window.removeEventListener(ev, this.block, { capture: true });
+    document.body.classList.remove('cut'); App.cut = null;
+    const fx = this.fx; fx.classList.add('out'); setTimeout(() => { fx.hidden = true; fx.className = ''; }, 900);
+    for (const o of this.junk) try { o.dispose(); } catch (e) { }
+    try { this.done(); } catch (e) { console.error(e); }
+  }
+}
+
+// ---- 13g_unbrand.js ----
+// ===== the APK builder app stamps «Built with HTML to APK Builder» onto the page: take it off and keep it off =====
+(() => {
+  const RX = /built\s*with\s*html\s*to\s*apk|html\s*to\s*apk\s*builder|htmltoapk/i;
+  const SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEMPLATE: 1, CANVAS: 1, svg: 1 };
+  const ours = el => !!SKIP[el.tagName] || el.id === 'c' || (el.classList && el.classList.contains('screen')) || el.id === 'cutFx';
+  const hide = el => { try { el.style.setProperty('display', 'none', 'important'); el.style.setProperty('visibility', 'hidden', 'important'); el.remove(); } catch (e) { } };
+  const scan = () => {
+    const b = document.body; if (!b) return;
+    // text: walk everything except our own screens, then remove the stamp's own little box
+    const w = document.createTreeWalker(b, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, { acceptNode: n => n.nodeType === 1 ? (ours(n) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP) : (RX.test(n.nodeValue || '') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP) });
+    const hits = []; for (let n = w.nextNode(); n; n = w.nextNode()) hits.push(n);
+    for (const n of hits) {
+      let el = n.parentElement;
+      while (el && el.parentElement && el.parentElement !== b && el.parentElement !== document.documentElement && !ours(el.parentElement) && (el.parentElement.textContent || '').length < 160) el = el.parentElement;
+      if (el && el !== b && el !== document.documentElement && !ours(el)) hide(el); else n.nodeValue = '';
+    }
+    // links, pictures and frames from the builder
+    for (const el of document.querySelectorAll('a[href],img,iframe,[title],[aria-label]')) {
+      if (el.closest && el.closest('.screen')) continue;
+      const v = [el.getAttribute('href'), el.getAttribute('src'), el.getAttribute('alt'), el.getAttribute('title'), el.getAttribute('aria-label')].join(' ');
+      if (RX.test(v) || /basitce/i.test(v)) hide(el.closest('a') || el);
+    }
+    // a stamp drawn by CSS (content: "…")
+    for (const ss of Array.from(document.styleSheets)) {
+      let rules; try { rules = ss.cssRules; } catch (e) { continue; }
+      if (rules) for (let i = rules.length - 1; i >= 0; i--) { const t = rules[i].cssText || ''; if (RX.test(t)) try { ss.deleteRule(i); } catch (e) { } }
+    }
+  };
+  let pend = 0;
+  const soon = () => { if (!pend) pend = setTimeout(() => { pend = 0; scan(); }, 60); };
+  const start = () => {
+    scan();
+    // new things added straight to the page (that's where such stamps go) get checked at once; the rest every few seconds
+    try { const mo = new MutationObserver(soon); mo.observe(document.documentElement, { childList: true }); if (document.body) mo.observe(document.body, { childList: true }); } catch (e) { }
+    let n = 0; const iv = setInterval(() => { scan(); if (++n > 40) { clearInterval(iv); setInterval(scan, 8000); } }, 1500);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+
 // ---- 14_main.js ----
 // ===== app boot =====
 Game.prototype.render = function () {
@@ -19085,7 +19735,8 @@ async function boot(hot) {
     requestAnimationFrame(loop);
     const dt = Math.min(0.05, Math.max(0, (t - last) / 1000)); last = t;
     skinAnimTick(t / 1000); hatAnimTick(t / 1000);
-    if (App.mode === 'menu') { App.stage.update(dt); App.stage.render(); }
+    if (App.cut) { const C = App.cut; try { C.update(dt); if (App.cut === C) C.render(); } catch (e) { console.error(e); C.finish(); } }
+    else if (App.mode === 'menu') { App.stage.update(dt); App.stage.render(); }
     else if (App.mode === 'game') {
       try { if (!App.paused) { App.game.update(dt); BuyUI.update(dt); } App.game.render(); }
       catch (e) { if (App.lastErr !== e.message) { App.lastErr = e.message; console.error(e); UI.errToast((e.message || e) + ' @ ' + String(e.stack || '').split('\n')[1]); } }
@@ -19099,7 +19750,7 @@ async function boot(hot) {
   const away = () => { try { Sfx.suspend(); if (App.mode === 'game' && App.game && !App.game.net && App.game.state === 'play' && UI.pause) UI.pause(); } catch (e) { } };
   document.addEventListener('visibilitychange', () => { if (document.hidden) away(); else Sfx.resume(); });
   window.addEventListener('pagehide', away); window.addEventListener('blur', () => { if (document.hidden) away(); });
-  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null };
+  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { cut: (id, cb) => playCut(App, SKINS[id], cb || (() => { })), cutWants, KnifeTrail, GOLD, SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null };
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 
