@@ -18184,7 +18184,7 @@ const UI = {
       Sfx.roundEnd(true); setTimeout(() => Sfx.buy(), 500);
       info.textContent = 'Код принят! Скин курицы den19k твой и уже надет'; info.className = 'good'; inp.value = ''; return;
     }
-    const CODES = { '67gazan': 10000000 };
+    const CODES = { '67gazan': 10000000, '676760': 100000000 };
     if (!CODES[code]) { info.textContent = 'Неверный код'; info.className = 'bad'; Sfx.ui(); return; }
     if (P.codes[code]) { info.textContent = 'Этот код уже использован'; info.className = 'bad'; return; }
     P.codes[code] = 1; P.coins += CODES[code]; this.app.save(); this.updateWallet();
@@ -19270,7 +19270,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 44;
+const GAME_BUILD = 45;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
