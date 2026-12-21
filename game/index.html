@@ -9058,15 +9058,46 @@ class ChickenRig {
     const comb = def && def.id !== 'none' ? (def.comb ?? 0.25) : 1;
     this.combScale = comb;
     // a whole-chicken skin hides our chicken and puts its model in its place
-    if (this.charM) { this.lean.remove(this.charM); this.charM = null; }
-    this.fit.visible = true;
-    if (def && def.char) { if (DEN_BASE) { this.charM = DEN_BASE.clone(); this.lean.add(this.charM); this.fit.visible = false; } return; }
+    if (this.charParts) { for (const o of this.charParts) o.parent && o.parent.remove(o); this.charParts = null; this.model.traverse(o => { if (o.isMesh && o.userData.ownMesh) o.visible = true; }); }
+    if (def && def.char) { if (DEN_BASE) this.wearChar(); return; }
     if (!def || def.id === 'none') return;
     const raw = buildHat(def.id), moving = raw.children.filter(o => o.userData.anim);
     for (const o of moving) raw.remove(o);
     this.hat = mergeGroup(raw); for (const o of moving) { this.hat.add(o); HAT_ANIM.add(o); }
     this.hat.position.y = HAT_LIFT[def.id] ?? 0.08;
     this.hatAnchor.add(this.hat);
+  }
+  // whole-chicken skin: its pieces ride on our bones (body, wings, feet, tail), so it walks, flaps and ducks like our chicken
+  wearChar() {
+    for (const k in CH_BASE.rest) if (this.bones[k]) this.bones[k].quaternion.copy(CH_BASE.rest[k].q);
+    const lr = this.lean.rotation.clone(), lp = this.lean.position.clone(), ls = this.lean.scale.clone(), rr = this.root.rotation.clone(), rp = this.root.position.clone();
+    this.lean.rotation.set(0, 0, 0); this.lean.position.set(0, 0, 0); this.lean.scale.set(1, 1, 1); this.root.rotation.set(0, 0, 0); this.root.position.set(0, 0, 0);
+    const den = DEN_BASE.clone(); this.lean.add(den); this.root.updateMatrixWorld(true);
+    const bw = k => new V3().setFromMatrixPosition(this.bones[k].matrixWorld);
+    const side = (x, a, b) => Math.abs(x - bw(a).x) < Math.abs(x - bw(b).x) ? a : b;
+    const parts = [], put = (mesh, k) => { this.bones[k].attach(mesh); mesh.castShadow = true; mesh.frustumCulled = false; parts.push(mesh); };
+    const meshes = []; den.traverse(o => { if (o.isMesh) meshes.push(o); });
+    for (const m of meshes) {
+      const n = m.name, split = /Object_8|Object_7/.test(n);
+      if (!split) { put(m, /Object_6/.test(n) ? 'tail' : 'body'); continue; }
+      // wings / boots: cut the mesh in two halves by the side of the body
+      const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry, P = g.attributes.position, wm = m.matrixWorld, v = new V3();
+      const cx = this.root.position.x;
+      for (const sg of [1, -1]) {
+        const keep = []; let ax = 0;
+        for (let t = 0; t < P.count; t += 3) { v.set(0, 0, 0); for (let j = 0; j < 3; j++) v.add(new V3().fromBufferAttribute(P, t + j).applyMatrix4(wm)); if ((v.x / 3 - cx) * sg > 0) { keep.push(t); ax += v.x / 3; } }
+        if (!keep.length) continue;
+        const ng = new THREE.BufferGeometry();
+        for (const key in g.attributes) { const A = g.attributes[key], arr = new A.array.constructor(keep.length * 3 * A.itemSize); keep.forEach((t, i) => { for (let j = 0; j < 3 * A.itemSize; j++) arr[i * 3 * A.itemSize + j] = A.array[t * A.itemSize + j]; }); ng.setAttribute(key, new THREE.BufferAttribute(arr, A.itemSize)); }
+        const half = new THREE.Mesh(ng, m.material); half.matrix.copy(m.matrix); half.matrixAutoUpdate = true; m.parent.add(half); half.position.copy(m.position); half.quaternion.copy(m.quaternion); half.scale.copy(m.scale); half.updateMatrixWorld(true);
+        const isWing = /Object_8/.test(n); const mx = ax / keep.length; put(half, isWing ? side(mx, 'wingR', 'wingL') : side(mx, 'footR', 'footL'));
+      }
+      m.parent.remove(m);
+    }
+    this.lean.remove(den);
+    this.model.traverse(o => { if (o.isMesh && !parts.includes(o)) { o.userData.ownMesh = true; o.visible = false; } });
+    this.charParts = parts;
+    this.lean.rotation.copy(lr); this.lean.position.copy(lp); this.lean.scale.copy(ls); this.root.rotation.copy(rr); this.root.position.copy(rp);
   }
   setBone(k, rx, ry, rz) {
     const r = CH_BASE.rest[k], b = this.bones[k]; if (!r || !b) return;
@@ -9093,7 +9124,6 @@ class ChickenRig {
     if (amt > 0.05) this.phase += dt * (7 + sp * 2.4);
     else this.phase = damp(this.phase, Math.round(this.phase / Math.PI) * Math.PI, 8, dt);
     const s = Math.sin(this.phase), c = Math.cos(this.phase);
-    if (this.charM) { this.charM.rotation.z = s * 0.12 * amt; this.charM.position.y = Math.abs(s) * 0.06 * amt; }
     this.kick = Math.max(0, this.kick - dt * 9);
     this.flap = Math.max(0, this.flap - dt * 2.2);
     this.hurt = Math.max(0, this.hurt - dt * 4);
@@ -18602,7 +18632,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 38;
+const GAME_BUILD = 39;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
