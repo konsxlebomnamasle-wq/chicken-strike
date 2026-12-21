@@ -9401,7 +9401,15 @@ const CH_BONES = {
   hair: 'rudy_hair_1_014', hair2: 'rudy_hair_2_015'
 };
 const CH_HEIGHT = 1.15;
-let CH_BASE = null, DEN_BASE = null;
+let CH_BASE = null, DEN_BASE = null, APPLE_BASE = null;
+// the secret apple (code apple): a red apple for a body, our chicken's legs and wings painted red
+function prepareApple(gltf) {
+  const g = gltf.scene; g.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(g), k = 0.8 / (box.max.y - box.min.y);
+  const w = new THREE.Group(); w.add(g); g.scale.setScalar(k); g.position.set(-(box.min.x + box.max.x) / 2 * k, -box.min.y * k, -(box.min.z + box.max.z) / 2 * k);
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+  w.userData.w = (box.max.x - box.min.x) * k; APPLE_BASE = w;
+}
+const APPLE_RED = new THREE.MeshStandardMaterial({ color: 0xd8262a, roughness: 0.55 });
 // the secret den19k chicken (code den19k): a whole ready-made chicken that replaces ours — turned to face forward, sized to our height
 function prepareDen(gltf) {
   const g = gltf.scene; g.rotation.y = Math.PI; g.updateMatrixWorld(true);
@@ -9558,7 +9566,8 @@ class ChickenRig {
     const comb = def && def.id !== 'none' ? (def.comb ?? 0.25) : 1;
     this.combScale = comb;
     // a whole-chicken skin hides our chicken and puts its model in its place
-    if (this.charParts) { for (const o of this.charParts) o.parent && o.parent.remove(o); this.charParts = null; this.charArms = null; if (this.gunMountDef) this.gunMount.position.copy(this.gunMountDef); this.model.traverse(o => { if (o.isMesh && o.userData.ownMesh) o.visible = true; }); }
+    if (this.charParts) { for (const o of this.charParts) o.parent && o.parent.remove(o); this.charParts = null; this.charArms = null; if (this.gunMountDef) this.gunMount.position.copy(this.gunMountDef); this.model.traverse(o => { if (o.isMesh && o.userData.ownMesh) o.visible = true; if (o.userData.origMat) { o.material = o.userData.origMat; delete o.userData.origMat; } }); }
+    if (def && def.apple) { if (APPLE_BASE) this.wearApple(); return; }
     if (def && def.char) { if (DEN_BASE) this.wearChar(); return; }
     if (!def || def.id === 'none') return;
     const raw = buildHat(def.id), moving = raw.children.filter(o => o.userData.anim);
@@ -9610,6 +9619,34 @@ class ChickenRig {
     }
     this.lean.remove(den);
     for (const o of parts) o.traverse(c => { c.userData.charPart = true; });
+    this.model.traverse(o => { if (o.isMesh && !o.userData.charPart) { o.userData.ownMesh = true; o.visible = false; } });
+    this.charParts = parts;
+    this.lean.rotation.copy(lr); this.lean.position.copy(lp); this.lean.scale.copy(ls); this.root.rotation.copy(rr); this.root.position.copy(rp);
+  }
+  // apple skin: the apple rides the body bone, our legs stay (painted red), two red wings hold the gun like the den19k arms
+  wearApple() {
+    for (const k in CH_BASE.rest) if (this.bones[k]) this.bones[k].quaternion.copy(CH_BASE.rest[k].q);
+    const lr = this.lean.rotation.clone(), lp = this.lean.position.clone(), ls = this.lean.scale.clone(), rr = this.root.rotation.clone(), rp = this.root.position.clone();
+    this.lean.rotation.set(0, 0, 0); this.lean.position.set(0, 0, 0); this.lean.scale.set(1, 1, 1); this.root.rotation.set(0, 0, 0); this.root.position.set(0, 0, 0);
+    this.root.updateMatrixWorld(true);
+    const toL = new THREE.Matrix4().copy(this.lean.matrixWorld).invert(), parts = [];
+    let legTop = 0.3; const legs = [];
+    this.model.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && o.material && (o.material.name === 'material' || (o.userData.origMat && o.userData.origMat.name === 'material'))) { legs.push(o); const b = new THREE.Box3().setFromObject(o).applyMatrix4(toL); legTop = Math.max(legTop, b.max.y); } });
+    const bodyP = new V3().setFromMatrixPosition(this.bones.body.matrixWorld).applyMatrix4(toL);
+    const ap = APPLE_BASE.clone(), W = APPLE_BASE.userData.w; ap.position.set(bodyP.x, legTop - 0.06, bodyP.z + 0.02); this.lean.add(ap); ap.updateMatrixWorld(true);
+    this.bones.body.attach(ap); parts.push(ap);
+    const cy = legTop - 0.06 + 0.42;
+    for (const sg of [1, -1]) {
+      const piv = new THREE.Group(); piv.position.set(sg * W * 0.47, cy, bodyP.z + 0.02); this.lean.add(piv);
+      const wing = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 8), APPLE_RED); wing.scale.set(0.7, 2.6, 1.1); wing.position.set(sg * 0.03, -0.15, 0); wing.castShadow = true; piv.add(wing);
+      const gunSide = sg * this.gunMount.position.x > 0;
+      piv.rotateX(gunSide ? -1.35 : -1.15); piv.rotateZ(sg * 0.18); piv.updateMatrixWorld(true);
+      if (gunSide) { const h = new V3(sg * 0.03, -0.3, 0).applyMatrix4(piv.matrixWorld).applyMatrix4(toL); this.gunMountDef = this.gunMountDef || this.gunMount.position.clone(); this.gunMount.position.copy(h); }
+      this.bones.body.attach(piv); parts.push(piv);
+      (this.charArms || (this.charArms = [])).push({ piv, sg, q: piv.quaternion.clone() });
+    }
+    for (const o of parts) o.traverse(c => { c.userData.charPart = true; });
+    for (const o of legs) { if (!o.userData.origMat) o.userData.origMat = o.material; o.material = APPLE_RED; o.userData.charPart = true; }
     this.model.traverse(o => { if (o.isMesh && !o.userData.charPart) { o.userData.ownMesh = true; o.visible = false; } });
     this.charParts = parts;
     this.lean.rotation.copy(lr); this.lean.position.copy(lp); this.lean.scale.copy(ls); this.root.rotation.copy(rr); this.root.position.copy(rp);
@@ -9764,6 +9801,7 @@ const HATS = [
   { id: 'viking', name: 'Шлем викинга', price: 800, comb: 0.1, desc: 'Рога, сталь и боевой клич «Ко-ко!»' },
   { id: 'crown', name: 'Корона', price: 1500, comb: 1, desc: 'Для настоящего короля курятника.' },
   // the new ones: several move, glow or spin
+  { id: 'apple', name: 'Яблоко', price: 0, comb: 1, char: true, apple: true, secret: true, desc: 'Секретный скин: красное яблоко на куриных ножках. Только по коду apple.' },
   { id: 'den19k', name: 'den19k', price: 0, comb: 1, char: true, secret: true, desc: 'Секретный скин курицы: ковбой в шляпе, очках и с усами. Только по коду den19k.' },
   { id: 'santa', name: 'Новогодняя шапка', price: 2500, comb: 0.15, desc: 'Ко-ко-ко, с Новым годом! Пушистый помпон болтается сзади.' },
   { id: 'propeller', name: 'Пропеллер', price: 3000, comb: 0.2, desc: 'Разноцветная шапочка с пропеллером — крутится, когда бежишь.' },
@@ -18705,6 +18743,11 @@ const UI = {
     const P = this.app.profile, inp = $('#codeIn'), info = $('#codeInfo'), code = String(inp.value || '').trim().toLowerCase();
     P.codes = P.codes || {};
     // den19k now gives the den19k chicken skin (and puts it on)
+    if (code === 'apple') {
+      if (P.hats.includes('apple')) { info.textContent = 'Скин «Яблоко» уже у тебя (магазин → шапки)'; info.className = 'bad'; return; }
+      P.hats.push('apple'); P.hat = 'apple'; this.app.save(); if (this.app.stage) this.app.stage.preview(MENU_GUN, P.hat);
+      info.textContent = 'Код принят! Скин «Яблоко» твой и уже надет'; info.className = 'good'; inp.value = ''; return;
+    }
     if (code === 'den19k') {
       if (P.hats.includes('den19k')) { info.textContent = 'Скин den19k уже у тебя (магазин → шапки)'; info.className = 'bad'; return; }
       P.hats.push('den19k'); P.hat = 'den19k'; this.app.save(); if (this.app.stage) this.app.stage.preview(MENU_GUN, P.hat);
@@ -19819,8 +19862,8 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 51;
-const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a"};
+const GAME_BUILD = 52;
+const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
   info: null, busy: false,
@@ -21112,12 +21155,14 @@ async function boot(hot) {
   const upd = () => setLoad(0.05 + 0.6 * (prog[0] * 0.3 + prog[1] * 0.7), `Загружаем курятник… ${Math.round((prog[0] * 0.3 + prog[1] * 0.7) * 100)}%`);
   let bufs;
   const denBuf = fetchModel('models/den19k.txt', 1167300, () => { }).catch(() => null);
+  const appleBuf = fetchModel('models/apple.txt', 884200, () => { }).catch(() => null);
   try { bufs = await Promise.all([fetchModel('models/chicken.txt', 928300, p => { prog[0] = p; upd(); }), fetchModel('models/dust2.txt', 2003900, p => { prog[1] = p; upd(); })]); }
   catch (e) { setLoad(0, 'Не удалось загрузить модели: ' + e.message); return; }
   const pics = Promise.all(Object.keys(MAPS).map(n => loadPic(n).then(im => { App.pics[n] = im; }).catch(() => { })));
   setLoad(0.7, 'Высиживаем курицу…'); await nextFrame();
   prepareChicken(await parseGLB(bufs[0]));
   try { const db = await denBuf; if (db) prepareDen(await parseGLB(db)); } catch (e) { }
+  try { const ab = await appleBuf; if (ab) prepareApple(await parseGLB(ab)); } catch (e) { }
   setLoad(0.78, 'Строим Dust II…'); await nextFrame();
   const m = prepareMap(await parseGLB(bufs[1]), r);
   setLoad(0.86, 'Учим ботов ходить…'); await nextFrame();
