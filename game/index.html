@@ -425,6 +425,22 @@ body.cut #c{z-index:60}
 @keyframes cutShine{to{background-position:300% 0}}
 /* the APK builder's stamp never shows */
 html::before,html::after,body::before,body::after{content:none!important;display:none!important}
+/* levels */
+.nickb{position:relative}
+.lvb{flex:none;display:grid;place-items:center;min-width:32px;height:32px;padding:0 6px;border-radius:10px;font-style:normal;font-weight:900;font-size:16px;line-height:1;color:#fff;border:2px solid var(--dark);text-shadow:0 1px 0 rgba(0,0,0,.45)}
+.lvb.t-bz{background:linear-gradient(180deg,#e09a5a,#8a4a1a)}.lvb.t-sv{background:linear-gradient(180deg,#f2f6fa,#8a98a8);color:#1a2a3a;text-shadow:none}.lvb.t-gd{background:linear-gradient(180deg,#ffe27a,#d49a00);color:#4a2a00;text-shadow:none}
+.lvb.t-pt{background:linear-gradient(180deg,#9dfff4,#1aa8c8);color:#04303a;text-shadow:none}.lvb.t-dm{background:linear-gradient(180deg,#d9b2ff,#6a2adf)}.lvb.t-lg{background:linear-gradient(90deg,#ff2d75,#ffe27a,#4dff8a,#2dd6ff,#b28bff,#ff2d75);background-size:300% 100%;animation:relicShine 2s linear infinite;color:#1a0b2a;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.lvx{position:absolute;left:84px;right:18px;bottom:3px;height:4px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden}.lvx i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7dff8a,#ffe27a);border-radius:3px}
+#lvUp{position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:64;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+#lvUp[hidden]{display:none}
+#lvUp>b{font-weight:900;font-size:clamp(20px,4.6vh,38px);color:#fff;text-shadow:0 3px 0 #173b1c,0 0 18px rgba(255,226,122,.9);letter-spacing:.08em}
+#lvUp .lvb.big{min-width:96px;height:96px;font-size:48px;border-radius:26px;border-width:4px;box-shadow:0 0 40px rgba(255,226,122,.8)}
+#lvUp span{font-weight:800;font-size:clamp(14px,3vh,22px);color:#ffe27a;text-shadow:0 2px 0 #3a2400}
+#lvUp.on{animation:lvPop 3.6s ease both}#lvUp.on .lvb.big{animation:lvSpin 1s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes lvPop{0%{opacity:0;transform:translateX(-50%) scale(.4)}8%{opacity:1;transform:translateX(-50%) scale(1.1)}14%{transform:translateX(-50%) scale(1)}85%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-20px)}}
+@keyframes lvSpin{from{transform:rotateY(540deg) scale(.3)}to{transform:none}}
+#segMode .lk{font-size:11px;opacity:.85}.btn.locked{filter:grayscale(.6);opacity:.85}
+.xpg{color:#7dff8a}
 /* АБСОЛЮТ */
 .cres.r-absolute,.rar.rr-absolute,.lootRar.rr-absolute,.odd.rr-absolute{--g:linear-gradient(90deg,#ffffff,#fff2a6,#ffd36a,#ff7ad9,#7dfff0,#b28bff,#ffffff)}
 .cres.r-absolute b{font-size:36px;animation:relicShine 1s linear infinite,absPulse 1.2s ease-in-out infinite}
@@ -937,7 +953,7 @@ body.hmode #money{display:none}
 <section id="menu" class="screen" hidden>
   <div class="top">
     <div class="logo"><b>Chicken</b><b>Strike</b><small>Курицы с пушками</small></div>
-    <button class="nickb" id="bNick" aria-label="Изменить ник"><span class="nk-ic"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3.5 17.3V20.5h3.2L17.4 9.8l-3.2-3.2zM20.2 7a1.1 1.1 0 0 0 0-1.6l-1.6-1.6a1.1 1.1 0 0 0-1.6 0l-1.5 1.5 3.2 3.2z"/></svg></span><b id="nickV">Курочка</b></button>
+    <button class="nickb" id="bNick" aria-label="Изменить ник"><span class="nk-ic"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3.5 17.3V20.5h3.2L17.4 9.8l-3.2-3.2zM20.2 7a1.1 1.1 0 0 0 0-1.6l-1.6-1.6a1.1 1.1 0 0 0-1.6 0l-1.5 1.5 3.2 3.2z"/></svg></span><i class="lvb t-bz" id="lvB">1</i><b id="nickV">Курочка</b><span class="lvx"><i id="lvX"></i></span></button>
     <div class="wallet"><span class="coin-i"></span><b class="coinsV">0</b></div>
   </div>
   <div id="menuToast" hidden></div>
@@ -1148,6 +1164,7 @@ body.hmode #money{display:none}
   </div>
 </section>
 
+<div id="lvUp" hidden><b>НОВЫЙ УРОВЕНЬ</b><i class="lvb big" id="lvUpN">2</i><span id="lvUpT"></span></div>
 <div id="devCon" hidden><div class="dcp"><div class="dch"><b>Консоль разработчика</b><span id="dcStat"></span><button id="dcX" aria-label="Закрыть">✕</button></div><div id="dcList"></div></div></div>
 <div id="goldRev" hidden><div id="grFx"></div><div class="grCard"><div class="grIn"><div class="grF"><b>?</b></div><div class="grB"><canvas id="grPic" width="640" height="400"></canvas></div></div></div><div class="grT"><b>ЗОЛОТАЯ КАРТА!</b><span id="grName"></span><em id="grRar" class="rar"></em><small>нажми, чтобы забрать</small></div></div>
 <div id="cutFx" hidden><i class="cb t"></i><i class="cb b"></i><canvas id="cutTear"></canvas><div class="ct"><b id="cutRar"></b><span id="cutName"></span><em id="cutVal"></em></div><i id="cutFlash"></i></div>
@@ -10353,8 +10370,18 @@ const Sfx = (() => {
   function count(n) { const d = out(null, 0.5); if (!d) return; const t = ctx.currentTime; tone(d, t, n ? 0.28 : 0.75, { wave: 'square', f0: n ? 523 : 1046, gain: 0.26, filt: n ? 1000 : 1900, fq: 1.3 }); }
   function lap(last) { const d = out(null, 0.45); if (!d) return; const t = ctx.currentTime; (last ? [523, 659, 784, 1046] : [659, 988]).forEach((f, i) => tone(d, t + i * 0.09, 0.22, { wave: 'triangle', f0: f, gain: 0.38 })); }
   // the knife cutscene, all timed to the picture: rumble and heartbeat building up, cracking, the blast, a shining chord, the title hits
-  function cine() {
+  // the АБСОЛЮТ prologue: a hum of space, the spark lighting up, its whistle as it falls, fire in the air, the hit
+  function cineAbs() {
     const d = out(null, 0.9); if (!d) return; const t = ctx.currentTime;
+    tone(d, t + 0.1, 2.2, { wave: 'sine', f0: 58, f1: 70, gain: 0.25, att: 1.0 });
+    [2093, 2637, 3136, 4186].forEach((f, i) => tone(d, t + 1.0 + i * 0.04, 1.4, { wave: 'sine', f0: f, gain: 0.12, att: 0.02 }));
+    tone(d, t + 1.3, 3.2, { wave: 'sine', f0: 380, f1: 2400, gain: 0.16, att: 2.6 });
+    noise(d, t + 1.4, 3.1, { type: 'bandpass', f0: 250, f1: 4500, q: 1.3, gain: 0.5, att: 2.9 });
+    noise(d, t + 3.5, 1.0, { type: 'lowpass', f0: 600, f1: 1800, gain: 0.9, att: 0.9 });
+    const b = t + 4.5; noise(d, b, 2.4, { type: 'lowpass', f0: 6000, f1: 50, gain: 2.0, att: 0.003 }); tone(d, b, 1.6, { wave: 'sine', f0: 95, f1: 22, gain: 1.7 }); noise(d, b, 0.15, { type: 'highpass', f0: 2500, gain: 1.1 });
+  }
+  function cine(off = 0) {
+    const d = out(null, 0.9); if (!d) return; const t = ctx.currentTime + off;
     tone(d, t + 0.2, 3.9, { wave: 'sawtooth', f0: 42, f1: 88, gain: 0.22, att: 3.4, filt: 220, fq: 0.8 });
     noise(d, t + 0.3, 3.75, { type: 'bandpass', f0: 160, f1: 2600, q: 1.4, gain: 0.45, att: 3.5 });
     [1.2, 2.0, 2.7, 3.2, 3.55, 3.8].forEach(k => { tone(d, t + k, 0.2, { wave: 'sine', f0: 70, f1: 38, gain: 0.95 }); tone(d, t + k + 0.14, 0.16, { wave: 'sine', f0: 62, f1: 36, gain: 0.6 }); });
@@ -10382,7 +10409,7 @@ const Sfx = (() => {
   }
   function stopWind() { engine(0); skid(0); if (wind) { try { wind.s.stop(); wind.lfo.stop(); } catch (e) { } wind = null; } spin(0); storm(0); }
   return { init, resume, suspend, setVolume, setListener, shot, click, reload, pump, bolt, cluck, squawk, explosion, hit, kill, hurt, pickup, ui, buy, step, land, flap, empty, spin, startWind, stopWind,
-    stab, bounce, smoke, money, beep, keypad, plantStart, defuseStart, planted, defused, bigBoom, roundStart, roundGo, roundEnd, chestHum, chestOpen, build, woodBreak, chop, shield, storm, engine, horn, skid, boost, count, lap, cine, kfx, get ready() { return !!ctx && ctx.state === 'running'; } };
+    stab, bounce, smoke, money, beep, keypad, plantStart, defuseStart, planted, defused, bigBoom, roundStart, roundGo, roundEnd, chestHum, chestOpen, build, woodBreak, chop, shield, storm, engine, horn, skid, boost, count, lap, cine, cineAbs, kfx, get ready() { return !!ctx && ctx.state === 'running'; } };
 })();
 
 // ---- 07a_sounds.js ----
@@ -12560,6 +12587,7 @@ class Game {
     else if (MI.zombie) { this.timeLimit = 3 * 3600; this.zmStart(o); }
     else if (MI.hide) { this.timeLimit = 3 * 3600; this.hdStart(o); }
     else if (MI.race) this.raceStart(o);
+    else if (MI.heist) { this.heist = { pre: true }; if (!this.isClient) for (const a of this.actors) this.respawn(a, true); this.heistStart(o); }
     else if (MI.gold) { this.gold = { pre: true }; for (const a of this.actors) a.gg = 0; if (!this.isClient) for (const a of this.actors) this.respawn(a, true); this.goldStart(o); }
     else {
       for (const a of this.actors) a.gg = 0;
@@ -12588,7 +12616,8 @@ class Game {
     }
     // which team each bot joins
     let teams = [];
-    if (o.mode === 'tdm' || (o.mode === 'bomb' && !o.friend)) { const al = Math.floor(n / 2); for (let i = 0; i < n; i++) teams.push(i < al ? 'red' : 'blue'); }
+    if (o.mode === 'heist') { const al = Math.floor(n / 3); for (let i = 0; i < n; i++) teams.push(i < al ? 'red' : 'blue'); }
+    else if (o.mode === 'tdm' || (o.mode === 'bomb' && !o.friend)) { const al = Math.floor(n / 2); for (let i = 0; i < n; i++) teams.push(i < al ? 'red' : 'blue'); }
     else if (o.mode === 'coop') { const en = Math.ceil((n + 2) / 2); for (let i = 0; i < n; i++) teams.push(i < n - en ? 'red' : 'blue'); }
     else if (o.mode === 'versus' || o.mode === 'bomb') { const rd = Math.floor(n / 2); for (let i = 0; i < n; i++) teams.push(i < rd ? 'red' : 'blue'); }
     else for (let i = 0; i < n; i++) teams.push(null);
@@ -12608,7 +12637,7 @@ class Game {
     });
   }
   stop() {
-    this.modeStop(); if (this.gold) this.goldStop();
+    this.modeStop(); if (this.gold) this.goldStop(); if (this.heist) this.heistStop();
     for (const a of this.actors) {
       this.scene.remove(a.rig.root); a.rig.dispose();
       if (a.tag) { this.scene.remove(a.tag); a.tag.material.map.dispose(); a.tag.material.dispose(); }
@@ -12670,7 +12699,7 @@ class Game {
     this.placeActor(a, p, yaw);
     if (this.mode === 'gg') { a.buyUntil = 0; this.ggEquip(a); return; }
     if (this.hd) { a.buyUntil = 0; if (a.remote && !a.isBot) this.netInv(a); return; }
-    if (this.gold && a.isPlayer) { a.setLoadout(['ak', 'deagle', 'knife']); a.switchId('ak'); a.reloadT = 0; }
+    if ((this.gold || this.heist) && a.isPlayer) { a.setLoadout(['ak', 'deagle', 'knife']); a.switchId('ak'); a.reloadT = 0; }
     // respawn modes: a short buy window after every (re)spawn; bots shop right away
     a.buyUntil = this.time + ECON.resp.buyTime;
     if (a.isBot) this.botBuy(a);
@@ -12695,6 +12724,7 @@ class Game {
       if (this.zm || this.hd) this.modeTick(dt);
       if (this.race) this.raceTick(dt);
       if (this.gold) this.goldTick(dt);
+      if (this.heist && this.heist.objs) this.heistTick(dt);
       this.playerInput(dt);
       if (!client) for (const a of this.actors) if (a.brain) a.brain.update(dt);
     } else { for (const a of this.actors) { if (a.remote) continue; a.fire = false; a.wish.set(0, 0, 0); } }
@@ -13200,15 +13230,16 @@ class Game {
       const cash = this.zm ? (victim.zombie ? 100 : 0) : this.hd ? 0 : this.killReward(gunId);
       if (!this.isClient && !this.brs) this.addMoney(killer, cash, 'за убийство');
       if (killer.isPlayer) {
-        const c = this.gold ? this.goldKill(victim, head) : (25 + (head ? 10 : 0)) * COIN_K; this.earn += c; Sfx.kill();
+        const c = this.gold ? this.goldKill(victim, head) : this.heist ? this.heistKill(victim, head) : (25 + (head ? 10 : 0)) * COIN_K; this.earn += c; Sfx.kill();
         const st = killer.streak, names = { 2: 'ДВОЙНОЕ УБИЙСТВО!', 3: 'ТРОЙНОЕ УБИЙСТВО!', 4: 'КУРИНЫЙ ШТОРМ!', 5: 'БЕШЕНАЯ КУРИЦА!' };
-        this.hud.killNote(victim.name, head, this.gold ? coinsFmt(c) + (st > 1 ? ' ×' + String(this.goldMult()).replace('.', ',') : '') : c, names[Math.min(5, st)] || (st > 5 ? 'НЕУДЕРЖИМАЯ ПТИЦА!' : ''), gunId === 'knife' ? 'НОЖОМ!' : '');
+        this.hud.killNote(victim.name, head, this.heist ? coinsFmt(c) : this.gold ? coinsFmt(c) + (st > 1 ? ' ×' + String(this.goldMult()).replace('.', ',') : '') : c, names[Math.min(5, st)] || (st > 5 ? 'НЕУДЕРЖИМАЯ ПТИЦА!' : ''), gunId === 'knife' ? 'НОЖОМ!' : '');
       }
       if (killer.brain) killer.brain.onKill(victim);
       if (this.mode === 'gg') this.ggKill(victim, killer, gunId);
     } else if (victim.kills > 0 && !this.teamMode) victim.kills--;
     if (!this.brs) this.hud.feed(killer, victim, gunId, head);   // the royale has no kill feed
     if (victim.isPlayer) this.hud.died(killer, gunId);
+    if (victim.isPlayer && this.heist) this.heistDrop(victim);
     if (victim.goldBoss && this.gold) this.goldUnboss(killer && killer !== victim ? killer.name + ' забрал золотую курицу' : '');
     if (this.brs) { this.brOnKill(victim, killer); return; }
     if (this.zm || this.hd) { if (victim.prop) this.hdSetProp(victim, 0); if (victim.isPlayer) { this.specT = 0; this.spec = null; } return; }
@@ -13255,11 +13286,14 @@ class Game {
     if (why) { win = false; draw = false; }
     let bonus = COIN_K * (this.zm && !why ? Math.max(0, this.zm.wave - 1) * 30 : this.brs && !why ? (place === 1 ? 300 : place <= 5 ? 150 : place <= 10 ? 100 : place <= 25 ? 60 : 30) : win ? 150 : draw ? 75 : why ? 40 : (!this.teamMode && this.mode !== 'duel' && place <= 3 ? 75 : 40));
     if (rc && !why) bonus = rc.fin ? (RACE_PRIZE[place - 1] || 1500) : 800;
+    if (this.heist && this.heist.objs) { const h = this.heist; bonus = why ? 0 : Math.round(this.earn * HEIST.bonus / 100000) * 100000; this.heistEnd = { bags: h.bags, golds: h.golds, kills: h.kills }; } else this.heistEnd = null;
     if (this.gold) { bonus = 0; const g = this.gold; this.goldEnd = { eggs: g.eggs, gems: g.gems, bosses: g.bosses, best: g.best }; this.goldUnboss(); } else this.goldEnd = null;
     this.earn += bonus;
     prof.coins += this.earn; prof.stats.kills += P.kills; prof.stats.deaths += P.deaths; prof.stats.matches++; if (win) prof.stats.wins++;
     prof.stats.best = Math.max(prof.stats.best, P.bestStreak);
+    const xp = Levels.matchXP(this, win, place), newLv = Levels.add(xp); this.lastXP = xp;
     this.app.save();
+    if (newLv) setTimeout(() => Levels.up(newLv), 900);
     Sfx.stopWind();
     if (document.pointerLockElement) document.exitPointerLock();
     Input.fire = Input.aim = Input.touchFire = false;
@@ -13311,7 +13345,7 @@ class HUD {
       const mid = `<span class="t${H.phase === 'hide' ? ' frz' : ''}">${H.phase === 'over' ? '—' : Math.floor(tt / 60) + ':' + String(tt % 60).padStart(2, '0')}<i>${H.phase === 'hide' ? 'прячутся' : H.phase === 'seek' ? 'поиск' : 'раунд'} · ${Math.max(1, H.round)}/${H.total}</i></span>`;
       return box(P.role === 'seek' ? 'b' : 'r', P.pts | 0, P.role === 'seek' ? 'ты ищешь' : 'ты прячешься') + mid + box('o', hid, 'спрятано');
     }
-    const lim = G.mode === 'gg' ? `<i>ур. ${Math.min((P.gg | 0) + 1, GG_LADDER.length)} · ${esc(GUNS[G.ggGun(P)].name)}</i>` : `<i>${G.gold ? 'лихорадка' : 'до ' + G.scoreLimit}</i>`;
+    const lim = G.mode === 'gg' ? `<i>ур. ${Math.min((P.gg | 0) + 1, GG_LADDER.length)} · ${esc(GUNS[G.ggGun(P)].name)}</i>` : `<i>${G.gold ? 'лихорадка' : G.heist ? 'ограбление' : 'до ' + G.scoreLimit}</i>`;
     if (G.teamMode) {
       const mine = P.team, other = mine === 'red' ? 'blue' : 'red';
       const cap = t => G.mode === 'coop' ? (t === mine ? 'мы' : 'боты') : TEAM_NAMES[t];
@@ -13539,16 +13573,17 @@ class HUD {
     else if (G.hd) { const st = G.standings(); title = r.draw ? 'НИЧЬЯ' : r.win ? 'ПОБЕДА!' : 'ПОРАЖЕНИЕ'; sub = 'Очки за раунды: ' + st.slice(0, 4).map(a => a.name + ' ' + (a.pts | 0)).join(' · '); }
     else if (G.race) { const rc = P.vehicle && P.vehicle.rc; title = !rc || !rc.fin ? 'НЕ ДОЕХАЛ' : r.place === 1 ? 'ПОБЕДА! 1 МЕСТО' : r.place + ' МЕСТО'; sub = rc && rc.fin ? 'Время ' + raceTime(rc.fin) + ' · лучший круг ' + raceTime(rc.best) : 'Гонка закончилась раньше, чем ты доехал'; }
     else if (G.brs) { const pl = r.place; title = pl === 1 ? 'ПОБЕДА! #1' : '#' + pl + ' МЕСТО'; sub = pl === 1 ? 'Курица не на ужин — вы последние на острове!' : 'Из ' + G.brs.total + ' куриц на острове'; }
+    else if (G.heistEnd) { title = 'ОГРАБЛЕНИЕ'; sub = 'Вынесено мешков: ' + G.heistEnd.bags + (r.bonus ? ' · бонус за ограбление +' + coinsFmt(r.bonus) : ''); }
     else if (G.teamMode) { title = r.draw ? 'НИЧЬЯ' : r.win ? 'ПОБЕДА!' : 'ПОРАЖЕНИЕ'; sub = G.rounds ? `Раунды — ${TEAM_NAMES[P.team]} ${G.teamScore[P.team]} : ${G.teamScore[P.team === 'red' ? 'blue' : 'red']} ${TEAM_NAMES[P.team === 'red' ? 'blue' : 'red']}` : `Гребешки ${G.teamScore.red} : ${G.teamScore.blue} Клювы`; }
     else if (G.goldEnd) { const have = G.app.profile.coins || 0; title = 'ЗОЛОТАЯ ЛИХОРАДКА'; sub = have >= 1500000 ? 'Теперь хватает на Кейс Вечности!' : 'До Кейса Вечности — ещё ' + coinsFmt(1500000 - have) + ' монет'; }
     else if (G.mode === 'duel') { const rv = G.rival(); title = r.draw ? 'НИЧЬЯ' : r.win ? 'ПОБЕДА!' : 'ПОРАЖЕНИЕ'; sub = rv ? `Ты ${P.kills} : ${rv.kills} ${rv.name}` : ''; }
     else { title = r.draw ? 'НИЧЬЯ' : r.place === 1 ? 'ТЫ ЛУЧШАЯ КУРИЦА!' : `${r.place} МЕСТО`; sub = `Победитель: ${G.standings()[0].name}`; }
     $('#endTitle').textContent = title; $('#endTitle').className = r.win ? 'win' : r.draw ? '' : 'lose'; $('#endSub').textContent = sub;
     const rc = G.race && P.vehicle && P.vehicle.rc;
-    const GD = G.goldEnd;
-    $('#endStats').innerHTML = GD ? `<div><b>${P.kills}</b>убийств</div><div><b>${GD.eggs + GD.gems}</b>яиц</div><div><b>${GD.bosses}</b>золотых куриц</div><div><b>×${String(GD.best).replace('.', ',')}</b>лучшая серия</div>` : rc ? `<div><b>${rc.place}</b>место</div><div><b>${raceTime(rc.fin)}</b>время</div><div><b>${raceTime(rc.best)}</b>лучший круг</div><div><b>${G.cars.length}</b>машин</div>`
+    const GD = G.goldEnd, HE = G.heistEnd;
+    $('#endStats').innerHTML = HE ? `<div><b>${HE.bags}</b>мешков</div><div><b>${HE.golds}</b>золотых</div><div><b>${HE.kills}</b>охранников</div><div><b>${P.deaths}</b>смертей</div>` : GD ? `<div><b>${P.kills}</b>убийств</div><div><b>${GD.eggs + GD.gems}</b>яиц</div><div><b>${GD.bosses}</b>золотых куриц</div><div><b>×${String(GD.best).replace('.', ',')}</b>лучшая серия</div>` : rc ? `<div><b>${rc.place}</b>место</div><div><b>${raceTime(rc.fin)}</b>время</div><div><b>${raceTime(rc.best)}</b>лучший круг</div><div><b>${G.cars.length}</b>машин</div>`
       : `<div><b>${P.kills}</b>убийств</div><div><b>${P.deaths}</b>смертей</div><div><b>${P.hs}</b>в голову</div><div><b>${P.bestStreak}</b>серия</div>`;
-    $('#endCoins').innerHTML = GD ? `<span class="coin-i"></span>+${coinsFmt(r.earn)} <small>в банке за ${GOLD.min} минут</small>` : rc ? `<span class="coin-i"></span>+${coinsFmt(r.earn)} <small>${r.place === 1 && rc.fin ? 'приз за первое место' : rc.fin ? 'приз за ' + r.place + ' место' : 'за участие'}</small>` : `<span class="coin-i"></span>+${r.earn} <small>(за бой ${r.earn - r.bonus} + бонус ${r.bonus})</small>`;
+    $('#endCoins').innerHTML = (HE ? `<span class="coin-i"></span>+${coinsFmt(r.earn)} <small>за ограбление</small>` : GD ? `<span class="coin-i"></span>+${coinsFmt(r.earn)} <small>в банке за ${GOLD.min} минут</small>` : rc ? `<span class="coin-i"></span>+${coinsFmt(r.earn)} <small>${r.place === 1 && rc.fin ? 'приз за первое место' : rc.fin ? 'приз за ' + r.place + ' место' : 'за участие'}</small>` : `<span class="coin-i"></span>+${r.earn} <small>(за бой ${r.earn - r.bonus} + бонус ${r.bonus})</small>`) + (G.lastXP ? ` <small class="xpg">· +${G.lastXP} XP</small>` : '');
     this.renderBoard($('#endBoard'));
     this.r.death.hidden = true; this.r.net.hidden = true; this.r.act.hidden = true; this.r.hint.hidden = true;
     UI.endButtons(G);
@@ -13603,7 +13638,7 @@ Object.assign(Game.prototype, {
   canBuy(a) { return this.buyLeft(a) > 0; },
   itemCost(a, id) {
     if (GEAR[id]) { if (id === 'vesthelm' && a.armor >= 100 && !a.helmet) return 350; return GEAR[id].cost; }
-    if (this.mode === 'tdm' || this.mode === 'ffa') return 0;   // team fight and free-for-all: every gun is free
+    if (this.mode === 'tdm' || this.mode === 'ffa' || this.mode === 'heist') return 0;   // team fight and free-for-all: every gun is free
     return GUNS[id] ? GUNS[id].cost : 0;
   },
   // can this item be bought at all right now (ignoring money)? returns '' or the reason
@@ -17464,6 +17499,123 @@ Object.assign(HUD.prototype, {
   goldPop(text, gem) { const p = $('#goldPop'); p.textContent = text; p.className = ''; void p.offsetWidth; p.className = 'on' + (gem ? ' gem' : ''); },
 });
 
+// ---- 11n_heist.js ----
+// ===== «Ограбление»: crack the vault, carry the gold to the helicopter, the guards hunt you (opens at level 100) =====
+const HEIST = { min: 20, drill: 8, bagMin: 15000000, bagMax: 35000000, goldBag: 100000000, goldP: 0.06, kill: 1000000, head: 500000, bonus: 0.1 };
+MODE_INFO.heist = { name: 'Ограбление', team: true, limit: 9999, heist: true };
+for (const id of ['dust2', 'sandyards', 'mirage']) if (MAPS[id] && !MAPS[id].modes.includes('heist')) MAPS[id].modes.push('heist');
+const mlnFmt = v => (Math.round(v / 100000) / 10).toString().replace('.', ',') + ' млн';
+let HEIST_RES = null;
+function heistRes() {
+  if (HEIST_RES) return HEIST_RES;
+  const R = goldRes(), std = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, envMap: GUN_ENV, envMapIntensity: 0.6, roughness: 0.5, metalness: 0.2 }, o || {}));
+  return (HEIST_RES = { gold: R.egg, sack: std(0xb98a4a, { roughness: 0.9 }), body: std(0x2b3a2b, { metalness: 0.5, roughness: 0.35 }), dark: std(0x15181c, { metalness: 0.6, roughness: 0.4 }), glass: std(0x9fd8ff, { metalness: 0.2, roughness: 0.05, transparent: true, opacity: 0.55 }), beamY: R.beamY, beamC: R.beamC, glowY: R.glowY, glowC: R.glowC, beamGeo: R.beamGeo });
+}
+// a money sack (with a gold band; the golden one shines all over)
+function heistSack(gold) {
+  const H = heistRes(), g = new THREE.Group();
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10).scale(1, 1.15, 0.9), gold ? H.gold : H.sack); b.position.y = 0.23; g.add(b);
+  const k = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.12, 10), gold ? H.gold : H.sack); k.position.y = 0.47; g.add(k);
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.018, 6, 14), H.gold); band.rotation.x = Math.PI / 2; band.position.y = 0.42; g.add(band);
+  return g;
+}
+// the getaway helicopter: body, glass, tail, skids and two rotors
+function heistHeli() {
+  const H = heistRes(), g = new THREE.Group(), add = (geo, m, p, r) => { const o = new THREE.Mesh(geo, m); o.position.set(...p); if (r) o.rotation.set(...r); o.castShadow = true; g.add(o); return o; };
+  add(new THREE.SphereGeometry(1, 20, 14).scale(1.25, 0.95, 2.0), H.body, [0, 1.55, 0]);
+  add(new THREE.SphereGeometry(0.8, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.1, 0.9, 1.1), H.glass, [0, 1.6, 1.15], [0.5, 0, 0]);
+  add(new THREE.CylinderGeometry(0.16, 0.32, 3.6, 10), H.body, [0, 1.85, -3.4], [Math.PI / 2 - 0.08, 0, 0]);
+  add(new THREE.BoxGeometry(0.1, 1.1, 0.7), H.body, [0, 2.3, -5.1]);
+  for (const sx of [-1, 1]) { add(new THREE.CylinderGeometry(0.06, 0.06, 3.6, 8), H.dark, [sx * 1.05, 0.12, 0.1], [Math.PI / 2, 0, 0]); for (const z of [-0.8, 0.9]) add(new THREE.CylinderGeometry(0.05, 0.05, 0.75, 6), H.dark, [sx * 0.9, 0.48, z], [0, 0, sx * 0.4]); }
+  add(new THREE.CylinderGeometry(0.14, 0.18, 0.4, 10), H.dark, [0, 2.6, 0]);
+  const rot = new THREE.Group(); rot.position.set(0, 2.82, 0); g.add(rot);
+  for (const a of [0, Math.PI / 2]) { const b = new THREE.Mesh(new THREE.BoxGeometry(9, 0.04, 0.32), H.dark); b.rotation.y = a; rot.add(b); }
+  const tr = new THREE.Group(); tr.position.set(0.12, 2.35, -5.2); g.add(tr);
+  for (const a of [0, Math.PI / 2]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.3, 0.14), H.dark); b.rotation.x = a; tr.add(b); }
+  g.userData.rot = rot; g.userData.tr = tr;
+  return g;
+}
+Object.assign(Game.prototype, {
+  heistStart() {
+    this.timeLimit = HEIST.min * 60; this.scoreLimit = 9999;
+    const W = this.world, nav = this.nav, sp = (this.spawnNodes && this.spawnNodes.red) || W.spawnAll || [];
+    // the helicopter waits at our spawn; the vault is the bomb site farthest from it
+    let hx = 0, hz = 0; for (const n of sp) { hx += nav.px[n]; hz += nav.pz[n]; } hx /= Math.max(1, sp.length); hz /= Math.max(1, sp.length);
+    const hn = nav.nearestXZ(hx, hz), heli = new V3(nav.px[hn], nav.py[hn], nav.pz[hn]);
+    let vault = null, vd = -1;
+    for (const st of W.sites && W.sites.length ? W.sites : (this.zones || [])) { const d = Math.hypot(st.x - heli.x, st.z - heli.z); if (d > vd) { vd = d; vault = new V3(st.x, st.y, st.z); } }
+    if (!vault) { const n = nav.randomMain(); vault = new V3(nav.px[n], nav.py[n], nav.pz[n]); }
+    const H = heistRes(), objs = [];
+    // the vault: a pile of gold bars and sacks under a golden beam
+    const pile = new THREE.Group(); pile.position.copy(vault);
+    for (let i = 0; i < 12; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.12, 0.15), H.gold); m.position.set((i % 4 - 1.5) * 0.34, 0.06 + Math.floor(i / 8) * 0.12, (Math.floor(i / 4) % 2 - 0.5) * 0.18); m.castShadow = true; pile.add(m); }
+    for (const [x, z] of [[0.9, 0.3], [-0.8, -0.4], [0.2, -0.7]]) { const s = heistSack(false); s.position.set(x, 0, z); pile.add(s); }
+    const vb = new THREE.Mesh(H.beamGeo, H.beamY); vb.scale.set(2.2, 2.2, 2.2); pile.add(vb);
+    const vs = new THREE.Sprite(H.glowY); vs.scale.setScalar(3); vs.position.y = 0.6; pile.add(vs);
+    this.scene.add(pile); objs.push(pile);
+    const hel = heistHeli(); hel.position.copy(heli); hel.position.y += 6.5;   // it hangs in the air over the drop zone, a rope down to it
+    const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 6.6, 6).translate(0, 3.3, 0), H.dark); rope.position.copy(heli); this.scene.add(rope); objs.push(rope); hel.rotation.y = Math.atan2(vault.x - heli.x, vault.z - heli.z); this.scene.add(hel); objs.push(hel);
+    const hb = new THREE.Mesh(H.beamGeo, H.beamC); hb.scale.set(2.6, 2.6, 2.6); hb.position.copy(heli); this.scene.add(hb); objs.push(hb);
+    this.heist = { heli, vault, drill: 0, open: false, bag: null, drops: [], objs, hel, bags: 0, golds: 0, kills: 0, beat: 0 };
+    $('#goldHud').hidden = false; this.hud.goldShown = null;
+    this.hud.banner('ОГРАБЛЕНИЕ!', 'Беги к хранилищу (жёлтый луч) и вскрой его. Мешки неси к вертолёту (голубой луч)', 'good');
+  },
+  heistStop() {
+    const S = this.heist; if (!S) return;
+    for (const o of S.objs) this.scene.remove(o); for (const d of S.drops) this.scene.remove(d.g);
+    if (S.carry) S.carry.parent && S.carry.parent.remove(S.carry);
+    this.heist = null; $('#goldHud').hidden = true;
+  },
+  heistKill(victim, head) { const S = this.heist; S.kills++; return HEIST.kill + (head ? HEIST.head : 0); },
+  // the player died: the sack falls where they fell
+  heistDrop(a) {
+    const S = this.heist; if (!S || !S.bag) return;
+    const g = heistSack(S.bag.gold); g.position.copy(a.pos); this.scene.add(g); S.drops.push({ g, v: S.bag.v, gold: S.bag.gold });
+    this.heistCarry(null);
+  },
+  // the sack on the player's back (seen from outside) and in the HUD
+  heistCarry(bag) {
+    const S = this.heist; S.bag = bag;
+    if (S.carry) { S.carry.parent && S.carry.parent.remove(S.carry); S.carry = null; }
+    const P = this.player;
+    if (bag && P && P.rig) { const g = heistSack(bag.gold); g.scale.setScalar(0.8); g.position.set(0, 0.42, -0.2); P.rig.root.add(g); S.carry = g; }
+  },
+  heistTick(dt) {
+    const S = this.heist, P = this.player, t = this.time;
+    if (S.hel) { S.hel.userData.rot.rotation.y += dt * 9; S.hel.userData.tr.rotation.x += dt * 14; S.hel.position.y = S.heli.y + 6.5 + Math.sin(this.time * 1.3) * 0.25; }
+    for (const d of S.drops) d.g.rotation.y += dt * 2;
+    if (P && P.alive) {
+      const dv = Math.hypot(P.pos.x - S.vault.x, P.pos.z - S.vault.z), dh = Math.hypot(P.pos.x - S.heli.x, P.pos.z - S.heli.z);
+      // drill the vault door: stand there for a few seconds
+      if (!S.open && dv < 3.6) {
+        S.drill += dt; if ((S.beat -= dt) <= 0) { S.beat = 0.35; Sfx.click(null, 0.3); }
+        if (S.drill >= HEIST.drill) { S.open = true; this.hud.banner('ХРАНИЛИЩЕ ВСКРЫТО!', 'Хватай мешок и неси к вертолёту. Охрана поднята по тревоге!', 'warn'); Sfx.roundGo(); }
+      }
+      if (S.open && !S.bag && dv < 3.0) {
+        const gold = Math.random() < HEIST.goldP, v = gold ? HEIST.goldBag : Math.round((HEIST.bagMin + Math.random() * (HEIST.bagMax - HEIST.bagMin)) / 100000) * 100000;
+        this.heistCarry({ v, gold }); Sfx.pickup(); this.hud.goldPop((gold ? 'ЗОЛОТОЙ МЕШОК ' : 'Мешок ') + mlnFmt(v), gold);
+      }
+      if (!S.bag) for (let i = S.drops.length - 1; i >= 0; i--) { const d = S.drops[i]; if (Math.hypot(P.pos.x - d.g.position.x, P.pos.z - d.g.position.z) < 1.4) { this.scene.remove(d.g); S.drops.splice(i, 1); this.heistCarry({ v: d.v, gold: d.gold }); Sfx.pickup(); break; } }
+      if (S.bag && dh < 4.5) {
+        const v = S.bag.v; this.earn += v; S.bags++; if (S.bag.gold) S.golds++; this.heistCarry(null);
+        Sfx.money(); Sfx.lap && Sfx.lap(false); this.hud.goldPop('+' + mlnFmt(v) + ' в вертолёте!', false);
+      }
+      S.dv = dv; S.dh = dh;
+    }
+    this.hud.heistUpdate(this.earn, S);
+  },
+});
+Object.assign(HUD.prototype, {
+  heistUpdate(bank, S) {
+    const st = !S.open ? (S.drill > 0 ? '🔧 ' + Math.floor(100 * S.drill / HEIST.drill) + '%' : '🔒 хранилище') : S.bag ? '💰 ' + mlnFmt(S.bag.v) : '🏦 открыто';
+    const go = !S.open ? 'к хранилищу ' + Math.round(S.dv || 0) + ' м' : S.bag ? 'к вертолёту ' + Math.round(S.dh || 0) + ' м' : S.drops.length ? 'подбери упавший мешок' : 'к хранилищу ' + Math.round(S.dv || 0) + ' м';
+    const key = bank + '|' + st + '|' + go; if (this.goldShown === key) return; this.goldShown = key;
+    $('#goldV').textContent = coinsFmt(bank);
+    const x = $('#goldX'); x.textContent = st; x.className = S.bag && S.bag.gold ? 'hot' : '';
+    $('#goldI').textContent = S.bags + ' мешков · ' + go;
+  },
+});
+
 // ---- 12_net.js ----
 // ===== online with a friend: WebRTC data channel; rooms are found through public relay servers =====
 // Several free relays are tried at once (different hosting companies), so one blocked service doesn't break the game.
@@ -18159,6 +18311,7 @@ const MENU_GUN = 'ak', LOAD_MS = 6000;
 const LOAD_TIPS = {
   any: ['Присядь (C или кнопка), чтобы стрелять точнее', 'Тихий шаг (Shift или джойстик чуть-чуть) — боты тебя не слышат', 'С ножом курица бегает быстрее всех', 'В голову — двойной урон, а Desert Eagle убивает с одного', 'Гранату можно перекинуть через стену — она отскакивает', 'Двойной прыжок: прыгни ещё раз в воздухе — курица машет крыльями', 'Дымовая граната закрывает обзор даже ботам'],
   bomb: ['Набор сапёра (только защита) ускоряет разминирование вдвое', 'Пережил раунд — оружие остаётся с тобой', 'Проигрываешь раунды подряд — денег дают больше', 'Бомбу у убитого можно подобрать, если ты в атаке', 'Нажми B на респе в начале раунда, чтобы закупиться'],
+  heist: ['Сначала вскрой хранилище — постой у него 8 секунд', 'Убьют с мешком — он упадёт, вернись за ним', 'Золотой мешок стоит 100 миллионов', 'Выйдешь раньше — вынесенное всё равно твоё'],
   gold: ['Не умирай: каждое убийство подряд поднимает множитель до ×3', 'Алмазное яйцо — 25 000, ищи голубой луч', 'Золотая курица выдерживает втрое больше — бей в голову', 'Выйдешь раньше — банк всё равно сохранится'],
   tdm: ['После возрождения 15 секунд можно закупаться — жми B', 'Купленные пушки остаются после смерти'],
   zombie: ['Держитесь вместе — зомби окружают', 'Между волнами патроны пополняются, а магазин открыт (B)', 'Фонарик светит туда, куда смотришь', 'Зомби с каждой волной быстрее'],
@@ -18265,6 +18418,10 @@ const UI = {
     const mode = this.curMode();
     $('#segMode').innerHTML = map.modes.map(m => `<button data-v="${m}">${MODE_INFO[m].name}</button>`).join('');
     this.seg('#segMode', mode, v => { L.modes[map.id] = v; app.save(); this.playInfo(); });
+    // modes that open with a level: a lock on the button, and the play button says when
+    $$('#segMode button').forEach(b => { const n = Levels.locked(b.dataset.v); if (n) b.insertAdjacentHTML('beforeend', ` <small class="lk">🔒${n}</small>`); });
+    const go = $('#bGo'), lk = Levels.locked(mode); this._goHTML = this._goHTML || go.innerHTML;
+    go.classList.toggle('locked', !!lk); go.innerHTML = lk ? `🔒 С ${lk} уровня (у тебя ${Levels.lv()})` : this._goHTML;
     const duel = mode === 'duel', bomb = mode === 'bomb', bs = $('#bots'), [mn, mx] = map.bots;
     const n = clamp(L.botsBy[map.id] || mn, mn, mx);
     bs.min = mn; bs.max = mx; bs.value = n;
@@ -18275,6 +18432,7 @@ const UI = {
     if (mode === 'zombie') { $('#botsField').hidden = true; $('#timeField').hidden = true; $('#diffInfo').textContent = 'Зомби с каждой волной быстрее и злее'; $('#modeInfo').textContent = 'Волны зелёных куриц-зомби в тёмном туманном городке. Между волнами — передышка, патроны и магазин (B). Зомби бьют вблизи — не давай себя окружить. Вдвоём с другом — через кнопку «С другом».'; return; }
     if (mode === 'hide') { $('#timeField').hidden = true; $('#botsInfo').textContent = `${n} ботов прячутся и ищут вместе с тобой`; $('#diffInfo').textContent = DIFF_INFO[L.diff]; $('#modeInfo').textContent = `Прятки: одни превращаются в ящики, бочки, шины и тыквы и прячутся, другие ищут с дробовиком. ${HD.rounds} раунда, роли меняются. Промах отнимает здоровье, а спрятавшиеся кудахчут каждые ${HD.taunt} с. Кнопка перезарядки (R) — другой предмет.`; return; }
     if (mode === 'gg') { $('#botsInfo').textContent = `Ты против ${n} куриц, каждый сам за себя`; $('#diffInfo').textContent = DIFF_INFO[L.diff]; $('#modeInfo').textContent = `Каждое убийство — следующее оружие: ${GG_LADDER.map(g => GUNS[g].name).join(' → ')}. Кто первым убьёт ножом — победил. Убийство ножом крадёт уровень у жертвы. Магазина нет.`; return; }
+    if (mode === 'heist') { $('#timeField').hidden = true; $('#botsInfo').textContent = `${Math.floor(n / 3)} бандитов с тобой против ${n - Math.floor(n / 3)} охранников`; $('#diffInfo').textContent = DIFF_INFO[L.diff]; $('#modeInfo').textContent = `${HEIST.min} минут. Вскрой хранилище (жёлтый луч), хватай мешок с золотом (${mlnFmt(HEIST.bagMin)}–${mlnFmt(HEIST.bagMax)}, иногда золотой на ${mlnFmt(HEIST.goldBag)}) и неси к вертолёту (голубой луч). Охрана охотится на тебя: убьют — мешок упадёт, подбери его снова. За охранника ${mlnFmt(HEIST.kill)}, в конце +10% бонус. Хорошо играешь — около 700 млн.`; return; }
     if (mode === 'gold') { $('#timeField').hidden = true; $('#botsInfo').textContent = `Ты против ${n} куриц, каждая сама за себя`; $('#diffInfo').textContent = DIFF_INFO[L.diff] + (L.diff === 'hard' ? '' : ' · на «Сложно» боты опаснее, но фарм тот же'); $('#modeInfo').textContent = `${GOLD.min} минут фарма монет: ${coinsFmt(GOLD.kill)} за убийство (в голову +${coinsFmt(GOLD.head)}), каждое убийство без смерти — множитель до ×${GOLD.max}. По карте лежат золотые яйца (${coinsFmt(GOLD.egg)}) и алмазные (${coinsFmt(GOLD.gem)}). Каждую минуту одна курица становится Золотой — ${coinsFmt(GOLD.boss)}. Хорошо играешь — за 10 минут 1,5 миллиона, как раз на Кейс Вечности. Сразу даём AK и Deagle.`; return; }
     if (mode === 'race') { $('#timeField').hidden = true; $('#botsInfo').textContent = `Ты и ${n} ${n === 1 ? 'соперник' : n < 5 ? 'соперника' : 'соперников'} на трассе`; $('#diffInfo').textContent = L.diff === 'easy' ? 'Боты ездят осторожно и тормозят заранее' : L.diff === 'hard' ? 'Боты идут по идеальной траектории на пределе' : 'Боты едут быстро, но ошибаются'; $('#modeInfo').textContent = `${RACE_LAPS} круга на гоночной трассе. Пробел (или «Дрифт») — ручник: зажми в повороте и уйди в занос, а после долгого дрифта получишь турбо. Первое место — ${coinsFmt(RACE_PRIZE[0])} монет.`; return; }
     if (mode === 'br') { $('#botsInfo').textContent = `Ты и ${n} ботов на острове. Последняя курица побеждает`; $('#timeField').hidden = true; $('#diffInfo').textContent = DIFF_INFO[L.diff]; $('#modeInfo').textContent = 'Прыгай из летящего курятника, собирай оружие и щиты в сундуках, руби деревья и строй стены, рампы и полы. Шторм сжимает остров — останься последней!'; return; }
@@ -18324,6 +18482,11 @@ const UI = {
       P.hats.push('den19k'); P.hat = 'den19k'; this.app.save(); if (this.app.stage) this.app.stage.preview(MENU_GUN, P.hat);
       Sfx.roundEnd(true); setTimeout(() => Sfx.buy(), 500);
       info.textContent = 'Код принят! Скин курицы den19k твой и уже надет'; info.className = 'good'; inp.value = ''; return;
+    }
+    if (code === 'lvl100lvl') {
+      if (Levels.lv() >= 100) { info.textContent = 'У тебя уже 100 уровень или выше'; info.className = 'bad'; return; }
+      P.xp = lvXPFor(100); this.app.save(); Levels.paint(); Levels.up(100); if (this.panel === 'pPlay') this.playInfo();
+      info.textContent = 'Код принят! Теперь у тебя 100 уровень'; info.className = 'good'; inp.value = ''; return;
     }
     const CODES = { '67gazan': 10000000, '676760': 100000000 };
     if (!CODES[code]) { info.textContent = 'Неверный код'; info.className = 'bad'; Sfx.ui(); return; }
@@ -18457,6 +18620,7 @@ const UI = {
   hideLoad() { $('#loadScr').hidden = true; cancelAnimationFrame(this.loadRaf); },
   loadLeft() { return Math.max(0, LOAD_MS - (performance.now() - (this.loadT0 || 0))); },
   async startGame() {
+    { const lk = Levels.locked(this.curMode()); if (lk) { Sfx.ui(); Updater.toast('Этот режим откроется на ' + lk + ' уровне. Сейчас у тебя ' + Levels.lv()); return; } }
     const app = this.app, L = app.profile.last;
     if (this.starting) return;
     const map = MAPS[L.map] ? L.map : 'dust2', mode = this.curMode();
@@ -18656,7 +18820,7 @@ const UI = {
   quit() {
     const app = this.app, G = app.game, online = !!G.net;
     // «Золотая лихорадка»: leaving early keeps what's in the bank
-    if (G.gold && G.state === 'play' && G.earn > 0) {
+    if ((G.gold || (G.heist && G.heist.objs)) && G.state === 'play' && G.earn > 0) {
       app.profile.coins += G.earn; app.save(); this.updateWallet();
       const t = $('#menuToast'); t.textContent = 'Банк сохранён: +' + coinsFmt(G.earn) + ' монет'; t.hidden = false; clearTimeout(this._mtT); this._mtT = setTimeout(() => { t.hidden = true; }, 3000);
     }
@@ -19417,7 +19581,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 47;
+const GAME_BUILD = 48;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -19699,6 +19863,7 @@ Object.assign(Custom, {
 // a dark void, the case shakes and cracks with light, the lid blows off, the knife rises spinning and flips open under the rays
 const CUT_T = { burst: 4.0, title: 6.1, name: 6.7, val: 7.3, flash: 9.75, end: 10.35 };
 const cutWants = (c, s) => !!(c && s && ((c.id === 'eternal' || c.id === 'absolute') && s.gun === 'knife' && (s.rar === 'infinity' || s.rar === 'eternal') || s.rar === 'absolute'));
+const _pv1 = new V3(), _pv2 = new V3(), _pv3 = new V3(), _pv4 = new V3();
 const cutSeg = (t, a, b) => clamp((t - a) / (b - a), 0, 1), cutIO = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, cutO = k => 1 - Math.pow(1 - k, 3);
 function cutTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return new THREE.CanvasTexture(c); }
 // the strip tile that hides the prize until the cutscene shows it
@@ -19829,8 +19994,88 @@ class CutScene {
     this.block = e => { if (e.cancelable) e.preventDefault(); e.stopPropagation(); };
     this.evs = ['keydown', 'keyup', 'pointerdown', 'pointerup', 'click', 'touchstart', 'touchend', 'wheel', 'contextmenu'];
     for (const ev of this.evs) window.addEventListener(ev, this.block, { capture: true, passive: false });
-    Sfx.resume(); Sfx.cine && Sfx.cine();
+    // АБСОЛЮТ gets a prologue: a spark lights up in deep space and falls on the Earth, into the case
+    this.pro = s.rar === 'absolute' ? 5.0 : 0;
+    if (this.pro) this.buildPro(glow, twT);
+    Sfx.resume(); if (this.pro) { Sfx.cineAbs && Sfx.cineAbs(); Sfx.cine && Sfx.cine(this.pro); } else Sfx.cine && Sfx.cine();
     this.shake = 0; this.spinBase = 0;
+  }
+  // ---------- the АБСОЛЮТ prologue: deep space, the Earth, a spark that falls through the air into the case ----------
+  buildPro(glow, twT) {
+    const S = this.pScene = new THREE.Scene(), J = o => { this.junk.push(o); return o; };
+    this.pCam = new THREE.PerspectiveCamera(46, 1, 0.05, 400); this.pPts = [];
+    S.add(new THREE.Mesh(J(new THREE.SphereGeometry(160, 32, 16)), this.bgM));
+    const st = this.mkPts(1100); this.scene.remove(st.o); S.add(st.o); this.pPts.push(st.o.material);
+    for (let i = 0; i < st.n; i++) { const v = new V3().randomDirection().multiplyScalar(60 + Math.random() * 80); st.P.set([v.x, v.y, v.z], i * 3); const w = 0.7 + Math.random() * 0.3; st.C.set([w, w, 1], i * 3); st.Sz[i] = 0.15 + Math.random() * 0.45; st.A[i] = 0.4 + Math.random() * 0.6; }
+    st.dirty();
+    // the Earth: oceans, land, ice, clouds, the night side with city lights, the blue air around it
+    const E = this.pE = new V3(0, -9.2, -8), sun = new V3(-0.6, 0.55, 0.6).normalize();
+    const em = J(new THREE.ShaderMaterial({
+      uniforms: { uT: { value: 0 }, uSun: { value: sun } },
+      vertexShader: 'varying vec3 vN, vP, vW; void main(){ vP = normalize(position); vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: `uniform float uT; uniform vec3 uSun; varying vec3 vN, vP, vW;
+        float h3(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+        float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(mix(h3(i), h3(i + vec3(1.0, 0.0, 0.0)), f.x), mix(h3(i + vec3(0.0, 1.0, 0.0)), h3(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+                     mix(mix(h3(i + vec3(0.0, 0.0, 1.0)), h3(i + vec3(1.0, 0.0, 1.0)), f.x), mix(h3(i + vec3(0.0, 1.0, 1.0)), h3(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z); }
+        float fbm(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * n3(p); p *= 2.03; a *= 0.5; } return s; }
+        void main(){
+          vec3 p = vP; float land = smoothstep(0.5, 0.54, fbm(p * 2.2 + 1.7));
+          vec3 ocean = mix(vec3(0.01, 0.05, 0.18), vec3(0.03, 0.2, 0.42), fbm(p * 6.0)), ground = mix(vec3(0.12, 0.32, 0.08), vec3(0.5, 0.42, 0.24), fbm(p * 5.0 + 3.0));
+          vec3 col = mix(mix(ocean, ground, land), vec3(0.92), smoothstep(0.78, 0.88, abs(p.y)));
+          float cl = smoothstep(0.52, 0.78, fbm(p * 3.2 + vec3(uT * 0.03, 0.0, 0.0)));
+          float d = dot(normalize(vN), uSun), day = smoothstep(-0.12, 0.25, d);
+          vec3 lit = col * (0.03 + 1.15 * max(d, 0.0)) + vec3(1.0) * cl * max(d, 0.0) * 0.95;
+          float city = land * step(0.8, h3(floor(p * 170.0))) * (1.0 - day) * (1.0 - cl);
+          vec3 V = normalize(cameraPosition - vW); float rim = pow(1.0 - max(dot(normalize(vN), V), 0.0), 3.0);
+          gl_FragColor = vec4(lit + vec3(1.0, 0.75, 0.35) * city * 1.6 + vec3(0.3, 0.6, 1.0) * rim * (0.2 + 0.9 * day), 1.0);
+        }`,
+    }));
+    const earth = this.pEarth = new THREE.Mesh(J(new THREE.SphereGeometry(8, 96, 64)), em); earth.position.copy(E); S.add(earth);
+    const am = J(new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.BackSide, uniforms: { uSun: { value: sun } },
+      vertexShader: 'varying vec3 vN, vW; void main(){ vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: 'uniform vec3 uSun; varying vec3 vN, vW; void main(){ vec3 V = normalize(cameraPosition - vW); float d = dot(normalize(vN), V); float a = pow(clamp(1.0 + d, 0.0, 1.0), 8.0); gl_FragColor = vec4(vec3(0.35, 0.65, 1.0) * a * 0.75 * (0.3 + 0.9 * max(0.0, dot(normalize(vN), uSun))), 1.0); }',
+    }));
+    const atm = new THREE.Mesh(J(new THREE.SphereGeometry(8.3, 64, 40)), am); atm.position.copy(E); S.add(atm);
+    this.pI = E.clone().add(new V3(0, 0.9, 0.44).normalize().multiplyScalar(8.02));
+    const spr = (map, c, o) => { const m = new THREE.Sprite(J(new THREE.SpriteMaterial({ map, color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }))); S.add(m); return m; };
+    this.pSpark = spr(glow, 0xffffff, 1); this.pStar = spr(twT, this.cB.clone().lerp(new THREE.Color(1, 1, 1), 0.5), 1); this.pFire = spr(glow, 0xff7a1a, 0); this.pHit = spr(glow, 0xffffff, 0);
+    this.pRing = new THREE.Mesh(J(new THREE.RingGeometry(0.85, 1, 64)), J(new THREE.MeshBasicMaterial({ color: 0xffc06a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })));
+    this.pRing.position.copy(this.pI); this.pRing.lookAt(this.pI.clone().add(this.pI.clone().sub(E))); S.add(this.pRing);
+    const tr = this.pTr = this.mkPts(260); this.scene.remove(tr.o); S.add(tr.o); this.pPts.push(tr.o.material); this.pTrAge = new Float32Array(tr.n).fill(9); this.pTrI = 0;
+  }
+  updPro(t, dt) {
+    const T0 = 1.0, T1 = 1.3, T2 = 4.5, E = this.pE, I = this.pI;
+    this.bgM.uniforms.uT.value = t; this.bgM.uniforms.uK.value = Math.min(1, t / 0.8) * 0.8;
+    this.pEarth.material.uniforms.uT.value = t; this.pEarth.rotation.y = t * 0.04;
+    // the spark's way: from deep space down onto the Earth, faster and faster
+    const u = cutSeg(t, T1, T2), e = u * u, P0 = _pv1.set(-18, 12, -80), P1 = _pv2.set(-8, 7, -30), sp = this.pSP || (this.pSP = new V3());
+    sp.set(0, 0, 0).addScaledVector(P0, (1 - e) * (1 - e)).addScaledVector(P1, 2 * (1 - e) * e).addScaledVector(I, e * e);
+    const ign = cutSeg(t, T0, T0 + 0.4), atm = clamp((10.6 - sp.distanceTo(E)) / 2.4, 0, 1), flying = t > T0 && t < T2;
+    this.pSpark.visible = this.pStar.visible = flying; this.pFire.visible = flying && atm > 0;
+    this.pSpark.position.copy(sp); this.pStar.position.copy(sp); this.pFire.position.copy(sp);
+    this.pSpark.scale.setScalar((0.7 + atm * 1.8) * (0.4 + ign * 0.6) * (1 + Math.sin(t * 30) * 0.1));
+    this.pStar.scale.setScalar((0.5 + 2.6 * ign) * (1 - atm * 0.7)); this.pStar.material.rotation = t * 2.2;
+    this.pFire.scale.setScalar(1 + atm * 4.5); this.pFire.material.opacity = atm * 0.9;
+    // the trail: bright in space, fire in the air
+    const TR = this.pTr;
+    if (flying && t > T1) for (let k = 0; k < 3; k++) {
+      const i = this.pTrI++ % TR.n; TR.P[i * 3] = sp.x + (Math.random() - 0.5) * 0.12; TR.P[i * 3 + 1] = sp.y + (Math.random() - 0.5) * 0.12; TR.P[i * 3 + 2] = sp.z + (Math.random() - 0.5) * 0.12;
+      const c = atm > 0.1 ? (Math.random() < 0.5 ? [1, 0.5, 0.12] : [1, 0.85, 0.4]) : (Math.random() < 0.5 ? [this.cA.r, this.cA.g, this.cA.b] : [1, 1, 1]);
+      TR.C.set(c, i * 3); TR.Sz[i] = 0.18 + atm * 0.7; this.pTrAge[i] = 0;
+    }
+    for (let i = 0; i < TR.n; i++) { const a = (this.pTrAge[i] += dt); TR.A[i] = Math.max(0, 1 - a / (0.7 + atm * 0.5)); }
+    TR.dirty();
+    // the hit: a blinding flash and a ring of fire over the ground
+    const hk = cutSeg(t, T2, T2 + 0.5); this.pHit.visible = t >= T2; this.pRing.visible = t >= T2;
+    if (t >= T2) { this.pHit.position.copy(I); this.pHit.scale.setScalar(0.5 + cutO(hk) * 22); this.pHit.material.opacity = 1; this.pRing.scale.setScalar(0.3 + cutO(hk) * 9); this.pRing.material.opacity = 1 - hk; }
+    // the camera watches the spark come and dives after it
+    const look = _pv3.set(0, -1.5, -8).lerp(sp, 0.6 * cutSeg(t, T1, T1 + 1.2)), dive = cutIO(cutSeg(t, 3.3, T2));
+    const cp = this.pCam.position.set(0.4, 0.9, 10).lerp(_pv4.set(1.3, 0.3, 2.6), dive);
+    const shk = atm * 0.08 + (t > T2 ? 0.3 * (1 - hk) : 0); cp.x += (Math.random() - 0.5) * shk; cp.y += (Math.random() - 0.5) * shk;
+    this.pCam.lookAt(t >= T2 ? I : look);
+    this.flash.style.opacity = Math.max(1 - t / 0.25, cutSeg(t, T2 + 0.05, this.pro - 0.03)).toFixed(3);
   }
   // the galaxies live on the graphics card: spiral arms turning, tides pulling tails out, the blast, the whirl
   mkGalaxies() {
@@ -19904,6 +20149,7 @@ class CutScene {
   }
   update(dt) {
     if (this.over) return;
+    if (this.pro && !this.proDone) { this.pt = (this.pt || 0) + dt; if (this.pt < this.pro) { this.updPro(this.pt, dt); return; } this.proDone = true; this.flash.style.opacity = '1'; dt = 0; }
     const t = (this.t += dt), T = CUT_T, B = T.burst, box = this.box, H = 0.8;
     this.bgM.uniforms.uT.value = t; this.bgM.uniforms.uK.value = Math.min(1, t / 1.2) * (t > B ? 1.35 : 1);
     // build-up: the case floats, turns, shakes harder and harder; cracks of light spread
@@ -20015,7 +20261,12 @@ class CutScene {
     this.cam.aspect = asp; this.cam.clearViewOffset(); this.cam.updateProjectionMatrix();
     const px = r.getPixelRatio() * H / (2 * Math.tan(this.cam.fov * Math.PI / 360));
     for (const m of this.pts) m.uniforms.uPx.value = px;
-    r.setClearColor(0x000000, 1); r.render(this.scene, this.cam);
+    r.setClearColor(0x000000, 1);
+    if (this.pro && !this.proDone) {
+      this.pCam.aspect = asp; this.pCam.updateProjectionMatrix();
+      const pp = r.getPixelRatio() * H / (2 * Math.tan(this.pCam.fov * Math.PI / 360)); for (const m of this.pPts) m.uniforms.uPx.value = pp;
+      r.render(this.pScene, this.pCam);
+    } else r.render(this.scene, this.cam);
   }
   finish() {
     if (this.over) return; this.over = true;
@@ -20298,6 +20549,37 @@ const Dev = {
   },
 };
 
+// ---- 13i_levels.js ----
+// ===== profile levels: XP from every match, colour tiers, the best modes open with levels =====
+const LV_MAX = 200;
+const lvNeed = L => 120 + 30 * L;                         // XP from level L to the next
+const LV_GATE = { gold: 50, heist: 100 };                  // modes that open with a level
+function lvFromXP(xp) { let L = 1; xp = Math.max(0, xp | 0); while (L < LV_MAX && xp >= lvNeed(L)) { xp -= lvNeed(L); L++; } return { L, in: xp, need: lvNeed(L) }; }
+function lvXPFor(L) { let s = 0; for (let i = 1; i < L; i++) s += lvNeed(i); return s; }
+const LV_TIER = L => L >= 100 ? 'lg' : L >= 75 ? 'dm' : L >= 50 ? 'pt' : L >= 25 ? 'gd' : L >= 10 ? 'sv' : 'bz';
+const Levels = {
+  lv(P = App.profile) { return lvFromXP(P.xp).L; },
+  // XP for a finished match: a little for playing, more for kills, the time spent and a win
+  matchXP(G, win, place) { const P = G.player; let x = 40 + (P.kills | 0) * 12 + Math.round(Math.min(30, (G.matchT || 0) / 60) * 8); if (win) x += 120; if (place === 1 && !G.teamMode) x += 60; return x; },
+  add(xp) { const P = App.profile, a = this.lv(); P.xp = (P.xp | 0) + xp; const b = this.lv(); this.paint(); return b > a ? b : 0; },
+  paint() {
+    const s = lvFromXP(App.profile.xp), b = $('#lvB'); if (!b) return;
+    b.textContent = s.L; b.className = 'lvb t-' + LV_TIER(s.L);
+    const x = $('#lvX'); if (x) x.style.width = (s.L >= LV_MAX ? 100 : 100 * s.in / s.need).toFixed(1) + '%';
+  },
+  locked(mode) { const need = LV_GATE[mode] || 0; return need && this.lv() < need ? need : 0; },
+  // the big "new level" moment
+  up(L) {
+    const el = $('#lvUp'); if (!el) return;
+    $('#lvUpN').textContent = L; $('#lvUpN').className = 'lvb big t-' + LV_TIER(L);
+    const g = Object.keys(LV_GATE).find(m => LV_GATE[m] <= L && LV_GATE[m] > L - 1);
+    $('#lvUpT').textContent = g ? 'Открыт режим «' + MODE_INFO[g].name + '»!' : 'Так держать!';
+    el.hidden = false; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+    Sfx.resume(); Sfx.roundEnd(true); setTimeout(() => Sfx.lap && Sfx.lap(true), 400);
+    clearTimeout(this.ut); this.ut = setTimeout(() => { el.hidden = true; }, 3600);
+  },
+};
+
 // ---- 14_main.js ----
 // ===== app boot =====
 Game.prototype.render = function () {
@@ -20491,7 +20773,7 @@ async function boot(hot) {
   try { App.game.camera.position.set(0, 10, 30); App.game.camera.lookAt(0, 0, 0); r.compile(App.game.scene, App.game.camera); } catch (e) { }
   setLoad(1, 'Готово!');
   UI.show('menu'); UI.layout();
-  Updater.start(); try { Cloud.start(App); } catch (e) { console.error(e); }
+  Updater.start(); try { Cloud.start(App); } catch (e) { console.error(e); } try { Levels.paint(); } catch (e) { }
   let last = performance.now();
   const loop = t => {
     requestAnimationFrame(loop);
@@ -20512,7 +20794,7 @@ async function boot(hot) {
   const away = () => { try { Sfx.suspend(); if (App.mode === 'game' && App.game && !App.game.net && App.game.state === 'play' && UI.pause) UI.pause(); } catch (e) { } };
   document.addEventListener('visibilitychange', () => { if (document.hidden) away(); else Sfx.resume(); });
   window.addEventListener('pagehide', away); window.addEventListener('blur', () => { if (document.hidden) away(); });
-  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { Cloud, Account, Dev, sha256, ka: { KA, SHOW, kaInspect, kaDraw }, cut: (id, cb) => playCut(App, SKINS[id], cb || (() => { })), cutWants, KnifeTrail, GOLD, SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null };
+  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { Levels, lvXPFor, HEIST, Cloud, Account, Dev, sha256, ka: { KA, SHOW, kaInspect, kaDraw }, cut: (id, cb) => playCut(App, SKINS[id], cb || (() => { })), cutWants, KnifeTrail, GOLD, SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null };
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 
