@@ -475,6 +475,7 @@ html::before,html::after,body::before,body::after{content:none!important;display
 .dcb button{background:#162b1a;color:#c9f7d0;border:1px solid #2ea043;border-radius:7px;padding:4px 8px;font:inherit;font-size:12px;cursor:pointer}.dcb button.on{background:#2ea043;color:#06140a;font-weight:800}
 .dcb select{flex:1;min-width:160px;max-width:100%;background:#0d1117;color:#c9f7d0;border:1px solid #2ea043;border-radius:7px;padding:4px;font:inherit;font-size:12px}
 .dcEmpty{opacity:.75;font-size:13px}
+#dcNet{font-size:11px;opacity:.75;padding:6px 14px 0;line-height:1.5}
 .dcr.off{opacity:.55}.dcs{font-size:12px;margin-top:6px}.dcs:empty{display:none}.dcs.ok{color:#56d364}.dcs.bad{color:#ff7b72}.dcs.wait{color:#e3b341}
 #setVer,.credits .ver{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 /* the golden card of the upgrader */
@@ -1016,7 +1017,7 @@ body.hmode #money{display:none}
     <div id="netRoom" hidden>
       <div class="code-box"><small>Код комнаты</small><b id="roomCode">····</b><span id="roomHint"></span></div>
       <div class="players" id="netPlayers"></div>
-      <div class="field"><span>Режим</span><div class="seg" id="segNetMode"><button data-v="coop">Вместе против ботов</button><button data-v="versus">Друг против друга</button><button data-v="bomb">Закладка бомбы</button><button data-v="duel">Дуэль</button><button data-v="br">Королевская битва</button><button data-v="gg">Гонка вооружений</button><button data-v="zombie">Зомби</button><button data-v="hide">Прятки</button><button data-v="race">Гонки</button></div><small id="netModeInfo"></small></div>
+      <div class="field"><span>Режим</span><div class="seg" id="segNetMode"><button data-v="coop">Вместе против ботов</button><button data-v="versus">Друг против друга</button><button data-v="bomb">Закладка бомбы</button><button data-v="duel">Дуэль</button><button data-v="br">Королевская битва</button><button data-v="gg">Гонка вооружений</button><button data-v="zombie">Зомби</button><button data-v="hide">Прятки</button><button data-v="race">Гонки</button><button data-v="heist">Ограбление</button></div><small id="netModeInfo"></small></div>
       <div class="field"><span>Карта</span><div class="seg" id="segNetMap"></div></div>
       <div class="field" id="netBotsField"><span>Боты <b id="netBotsV">6</b></span><input type="range" id="netBots" min="2" max="12" step="1"><small id="netBotsInfo"></small></div>
       <div class="field" id="netDiffField"><span>Сложность ботов</span><div class="seg" id="segNetDiff"><button data-v="easy">Лёгкий</button><button data-v="normal">Нормальный</button><button data-v="hard">Сложный</button><button data-v="insane">Безумный</button></div></div>
@@ -12769,7 +12770,7 @@ class Game {
     this.placeActor(a, p, yaw);
     if (this.mode === 'gg') { a.buyUntil = 0; this.ggEquip(a); return; }
     if (this.hd) { a.buyUntil = 0; if (a.remote && !a.isBot) this.netInv(a); return; }
-    if ((this.gold || this.heist) && a.isPlayer) { a.setLoadout(['ak', 'deagle', 'knife']); a.switchId('ak'); a.reloadT = 0; }
+    if ((this.gold || this.heist) && (a.isPlayer || (a.remote && !a.isBot))) { a.setLoadout(['ak', 'deagle', 'knife']); a.switchId('ak'); a.reloadT = 0; }
     // respawn modes: a short buy window after every (re)spawn; bots shop right away
     a.buyUntil = this.time + ECON.resp.buyTime;
     if (a.isBot) this.botBuy(a);
@@ -17584,6 +17585,7 @@ Object.assign(HUD.prototype, {
 const HEIST = { min: 20, drill: 8, bagMin: 15000000, bagMax: 35000000, goldBag: 100000000, goldP: 0.06, kill: 1000000, head: 500000, bonus: 0.1 };
 MODE_INFO.heist = { name: 'Ограбление', team: true, limit: 9999, heist: true };
 for (const id of ['dust2', 'sandyards', 'mirage']) if (MAPS[id] && !MAPS[id].modes.includes('heist')) MAPS[id].modes.push('heist');
+NET_MAPS.heist = ['dust2', 'sandyards', 'mirage'];   // with a friend too: each phone runs the robbery for its own chicken and tells the other what changed
 const mlnFmt = v => (Math.round(v / 100000) / 10).toString().replace('.', ',') + ' млн';
 let HEIST_RES = null;
 function heistRes() {
@@ -17636,7 +17638,7 @@ Object.assign(Game.prototype, {
     const hel = heistHeli(); hel.position.copy(heli); hel.position.y += 6.5;   // it hangs in the air over the drop zone, a rope down to it
     const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 6.6, 6).translate(0, 3.3, 0), H.dark); rope.position.copy(heli); this.scene.add(rope); objs.push(rope); hel.rotation.y = Math.atan2(vault.x - heli.x, vault.z - heli.z); this.scene.add(hel); objs.push(hel);
     const hb = new THREE.Mesh(H.beamGeo, H.beamC); hb.scale.set(2.6, 2.6, 2.6); hb.position.copy(heli); this.scene.add(hb); objs.push(hb);
-    this.heist = { heli, vault, drill: 0, open: false, bag: null, drops: [], objs, hel, bags: 0, golds: 0, kills: 0, beat: 0 };
+    this.heist = { heli, vault, drill: 0, open: false, bag: null, drops: [], objs, hel, bags: 0, golds: 0, kills: 0, beat: 0, dropSeq: 0 };
     $('#goldHud').hidden = false; this.hud.goldShown = null;
     this.hud.banner('ОГРАБЛЕНИЕ!', 'Беги к хранилищу (жёлтый луч) и вскрой его. Мешки неси к вертолёту (голубой луч)', 'good');
   },
@@ -17644,13 +17646,15 @@ Object.assign(Game.prototype, {
     const S = this.heist; if (!S) return;
     for (const o of S.objs) this.scene.remove(o); for (const d of S.drops) this.scene.remove(d.g);
     if (S.carry) S.carry.parent && S.carry.parent.remove(S.carry);
+    for (const a of this.actors) if (a._sack) { a._sack.parent && a._sack.parent.remove(a._sack); a._sack = null; }
     this.heist = null; $('#goldHud').hidden = true;
   },
   heistKill(victim, head) { const S = this.heist; S.kills++; return HEIST.kill + (head ? HEIST.head : 0); },
   // the player died: the sack falls where they fell
   heistDrop(a) {
     const S = this.heist; if (!S || !S.bag) return;
-    const g = heistSack(S.bag.gold); g.position.copy(a.pos); this.scene.add(g); S.drops.push({ g, v: S.bag.v, gold: S.bag.gold });
+    const g = heistSack(S.bag.gold), id = (a.id + 1) * 100000 + (++S.dropSeq); g.position.copy(a.pos); this.scene.add(g); S.drops.push({ g, v: S.bag.v, gold: S.bag.gold, id });
+    this.heistSend({ d: { id, p: [r2(a.pos.x), r2(a.pos.y), r2(a.pos.z)], v: S.bag.v, gold: S.bag.gold ? 1 : 0 }, b: 0 });
     this.heistCarry(null);
   },
   // the sack on the player's back (seen from outside) and in the HUD
@@ -17669,20 +17673,40 @@ Object.assign(Game.prototype, {
       // drill the vault door: stand there for a few seconds
       if (!S.open && dv < 3.6) {
         S.drill += dt; if ((S.beat -= dt) <= 0) { S.beat = 0.35; Sfx.click(null, 0.3); }
-        if (S.drill >= HEIST.drill) { S.open = true; this.hud.banner('ХРАНИЛИЩЕ ВСКРЫТО!', 'Хватай мешок и неси к вертолёту. Охрана поднята по тревоге!', 'warn'); Sfx.roundGo(); }
+        if (S.drill >= HEIST.drill) { S.open = true; this.heistSend({ o: 1 }); this.hud.banner('ХРАНИЛИЩЕ ВСКРЫТО!', 'Хватай мешок и неси к вертолёту. Охрана поднята по тревоге!', 'warn'); Sfx.roundGo(); }
       }
       if (S.open && !S.bag && dv < 3.0) {
         const gold = Math.random() < HEIST.goldP, v = gold ? HEIST.goldBag : Math.round((HEIST.bagMin + Math.random() * (HEIST.bagMax - HEIST.bagMin)) / 100000) * 100000;
-        this.heistCarry({ v, gold }); Sfx.pickup(); this.hud.goldPop((gold ? 'ЗОЛОТОЙ МЕШОК ' : 'Мешок ') + mlnFmt(v), gold);
+        this.heistCarry({ v, gold }); this.heistSend({ b: gold ? 2 : 1 }); Sfx.pickup(); this.hud.goldPop((gold ? 'ЗОЛОТОЙ МЕШОК ' : 'Мешок ') + mlnFmt(v), gold);
       }
-      if (!S.bag) for (let i = S.drops.length - 1; i >= 0; i--) { const d = S.drops[i]; if (Math.hypot(P.pos.x - d.g.position.x, P.pos.z - d.g.position.z) < 1.4) { this.scene.remove(d.g); S.drops.splice(i, 1); this.heistCarry({ v: d.v, gold: d.gold }); Sfx.pickup(); break; } }
+      if (!S.bag) for (let i = S.drops.length - 1; i >= 0; i--) { const d = S.drops[i]; if (Math.hypot(P.pos.x - d.g.position.x, P.pos.z - d.g.position.z) < 1.4) { this.scene.remove(d.g); S.drops.splice(i, 1); this.heistCarry({ v: d.v, gold: d.gold }); this.heistSend({ p: d.id, b: d.gold ? 2 : 1 }); Sfx.pickup(); break; } }
       if (S.bag && dh < 4.5) {
-        const v = S.bag.v; this.earn += v; S.bags++; if (S.bag.gold) S.golds++; this.heistCarry(null);
+        const v = S.bag.v; this.earn += v; S.bags++; if (S.bag.gold) S.golds++; this.heistSend({ m: v, g: S.bag.gold ? 1 : 0, b: 0 }); this.heistCarry(null);
         Sfx.money(); Sfx.lap && Sfx.lap(false); this.hud.goldPop('+' + mlnFmt(v) + ' в вертолёте!', false);
       }
       S.dv = dv; S.dh = dh;
     }
     this.hud.heistUpdate(this.earn, S);
+  },
+});
+// ---- with a friend: the vault, the sacks on backs, dropped sacks and the money in the helicopter are shared ----
+Object.assign(Game.prototype, {
+  heistSend(m) { if (this.net && this.player) this.net.send(Object.assign({ t: 'hx', i: this.player.id }, m)); },
+  heistNet(m) {
+    const S = this.heist; if (!S || !S.objs) return;
+    const x = this.actorById(m.i), who = x ? x.name : 'Друг';
+    if (m.o && !S.open) { S.open = true; S.drill = HEIST.drill; this.hud.banner('ХРАНИЛИЩЕ ВСКРЫТО!', who + ' вскрыл хранилище — хватай мешок и неси к вертолёту!', 'warn'); Sfx.roundGo(); }
+    if (m.p !== undefined) { const k = S.drops.findIndex(d => d.id === m.p); if (k >= 0) { this.scene.remove(S.drops[k].g); S.drops.splice(k, 1); } }
+    if (m.d && Array.isArray(m.d.p) && m.d.p.length === 3 && m.d.p.every(Number.isFinite) && !S.drops.some(d => d.id === m.d.id)) {
+      const g = heistSack(!!m.d.gold); g.position.set(m.d.p[0], m.d.p[1], m.d.p[2]); this.scene.add(g);
+      S.drops.push({ g, v: clamp(+m.d.v || 0, 0, HEIST.goldBag), gold: !!m.d.gold, id: m.d.id });
+    }
+    if (m.b !== undefined && x && x !== this.player) {
+      if (x._sack) { x._sack.parent && x._sack.parent.remove(x._sack); x._sack = null; }
+      if (m.b) { const g = heistSack(m.b === 2); g.scale.setScalar(0.8); g.position.set(0, 0.42, -0.2); x.rig.root.add(g); x._sack = g; }
+    }
+    // the money is the whole gang's: a sack carried in by the friend counts for you too
+    if (m.m > 0) { const v = Math.min(+m.m, HEIST.goldBag); this.earn += v; S.bags++; if (m.g) S.golds++; Sfx.money(); this.hud.goldPop(who + ': +' + mlnFmt(v) + ' в вертолёте!', false); }
   },
 });
 Object.assign(HUD.prototype, {
@@ -17825,7 +17849,7 @@ Game.prototype.vmTrailShift = function (dt) {
 // Relays only carry the two "handshake" messages; the match itself goes phone-to-phone over the data channel
 // (on one Wi-Fi straight through the router). Positions ride a second, "fire and forget" channel: a lost packet is
 // simply replaced by the next one instead of holding everything up.
-const NET_VER = 12, NET_PREFIX = 'chickstrike-ru-', NET_TOPIC = 'chickstrike/v2/', NET_CHARS = 'ABCDEFGHJKLMNPRSTUVWXYZ';
+const NET_VER = 13, NET_PREFIX = 'chickstrike-ru-', NET_TOPIC = 'chickstrike/v2/', NET_CHARS = 'ABCDEFGHJKLMNPRSTUVWXYZ';
 const netRnd = n => { let s = ''; while (s.length < n) s += Math.random().toString(36).slice(2); return s.slice(0, n); };
 function netRelayList() {
   return window.NET_RELAYS || [
@@ -18301,6 +18325,7 @@ Object.assign(Game.prototype, {
         return;
       }
       case 'zw': { if (this.isClient) this.zmNet(m); return; }
+      case 'hx': { if (this.heist) this.heistNet(m); return; }
       case 'hd': { if (this.isClient) this.hdNet(m); return; }
       case 'tn': { const a = A(m.i); if (this.isClient && a && a.alive) Sfx.cluck(a.pos, 1, rand(0.9, 1.25)); return; }
       case 'pp': {   // a hider changed disguise
@@ -18872,7 +18897,7 @@ const UI = {
     jc.addEventListener('input', () => { const v = jc.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); if (v !== jc.value) jc.value = v; });
     $('#bLeave').onclick = () => { Sfx.ui(); this.netBusy = false; Net.leave(); this.netRender(); };
     const upd = () => { app.save(); this.netSendLobby(); this.netRender(); };
-    this.seg('#segNetMode', N.mode, v => { N.mode = v; upd(); });
+    this.seg('#segNetMode', N.mode, v => { const lk = Levels.locked(v); if (lk) { Updater.toast('Этот режим откроется на ' + lk + ' уровне. Сейчас у тебя ' + Levels.lv()); this.netRender(); return; } N.mode = v; upd(); });
     this.seg('#segNetDiff', N.diff, v => { N.diff = v; upd(); });
     this.seg('#segNetTime', String(N.time), v => { N.time = +v; upd(); });
     this.seg('#segNetRounds', String(N.rounds), v => { N.rounds = +v; upd(); });
@@ -18930,12 +18955,15 @@ const UI = {
     nb.min = lo; nb.max = hi; nb.value = n; nb.disabled = !host; $('#netBotsV').textContent = n;
     const nob = S.mode === 'zombie' || S.mode === 'hide';
     $('#netBotsField').hidden = duel || br || nob; $('#netDiffField').hidden = duel || nob || (bomb && n === 0);
-    $('#netRoundsField').hidden = !bomb; $('#netTimeField').hidden = bomb || br || nob || race; if (race) $('#netDiffField').hidden = n === 0;
+    const heist = S.mode === 'heist', al = Math.floor(n / 3);
+    $('#netRoundsField').hidden = !bomb; $('#netTimeField').hidden = bomb || br || nob || race || heist; if (race) $('#netDiffField').hidden = n === 0;
+    $$('#segNetMode button').forEach(b => { const lk = host && Levels.locked(b.dataset.v), s = b.querySelector('.lk'); if (lk && !s) b.insertAdjacentHTML('beforeend', ` <small class="lk">🔒${lk}</small>`); else if (!lk && s) s.remove(); });
     const fr = esc(Net.friend ? Net.friend.n : 'друг'), en = Math.ceil((n + 2) / 2), rd = Math.floor(n / 2), mapN = esc(MAPS[S.map].name);
     $('#netModeInfo').textContent = br ? `Вы с ${fr} — одна команда против 98 ботов, каждый бот сам за себя. Раненого друга можно поднять, а выбывшего — вернуть через возрождалку · ${mapN}` : S.mode === 'coop' ? `Вы вдвоём${n - en > 0 ? ' и ' + (n - en) + ' бот.' : ''} против ${en} ботов · ${mapN}` :
       S.mode === 'versus' ? `Ты${rd ? ' и ' + rd + ' бот.' : ''} против ${fr}${n - rd ? ' и ' + (n - rd) + ' бот.' : ''} · ${mapN}` :
       bomb ? (n ? `Ты${rd ? ' и ' + rd + ' бот.' : ''} в атаке против ${fr}${n - rd ? ' и ' + (n - rd) + ' бот.' : ''} · ${mapN} · раунды до ${S.rounds}` : `1 на 1: ты закладываешь бомбу, ${fr} защищает · ${mapN} · раунды до ${S.rounds}, потом смена сторон`) :
       S.mode === 'zombie' ? `Вы с ${fr} вдвоём против волн зомби в тёмном городке. Между волнами — патроны и магазин · ${mapN}` : S.mode === 'hide' ? `Прятки вдвоём: один прячется предметом, другой ищет, каждый раунд роли меняются · ${HD.rounds} раунда · ${mapN}` :
+      heist ? `Ограбление вдвоём: ты, ${fr}${al ? ' и ' + al + ' бот.' : ''} против ${n - al} охранников · вскройте хранилище и несите мешки к вертолёту, деньги общие · ${HEIST.min} минут · ${mapN}` :
       S.mode === 'gg' ? `Каждый сам за себя: ты, ${fr} и ${n} бот. · каждое убийство — новое оружие, кто первым убьёт ножом — победил · ${mapN}` :
       race ? `Гонка: ты, ${fr}${n ? ' и ' + n + ' бот.' : ''} · ${RACE_LAPS} круга · кто первый — получает ${coinsFmt(RACE_PRIZE[0])} монет · ${mapN}` : `Один на один · ${mapN} · до ${MODE_INFO.duel.limit} убийств`;
     $('#netBotsInfo').textContent = bomb && !n ? 'Без ботов — честная дуэль один на один' : 'Боты бегают на телефоне хозяина комнаты';
@@ -19789,7 +19817,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 49;
+const GAME_BUILD = 50;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -20529,9 +20557,10 @@ class CutScene {
 // ---- 13h_cloud.js ----
 // ===== the cloud: accounts (coins and skins follow you to another phone), who is online, the developer console =====
 // It all rides the same free public MQTT servers the room search uses. An account is a "retained" message that the
-// servers keep (sent to four of them, the newest copy wins); being online is a heartbeat every few seconds.
+// servers keep (the newest copy wins); being online is a heartbeat every few seconds (never kept, so nothing piles up).
 const CLOUD_TOPIC = 'chickstrike/cloud1/';
-const CLOUD_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081', 'wss://mqtt.eclipseprojects.io:443/mqtt'];
+const CLOUD_BROKERS = [{ name: 'EMQX', url: 'wss://broker.emqx.io:8084/mqtt' }, { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' }, { name: 'Mosquitto', url: 'wss://test.mosquitto.org:8081' },
+  { name: 'Eclipse', url: 'wss://mqtt.eclipseprojects.io:443/mqtt' }, { name: 'Shiftr', url: 'wss://public.cloud.shiftr.io', user: 'public', pass: 'public' }];
 // SHA-256, so the password itself never leaves the phone
 function sha256(str) {
   const K = [], H = [], fr = x => (x - Math.floor(x)) * 4294967296 | 0;
@@ -20551,23 +20580,44 @@ function sha256(str) {
   }
   return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
 }
-// one server: connect, keep alive (a silent dead line is noticed and redialed), subscribe, publish (QoS 0, retained when asked)
+// one server: connect, keep alive, subscribe, publish (QoS 0, retained when asked). Every 8 s it sends a tiny note to
+// itself through the server: two notes in a row that never come back mean the line is dead (or the server stopped
+// passing messages) even if it still looks connected — then it hangs up and dials again.
 class CloudConn {
-  constructor(url, hub) { this.url = url; this.hub = hub; this.ok = false; this.buf = new Uint8Array(0); this.pid = 1; this.fails = 0; this.last = 0; this.connect(); }
+  constructor(cfg, hub, k) {
+    cfg = typeof cfg === 'string' ? { url: cfg } : cfg; this.cfg = cfg; this.url = cfg.url; this.name = cfg.name || cfg.url.split('/')[2].split(':')[0];
+    this.hub = hub; this.tag = hub.cid + 'x' + k; this.ok = false; this.buf = new Uint8Array(0); this.pid = 1; this.fails = 0; this.last = 0; this.rtt = 0; this.eGot = 0; this.eSent = 0; this.miss = 0; this.noRet = 0;
+    this.connect();
+  }
   connect() {
     clearTimeout(this.rt); if (this.ws) return;
     let ws; try { ws = this.ws = new WebSocket(this.url, ['mqtt']); } catch (e) { this.ws = null; return this.retry(); }
     ws.binaryType = 'arraybuffer'; this.last = Date.now(); this.buf = new Uint8Array(0);
-    ws.onopen = () => this.raw(mqttPacket(0x10, [...mqttStr('MQTT'), 4, 0x02, 0, 60, ...mqttStr('cc' + netRnd(14))]));
+    ws.onopen = () => {
+      const c = this.cfg, fl = 0x02 | (c.user ? 0x80 : 0) | (c.pass ? 0x40 : 0), body = [...mqttStr('MQTT'), 4, fl, 0, 60, ...mqttStr('cc' + netRnd(14))];
+      if (c.user) body.push(...mqttStr(c.user)); if (c.pass) body.push(...mqttStr(c.pass));
+      this.raw(mqttPacket(0x10, body));
+    };
     ws.onmessage = e => { this.last = Date.now(); if (typeof e.data !== 'string') this.feed(new Uint8Array(e.data)); };
-    ws.onerror = ws.onclose = () => { if (this.ws !== ws) return; this.ws = null; this.ok = false; clearInterval(this.ping); this.retry(); };
-    // a server that never finishes the handshake is dropped after 10 s and dialed again
+    ws.onerror = ws.onclose = () => {
+      if (this.ws !== ws) return;
+      // a server that hangs up right after a kept message does not take those: send it only plain ones from now on
+      if (this.ok && Date.now() - (this.retAt || 0) < 2500) this.noRet++;
+      this.ws = null; this.ok = false; clearInterval(this.ping); this.retry();
+    };
     clearTimeout(this.ct); this.ct = setTimeout(() => { if (this.ws === ws && !this.ok) this.drop(); }, 10000);
   }
   drop() { const ws = this.ws; this.ws = null; this.ok = false; clearInterval(this.ping); try { if (ws) ws.close(); } catch (e) { } this.retry(); }
   retry() { this.ok = false; clearTimeout(this.rt); const f = Math.min(this.fails++, 5); this.rt = setTimeout(() => this.connect(), (1500 + Math.random() * 1500) * (1 + f)); }
-  // back on screen: redial at once if the line is down, check it if it has been quiet
-  kick() { if (!this.ws) { this.fails = 0; this.connect(); } else if (this.ok && Date.now() - this.last > 20000) this.raw(new Uint8Array([0xC0, 0])); }
+  kick() { if (!this.ws) { this.fails = 0; this.connect(); } else if (this.ok) this.check(); }
+  check() {
+    if (!this.ok) return; const now = Date.now();
+    if (this.eSent && this.eGot < this.eSent && now - this.eSent > 6000) { if (++this.miss >= 2) return this.drop(); }
+    else if (this.eGot >= this.eSent) this.miss = 0;
+    if (!this.eSent || this.eGot >= this.eSent || now - this.eSent > 6000) { this.eSent = now; this.pub('e/' + this.tag, { e: now }); }
+  }
+  // the server answers our own note: it really passes messages
+  alive() { return this.ok && this.eGot > 0 && Date.now() - this.eGot < 20000; }
   raw(u) { try { if (this.ws && this.ws.readyState === 1) { this.ws.send(u); return true; } } catch (e) { } return false; }
   feed(chunk) {
     const b = new Uint8Array(this.buf.length + chunk.length); b.set(this.buf); b.set(chunk, this.buf.length);
@@ -20583,31 +20633,41 @@ class CloudConn {
   packet(type, flags, body) {
     if (type === 2) {
       if (body[1] !== 0) { try { this.ws.close(); } catch (e) { } return; }
-      this.ok = true; this.fails = 0; clearInterval(this.ping);
-      // ping every 15 s; nothing heard for 45 s means the line died without telling us
-      this.ping = setInterval(() => { if (Date.now() - this.last > 45000) return this.drop(); this.raw(new Uint8Array([0xC0, 0])); }, 15000);
-      for (const t of this.hub.subs) this.sub(t);
+      this.ok = true; this.fails = 0; this.miss = 0; this.eSent = 0; this.eGot = 0; clearInterval(this.ping);
+      this.ping = setInterval(() => { if (Date.now() - this.last > 45000) return this.drop(); this.raw(new Uint8Array([0xC0, 0])); this.check(); }, 8000);
+      this.sub('e/' + this.tag); for (const t of this.hub.subs) this.sub(t);
+      setTimeout(() => this.check(), 700);
       this.hub.up(this);
     } else if (type === 3) {
       const tl = (body[0] << 8) | body[1], topic = _td.decode(body.subarray(2, 2 + tl)); let k = 2 + tl; if ((flags >> 1) & 3) k += 2;
       const raw = body.subarray(k); if (!raw.length) return;
       let m; try { m = JSON.parse(_td.decode(raw)); } catch (e) { return; }
-      if (m && typeof m === 'object' && topic.startsWith(CLOUD_TOPIC)) this.hub.msg(topic.slice(CLOUD_TOPIC.length), m, flags & 1);
+      if (!m || typeof m !== 'object' || !topic.startsWith(CLOUD_TOPIC)) return;
+      const t = topic.slice(CLOUD_TOPIC.length);
+      if (t === 'e/' + this.tag) { this.eGot = Date.now(); this.rtt = this.eGot - (+m.e || this.eSent); this.miss = 0; if (Dev.open) Dev.soon(); return; }
+      this.hub.msg(t, m, flags & 1, this);
     }
   }
   sub(t) { if (!this.ok) return; const id = this.pid++ % 65535 + 1; this.raw(mqttPacket(0x82, [id >> 8, id & 255, ...mqttStr(CLOUD_TOPIC + t), 0])); }
-  pub(t, m, retain) { if (!this.ok) return false; const body = _te.encode(JSON.stringify(m)), tp = mqttStr(CLOUD_TOPIC + t), u = new Uint8Array(tp.length + body.length); u.set(tp); u.set(body, tp.length); return this.raw(mqttPacket(retain ? 0x31 : 0x30, u)); }
+  unsub(t) { if (!this.ok) return; const id = this.pid++ % 65535 + 1; this.raw(mqttPacket(0xA2, [id >> 8, id & 255, ...mqttStr(CLOUD_TOPIC + t)])); }
+  pub(t, m, retain) {
+    if (!this.ok) return false; if (retain && this.noRet >= 2) return false;
+    const body = _te.encode(JSON.stringify(m)), tp = mqttStr(CLOUD_TOPIC + t), u = new Uint8Array(tp.length + body.length); u.set(tp); u.set(body, tp.length);
+    if (retain) this.retAt = Date.now();
+    return this.raw(mqttPacket(retain ? 0x31 : 0x30, u));
+  }
 }
 const Cloud = {
   conns: [], subs: new Set(), on: new Map(), cid: '',
   start(app) {
     if (this.app) return; this.app = app;
     this.cid = Store.get('chickenStrike.cid', null) || ('d' + netRnd(10)); Store.set('chickenStrike.cid', this.cid);
-    this.subs.add('cmd/' + this.cid); this.subs.add('ack/' + this.cid);
-    const A = app.profile.acc; if (A && A.n) this.subs.add('acc/' + A.n.toLowerCase());
-    try { this.conns = (window.CLOUD_BROKERS || CLOUD_BROKERS).map(u => new CloudConn(u, this)); } catch (e) { }
-    setInterval(() => this.beat(), 5000);
+    this.subs.add('cmd/' + this.cid); this.subs.add('ack/' + this.cid); this.subs.add('rc');
+    // the account is not kept subscribed (its big kept copy would come down again on every reconnect): it is looked at now and then
+    try { this.conns = (window.CLOUD_BROKERS || CLOUD_BROKERS).map((u, k) => new CloudConn(u, this, k)); } catch (e) { }
+    setInterval(() => this.beat(), 4000);
     setInterval(() => { if (Account.pending) Account.adopt(Account.pending); }, 3000);
+    setTimeout(() => Account.check(), 5000); setInterval(() => Account.check(), 120000);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) { Account.flush(); this.beat(true); }
       else { for (const c of this.conns) c.kick(); this.beat(); setTimeout(() => this.beat(), 1500); }
@@ -20617,16 +20677,22 @@ const Cloud = {
   },
   live() { return this.conns.some(c => c.ok); },
   watch(t, again) { const had = this.subs.has(t); this.subs.add(t); if (!had || again) for (const c of this.conns) c.sub(t); },
+  unwatch(t) { if (!this.subs.delete(t)) return; for (const c of this.conns) c.unsub(t); },
+  // listen to a topic for a few seconds (to get its kept copy), then stop
+  peek(t, ms) { this.watch(t, true); const P = this.pk || (this.pk = {}); clearTimeout(P[t]); P[t] = setTimeout(() => { delete P[t]; this.unwatch(t); }, ms); },
+  rollCall() { this.pub('rc', { id: this.cid, t: Date.now() }); },
   pub(t, m, retain) { let n = 0; for (const c of this.conns) if (c.pub(t, m, retain)) n++; return n; },
-  up() { setTimeout(() => this.beat(), 800); Account.render(); Dev.redo(); },
+  up() { setTimeout(() => this.beat(), 800); Account.render(); Dev.redo(); if (Dev.open) setTimeout(() => this.rollCall(), 1200); },
   msg(t, m, ret) {
     if (t.startsWith('on/')) {
-      if (!m.id) return; const now = Date.now(), o = this.on.get(m.id);
-      // a kept (retained) copy is the last thing that player said: "seen" is when they said it, not now
+      if (!m.id || m.id === this.cid) return; const now = Date.now(), o = this.on.get(m.id);
+      // a kept copy (older versions kept their heartbeat) is the last thing that player said: "seen" is when they said it
       const seen = ret ? Math.min(now, m.t || 0) : now;
       if ((o && o.seen > seen) || now - seen > 1200000) return;
       m.seen = seen; this.on.set(m.id, m); if (Dev.open) Dev.soon();
     }
+    // the developer console asks who is here: answer at once (with a little random delay, so not everyone at the same moment)
+    else if (t === 'rc') { if (m.id !== this.cid) { clearTimeout(this.rcT); this.rcT = setTimeout(() => this.beat(), 150 + Math.random() * 700); } }
     else if (t === 'cmd/' + this.cid) this.command(m);
     else if (t === 'ack/' + this.cid) Dev.ack(m);
     else if (t.startsWith('acc/')) Account.msg(t.slice(4), m);
@@ -20637,10 +20703,8 @@ const Cloud = {
     return 'в меню';
   },
   // "I'm here": name, account, where, coins — every 5 seconds while the game is on screen ("off" when it leaves the screen)
-  beat(off) {
-    if (!this.app || (document.hidden && !off)) return; const P = this.app.profile;
-    this.pub('on/' + this.cid, { id: this.cid, n: String(P.name || '').slice(0, 24), a: P.acc ? P.acc.n : '', w: this.where(), c: P.coins | 0, r: P.upRig | 0, v: Updater.running(), t: Date.now(), off: off ? 1 : 0 }, true);
-  },
+  me(off) { const P = this.app.profile; return { id: this.cid, n: String(P.name || '').slice(0, 24), a: P.acc ? P.acc.n : '', w: this.where(), c: P.coins | 0, r: P.upRig | 0, v: Updater.running(), t: Date.now(), off: off ? 1 : 0 }; },
+  beat(off) { if (!this.app || (document.hidden && !off)) return; this.pub('on/' + this.cid, this.me(off)); },
   // orders from the developer console: tilt the upgrade luck, gifts of coins or a skin. Each one is used once
   // (remembered on this phone, so logging into an account never replays an old gift) and answered with "got it"
   command(m) {
@@ -20676,8 +20740,9 @@ const Cloud = {
   },
   flushQ(id) {
     const L = this.q && this.q[id]; if (!L || !L.length) return 0;
-    // the newest order also sits at the top level, the way phones on older versions read it
-    return this.pub('cmd/' + id, Object.assign({}, L[L.length - 1], { from: this.cid, list: L }), true);
+    // the newest order also sits at the top level, the way phones on older versions read it. Sent plain first (arrives
+    // at once if the player is here), then kept (waits on the server for a player who is away)
+    const m = Object.assign({}, L[L.length - 1], { from: this.cid, list: L }), n = this.pub('cmd/' + id, m); this.pub('cmd/' + id, m, true); return n;
   },
 };
 const Account = {
@@ -20686,7 +20751,7 @@ const Account = {
   // ask the servers for an account: the newest copy among those that answer within a few seconds
   fetch(login) {
     const key = login.toLowerCase();
-    return new Promise(res => { let best = null; this.wait = { key, on: m => { if (!best || (m.t || 0) > (best.t || 0)) best = m; } }; Cloud.watch('acc/' + key, true); setTimeout(() => { this.wait = null; res(best); }, 3500); });
+    return new Promise(res => { let best = null; this.wait = { key, on: m => { if (!best || (m.t || 0) > (best.t || 0)) best = m; } }; Cloud.peek('acc/' + key, 4000); setTimeout(() => { this.wait = null; res(best); }, 3500); });
   },
   msg(key, m) {
     if (this.wait && this.wait.key === key) this.wait.on(m);
@@ -20695,6 +20760,8 @@ const Account = {
     if (m.dev !== Cloud.cid && (m.t || 0) > (A.t || 0) + 1000) this.adopt(m);
     else if ((m.t || 0) < (A.t || 0)) this.soon();
   },
+  // was the account saved on another phone meanwhile? (looked at on start and every 2 minutes in the menu)
+  check() { const A = App.profile.acc; if (A && A.n && App.mode === 'menu' && !document.hidden) Cloud.peek('acc/' + A.n.toLowerCase(), 6000); },
   adopt(m) {
     if (App.mode !== 'menu' || App.cut || Custom.spinning || Custom.upBusy || Dev.open) { this.pending = m; return; }
     this.pending = null; const d = m.d; if (!d || typeof d !== 'object') return;
@@ -20714,7 +20781,7 @@ const Account = {
     if (pass.length < 4) return 'Пароль: минимум 4 символа';
     if (!Cloud.live()) return 'Нет связи с сервером — проверь интернет';
     if (await this.fetch(login)) return 'Такой ник уже занят';
-    const P = App.profile; P.acc = { n: login, h: this.hash(login, pass), t: 0 }; Cloud.watch('acc/' + login.toLowerCase());
+    const P = App.profile; P.acc = { n: login, h: this.hash(login, pass), t: 0 };
     App.save(); this.flush(); return '';
   },
   async login(login, pass) {
@@ -20759,8 +20826,11 @@ const Dev = {
     $('#dcX').onclick = () => { Sfx.ui(); this.hide(); };
   },
   tap() { const now = Date.now(); if (now - (this.t0 || 0) > 3000) this.taps = 0; this.t0 = now; if (++this.taps >= 20) { this.taps = 0; this.show(); } },
-  show() { this.open = true; Cloud.watch('on/+', true); for (const c of Cloud.conns) c.kick(); Cloud.beat(); $('#devCon').hidden = false; this.render(); clearInterval(this.iv); this.iv = setInterval(() => this.render(), 1000); Sfx.buy && Sfx.buy(); },
-  hide() { this.open = false; $('#devCon').hidden = true; clearInterval(this.iv); },
+  show() {
+    this.open = true; Cloud.watch('on/+', true); for (const c of Cloud.conns) c.kick(); Cloud.beat(); Cloud.rollCall(); $('#devCon').hidden = false; this.render();
+    clearInterval(this.iv); this.iv = setInterval(() => this.render(), 1000); clearInterval(this.rcIv); this.rcIv = setInterval(() => Cloud.rollCall(), 15000); Sfx.buy && Sfx.buy();
+  },
+  hide() { this.open = false; $('#devCon').hidden = true; clearInterval(this.iv); clearInterval(this.rcIv); Cloud.unwatch('on/+'); },
   soon() { if (!this.rq) this.rq = setTimeout(() => { this.rq = 0; this.render(); }, 300); },
   // a server came back: send again whatever has not been confirmed yet
   redo() { const ids = new Set([...this.wait.values()].map(w => w.id)); for (const id of ids) Cloud.flushQ(id); },
@@ -20773,15 +20843,19 @@ const Dev = {
   ago(ms) { const s = Math.max(1, ms / 1000 | 0); return s < 60 ? s + ' с' : s < 3600 ? (s / 60 | 0) + ' мин' : (s / 3600 | 0) + ' ч'; },
   render() {
     const list = $('#dcList'), now = Date.now();
+    // you are always in the list (no need to wait for your own heartbeat to come back from a server)
+    Cloud.on.set(Cloud.cid, Object.assign(Cloud.me(), { seen: now }));
+    // how each server is doing: ✓ and the time a note takes there and back, … still checking, ✗ no connection
+    let net = $('#dcNet'); if (!net) { net = document.createElement('div'); net.id = 'dcNet'; list.parentNode.insertBefore(net, list); }
+    net.textContent = 'Серверы: ' + Cloud.conns.map(c => c.name + ' ' + (c.alive() ? '✓' + Math.max(1, c.rtt) + 'мс' : c.ok ? '…' : '✗')).join(' · ');
     for (const [id, p] of Cloud.on) if (now - p.seen > 1200000 && id !== Cloud.cid) Cloud.on.delete(id);
     for (const [k, w] of this.wait) if (now - w.at > 1800000) this.wait.delete(k);
     // the order never jumps around: you first, then by name; players who stepped away stay in the list, greyed
     const ps = [...Cloud.on.values()].sort((a, b) => (b.id === Cloud.cid) - (a.id === Cloud.cid) || (a.n || '').localeCompare(b.n || '') || (a.id < b.id ? -1 : 1));
-    const nOn = ps.filter(p => this.online(p, now)).length, nc = Cloud.conns.filter(c => c.ok).length;
-    $('#dcStat').textContent = (nc ? '● на связи (' + nc + '/' + Cloud.conns.length + ')' : '○ нет связи, подключаюсь…') + ' · в игре сейчас: ' + nOn + (ps.length > nOn ? ' · недавно: ' + (ps.length - nOn) : '');
+    const nOn = ps.filter(p => this.online(p, now)).length, nc = Cloud.conns.filter(c => c.alive()).length;
+    $('#dcStat').textContent = (nc ? '● на связи' : Cloud.live() ? '◐ проверяю связь…' : '○ нет связи, подключаюсь…') + ' · в игре сейчас: ' + nOn + (ps.length > nOn ? ' · недавно: ' + (ps.length - nOn) : '');
     for (const [id, el] of this.rows) if (!Cloud.on.has(id)) { el.remove(); this.rows.delete(id); }
     const emp = list.querySelector('.dcEmpty');
-    if (!ps.length) { if (!emp) list.insertAdjacentHTML('afterbegin', '<p class="dcEmpty">Пока никого. Игроки появятся здесь через несколько секунд (у них должна быть версия 46 или новее).</p>'); return; }
     if (emp) emp.remove();
     let prev = null;
     for (const p of ps) {
@@ -20790,6 +20864,9 @@ const Dev = {
       const at = prev ? prev.nextSibling : list.firstChild; if (el !== at) list.insertBefore(el, at);
       prev = el;
     }
+    let hint = list.querySelector('.dcEmpty'); if (!hint) { hint = document.createElement('p'); hint.className = 'dcEmpty'; }
+    hint.textContent = ps.length > 1 ? '' : 'Других игроков пока нет. Они появятся здесь через пару секунд после того, как зайдут в игру (у них должна быть версия 50 или новее).';
+    if (hint.textContent && hint !== list.lastChild) list.appendChild(hint); else if (!hint.textContent) hint.remove();
   },
   row(p) {
     const el = document.createElement('div'); el.className = 'dcr'; el.dataset.id = p.id;
