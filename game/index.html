@@ -444,6 +444,29 @@ body.short .layBar{padding:8px 12px;gap:4px}
 #caseFx b{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s) / -2);background:var(--c);border-radius:2px;box-shadow:0 0 10px var(--c);animation:cspark var(--d) cubic-bezier(.15,.7,.3,1) var(--w) both}
 @keyframes cspark{0%{transform:translate(0,0) rotate(0) scale(1.4);opacity:1}80%{opacity:1}100%{transform:translate(var(--x),calc(var(--y) + 60px)) rotate(var(--r)) scale(.4);opacity:0}}
 .cres{position:relative;z-index:1}
+/* the four top tiers: each with its own colours on the name, the badge, the rays and the confetti */
+.cres.r-stellar,.rar.rr-stellar,.lootRar.rr-stellar,.odd.rr-stellar{--g:linear-gradient(90deg,#2f8dff,#5ad1ff,#ffffff,#9fe4ff,#2f8dff)}
+.cres.r-ethereal,.rar.rr-ethereal,.lootRar.rr-ethereal,.odd.rr-ethereal{--g:linear-gradient(90deg,#a06bff,#ff9ef0,#7ef1ff,#ffffff,#a06bff)}
+.cres.r-eternal,.rar.rr-eternal,.lootRar.rr-eternal,.odd.rr-eternal{--g:linear-gradient(90deg,#ff8a1a,#ffd86b,#fff6d0,#ffd86b,#ff8a1a)}
+.cres.r-infinity,.rar.rr-infinity,.lootRar.rr-infinity,.odd.rr-infinity{--g:linear-gradient(90deg,#ff2d75,#ff9a1a,#ffe27a,#4dff8a,#2dd6ff,#7b5cff,#ff2d75)}
+.cres.ux b,.cres.ux span{background:var(--g);background-size:400% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:relicShine 2s linear infinite}
+.cres.ux b{font-size:30px;filter:drop-shadow(0 0 14px var(--rc))}
+.cres.r-infinity b{font-size:34px;animation:relicShine 1.2s linear infinite,uxPulse 1.4s ease-in-out infinite}
+@keyframes uxPulse{50%{filter:drop-shadow(0 0 26px #ff2d75) drop-shadow(0 0 40px #2dd6ff)}}
+.cres.ux canvas{animation:uxGlow 2.4s linear infinite}
+@keyframes uxGlow{0%{filter:drop-shadow(0 0 22px var(--rc)) saturate(1.2)}50%{filter:drop-shadow(0 0 46px var(--rc)) brightness(1.2) saturate(1.4)}100%{filter:drop-shadow(0 0 22px var(--rc)) saturate(1.2)}}
+.cres.r-infinity canvas{animation:uxGlow 1.2s linear infinite}
+.rar.rr-stellar,.rar.rr-ethereal,.rar.rr-eternal,.rar.rr-infinity{background:var(--g)!important;background-size:300% 100%!important;animation:relicShine 2.4s linear infinite;color:#1a0b2a!important;text-shadow:none}
+.lootRar.rr-stellar i,.lootRar.rr-ethereal i,.lootRar.rr-eternal i,.lootRar.rr-infinity i,.odd.rr-stellar i,.odd.rr-ethereal i,.odd.rr-eternal i,.odd.rr-infinity i{background:var(--g)!important}
+.odd.rr-infinity{font-weight:900}
+.ci.rr-stellar,.ci.rr-ethereal,.ci.rr-eternal,.ci.rr-infinity{border-bottom-width:8px}
+.ci.rr-stellar{background:linear-gradient(180deg,#102a4a,#08142a)}.ci.rr-ethereal{background:linear-gradient(180deg,#2a1450,#120a28)}.ci.rr-eternal{background:linear-gradient(180deg,#4a3410,#201405)}.ci.rr-infinity{background:linear-gradient(180deg,#3a0a2a,#0a1a3a);box-shadow:inset 0 0 18px rgba(255,45,117,.6)}
+#caseFx.u-stellar::before{background:repeating-conic-gradient(from 0deg,rgba(90,209,255,.18) 0 6deg,transparent 6deg 14deg,rgba(255,255,255,.12) 14deg 18deg,transparent 18deg 24deg);animation-duration:8s}
+#caseFx.u-ethereal::before{background:repeating-conic-gradient(from 0deg,rgba(192,132,255,.2) 0 6deg,transparent 6deg 12deg,rgba(126,241,255,.14) 12deg 18deg,transparent 18deg 24deg);animation-duration:6s}
+#caseFx.u-eternal::before{background:repeating-conic-gradient(from 0deg,rgba(255,216,107,.24) 0 7deg,transparent 7deg 13deg,rgba(255,138,26,.16) 13deg 19deg,transparent 19deg 25deg);animation-duration:5s}
+#caseFx.u-infinity::before{background:repeating-conic-gradient(from 0deg,rgba(255,45,117,.24) 0 5deg,rgba(255,154,26,.2) 5deg 10deg,rgba(255,226,122,.2) 10deg 15deg,rgba(77,255,138,.2) 15deg 20deg,rgba(45,214,255,.22) 20deg 25deg,rgba(123,92,255,.22) 25deg 30deg,transparent 30deg 40deg);animation-duration:3.5s}
+#caseOpen.shake{animation:cshake .7s ease-out}
+@keyframes cshake{10%{transform:translate(-8px,4px)}20%{transform:translate(7px,-5px)}30%{transform:translate(-6px,-3px)}40%{transform:translate(5px,5px)}55%{transform:translate(-3px,2px)}70%{transform:translate(2px,-2px)}100%{transform:none}}
 .lootRar[style*="ff6bf2"] i,.odd i[style*="ff6bf2"],.rar[style*="ff6bf2"]{background:linear-gradient(90deg,#ff6bf2,#6bf0ff,#ffe27a)!important}
 .cbtns{display:flex;gap:10px;margin-top:6px}
 body.short .cwin{height:118px}
@@ -8372,8 +8395,11 @@ const RARITY = {
   common: { name: 'Обычный', col: '#b0c3d9' }, uncommon: { name: 'Необычный', col: '#5e98d9' }, rare: { name: 'Редкий', col: '#4b69ff' },
   epic: { name: 'Эпический', col: '#8847ff' }, legend: { name: 'Легендарный', col: '#d32ce6' }, gold: { name: 'Золотой', col: '#ffc61a' },
   mythic: { name: 'Мифический', col: '#ff4646' }, relic: { name: 'Реликвия', col: '#22e8ff' }, divine: { name: 'Божественный', col: '#ff6bf2' },
+  stellar: { name: 'Звёздный', col: '#5ad1ff' }, ethereal: { name: 'Неземной', col: '#c084ff' }, eternal: { name: 'Вечный', col: '#ffd86b' }, infinity: { name: 'Бесконечность', col: '#ff2d75' },
 };
-const RAR_ORDER = ['common', 'uncommon', 'rare', 'epic', 'legend', 'gold', 'mythic', 'relic', 'divine'];
+const RAR_ORDER = ['common', 'uncommon', 'rare', 'epic', 'legend', 'gold', 'mythic', 'relic', 'divine', 'stellar', 'ethereal', 'eternal', 'infinity'];
+// the four top tiers: living shaders with an extra glow at the edges and a shine that runs over the gun
+const RAR_ULTRA = ['stellar', 'ethereal', 'eternal', 'infinity'];
 // skin themes: pattern + palette; every gun gets a few of them
 const SKIN_THEMES = {
   sand: { name: 'Песчаная буря', rar: 'common', pat: 'camo', cols: ['#c9a66b', '#8b6b3d', '#e3cfa0', '#6f5530'] },
@@ -8469,6 +8495,26 @@ const SKINS = {};
     const id = (model ? 'knife_' + model : gun) + '_' + th + (SKINS[(model ? 'knife_' + model : gun) + '_' + th] ? '2' : '');
     SKINS[id] = { id, gun, model: model || undefined, title: model ? '★ ' + KT[model] : undefined, theme: th, name, rar: 'divine', pat, cols, val, hi: true, div: true, set };
   }
+  // ✦✦ the four top tiers, only in the Case of Eternity (set U)
+  for (const [rar, gun, model, th, name, pat, cols, val] of [
+    ['stellar', 'm4', 0, 'warp', 'Гиперпрыжок', 'warp', ['#050620', '#6fd6ff', '#ffffff', '#2a1a6a'], 2800000],
+    ['stellar', 'deagle', 0, 'quasar', 'Квазар', 'quasar', ['#03021a', '#ff5ce0', '#7ef1ff', '#1a0f4a'], 2500000],
+    ['stellar', 'sniper', 0, 'constel', 'Созвездие', 'constel', ['#02061a', '#7ab8ff', '#ff9ef0', '#0f2350'], 3200000],
+    ['stellar', 'knife', 'butterfly', 'stardust', 'Звёздная пыль', 'glitter', ['#0b0a24', '#8fd8ff', '#ffffff', '#3a2a70'], 3500000],
+    ['ethereal', 'ak', 0, 'ghost', 'Призрачное пламя', 'ghostfire', ['#03020a', '#3a5bff', '#b07cff', '#e8f4ff'], 6000000],
+    ['ethereal', 'knife', 'stiletto', 'pearl', 'Перламутр', 'pearl', ['#f4eee8', '#e4d4ff', '#ffffff', '#b8f0ff'], 6500000],
+    ['ethereal', 'm4', 0, 'iceheart', 'Ледяное сердце', 'crystal2', ['#bfe9ff', '#5fb8ff', '#ffffff', '#1d4f9a'], 5000000],
+    ['ethereal', 'knife', 'karambit', 'cyber', 'Неоновая сеть', 'cyber', ['#020409', '#00e5ff', '#ff2bd6', '#0d1a2a'], 7000000],
+    ['eternal', 'deagle', 0, 'sun', 'Солнце', 'sun', ['#2a0a00', '#ff8a1a', '#fff1a0', '#ff3d00'], 10000000],
+    ['eternal', 'ak', 0, 'phoenix', 'Феникс', 'phoenix', ['#160402', '#ff4d12', '#ffd23a', '#fff3c4'], 13000000],
+    ['eternal', 'knife', 'm9', 'runes', 'Руны вечности', 'runes', ['#07060a', '#b8860b', '#ffd86b', '#1d1a24'], 15000000],
+    ['infinity', 'knife', 'karambit', 'infinity', 'Бесконечность', 'kaleido', ['#05010f', '#ff2d75', '#2dd6ff', '#ffe27a'], 50000000],
+    ['infinity', 'sniper', 0, 'singular', 'Сингулярность', 'singular', ['#02010a', '#ff8a2a', '#7b5cff', '#1a1040'], 40000000],
+    ['infinity', 'ak', 0, 'multiverse', 'Мультивселенная', 'multiverse', ['#03020f', '#ff4fd8', '#4fe3ff', '#1a1050'], 35000000],
+  ]) {
+    const id = (model ? 'knife_' + model : gun) + '_' + th;
+    SKINS[id] = { id, gun, model: model || undefined, title: model ? '★ ' + KT[model] : undefined, theme: th, name, rar, pat, cols, val, hi: true, div: true, ultra: true, set: 'U' };
+  }
 })();
 const CASES = [
   { id: 'farm', name: 'Фермерский кейс', price: 150, col: '#7ed957', guns: ['pistol', 'tec', 'mac', 'smg', 'shotgun', 'galil', 'egg'], odds: { common: 52, uncommon: 27, rare: 13.5, epic: 5.6, legend: 1.6, gold: 0.3 }, desc: 'Пистолеты, ПП, дробовик, Galil AR и гранатомёт M79.' },
@@ -8479,9 +8525,9 @@ const CASES = [
   { id: 'royal', tag: 'реликвии до 1 000 000', name: 'Императорский кейс', price: 60000, col: '#c39bff', col2: '#1a0b33', emblem: 'crown', guns: SKIN_GUNS, odds: { common: 0, uncommon: 0, rare: 0, epic: 0, legend: 0, gold: 51.2, mythic: 45, relic: 3.8 }, desc: 'Только золото и выше. 3,8% на реликвию: Изумрудная бабочка, Рубиновый керамбит, AK «Император», Огненный дракон…' },
   { id: 'shine', tag: 'божественные скины', name: 'Кейс Сияния', price: 500000, col: '#ff6bf2', col2: '#2a0b4a', emblem: 'star', guns: SKIN_GUNS, sets: ['A'], odds: { mythic: 40, relic: 52, divine: 8 }, desc: 'Новая редкость — Божественный: живые скины, которые двигаются и переливаются. Северное сияние, Плазма, Хамелеон, Магма.' },
   { id: 'cosmos', tag: 'божественные до 2 000 000', name: 'Космический кейс', price: 1000000, col: '#5ab8ff', col2: '#0a0a3a', emblem: 'planet', guns: SKIN_GUNS, sets: ['A', 'B'], odds: { relic: 75, divine: 25 }, desc: 'Реликвии и божественные. Четверть шанса на живой скин: Туманность на AWP, Плазменный керамбит, Магма на AK, Молния на миниган…' },
-  { id: 'eternal', tag: 'лучшие скины игры', name: 'Кейс Вечности', price: 1500000, col: '#ffe27a', col2: '#14002a', emblem: 'eye', guns: SKIN_GUNS, sets: ['B', 'C'], odds: { relic: 60, divine: 40 }, desc: 'Самые красивые скины игры, только здесь: керамбит «Чёрная дыра» за 5 000 000, Жидкое золото, Галактика вечности, Шторм, Бездна…' },
+  { id: 'eternal', tag: '4 новые редкости · 0,67% на лучшую', name: 'Кейс Вечности', price: 1500000, col: '#ffe27a', col2: '#14002a', emblem: 'eye', guns: SKIN_GUNS, sets: ['B', 'C', 'U'], odds: { relic: 40, divine: 35, stellar: 14, ethereal: 7, eternal: 3.33, infinity: 0.67 }, desc: 'Самый лучший кейс. Четыре новые редкости выше Божественной: Звёздный, Неземной, Вечный и Бесконечность — 0,67%. Керамбит «Бесконечность» за 50 000 000, AWP «Сингулярность», AK «Феникс», Солнце, Руны вечности…' },
 ];
-function caseSkins(c, rar) { return Object.values(SKINS).filter(s => s.rar === rar && (rar === 'divine' ? (c.sets || []).includes(s.set) : rar === 'gold' || rar === 'mythic' || rar === 'relic' || c.guns.includes(s.gun))); }
+function caseSkins(c, rar) { return Object.values(SKINS).filter(s => s.rar === rar && (s.set ? (c.sets || []).includes(s.set) : rar === 'gold' || rar === 'mythic' || rar === 'relic' || c.guns.includes(s.gun))); }
 const coinsFmt = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009');
 // roll a skin from a case (CS-style: first the rarity, then a skin of that rarity)
 function rollCase(c, rnd = Math.random) {
@@ -8621,6 +8667,8 @@ float skH(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); 
 float skN(vec2 p){ vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); return mix(mix(skH(i), skH(i + vec2(1.0, 0.0)), u.x), mix(skH(i + vec2(0.0, 1.0)), skH(i + vec2(1.0, 1.0)), u.x), u.y); }
 float skF(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { v += a * skN(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; } return v; }
 vec3 skRainbow(float h){ return 0.5 + 0.5 * cos(6.28318 * (h + vec3(0.0, 0.33, 0.67))); }
+vec2 skP(vec2 c){ return c + 0.2 + 0.6 * vec2(skH(c), skH(c + 31.7)); }
+float skSeg(vec2 x, vec2 a, vec2 b){ vec2 pa = x - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); return length(pa - ba * h); }
 float skStars(vec2 p, float d, float t){ vec2 g = floor(p * d), f = fract(p * d) - 0.5; float h = skH(g); if (h < 0.955) return 0.0; float tw = 0.45 + 0.55 * sin(t * (2.0 + h * 4.0) + h * 60.0); float r = length(f); return tw * (smoothstep(0.22, 0.0, r) + 0.6 * smoothstep(0.06, 0.0, abs(f.x) * 4.0 * r) * smoothstep(0.45, 0.0, r) + 0.6 * smoothstep(0.06, 0.0, abs(f.y) * 4.0 * r) * smoothstep(0.45, 0.0, r)); }
 `;
 const DIV_PAT = {
@@ -8666,6 +8714,84 @@ const DIV_PAT = {
     float bands = 0.5 + 0.5 * sin(h * 14.0 - t * 1.2), hi = pow(bands, 6.0), lo = pow(1.0 - bands, 3.0);
     col = mix(uC1, uC2, hi * 0.8); col = mix(col, uC0, lo * 0.75); col = mix(col, uC3, smoothstep(0.75, 1.0, lo) * 0.5);
     rough = 0.08 + lo * 0.18; metal = 1.0; glow = uC1 * hi * 0.18;`,
+  // ---- the four top tiers (details sized for guns: a few centimetres) ----
+  warp: `vec2 w = p * 3.0; vec2 q = vec2(w.x * 0.6, w.y * 2.0); vec3 c = mix(uC3, uC0, skF(w * 0.5 + t * 0.03)) + uC1 * 0.06 * skF(w * 1.3 - t * 0.05); float s = 0.0;
+    for (int k = 0; k < 3; k++) {
+      float fk = float(k); vec2 g = vec2(q.x * 0.5, q.y * (3.0 + fk * 2.0)); float row = floor(g.y), h = skH(vec2(row, fk * 7.1));
+      float x = fract(g.x * (0.6 + h) - t * (0.7 + h * 1.4 + fk * 0.35) + h * 13.0);
+      s += step(0.3, h) * smoothstep(0.22 + h * 0.25, 0.0, x) * smoothstep(0.0, 0.015, x) * smoothstep(0.24, 0.0, abs(fract(g.y) - 0.5)) * (1.0 - fk * 0.2);
+    }
+    vec3 sc = mix(uC1, uC2, 0.35 + 0.35 * sin(w.y * 2.0 + t)); float st = skStars(w, 6.0, t);
+    col = c + sc * s * 1.3 + st; glow = sc * s * 1.0 + c * 0.15 + st; rough = 0.22; metal = 0.5;`,
+  quasar: `vec2 cq = p * 3.2, q = fract(cq) - 0.5, id = floor(cq); float an = t * 1.4 + skH(id) * 6.28; vec2 r2 = vec2(cos(an) * q.x - sin(an) * q.y, sin(an) * q.x + cos(an) * q.y);
+    float r = length(q), core = exp(-r * 18.0) * (0.85 + 0.35 * sin(t * 5.0 + skH(id) * 9.0)), disk = exp(-abs(r2.y) * 12.0) * smoothstep(0.5, 0.05, r);
+    float spiral = 0.5 + 0.5 * sin(atan(r2.y, r2.x) * 2.0 - r * 26.0 + t * 4.0), jet = exp(-abs(r2.x) * 22.0) * smoothstep(0.55, 0.0, abs(r2.y)) * 0.7;
+    vec3 base = mix(uC0, uC3, 0.4 + 0.6 * skF(p * 4.0 + t * 0.05)), e = uC1 * disk * (0.45 + 0.55 * spiral) + uC2 * jet + vec3(1.0) * core; float st = skStars(p * 3.0, 9.0, t);
+    col = base + e + st; glow = e * 1.0 + uC3 * 0.1 + st; rough = 0.25; metal = 0.4;`,
+  constel: `vec2 q = p * 6.0, i = floor(q); vec3 c = mix(uC0, uC3, 0.3 + 0.7 * skF(p * 2.5 + t * 0.03)) + uC1 * 0.05; float lines = 0.0, stars = 0.0;
+    for (int y = -1; y <= 0; y++) for (int x = -1; x <= 0; x++) { vec2 cc = i + vec2(float(x), float(y)), a = skP(cc); float h = skH(cc + 5.3);
+      if (h > 0.3) lines += smoothstep(0.05, 0.0, skSeg(q, a, skP(cc + vec2(1.0, 0.0))));
+      if (h < 0.7) lines += smoothstep(0.05, 0.0, skSeg(q, a, skP(cc + vec2(0.0, 1.0)))); }
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 cc = i + vec2(float(x), float(y)); float d = length(q - skP(cc)); stars += (0.6 + 0.4 * sin(t * 3.0 + skH(cc) * 20.0)) * (exp(-d * 22.0) + 0.35 * exp(-d * 7.0)); }
+    float pulse = 0.6 + 0.4 * sin(t * 2.0 - q.x * 0.4); vec3 lc = mix(uC1, uC2, 0.5 + 0.5 * sin(t + q.x * 0.3));
+    col = c + lc * min(lines, 1.0) * 0.8 * pulse + vec3(1.0) * stars * 0.9; glow = lc * min(lines, 1.0) * 0.7 * pulse + vec3(0.9, 0.95, 1.0) * stars * 0.8 + c * 0.1; rough = 0.3; metal = 0.4;`,
+  glitter: `vec2 q = p * 46.0, i = floor(q), f = fract(q) - 0.5; float h = skH(i), h2 = skH(i + 17.3); vec3 V = normalize(vViewPosition);
+    vec3 fn = normalize(vec3(h - 0.5, h2 - 0.5, 0.8)), L = normalize(V + vec3(0.5 * sin(t * 1.3 + h * 6.0), 0.5 * cos(t * 1.1 + h2 * 6.0), 0.0));
+    float spark = pow(max(0.0, dot(normalize(normal + fn * 0.8), L)), 24.0) * step(0.35, h2), flake = smoothstep(0.5, 0.15, length(f));
+    vec3 hc = skRainbow(h * 2.0 + t * 0.15 + dot(normal, V) * 0.8), base = mix(uC3, uC1 * 0.55, skF(p * 3.0 + t * 0.04)) + skRainbow(skF(p * 2.0) + t * 0.05) * 0.12;
+    col = base + hc * flake * (0.12 + spark * 1.8); glow = hc * flake * spark * 1.2 + base * 0.12; rough = 0.25; metal = 0.65;`,
+  ghostfire: `vec2 w = p * 4.0, q = vec2(w.x * 1.2, w.y * 1.2 - t * 1.4); float n = skF(q + vec2(0.0, skF(q * 1.7 + t * 0.3) * 0.9));
+    float flame = smoothstep(0.3, 0.8, n + 0.2 * sin(w.x * 2.5 + t * 1.3)); vec3 fc = mix(uC1, uC2, smoothstep(0.5, 0.9, n)); fc = mix(fc, uC3, smoothstep(0.8, 1.0, n));
+    col = mix(uC0 + uC1 * 0.1, fc, flame); glow = fc * flame * 1.0 + uC1 * 0.05; rough = 0.3; metal = 0.3;`,
+  pearl: `vec2 w = p * 3.0; vec3 V = normalize(vViewPosition); float nv = dot(normalize(normal), V), wn = skF(w * 1.3 + vec2(t * 0.06, -t * 0.05));
+    float b = 0.5 + 0.5 * sin((w.x * 0.8 + w.y * 1.3 + wn * 2.5) * 5.0 + t * 0.7); vec3 ir = skRainbow(nv * 1.1 + wn * 0.8 + t * 0.04);
+    col = mix(mix(uC0, uC1, b), ir, 0.35 + 0.2 * b) + uC2 * pow(b, 8.0) * 0.35; glow = ir * 0.07 + uC2 * pow(b, 12.0) * 0.2; rough = 0.1; metal = 0.3;`,
+  crystal2: `vec2 q = p * 7.0, i = floor(q), f = fract(q); float d1 = 8.0, d2 = 8.0; vec2 bid = vec2(0.0);
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)), o = vec2(skH(i + g), skH(i + g + 7.7)); float d = length(g + o - f); if (d < d1) { d2 = d1; d1 = d; bid = i + g; } else if (d < d2) d2 = d; }
+    vec3 V = normalize(vViewPosition); float an = skH(bid) * 6.28; vec3 fN = normalize(vec3(cos(an), sin(an), 1.3)); float face = 0.5 + 0.5 * dot(fN, normalize(V + normal * 0.5));
+    vec3 ic = mix(uC3, uC0, face); ic = mix(ic, skRainbow(face + skH(bid + 3.1) + t * 0.06), 0.25);
+    float edge = smoothstep(0.07, 0.0, d2 - d1), fl = smoothstep(0.12, 0.0, abs(fract(skH(bid) + t * 0.22) - 0.5) - 0.38);
+    col = ic * 0.85 + uC2 * edge * 0.6 + uC2 * fl * 0.3; glow = uC2 * edge * 0.3 + uC1 * fl * 0.3 + uC1 * 0.04; rough = 0.06; metal = 0.65;`,
+  cyber: `vec2 q = p * 9.0, cid = floor(q), g = abs(fract(q) - 0.5); float dx = 0.5 - g.x, dy = 0.5 - g.y;
+    float on = step(0.25, skH(cid)), line = smoothstep(0.05, 0.0, min(dx, dy)) * on, node = smoothstep(0.13, 0.0, length(vec2(dx, dy)));
+    float px = smoothstep(0.14, 0.0, abs(fract(q.x * 0.2 - t * 0.8 + skH(vec2(floor(q.y + 0.5), 3.0))) - 0.5)), py = smoothstep(0.14, 0.0, abs(fract(q.y * 0.2 - t * 0.65 + skH(vec2(floor(q.x + 0.5), 9.0))) - 0.5));
+    float pulse = max(px * step(dy, 0.07), py * step(dx, 0.07)) * on; vec3 base = mix(uC0, uC3, 0.4 + 0.6 * skF(p * 4.0));
+    col = base + uC1 * line * 0.45 + uC2 * node * on * 0.6 + mix(uC1, uC2, px) * pulse * 1.4; glow = uC1 * line * 0.4 + uC2 * node * on * 0.5 + mix(uC1, uC2, px) * pulse * 1.3; rough = 0.3; metal = 0.6;`,
+  sun: `vec2 q = p * 7.0 + vec2(t * 0.08, 0.0), i = floor(q), f = fract(q); float d1 = 8.0, d2 = 8.0;
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)), o = vec2(skH(i + g), skH(i + g + 3.3)); o = 0.5 + 0.4 * sin(t * 0.7 + 6.28318 * o); float d = length(g + o - f); if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d; }
+    float n = skF(p * 4.0 + t * 0.12), border = smoothstep(0.0, 0.12, d2 - d1); vec3 hot = mix(uC1, uC2, smoothstep(0.3, 1.0, 1.0 - d1 + n * 0.35));
+    float fl = pow(skF(vec2(p.x * 1.5 + t * 0.35, p.y * 1.5)), 3.0) * 2.2;
+    col = mix(uC3 * 0.6, hot * 0.9, border) + uC2 * fl * 0.15; glow = hot * border * (0.25 + 0.15 * sin(t * 2.2 + n * 6.0)) + uC3 * (1.0 - border) * 0.25 + uC2 * fl * 0.25; rough = 0.3; metal = 0.35;`,
+  phoenix: `vec2 q = vec2(p.x * 8.0, p.y * 13.0); float row = floor(q.y); vec2 f = vec2(fract(q.x + mod(row, 2.0) * 0.5) - 0.5, fract(q.y));
+    float fe = length(vec2(f.x * 1.6, f.y - 0.1)), inside = smoothstep(0.62, 0.52, fe), vein = smoothstep(0.05, 0.0, abs(f.x)) * inside;
+    float heat = 0.5 + 0.5 * sin(t * 2.4 + row * 0.6 + p.x * 4.0); vec3 fc = mix(uC1, uC2, f.y * 0.8 + heat * 0.3); fc = mix(fc, uC3, pow(1.0 - fe, 3.0) * 0.5);
+    vec2 eq = vec2(p.x * 14.0, p.y * 14.0 - t * 2.0), ei = floor(eq), ef = fract(eq) - 0.5; float eh = skH(ei), ember = step(0.86, eh) * exp(-length(ef) * 10.0) * (0.6 + 0.4 * sin(t * 6.0 + eh * 30.0));
+    col = mix(uC0, fc * 0.9, inside) + uC2 * vein * 0.35 + uC3 * ember; glow = fc * inside * (0.18 + 0.3 * heat) + uC3 * ember * 1.1 + uC2 * vein * 0.25; rough = 0.35; metal = 0.25;`,
+  runes: `vec2 q = p * 7.0, i = floor(q), f = fract(q) - 0.5; float h = skH(i), g = 0.0;
+    g += step(0.15, h) * smoothstep(0.05, 0.0, abs(f.x)) * step(abs(f.y), 0.32);
+    g += step(0.45, fract(h * 7.0)) * smoothstep(0.05, 0.0, abs(f.y - 0.3)) * step(abs(f.x), 0.22);
+    g += step(0.45, fract(h * 13.0)) * smoothstep(0.05, 0.0, abs(f.x - f.y * 0.8)) * step(length(f), 0.34);
+    g += step(0.55, fract(h * 29.0)) * smoothstep(0.05, 0.0, abs(length(f - vec2(0.0, -0.12)) - 0.13));
+    g += step(0.45, fract(h * 53.0)) * smoothstep(0.05, 0.0, abs(f.y + 0.3)) * step(abs(f.x), 0.17);
+    g = clamp(g, 0.0, 1.0) * step(0.2, skH(i + 9.1));
+    float flow = 0.5 + 0.5 * sin(t * 2.0 - (i.x + i.y) * 0.7), vein = smoothstep(0.06, 0.0, abs(skF(p * 3.0 + t * 0.06) - 0.5));
+    col = mix(uC0, uC3, 0.3 + 0.7 * skF(p * 5.0)) + uC1 * vein * 0.7 + uC2 * g * (0.55 + 0.7 * flow); glow = uC2 * g * (0.35 + 0.9 * flow) + uC1 * vein * 0.3; rough = mix(0.35, 0.15, vein); metal = mix(0.5, 1.0, vein);`,
+  kaleido: `vec2 q = fract(p * 2.4) - 0.5; float r = length(q), a = atan(q.y, q.x) + t * 0.3, seg = 6.28318 / 8.0; a = mod(a, seg); a = abs(a - seg * 0.5);
+    vec2 z = vec2(cos(a), sin(a)) * r * 3.0; float acc = 0.0;
+    for (int n = 0; n < 5; n++) { z = abs(z) / max(dot(z, z), 0.001) - vec2(0.9 + 0.1 * sin(t * 0.35), 0.6); acc += exp(-length(z) * 1.4); }
+    vec3 c = skRainbow(acc * 0.35 + r * 1.6 - t * 0.18); float ring = 0.5 + 0.5 * sin(r * 34.0 - t * 3.0);
+    col = mix(uC0 + c * 0.15, c, clamp(acc * 0.65, 0.0, 1.0)) + c * pow(ring, 8.0) * 0.3; glow = c * clamp(acc * 0.3, 0.05, 0.8) + vec3(1.0) * pow(ring, 16.0) * 0.18; rough = 0.15; metal = 0.5;`,
+  singular: `vec2 q = fract(p * 2.0) - 0.5; float r = length(q), a = atan(q.y, q.x), rd = length(vec2(q.x, q.y * 2.4));
+    vec2 bq = q * (1.0 + 0.0115 / max(r * r, 0.001)); float st = skStars(bq * 3.0 + p, 8.0, t); vec3 neb = mix(uC0, uC3, 0.3 + 0.7 * skF(bq * 6.0 + t * 0.03));
+    float disk = smoothstep(0.46, 0.15, rd) * smoothstep(0.1, 0.16, rd), sp = 0.5 + 0.5 * sin(a * 2.0 - log(rd + 0.001) * 8.0 + t * 3.0);
+    vec3 dc = mix(uC1, uC2, sp) * disk * (0.55 + 0.45 * sp) * (1.0 + 0.6 * smoothstep(0.3, 0.12, rd));
+    float ring = exp(-abs(r - 0.135) * 80.0) * (0.8 + 0.2 * sin(t * 4.0)), hole = smoothstep(0.125, 0.11, r);
+    col = mix(neb + st + dc + vec3(1.0, 0.9, 0.7) * ring, vec3(0.0), hole); glow = (dc * 1.0 + vec3(1.0, 0.85, 0.6) * ring * 1.4 + st + neb * 0.15) * (1.0 - hole); rough = 0.2; metal = 0.4;`,
+  multiverse: `vec2 q = fract(p * 2.2) - 0.5; float r = length(q), a = atan(q.y, q.x); vec3 c = vec3(0.0);
+    for (int n = 0; n < 4; n++) { float fn = float(n), w = exp(-abs(r - 0.1 - fn * 0.09) * 45.0), rot = sin(a * (3.0 + fn) + t * (1.0 + fn * 0.4) * (mod(fn, 2.0) * 2.0 - 1.0)); c += skRainbow(fn * 0.25 + t * 0.1 + rot * 0.1) * w * (0.6 + 0.4 * rot); }
+    vec3 core = mix(uC1, uC2, skF(q * 6.0 + t * 0.2)) * smoothstep(0.12, 0.0, r) * 1.2; float st = skStars(p * 3.0, 8.0, t);
+    vec3 bg = mix(uC0, uC3, 0.3 + 0.7 * skF(p * 3.0 - t * 0.03)) + skRainbow(skF(p * 1.5) + t * 0.05) * 0.08;
+    col = bg + c + core + st; glow = c * 0.85 + core * 0.8 + st + bg * 0.12; rough = 0.2; metal = 0.45;`,
 };
 function divineMaterial(S, key) {
   const C = S.cols.map(h => new THREE.Color(h).convertSRGBToLinear());
@@ -8677,10 +8803,12 @@ function divineMaterial(S, key) {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       vec2 p = vSk * 0.36; float t = uT; vec3 col = vec3(1.0), glow = vec3(0.0); float rough = 0.3, metal = 0.5;
       ${DIV_PAT[S.pat] || DIV_PAT.plasma}
+      ${S.ultra ? `float skRim = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.5); glow += mix(uC1, uC2, 0.5 + 0.5 * sin(t * 1.3)) * skRim * ${S.rar === 'infinity' ? '1.0' : '0.7'};
+      float skSw = smoothstep(0.07, 0.0, abs(fract(dot(p, vec2(0.23, 0.15)) - t * 0.32) - 0.5)); col += vec3(1.0) * skSw * 0.5; glow += vec3(1.0) * skSw * 0.3;` : ''}
       diffuseColor.rgb = col; roughnessFactor = rough; metalnessFactor = metal; vec3 skGlow = glow;`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += skGlow;');
   };
-  m.customProgramCacheKey = () => 'divine-' + S.pat;
+  m.customProgramCacheKey = () => 'divine-' + S.pat + (S.ultra ? '-u' + S.rar : '');
   return m;
 }
 // a slow shimmer: holograms drift through the rainbow, dragon fire rises, gems glint
@@ -18218,7 +18346,7 @@ const Custom = {
   },
   renderCaseDetail(c) {
     const P = this.app.profile;
-    const odds = RAR_ORDER.filter(r => c.odds[r] && caseSkins(c, r).length).map(r => `<div class="odd"><i style="background:${RARITY[r].col}"></i>${RARITY[r].name}<b>${c.odds[r]}%</b></div>`).join('');
+    const odds = RAR_ORDER.filter(r => c.odds[r] && caseSkins(c, r).length).map(r => `<div class="odd rr-${r}"><i style="background:${RARITY[r].col}"></i>${RARITY[r].name}<b>${c.odds[r]}%</b></div>`).join('');
     const pr = casePrice(c), can = P.coins >= pr;
     $('#shopDetail').innerHTML = `<h3>${esc(c.name)}</h3><div class="kind">Кейс со скинами</div><p>${esc(c.desc)}</p><div class="odds">${odds}</div><p class="note sm">${pr ? `Повторный скин превращается в ${coinsFmt(Math.round(pr * 0.4))} монет.` : 'Секрет курицы: этот кейс для тебя бесплатный!'}</p>` +
       (can ? `<button class="btn" id="caseGo">${pr ? `<span class="coin-i"></span>Открыть за ${coinsFmt(pr)}` : 'Открыть бесплатно'}</button>` : `<button class="btn white" disabled>Нужно ещё ${coinsFmt(pr - P.coins)}</button>`);
@@ -18241,7 +18369,7 @@ const Custom = {
     strip.style.transform = 'none';
     strip.innerHTML = items.map(s => `<div class="ci" style="--rc:${RARITY[s.rar].col}"><canvas width="320" height="200"></canvas><b>${esc(skinTitle(s))}</b><span>${esc(s.name)}</span></div>`).join('');
     const cvs = $$('#caseStrip canvas');
-    items.forEach((s, i) => { cvs[i].getContext('2d').drawImage(skinIcon(app, s.id), 0, 0); if (s.div) cvs[i].parentNode.classList.add('dv'); });
+    items.forEach((s, i) => { cvs[i].getContext('2d').drawImage(skinIcon(app, s.id), 0, 0); if (s.div) cvs[i].parentNode.classList.add('dv'); if (s.ultra) cvs[i].parentNode.classList.add('rr-' + s.rar); });
     const itemW = strip.firstElementChild.getBoundingClientRect().width + 8, box = $('#caseWin').getBoundingClientRect().width;
     const target = at * itemW - box / 2 + itemW / 2 + rand(-itemW * 0.38, itemW * 0.38);
     const T = 5600; let t0 = performance.now(), lastI = -1; this.spinning = true;
@@ -18261,14 +18389,18 @@ const Custom = {
     const app = this.app, P = app.profile;
     this.spinning = false;
     const extra = back ? `Повтор — вернули ${back} монет` : '';
-    const big = ['epic', 'legend', 'gold', 'mythic', 'relic', 'divine'].includes(s.rar);
-    if (big) Sfx.roundEnd(true); else Sfx.buy();
-    if (['gold', 'mythic', 'relic', 'divine'].includes(s.rar)) setTimeout(() => Sfx.defused(), 450);
-    if (s.rar === 'relic' || s.rar === 'divine') setTimeout(() => Sfx.roundEnd(true), 1100);
-    if (s.rar === 'divine') { setTimeout(() => Sfx.lap && Sfx.lap(true), 1700); setTimeout(() => Sfx.boost && Sfx.boost(2), 200); }
+    // the rarer, the louder: every tier from epic up adds a sound
+    const rk = RAR_ORDER.indexOf(s.rar), at = r => rk >= RAR_ORDER.indexOf(r);
+    if (at('epic')) Sfx.roundEnd(true); else Sfx.buy();
+    if (at('gold')) setTimeout(() => Sfx.defused(), 450);
+    if (at('relic')) setTimeout(() => Sfx.roundEnd(true), 1100);
+    if (at('divine')) { setTimeout(() => Sfx.lap && Sfx.lap(true), 1700); setTimeout(() => Sfx.boost && Sfx.boost(2), 200); }
+    if (at('stellar')) { setTimeout(() => Sfx.boost && Sfx.boost(2), 900); setTimeout(() => Sfx.lap && Sfx.lap(true), 2500); }
+    if (at('eternal')) { setTimeout(() => Sfx.roundEnd(true), 3100); }
+    if (s.rar === 'infinity') { for (const d of [1500, 2200, 3800]) setTimeout(() => Sfx.lap && Sfx.lap(true), d); const sc = $('#caseOpen'); sc.classList.remove('shake'); void sc.offsetWidth; sc.classList.add('shake'); }
     $('#caseWin').hidden = true;
-    const res = $('#caseRes'); res.hidden = false; res.style.setProperty('--rc', RARITY[s.rar].col); res.className = 'cres r-' + s.rar + (s.div ? ' dv' : '');
-    if (['mythic', 'relic', 'divine'].includes(s.rar)) this.caseBurst(s);
+    const res = $('#caseRes'); res.hidden = false; res.style.setProperty('--rc', RARITY[s.rar].col); res.className = 'cres r-' + s.rar + (s.div ? ' dv' : '') + (s.ultra ? ' ux' : '');
+    if (at('mythic')) { this.caseBurst(s); if (s.rar === 'infinity' || s.rar === 'eternal') setTimeout(() => { if (!$('#caseRes').hidden) this.caseBurst(s, true); }, 900); }
     const pc = $('#caseResPic').getContext('2d'); pc.clearRect(0, 0, 640, 400); pc.drawImage(skinIcon(app, s.id, null, 640, 400), 0, 0);
     $('#caseResName').textContent = (st ? 'StatTrak™ ' : '') + skinTitle(s) + ' | ' + s.name; $('#caseResRar').textContent = RARITY[s.rar].name + (extra ? ' · ' + extra : '');
     const eq = (P.equip || {})[s.gun] === s.id;
@@ -18279,12 +18411,15 @@ const Custom = {
   },
   closeCase() { if (this.spinning) return; $('#caseOpen').hidden = true; $('#caseFx').innerHTML = ''; if (UI.shopTab === 'cases') this.renderCases(); },
   // a burst of sparks and a flash behind the prize (the best ones get confetti in every colour)
-  caseBurst(s) {
-    const box = $('#caseFx'), div = s.rar === 'divine', n = div ? 64 : s.rar === 'relic' ? 40 : 26;
-    const cols = div ? ['#ff6bf2', '#6bf0ff', '#ffe27a', '#ffffff', '#a37bff', '#7dff9a'] : [RARITY[s.rar].col, '#ffffff', '#ffe27a'];
-    let h = '<i class="flash"></i>';
+  caseBurst(s, again) {
+    const box = $('#caseFx'), div = s.rar === 'divine', ux = !!s.ultra, inf = s.rar === 'infinity';
+    const n = inf ? 130 : ux ? 90 : div ? 64 : s.rar === 'relic' ? 40 : 26;
+    const UXC = { stellar: ['#5ad1ff', '#ffffff', '#9fe4ff', '#2f8dff'], ethereal: ['#c084ff', '#ff9ef0', '#7ef1ff', '#ffffff'], eternal: ['#ffd86b', '#ff8a1a', '#fff3c4', '#ffffff'], infinity: ['#ff2d75', '#ff9a1a', '#ffe27a', '#4dff8a', '#2dd6ff', '#7b5cff', '#ffffff'] };
+    const cols = UXC[s.rar] || (div ? ['#ff6bf2', '#6bf0ff', '#ffe27a', '#ffffff', '#a37bff', '#7dff9a'] : [RARITY[s.rar].col, '#ffffff', '#ffe27a']);
+    let h = again ? '' : '<i class="flash"></i>';
     for (let i = 0; i < n; i++) { const a = Math.random() * TAU, d = 120 + Math.random() * (div ? 380 : 260), sz = 4 + Math.random() * (div ? 9 : 6); h += `<b style="--x:${(Math.cos(a) * d).toFixed(0)}px;--y:${(Math.sin(a) * d * 0.7).toFixed(0)}px;--r:${(Math.random() * 720 - 360).toFixed(0)}deg;--s:${sz.toFixed(1)}px;--c:${pick(cols)};--d:${(0.9 + Math.random() * 1.1).toFixed(2)}s;--w:${(Math.random() * 0.25).toFixed(2)}s"></b>`; }
-    box.innerHTML = h; box.className = div ? 'dv' : '';
+    if (again) box.insertAdjacentHTML('beforeend', h); else box.innerHTML = h;
+    box.className = div ? 'dv' : ux ? 'u-' + s.rar : '';
   },
   // sell one copy of a skin for 80% of its price
   sellSkin(id, g) {
@@ -18303,7 +18438,7 @@ const Custom = {
     const app = this.app, rars = RAR_ORDER.filter(r => c.odds[r] && caseSkins(c, r).length).reverse();
     $('#shopGrid').innerHTML = `<div class="lootHead"><button class="btn white sm" id="lootBack">← Все кейсы</button><b>${esc(c.name)}: что внутри</b></div>` + rars.map(r => {
       const L = caseSkins(c, r).sort((a, b) => skinValue(b.id) - skinValue(a.id)), each = c.odds[r] / L.length;
-      return `<div class="lootRar" style="--rc:${RARITY[r].col}"><i></i>${RARITY[r].name}<b>${c.odds[r]}%</b><small>${L.length} шт. · по ${each < 0.1 ? each.toFixed(3) : each < 1 ? each.toFixed(2) : each.toFixed(1)}%</small></div>` +
+      return `<div class="lootRar rr-${r}" style="--rc:${RARITY[r].col}"><i></i>${RARITY[r].name}<b>${c.odds[r]}%</b><small>${L.length} шт. · по ${each < 0.1 ? each.toFixed(3) : each < 1 ? each.toFixed(2) : each.toFixed(1)}%</small></div>` +
         L.map(s => `<div class="item sk loot" style="--rc:${RARITY[r].col}"><canvas class="ic" width="320" height="200" data-i="${s.id}"></canvas><b>${esc(skinTitle(s))} · ${esc(s.name)}</b><small><span class="coin-i"></span>${coinsFmt(skinValue(s.id))}</small></div>`).join('');
     }).join('');
     $('#lootBack').onclick = () => { Sfx.ui(); this.lootCase = null; this.renderCases(); };
@@ -18329,7 +18464,7 @@ const Custom = {
     $$('#shopGrid .item.sk').forEach(b => b.onclick = () => { Sfx.ui(); const id = b.dataset.s || null; if (id) P.equip[g] = id; else delete P.equip[g]; app.save(); this.renderSkins(); if (Net.status === 'connected') Net.send(Net.hello()); });
     const cur = eq && SKINS[eq];
     const sell = cur ? sellPrice(eq) : 0, n = cur ? P.skins[eq] || 0 : 0;
-    $('#shopDetail').innerHTML = `<h3>${esc(GUNS[g].name)}</h3><div class="kind">${cur ? 'Скин: ' + esc(cur.name) : 'Стандартная раскраска'}</div><p>${cur ? `<span class="rar" style="--rc:${RARITY[cur.rar].col}">${RARITY[cur.rar].name}</span>${n > 1 ? ' · у тебя ×' + n : ''}` : 'Нажми на скин, чтобы надеть.'}</p>` +
+    $('#shopDetail').innerHTML = `<h3>${esc(GUNS[g].name)}</h3><div class="kind">${cur ? 'Скин: ' + esc(cur.name) : 'Стандартная раскраска'}</div><p>${cur ? `<span class="rar rr-${cur.rar}" style="--rc:${RARITY[cur.rar].col}">${RARITY[cur.rar].name}</span>${n > 1 ? ' · у тебя ×' + n : ''}` : 'Нажми на скин, чтобы надеть.'}</p>` +
       (cur ? `<p class="note sm">Цена скина <span class="coin-i"></span>${coinsFmt(skinValue(eq))}. Продажа — 80% цены${n > 1 ? ', продаётся один из ' + n : ''}.</p><button class="btn" id="skSell"><span class="coin-i"></span>Продать за ${coinsFmt(sell)}</button>` : `<p class="note sm">Скин видно на пушке в руках, на курице и у друга в онлайне.</p>`);
     const sb = $('#skSell'); if (sb) sb.onclick = () => this.sellSkin(eq, g);
     app.stage.preview(g, P.hat, eq);
@@ -18446,7 +18581,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 36;
+const GAME_BUILD = 37;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -18565,7 +18700,7 @@ function b64buf(t) {
 
 // ---- 13e_upgrade.js ----
 // ===== upgrader: put a skin in, pick your chance — hit and you get a better skin, miss and it burns =====
-const UP_BASE = { common: 40, uncommon: 90, rare: 200, epic: 450, legend: 1000, gold: 2600, mythic: 30000, relic: 300000, divine: 1500000 };
+const UP_BASE = { common: 40, uncommon: 90, rare: 200, epic: 450, legend: 1000, gold: 2600, mythic: 30000, relic: 300000, divine: 1500000, stellar: 3000000, ethereal: 6000000, eternal: 12000000, infinity: 40000000 };
 const UP_GUN = { knife: 1.5, ak: 1.2, m4: 1.2, sniper: 1.25, deagle: 1.1, minigun: 1.15, egg: 1.1, scout: 1.0, auto12: 1.0, galil: 0.95, p90: 0.95, shotgun: 0.9, smg: 0.9, mac: 0.85, tec: 0.85, pistol: 0.8 };
 const UP_EDGE = 0.9;   // a 50% try aims at a skin worth 1.8× yours
 // what a skin is worth in coins (rarity × gun, ★ knives extra, a little spread so prices differ)
