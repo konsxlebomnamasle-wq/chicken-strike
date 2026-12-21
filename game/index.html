@@ -13462,6 +13462,7 @@ Object.assign(Game.prototype, {
   canBuy(a) { return this.buyLeft(a) > 0; },
   itemCost(a, id) {
     if (GEAR[id]) { if (id === 'vesthelm' && a.armor >= 100 && !a.helmet) return 350; return GEAR[id].cost; }
+    if (this.mode === 'tdm' || this.mode === 'ffa') return 0;   // team fight and free-for-all: every gun is free
     return GUNS[id] ? GUNS[id].cost : 0;
   },
   // can this item be bought at all right now (ignoring money)? returns '' or the reason
@@ -18139,7 +18140,7 @@ const UI = {
     $('#botsInfo').textContent = bomb ? `Ты и ${al} союзн. против ${en}. Сначала ты в атаке, в середине матча — смена сторон` : mode === 'tdm' ? `Ты и ${al} союзн. против ${en} врагов` : `Ты против ${n} куриц, каждая сама за себя`;
     $('#diffInfo').textContent = duel ? `Один бот-соперник, бой до ${MODE_INFO.duel.limit} убийств. ${DIFF_INFO_1[L.diff]}` : DIFF_INFO[L.diff];
     $('#modeInfo').textContent = bomb ? `Раунды на выбывание: атака закладывает бомбу на точку A или B, защита не даёт или обезвреживает. Деньги за убийства и раунды, оружие — в магазине на респе (B).`
-      : 'Начинаешь с ножом и пистолетом. Деньги за убийства — оружие покупай в магазине (B) после возрождения.';
+      : (mode === 'tdm' || mode === 'ffa' ? 'Все пушки бесплатные: после возрождения бери в магазине (B) любую.' : 'Начинаешь с ножом и пистолетом. Деньги за убийства — оружие покупай в магазине (B) после возрождения.');
   },
   // map preview pictures (the screenshots), cover-fit into the card canvases
   drawMapPics() {
@@ -19269,7 +19270,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 43;
+const GAME_BUILD = 44;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
