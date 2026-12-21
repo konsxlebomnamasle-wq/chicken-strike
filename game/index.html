@@ -9058,7 +9058,7 @@ class ChickenRig {
     const comb = def && def.id !== 'none' ? (def.comb ?? 0.25) : 1;
     this.combScale = comb;
     // a whole-chicken skin hides our chicken and puts its model in its place
-    if (this.charParts) { for (const o of this.charParts) o.parent && o.parent.remove(o); this.charParts = null; this.charArms = null; this.model.traverse(o => { if (o.isMesh && o.userData.ownMesh) o.visible = true; }); }
+    if (this.charParts) { for (const o of this.charParts) o.parent && o.parent.remove(o); this.charParts = null; this.charArms = null; if (this.gunMountDef) this.gunMount.position.copy(this.gunMountDef); this.model.traverse(o => { if (o.isMesh && o.userData.ownMesh) o.visible = true; }); }
     if (def && def.char) { if (DEN_BASE) this.wearChar(); return; }
     if (!def || def.id === 'none') return;
     const raw = buildHat(def.id), moving = raw.children.filter(o => o.userData.anim);
@@ -9073,7 +9073,10 @@ class ChickenRig {
     const lr = this.lean.rotation.clone(), lp = this.lean.position.clone(), ls = this.lean.scale.clone(), rr = this.root.rotation.clone(), rp = this.root.position.clone();
     this.lean.rotation.set(0, 0, 0); this.lean.position.set(0, 0, 0); this.lean.scale.set(1, 1, 1); this.root.rotation.set(0, 0, 0); this.root.position.set(0, 0, 0);
     const den = DEN_BASE.clone(); this.lean.add(den); this.root.updateMatrixWorld(true);
-    const bw = k => new V3().setFromMatrixPosition(this.bones[k].matrixWorld);
+    // everything measured in the chicken's own space (the menu stage may move or scale the whole rig)
+    const toL = new THREE.Matrix4().copy(this.lean.matrixWorld).invert();
+    const bw = k => new V3().setFromMatrixPosition(this.bones[k].matrixWorld).applyMatrix4(toL);
+    const boxL = o => { const b = new THREE.Box3(), M = new THREE.Matrix4().multiplyMatrices(toL, o.matrixWorld), P = o.geometry.attributes.position, v = new V3(); for (let i = 0; i < P.count; i++) b.expandByPoint(v.fromBufferAttribute(P, i).applyMatrix4(M)); return b; };
     const side = (x, a, b) => Math.abs(x - bw(a).x) < Math.abs(x - bw(b).x) ? a : b;
     const parts = [], put = (mesh, k) => { this.bones[k].attach(mesh); mesh.castShadow = true; mesh.frustumCulled = false; parts.push(mesh); };
     const meshes = []; den.traverse(o => { if (o.isMesh) meshes.push(o); });
@@ -9081,8 +9084,8 @@ class ChickenRig {
       const n = m.name, split = /Object_8|Object_7/.test(n);
       if (!split) { put(m, /Object_6/.test(n) ? 'tail' : 'body'); continue; }
       // wings / boots: cut the mesh in two halves by the side of the body
-      const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry, P = g.attributes.position, wm = m.matrixWorld, v = new V3();
-      const cx = this.root.position.x;
+      const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry, P = g.attributes.position, wm = new THREE.Matrix4().multiplyMatrices(toL, m.matrixWorld), v = new V3();
+      const cx = 0;
       for (const sg of [1, -1]) {
         const keep = []; let ax = 0;
         for (let t = 0; t < P.count; t += 3) { v.set(0, 0, 0); for (let j = 0; j < 3; j++) v.add(new V3().fromBufferAttribute(P, t + j).applyMatrix4(wm)); if ((v.x / 3 - cx) * sg > 0) { keep.push(t); ax += v.x / 3; } }
@@ -9093,15 +9096,21 @@ class ChickenRig {
         const isWing = /Object_8/.test(n); const mx = ax / keep.length;
         if (!isWing) { put(half, side(mx, 'footR', 'footL')); continue; }
         // arms keep their own shape (our wing bones fold them into the body): a pivot at the shoulder on the body bone, swung by us
-        const bb = new THREE.Box3().setFromObject(half), piv = new THREE.Group();
+        const bb = boxL(half), piv = new THREE.Group();
         piv.position.set(sg > 0 ? bb.min.x : bb.max.x, bb.max.y - 0.05, (bb.min.z + bb.max.z) / 2); this.lean.add(piv); piv.updateMatrixWorld(true);
-        piv.attach(half); this.bones.body.attach(piv); parts.push(piv); half.castShadow = true; half.frustumCulled = false;
+        piv.attach(half); half.castShadow = true; half.frustumCulled = false;
+        // arms reach forward to hold the gun (the gun side a bit more), and the gun goes into that glove
+        const gunSide = sg * this.gunMount.position.x > 0;
+        piv.rotateX(gunSide ? -1.35 : -1.15); piv.rotateZ(sg * 0.18); piv.updateMatrixWorld(true);
+        if (gunSide) { const hb = boxL(half); this.gunMountDef = this.gunMountDef || this.gunMount.position.clone(); this.gunMount.position.set((hb.min.x + hb.max.x) / 2, (hb.min.y + hb.max.y) / 2, hb.max.z - 0.06); }
+        this.bones.body.attach(piv); parts.push(piv);
         (this.charArms || (this.charArms = [])).push({ piv, sg, q: piv.quaternion.clone() });
       }
       m.parent.remove(m);
     }
     this.lean.remove(den);
-    this.model.traverse(o => { if (o.isMesh && !parts.includes(o)) { o.userData.ownMesh = true; o.visible = false; } });
+    for (const o of parts) o.traverse(c => { c.userData.charPart = true; });
+    this.model.traverse(o => { if (o.isMesh && !o.userData.charPart) { o.userData.ownMesh = true; o.visible = false; } });
     this.charParts = parts;
     this.lean.rotation.copy(lr); this.lean.position.copy(lp); this.lean.scale.copy(ls); this.root.rotation.copy(rr); this.root.position.copy(rp);
   }
@@ -9130,7 +9139,7 @@ class ChickenRig {
     if (amt > 0.05) this.phase += dt * (7 + sp * 2.4);
     else this.phase = damp(this.phase, Math.round(this.phase / Math.PI) * Math.PI, 8, dt);
     const s = Math.sin(this.phase), c = Math.cos(this.phase);
-    if (this.charArms) for (const A of this.charArms) { A.piv.quaternion.copy(A.q); A.piv.rotateX(s * 0.45 * amt * A.sg); A.piv.rotateZ(A.sg * (this.flap * 0.9 + (this.dead ? 0.8 : 0)) + Math.sin(this.t * 2) * 0.04); }
+    if (this.charArms) for (const A of this.charArms) { A.piv.quaternion.copy(A.q); A.piv.rotateX(s * 0.25 * amt * A.sg); A.piv.rotateZ(A.sg * (this.flap * 0.9 + (this.dead ? 0.8 : 0)) + Math.sin(this.t * 2) * 0.04); }
     this.kick = Math.max(0, this.kick - dt * 9);
     this.flap = Math.max(0, this.flap - dt * 2.2);
     this.hurt = Math.max(0, this.hurt - dt * 4);
@@ -18639,7 +18648,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 40;
+const GAME_BUILD = 41;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
