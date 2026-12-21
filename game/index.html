@@ -441,6 +441,15 @@ html::before,html::after,body::before,body::after{content:none!important;display
 @keyframes lvSpin{from{transform:rotateY(540deg) scale(.3)}to{transform:none}}
 #segMode .lk{font-size:11px;opacity:.85}.btn.locked{filter:grayscale(.6);opacity:.85}
 .xpg{color:#7dff8a}
+/* ОМЕГА */
+.cres.r-omega,.rar.rr-omega,.lootRar.rr-omega,.odd.rr-omega{--g:linear-gradient(90deg,#3dfff2,#ffffff,#ff3df0,#7d5cff,#00e5ff,#3dfff2)}
+.cres.r-omega b{font-size:38px;animation:relicShine .9s linear infinite,omPulse 1s ease-in-out infinite}
+@keyframes omPulse{50%{filter:drop-shadow(0 0 24px #3dfff2) drop-shadow(0 0 44px #ff3df0) drop-shadow(0 0 70px #7d5cff)}}
+.cres.r-omega canvas{animation:uxGlow .8s linear infinite}
+.rar.rr-omega{background:var(--g)!important;background-size:300% 100%!important;animation:relicShine 1.4s linear infinite;color:#05001a!important;text-shadow:none}
+.lootRar.rr-omega i,.odd.rr-omega i{background:var(--g)!important}.odd.rr-omega{font-weight:900}
+.ci.rr-omega{border-bottom-width:8px;background:linear-gradient(180deg,#04102a,#1a0030);box-shadow:inset 0 0 24px rgba(61,255,242,.75)}
+#caseFx.u-omega::before{background:repeating-conic-gradient(from 0deg,rgba(61,255,242,.28) 0 4deg,rgba(255,61,240,.24) 4deg 8deg,rgba(255,255,255,.2) 8deg 11deg,transparent 11deg 18deg);animation-duration:2s}
 /* АБСОЛЮТ */
 .cres.r-absolute,.rar.rr-absolute,.lootRar.rr-absolute,.odd.rr-absolute{--g:linear-gradient(90deg,#ffffff,#fff2a6,#ffd36a,#ff7ad9,#7dfff0,#b28bff,#ffffff)}
 .cres.r-absolute b{font-size:36px;animation:relicShine 1s linear infinite,absPulse 1.2s ease-in-out infinite}
@@ -466,6 +475,8 @@ html::before,html::after,body::before,body::after{content:none!important;display
 .dcb button{background:#162b1a;color:#c9f7d0;border:1px solid #2ea043;border-radius:7px;padding:4px 8px;font:inherit;font-size:12px;cursor:pointer}.dcb button.on{background:#2ea043;color:#06140a;font-weight:800}
 .dcb select{flex:1;min-width:160px;max-width:100%;background:#0d1117;color:#c9f7d0;border:1px solid #2ea043;border-radius:7px;padding:4px;font:inherit;font-size:12px}
 .dcEmpty{opacity:.75;font-size:13px}
+.dcr.off{opacity:.55}.dcs{font-size:12px;margin-top:6px}.dcs:empty{display:none}.dcs.ok{color:#56d364}.dcs.bad{color:#ff7b72}.dcs.wait{color:#e3b341}
+#setVer,.credits .ver{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 /* the golden card of the upgrader */
 .upw{position:relative}
 .upGold{position:absolute;width:13%;aspect-ratio:3/4;transform:translate(-50%,-50%);perspective:300px;pointer-events:none;z-index:2}
@@ -8623,8 +8634,10 @@ function makeGunInstance(id, skin) {
   const S = skin && SKINS[skin], g = gunTemplate(id, skin).clone(true), kn = id === 'knife';
   if (kn) g.traverse(o => { if (o.isMesh) o.userData.mk = GUN_MAT_KEY.get(o.material); });
   if (skin && !(S && S.pat === 'steel')) applySkin(g, skin, id);
-  let tip = null, tipB = null;
+  let tip = null, tipB = null, tipT = null, tipBT = null;
   if (S && S.aura && S.gun === id) skinAura(g, S);
+  // ОМЕГА guns draw a ribbon of light from the muzzle as they move
+  if (S && S.trail && S.gun === id && id !== 'knife') { const m = g.getObjectByName('muzzle'); if (m) { tipT = new THREE.Object3D(); tipT.position.copy(m.position).add(new V3(0, 0.025, 0)); tipBT = new THREE.Object3D(); tipBT.position.copy(m.position).add(new V3(0, -0.055, 0.03)); g.add(tipT, tipBT); } }
   if (kn) {
     knifeFx(g, S && S.gun === 'knife' ? S : null);
     // the blade tip and a point down the blade: the best knives draw a glowing ribbon between them
@@ -8642,7 +8655,7 @@ function makeGunInstance(id, skin) {
   for (let i = 0; i < 2; i++) { const p = new THREE.Mesh(fg.side, fm); p.position.z = 0.06 * s; p.rotation.y = Math.PI / 2; p.rotation.x = i * Math.PI / 2; flash.add(p); }
   const front = new THREE.Mesh(fg.front, fm); flash.add(front);
   flash.visible = false; muzzle.add(flash);
-  return { root: g, muzzle, flash, slide: g.getObjectByName('slide'), pump: g.getObjectByName('pump'), drum: g.getObjectByName('drum'), spin: g.getObjectByName('spin'), led: g.getObjectByName('led'), blade: g.getObjectByName('blade'), h1: g.getObjectByName('h1'), h2: g.getObjectByName('h2'), model: (S && S.gun === id && S.model) || null, id, tip, tipB };
+  return { root: g, muzzle, flash, slide: g.getObjectByName('slide'), pump: g.getObjectByName('pump'), drum: g.getObjectByName('drum'), spin: g.getObjectByName('spin'), led: g.getObjectByName('led'), blade: g.getObjectByName('blade'), h1: g.getObjectByName('h1'), h2: g.getObjectByName('h2'), model: (S && S.gun === id && S.model) || null, id, tip: tip || tipT, tipB: tipB || tipBT };
 }
 
 // ---- 04b_skins.js ----
@@ -8651,11 +8664,11 @@ const RARITY = {
   common: { name: 'Обычный', col: '#b0c3d9' }, uncommon: { name: 'Необычный', col: '#5e98d9' }, rare: { name: 'Редкий', col: '#4b69ff' },
   epic: { name: 'Эпический', col: '#8847ff' }, legend: { name: 'Легендарный', col: '#d32ce6' }, gold: { name: 'Золотой', col: '#ffc61a' },
   mythic: { name: 'Мифический', col: '#ff4646' }, relic: { name: 'Реликвия', col: '#22e8ff' }, divine: { name: 'Божественный', col: '#ff6bf2' },
-  stellar: { name: 'Звёздный', col: '#5ad1ff' }, ethereal: { name: 'Неземной', col: '#c084ff' }, eternal: { name: 'Вечный', col: '#ffd86b' }, infinity: { name: 'Бесконечность', col: '#ff2d75' }, absolute: { name: 'АБСОЛЮТ', col: '#fff2a6' },
+  stellar: { name: 'Звёздный', col: '#5ad1ff' }, ethereal: { name: 'Неземной', col: '#c084ff' }, eternal: { name: 'Вечный', col: '#ffd86b' }, infinity: { name: 'Бесконечность', col: '#ff2d75' }, absolute: { name: 'АБСОЛЮТ', col: '#fff2a6' }, omega: { name: 'ОМЕГА', col: '#3dfff2' },
 };
-const RAR_ORDER = ['common', 'uncommon', 'rare', 'epic', 'legend', 'gold', 'mythic', 'relic', 'divine', 'stellar', 'ethereal', 'eternal', 'infinity', 'absolute'];
+const RAR_ORDER = ['common', 'uncommon', 'rare', 'epic', 'legend', 'gold', 'mythic', 'relic', 'divine', 'stellar', 'ethereal', 'eternal', 'infinity', 'absolute', 'omega'];
 // the four top tiers: living shaders with an extra glow at the edges and a shine that runs over the gun
-const RAR_ULTRA = ['stellar', 'ethereal', 'eternal', 'infinity', 'absolute'];
+const RAR_ULTRA = ['stellar', 'ethereal', 'eternal', 'infinity', 'absolute', 'omega'];
 // skin themes: pattern + palette; every gun gets a few of them
 const SKIN_THEMES = {
   sand: { name: 'Песчаная буря', rar: 'common', pat: 'camo', cols: ['#c9a66b', '#8b6b3d', '#e3cfa0', '#6f5530'] },
@@ -8789,6 +8802,18 @@ const SKINS = {};
     const id = (model ? 'knife_' + model : gun) + '_' + th;
     SKINS[id] = { id, gun, model: model || undefined, title: model ? '★ ' + KT[model] : undefined, theme: th, name, rar: 'absolute', pat, cols, val, hi: true, div: true, ultra: true, set: 'X', aura: true };
   }
+  // ✦ ОМЕГА: the rarest of all (1% in the Omega case) — a new kind of skin: depth inside the metal, a trail of light where you walk
+  for (const [gun, model, th, name, pat, cols, val] of [
+    ['knife', 'butterfly', 'portal', 'Портал', 'portal', ['#01000a', '#3dfff2', '#ff3df0', '#ffffff'], 1200000000],
+    ['knife', 'karambit', 'mercury', 'Ртуть', 'mercury', ['#0a0a10', '#c8d6ff', '#ff6af0', '#7dfff0'], 1000000000],
+    ['ak', 0, 'storm', 'Буря', 'storm', ['#03030c', '#4a3dff', '#d6f0ff', '#8affff'], 800000000],
+    ['sniper', 0, 'neural', 'Нейросеть', 'neural', ['#000510', '#00e5ff', '#ff3df0', '#ffffff'], 900000000],
+    ['m4', 0, 'crystalvoid', 'Кристальная бездна', 'crystalvoid', ['#02000a', '#7d5cff', '#3dfff2', '#ffffff'], 850000000],
+    ['deagle', 0, 'blackmirror', 'Чёрное зеркало', 'blackmirror', ['#000000', '#ff2d75', '#3dfff2', '#ffffff'], 700000000],
+  ]) {
+    const id = (model ? 'knife_' + model : gun) + '_' + th;
+    SKINS[id] = { id, gun, model: model || undefined, title: model ? '★ ' + KT[model] : undefined, theme: th, name, rar: 'omega', pat, cols, val, hi: true, div: true, ultra: true, set: 'O', aura: true, trail: true };
+  }
 })();
 const CASES = [
   { id: 'farm', name: 'Фермерский кейс', price: 150, col: '#7ed957', guns: ['pistol', 'tec', 'mac', 'smg', 'shotgun', 'galil', 'egg'], odds: { common: 52, uncommon: 27, rare: 13.5, epic: 5.6, legend: 1.6, gold: 0.3 }, desc: 'Пистолеты, ПП, дробовик, Galil AR и гранатомёт M79.' },
@@ -8799,6 +8824,7 @@ const CASES = [
   { id: 'royal', tag: 'реликвии до 1 000 000', name: 'Императорский кейс', price: 60000, col: '#c39bff', col2: '#1a0b33', emblem: 'crown', guns: SKIN_GUNS, odds: { common: 0, uncommon: 0, rare: 0, epic: 0, legend: 0, gold: 51.2, mythic: 45, relic: 3.8 }, desc: 'Только золото и выше. 3,8% на реликвию: Изумрудная бабочка, Рубиновый керамбит, AK «Император», Огненный дракон…' },
   { id: 'shine', tag: 'божественные скины', name: 'Кейс Сияния', price: 500000, col: '#ff6bf2', col2: '#2a0b4a', emblem: 'star', guns: SKIN_GUNS, sets: ['A'], odds: { mythic: 40, relic: 52, divine: 8 }, desc: 'Новая редкость — Божественный: живые скины, которые двигаются и переливаются. Северное сияние, Плазма, Хамелеон, Магма.' },
   { id: 'cosmos', tag: 'божественные до 2 000 000', name: 'Космический кейс', price: 1000000, col: '#5ab8ff', col2: '#0a0a3a', emblem: 'planet', guns: SKIN_GUNS, sets: ['A', 'B'], odds: { relic: 75, divine: 25 }, desc: 'Реликвии и божественные. Четверть шанса на живой скин: Туманность на AWP, Плазменный керамбит, Магма на AK, Молния на миниган…' },
+  { id: 'omega', tag: 'новая редкость ОМЕГА · 1%', name: 'Кейс Омега', price: 250000000, col: '#3dfff2', col2: '#05001a', emblem: 'omega', guns: SKIN_GUNS, sets: ['U', 'X', 'O'], odds: { infinity: 39, absolute: 60, omega: 1 }, desc: 'Кейс за 250 миллионов, без Вечных. 60% — АБСОЛЮТ, 39% — Бесконечность, и 1% — новая редкость ОМЕГА: Портал, Ртуть, Буря, Нейросеть, Кристальная бездна и Чёрное зеркало. Внутри металла видна глубина, а где ты идёшь — остаётся след из света.' },
   { id: 'absolute', tag: 'новая редкость АБСОЛЮТ · 0,47%', name: 'Кейс Абсолюта', price: 50000000, col: '#fff2a6', col2: '#0a0018', emblem: 'abs', guns: SKIN_GUNS, sets: ['U', 'X'], odds: { eternal: 45, infinity: 54.53, absolute: 0.47 }, desc: 'Самый дорогой кейс в игре. Больше половины — Бесконечность, а 0,47% — новая редкость АБСОЛЮТ: Сверхновая бабочка, Душа дракона, Код вселенной, Чёрная дыра на AWP, Абсолютный ноль на AK и Корона богов на Deagle. Вокруг них летают искры, а выпадение показывают в катсцене.' },
   { id: 'eternal', tag: '4 новые редкости · 0,67% на лучшую', name: 'Кейс Вечности', price: 1500000, col: '#ffe27a', col2: '#14002a', emblem: 'eye', guns: SKIN_GUNS, sets: ['B', 'C', 'U'], odds: { relic: 40, divine: 35, stellar: 14, ethereal: 7, eternal: 3.33, infinity: 0.67 }, desc: 'Самый лучший кейс. Четыре новые редкости выше Божественной: Звёздный, Неземной, Вечный и Бесконечность — 0,67%. Керамбит «Бесконечность» за 50 000 000, AWP «Сингулярность», AK «Феникс», Солнце, Руны вечности…' },
 ];
@@ -9120,6 +9146,49 @@ const DIV_PAT = {
     vec3 c = mix(rb, fc, 0.5);
     col = mix(uC0, c, 0.88) + vec3(1.0) * ln * 0.35 + uC3 * fl * 0.5 + st * 0.8;
     glow = c * 0.32 + vec3(1.0) * ln * 0.25 + c * fl * 0.6 + st * 0.7; rough = 0.1; metal = 0.82;`,
+  // ✦ ОМЕГА: depth inside the metal (layers that shift as you turn the gun), storms, liquid mirror, a living network
+  portal: `vec3 V = normalize(vViewPosition); vec2 off = V.xy / max(0.35, abs(V.z)); vec3 acc = vec3(0.0);
+    for (int i = 0; i < 4; i++) { float fi = float(i), d = 0.008 + fi * 0.016; vec2 q = (p + off * d) * (14.0 + fi * 6.0) + fi * 7.3;
+      float n1 = skF(q * 0.5 + vec2(t * 0.06 * (fi + 1.0), t * 0.03)), n2 = skF(q * 1.1 - n1 * 1.8 + t * 0.05);
+      vec3 c = mix(uC1, uC2, smoothstep(0.3, 0.7, skF(q * 0.25 + fi * 2.0))); acc += c * smoothstep(0.45, 0.95, n2) * (1.0 - fi * 0.2) * 0.55; }
+    float st = skStars(p + off * 0.05, 70.0, t) * 1.3 + skStars(p * 1.7 + off * 0.02 + 5.0, 50.0, t * 1.2) * 0.8;
+    float nv = abs(dot(normalize(normal), V)), rim = pow(1.0 - nv, 2.5); vec3 edge = skRainbow(p.x * 3.0 + p.y * 5.0 + t * 0.35) * rim;
+    col = uC0 + acc * 0.35 + st * 0.6 + edge * 0.35; glow = acc * 0.9 + st + edge * 0.8; rough = 0.04; metal = 0.25;`,
+  mercury: `vec2 q = p * 14.0; float w = skF(q * 0.6 + vec2(t * 0.3, t * 0.2)), w2 = skF(q * 1.3 - w * 1.5 + t * 0.15);
+    vec3 V = normalize(vViewPosition); float nv = abs(dot(normalize(normal), V));
+    vec3 film = 0.5 + 0.5 * cos(6.28318 * (w2 * 1.5 + nv * 1.2 + t * 0.1 + vec3(0.0, 0.33, 0.67)));
+    vec2 cell = floor(q * 0.5), cf = fract(q * 0.5) - 0.5; float ph = fract(t * 0.45 + skH(cell)), ring = smoothstep(0.05, 0.0, abs(length(cf) - ph * 0.5)) * (1.0 - ph);
+    col = mix(uC1, film, 0.55) * (0.75 + 0.45 * w) + ring * 0.4; glow = film * 0.14 + uC2 * ring * 0.5 + uC3 * pow(1.0 - nv, 3.0) * 0.3; rough = 0.03; metal = 1.0;`,
+  storm: `vec2 q = p * 6.0; float cl = skF(q * 0.7 + vec2(t * 0.12, -t * 0.04)), cl2 = skF(q * 1.9 - cl * 1.4 + vec2(-t * 0.08, t * 0.05)), cl3 = skF(q * 4.3 + cl2 * 2.0 - t * 0.1);
+    float dens = cl * 0.5 + cl2 * 0.35 + cl3 * 0.15;
+    vec3 sky = mix(uC0, uC1 * 0.22, smoothstep(0.3, 0.8, dens)) + uC2 * pow(smoothstep(0.55, 0.9, dens), 3.0) * 0.12;
+    float vein = pow(1.0 - abs(skF(q * 1.4 + 11.0 + t * 0.05) * 2.0 - 1.0), 30.0) * smoothstep(0.45, 0.75, dens), bolt = 0.0, fl = 0.0;
+    for (int i = 0; i < 2; i++) { float fi = float(i), k = floor(t * 2.2 + fi * 0.5), on = step(0.4, skH(vec2(k, fi + 1.0)));
+      vec2 o = vec2(skH(vec2(k, 7.0 + fi)), skH(vec2(k, 9.0 + fi))) * 9.0;
+      float n = skF(q * (1.1 + fi * 0.6) + o), m = smoothstep(0.5, 0.8, skF(q * 0.5 + o * 1.3)), age = fract(t * 2.2 + fi * 0.5), env = on * (1.0 - age) * (1.0 - age);
+      bolt += pow(1.0 - abs(n * 2.0 - 1.0), 40.0) * m * env; fl += m * env; }
+    col = sky + uC3 * vein * 0.25 + uC2 * bolt * 1.6 + uC3 * fl * 0.1 * dens;
+    glow = uC3 * vein * 0.35 + uC2 * bolt * 2.5 + uC1 * smoothstep(0.55, 1.0, dens) * 0.12 + uC3 * fl * dens * 0.35; rough = 0.3; metal = 0.45;`,
+  neural: `vec2 q = p * 7.0, ip = floor(q); float nodes = 0.0, links = 0.0, pulse = 0.0;
+    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 c = ip + vec2(float(i), float(j)), a = skP(c);
+      nodes += smoothstep(0.1, 0.0, length(q - a)) * (0.6 + 0.4 * sin(t * 3.0 + skH(c) * 20.0));
+      for (int k = 0; k < 2; k++) { vec2 b = skP(c + (k == 0 ? vec2(1.0, 0.0) : vec2(0.0, 1.0))), ab = b - a; float u = clamp(dot(q - a, ab) / dot(ab, ab), 0.0, 1.0), d = length(q - a - ab * u);
+        float l = smoothstep(0.035, 0.0, d); links += l * 0.5; pulse += l * smoothstep(0.08, 0.0, abs(u - fract(t * 0.6 + skH(c + float(k) * 3.7)))); } }
+    col = uC0 + uC1 * links * 0.8 + uC3 * nodes + uC2 * pulse; glow = uC1 * links * 1.0 + uC3 * nodes * 1.2 + uC2 * pulse * 2.0; rough = 0.3; metal = 0.5;`,
+  crystalvoid: `vec3 V = normalize(vViewPosition); vec2 off = V.xy / max(0.35, abs(V.z)); vec3 acc = vec3(0.0), deep = vec3(0.0);
+    for (int i = 0; i < 3; i++) { float fi = float(i), d = 0.01 + fi * 0.025; vec2 q = (p + off * d) * (5.0 + fi * 3.0) + fi * 3.1, ip = floor(q); float d1 = 9.0, d2 = 9.0; vec2 cid = vec2(0.0);
+      for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 c = ip + vec2(float(x), float(y)); float dd = length(q - skP(c)); if (dd < d1) { d2 = d1; d1 = dd; cid = c; } else if (dd < d2) d2 = dd; }
+      vec3 rb = skRainbow(skH(cid) * 0.6 + d1 * 0.8 + fi * 0.3 + t * 0.2);
+      acc += rb * smoothstep(0.07, 0.0, d2 - d1) * (0.9 - fi * 0.25); deep += mix(uC1, uC2, skH(cid + fi)) * pow(1.0 - min(1.0, d1 * 1.4), 3.0) * (0.25 - fi * 0.06); }
+    col = uC0 + acc * 0.55 + deep * 0.5; glow = acc * 0.9 + deep * 0.7; rough = 0.05; metal = 0.5;`,
+  blackmirror: `vec3 V = normalize(vViewPosition); float nv = abs(dot(normalize(normal), V));
+    vec2 q = p * 16.0, ip = floor(q); float d1 = 9.0, d2 = 9.0; vec2 cid = vec2(0.0);
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 c = ip + vec2(float(x), float(y)); float dd = length(q - skP(c)); if (dd < d1) { d2 = d1; d1 = dd; cid = c; } else if (dd < d2) d2 = dd; }
+    float crack = smoothstep(0.06, 0.0, d2 - d1), gl = step(0.97, skH(vec2(floor(p.y * 40.0), floor(t * 6.0))));
+    float sweep = pow(max(0.0, sin((p.x + p.y * 0.6) * 9.0 - t * 1.6)), 30.0);
+    vec3 rb = skRainbow(skH(cid) + t * 0.15 + nv * 0.8), cc = mix(uC1, uC2, skH(cid + 3.0));
+    col = vec3(0.012) + cc * crack * 0.7 + rb * sweep * 0.35 + uC1 * gl * 0.5;
+    glow = cc * crack * (0.9 + 0.5 * sin(t * 2.0 + skH(cid) * 30.0)) + rb * sweep * 0.5 + mix(uC2, uC1, gl) * gl * 0.8 + uC2 * pow(1.0 - nv, 4.0) * 0.4; rough = 0.02; metal = 0.95;`,
   // ✦ АБСОЛЮТ
   supernova: `vec2 q = vec2((p.x - 0.176) * 7.0, (p.y + 0.005) * 34.0); float r = length(q), a = atan(q.y, q.x);
     float core = exp(-r * r * 6.0) * (1.2 + 0.3 * sin(t * 8.0)), ring = 0.0;
@@ -9197,7 +9266,7 @@ function divineMaterial(S, key) {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       vec2 p = vSk * 0.36; float t = uT; vec3 col = vec3(1.0), glow = vec3(0.0); float rough = 0.3, metal = 0.5;
       ${DIV_PAT[S.pat] || DIV_PAT.plasma}
-      ${S.ultra ? `float skRim = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.5); glow += mix(uC1, uC2, 0.5 + 0.5 * sin(t * 1.3)) * skRim * ${S.rar === 'infinity' || S.rar === 'absolute' ? '1.0' : '0.7'};
+      ${S.ultra ? `float skRim = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.5); glow += ${S.rar === 'omega' ? 'mix(mix(uC1, uC2, 0.5 + 0.5 * sin(t * 1.3)), skRainbow(skRim * 1.3 + t * 0.22 + dot(p, vec2(0.8, 0.5))), 0.6) * skRim * 0.9' : 'mix(uC1, uC2, 0.5 + 0.5 * sin(t * 1.3)) * skRim * ' + (S.rar === 'infinity' || S.rar === 'absolute' ? '1.0' : '0.7')};
       float skSw = smoothstep(0.07, 0.0, abs(fract(dot(p, vec2(0.23, 0.15)) - t * 0.32) - 0.5)); col += vec3(1.0) * skSw * 0.5; glow += vec3(1.0) * skSw * 0.3;` : ''}
       diffuseColor.rgb = col; roughnessFactor = rough; metalnessFactor = metal; vec3 skGlow = glow;`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += skGlow;');
@@ -12638,6 +12707,7 @@ class Game {
   }
   stop() {
     this.modeStop(); if (this.gold) this.goldStop(); if (this.heist) this.heistStop();
+    this.stepClear();
     for (const a of this.actors) {
       this.scene.remove(a.rig.root); a.rig.dispose();
       if (a.tag) { this.scene.remove(a.tag); a.tag.material.map.dispose(); a.tag.material.dispose(); }
@@ -12723,6 +12793,7 @@ class Game {
       if (this.brs) this.brTick(dt);
       if (this.zm || this.hd) this.modeTick(dt);
       if (this.race) this.raceTick(dt);
+      this.stepTick(dt);
       if (this.gold) this.goldTick(dt);
       if (this.heist && this.heist.objs) this.heistTick(dt);
       this.playerInput(dt);
@@ -12997,11 +13068,13 @@ class Game {
     }
     if (def.throwable && this.vmThrow > 0) { const k = Math.sin((1 - this.vmThrow) * Math.PI); this.vm.position.z -= k * 0.2; this.vm.position.y += k * 0.08; this.vm.rotation.x -= k * 0.9; }
     // ✦ the best knives leave a glowing ribbon behind the blade in the tricks and slashes
-    const tS = kn && vsk && SKINS[vsk];
-    if (tS && tS.ultra && g.tip) {
-      if (!this.vmTrail || this.vmTrail.sk !== vsk) { if (this.vmTrail) this.vmTrail.dispose(); this.vmTrail = new KnifeTrail(this.vmScene, tS); this.vmTrail.sk = vsk; }
+    const tS = vsk && SKINS[vsk], P0 = this.player, mov = !!(P0 && Math.hypot(P0.vel.x, P0.vel.z) > 1.2);
+    if (tS && g.tip && (kn ? tS.ultra : tS.trail)) {
+      if (!this.vmTrail || this.vmTrail.sk !== vsk) { if (this.vmTrail) this.vmTrail.dispose(); this.vmTrail = new KnifeTrail(this.vmScene, tS, tS.trail ? 18 : 0); this.vmTrail.sk = vsk; this._vmPrev = null; }
       this.vm.updateMatrixWorld(true);
-      this.vmTrail.update(dt, g.tip.getWorldPosition(_trA), g.tipB.getWorldPosition(_trB), !!(this.vmDraw || this.vmInsp || this.vmSwing > 0));
+      // ОМЕГА: the ribbon lies in the world, so walking and turning pull a stream of light off the gun
+      const turn = tS.trail ? this.vmTrailShift(dt) : 0, sw = mov || turn > 2.2;
+      this.vmTrail.update(dt, g.tip.getWorldPosition(_trA), g.tipB.getWorldPosition(_trB), kn ? !!(this.vmDraw || this.vmInsp || this.vmSwing > 0 || (tS.trail && sw)) : sw || !!this.vmDraw);
     } else if (this.vmTrail) { this.vmTrail.dispose(); this.vmTrail = null; }
     const fm = meta.fore;
     // while a knife is shown off up close, the wing slides under the handle so the knife is in full view
@@ -16932,38 +17005,45 @@ Object.assign(Game.prototype, {
 // ✦ the best knives draw a glowing ribbon behind the blade while they spin and slash
 const TRAIL_N = 12, TRAIL_SUB = 3, _trC = new THREE.Color(), _trA = new V3(), _trB = new V3();
 class KnifeTrail {
-  constructor(scene, S) {
-    const M = (TRAIL_N - 1) * TRAIL_SUB + 1; this.M = M;
-    this.tip = Array.from({ length: TRAIL_N }, () => new V3()); this.base = Array.from({ length: TRAIL_N }, () => new V3()); this.n = 0;
-    const g = new THREE.BufferGeometry(); this.pos = new Float32Array(M * 6); this.col = new Float32Array(M * 6);
-    g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(this.col, 3));
+  constructor(scene, S, N) {
+    // N given (ОМЕГА): a longer ribbon that is also seen against a bright sky (it lightly dims what is behind it)
+    const NN = this.N = N || TRAIL_N, M = (NN - 1) * TRAIL_SUB + 1, cs = this.cs = N ? 4 : 3; this.M = M;
+    this.tip = Array.from({ length: NN }, () => new V3()); this.base = Array.from({ length: NN }, () => new V3()); this.n = 0;
+    const g = new THREE.BufferGeometry(); this.pos = new Float32Array(M * 6); this.col = new Float32Array(M * 2 * cs);
+    g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(this.col, cs));
     const idx = []; for (let i = 0; i < M - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(idx);
-    this.mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+    this.mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial(Object.assign({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false },
+      N ? { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor } : {})));
     this.mesh.frustumCulled = false; this.mesh.renderOrder = 5; scene.add(this.mesh);
     const c = S.cols; this.c0 = new THREE.Color(c[2] || c[1]); this.c1 = new THREE.Color(c[1]); this.c2 = new THREE.Color(c[3] || c[1]);
+    if (N) { this.c0 = new THREE.Color(c[3] || c[2]); this.c1 = new THREE.Color(c[2]); this.c2 = new THREE.Color(c[1]); }
     this.on = 0; this.scene = scene;
   }
+  // the view turned or moved: carry the old samples along, so the ribbon lies in the world behind the gun
+  shift(m) { for (let i = 0; i < this.n; i++) { this.tip[i].applyMatrix4(m); this.base[i].applyMatrix4(m); } }
   dispose() { this.scene.remove(this.mesh); this.mesh.geometry.dispose(); this.mesh.material.dispose(); }
   update(dt, tipW, baseW, active) {
     this.on = damp(this.on, active ? 1 : 0, active ? 12 : 5, dt);
-    const T = this.tip, B = this.base, last = T[TRAIL_N - 1], lastB = B[TRAIL_N - 1];
-    for (let i = TRAIL_N - 1; i > 0; i--) { T[i] = T[i - 1]; B[i] = B[i - 1]; }
-    T[0] = last.copy(tipW); B[0] = lastB.copy(baseW); this.n = Math.min(TRAIL_N, this.n + 1);
+    const T = this.tip, B = this.base, last = T[this.N - 1], lastB = B[this.N - 1];
+    for (let i = this.N - 1; i > 0; i--) { T[i] = T[i - 1]; B[i] = B[i - 1]; }
+    T[0] = last.copy(tipW); B[0] = lastB.copy(baseW); this.n = Math.min(this.N, this.n + 1);
     // a smooth ribbon through the samples (Catmull-Rom), bright at the tip edge, fading with age
     const n = this.n, P = this.pos, C = this.col, tc = _trC, last1 = Math.max(0, n - 1);
     const ii = k => Math.min(Math.max(k, 0), last1);
     for (let j = 0; j < this.M; j++) {
-      const f = j / TRAIL_SUB, i = Math.min(Math.floor(f), TRAIL_N - 2), u = f - i, u2 = u * u, u3 = u2 * u;
+      const f = j / TRAIL_SUB, i = Math.min(Math.floor(f), this.N - 2), u = f - i, u2 = u * u, u3 = u2 * u;
       for (let s = 0; s < 2; s++) {
         const L = s ? B : T, a = L[ii(i - 1)], b = L[ii(i)], c = L[ii(i + 1)], d = L[ii(i + 2)], o = j * 6 + s * 3;
         P[o] = 0.5 * (2 * b.x + (-a.x + c.x) * u + (2 * a.x - 5 * b.x + 4 * c.x - d.x) * u2 + (-a.x + 3 * b.x - 3 * c.x + d.x) * u3);
         P[o + 1] = 0.5 * (2 * b.y + (-a.y + c.y) * u + (2 * a.y - 5 * b.y + 4 * c.y - d.y) * u2 + (-a.y + 3 * b.y - 3 * c.y + d.y) * u3);
         P[o + 2] = 0.5 * (2 * b.z + (-a.z + c.z) * u + (2 * a.z - 5 * b.z + 4 * c.z - d.z) * u2 + (-a.z + 3 * b.z - 3 * c.z + d.z) * u3);
       }
-      const age = f / (TRAIL_N - 1), k = f < last1 ? Math.pow(1 - age, 1.6) * this.on : 0;
+      const age = f / (this.N - 1), k = f < last1 ? Math.pow(1 - age, 1.6) * this.on : 0;
       tc.copy(this.c0).lerp(this.c1, Math.min(1, age * 1.6)).lerp(this.c2, Math.max(0, age * 2 - 1));
-      C[j * 6] = tc.r * k * 0.8; C[j * 6 + 1] = tc.g * k * 0.8; C[j * 6 + 2] = tc.b * k * 0.8;
-      C[j * 6 + 3] = tc.r * k * 0.06; C[j * 6 + 4] = tc.g * k * 0.06; C[j * 6 + 5] = tc.b * k * 0.06;
+      const cs = this.cs, o0 = j * 2 * cs, o1 = o0 + cs, e0 = cs === 4 ? 1.3 : 0.8, e1 = cs === 4 ? 0.3 : 0.06;
+      C[o0] = tc.r * k * e0; C[o0 + 1] = tc.g * k * e0; C[o0 + 2] = tc.b * k * e0;
+      C[o1] = tc.r * k * e1; C[o1 + 1] = tc.g * k * e1; C[o1 + 2] = tc.b * k * e1;
+      if (cs === 4) { C[o0 + 3] = k * 0.6; C[o1 + 3] = k * 0.08; }
     }
     this.mesh.geometry.attributes.position.needsUpdate = true; this.mesh.geometry.attributes.color.needsUpdate = true;
     this.mesh.visible = this.on > 0.01;
@@ -17615,6 +17695,129 @@ Object.assign(HUD.prototype, {
     $('#goldI').textContent = S.bags + ' мешков · ' + go;
   },
 });
+
+// ---- 11o_omega.js ----
+// ===== ОМЕГА skins: wherever you walk with one in your hands, a trail of light rises from your steps =====
+class StepTrail {
+  constructor(scene) {
+    const n = this.n = 1400; this.i = 0;
+    this.P = new Float32Array(n * 3); this.D = new Float32Array(n * 4); this.C = new Float32Array(n * 3);
+    for (let k = 0; k < n; k++) this.D[k * 4] = -99;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(this.P, 3)); g.setAttribute('td', new THREE.BufferAttribute(this.D, 4)); g.setAttribute('tc', new THREE.BufferAttribute(this.C, 3));
+    // light that also lightly dims what is behind it, so the sparks read on bright sand and sky as well as in the dark
+    this.m = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { uT: { value: 0 }, uPx: { value: 600 } },
+      vertexShader: `attribute vec4 td; attribute vec3 tc; uniform float uT, uPx; varying vec3 vC; varying float vA, vK;
+        void main(){ float age = uT - td.x, life = 1.6; vA = (age < 0.0 || age > life) ? 0.0 : (1.0 - age / life) * min(1.0, age * 14.0); vK = td.z;
+          vec3 p = position + vec3(sin(td.z * 40.0 + age * 3.0) * 0.12 * age, age * (0.25 + td.z * 0.7), cos(td.z * 31.0 + age * 2.0) * 0.12 * age);
+          vC = tc; vec4 mv = modelViewMatrix * vec4(p, 1.0);
+          gl_PointSize = vA > 0.0 ? clamp(td.y * (1.0 - age / life * 0.4) * uPx / max(0.2, -mv.z), 1.0, 40.0) : 0.0; gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `varying vec3 vC; varying float vA, vK;
+        void main(){ vec2 d = gl_PointCoord - 0.5; float r = length(d), a = pow(smoothstep(0.5, 0.0, r), 2.0);
+          if (vK > 0.72) a = max(a * 0.6, (max(0.0, 1.0 - abs(d.x) * 16.0) * max(0.0, 1.0 - abs(d.y) * 2.2) + max(0.0, 1.0 - abs(d.y) * 16.0) * max(0.0, 1.0 - abs(d.x) * 2.2)));
+          a *= vA; gl_FragColor = vec4(mix(vC, vec3(1.0), smoothstep(0.12, 0.0, r) * 0.7) * a * 1.5, a * 0.32); }`,
+    });
+    this.o = new THREE.Points(g, this.m); this.o.frustumCulled = false; this.o.renderOrder = 4; scene.add(this.o); this.scene = scene;
+  }
+  emit(x, y, z, c, t) {
+    const k = this.i++ % this.n;
+    this.P[k * 3] = x + (Math.random() - 0.5) * 0.34; this.P[k * 3 + 1] = y + 0.03 + Math.random() * 0.12; this.P[k * 3 + 2] = z + (Math.random() - 0.5) * 0.34;
+    this.D[k * 4] = t; this.D[k * 4 + 1] = 0.05 + Math.random() * 0.13; this.D[k * 4 + 2] = Math.random();
+    this.C[k * 3] = c.r; this.C[k * 3 + 1] = c.g; this.C[k * 3 + 2] = c.b; this.dirty = true;
+  }
+  update(t, px) {
+    this.m.uniforms.uT.value = t; this.m.uniforms.uPx.value = px;
+    if (this.dirty) { const a = this.o.geometry.attributes; a.position.needsUpdate = a.td.needsUpdate = a.tc.needsUpdate = true; this.dirty = false; }
+  }
+  dispose() { this.scene.remove(this.o); this.o.geometry.dispose(); this.m.dispose(); }
+}
+// a ribbon of light on the ground along the path, flowing in the skin's colours, fading out behind you
+const GT_N = 44, GT_LIFE = 1.4;
+class GroundTrail {
+  constructor(scene, S) {
+    this.s = []; const g = new THREE.BufferGeometry();
+    this.P = new Float32Array(GT_N * 6); this.A = new Float32Array(GT_N * 6);
+    g.setAttribute('position', new THREE.BufferAttribute(this.P, 3)); g.setAttribute('aT', new THREE.BufferAttribute(this.A, 3));
+    const idx = []; for (let i = 0; i < GT_N - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(idx);
+    const c = S.cols;
+    this.m = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+      polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
+      uniforms: { uT: { value: 0 }, uA: { value: new THREE.Color(c[1]) }, uB: { value: new THREE.Color(c[2]) }, uC: { value: new THREE.Color(c[3] || '#ffffff') } },
+      vertexShader: `attribute vec3 aT; uniform float uT; varying float vA, vS, vU;
+        void main(){ vA = clamp(1.0 - (uT - aT.x) / ${GT_LIFE.toFixed(2)}, 0.0, 1.0); vS = aT.y; vU = aT.z; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `uniform float uT; uniform vec3 uA, uB, uC; varying float vA, vS, vU;
+        void main(){ float e = 1.0 - vS * vS, core = exp(-vS * vS * 16.0), fl = 0.5 + 0.5 * sin(vU * 9.0 - uT * 10.0), k = vA * vA;
+          float sp = pow(max(0.0, sin(vU * 23.0 + uT * 3.0) * sin(vU * 7.1 - uT * 5.0)), 12.0);
+          vec3 c = mix(uA, uB, 0.5 + 0.5 * sin(vU * 1.9 - uT * 2.6)); c = mix(c, uC, core * 0.55 + sp * 0.5);
+          float a = k * e * (0.5 + 0.5 * fl + sp); gl_FragColor = vec4(c * a * 1.5, min(1.0, a) * 0.45); }`,
+    });
+    this.o = new THREE.Mesh(g, this.m); this.o.frustumCulled = false; this.o.renderOrder = 3; scene.add(this.o); this.scene = scene;
+  }
+  push(x, y, z, t) {
+    const L = this.s, h = L[0];
+    if (h && Math.hypot(x - h.x, z - h.z) < 0.14 && Math.abs(y - h.y) < 0.3) return;
+    const u = h ? h.u + Math.hypot(x - h.x, y - h.y, z - h.z) : 0;
+    if (h && (Math.hypot(x - h.x, z - h.z) > 3 || Math.abs(y - h.y) > 2)) L.length = 0; // a jump across the map (respawn): start over
+    L.unshift({ x, y, z, t, u }); if (L.length > GT_N) L.length = GT_N;
+  }
+  update(t) {
+    const L = this.s; while (L.length && t - L[L.length - 1].t > GT_LIFE) L.pop();
+    const n = L.length; this.o.visible = n > 1; this.m.uniforms.uT.value = t; if (n < 2) return;
+    const P = this.P, A = this.A;
+    for (let i = 0; i < GT_N; i++) {
+      const s = L[Math.min(i, n - 1)], a = L[Math.max(0, Math.min(i, n - 1) - 1)], b = L[Math.min(n - 1, i + 1)];
+      let dx = a.x - b.x, dz = a.z - b.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+      const w = 0.17 * (1 + Math.min(1.5, (t - s.t) * 0.8)), o = i * 6;
+      P[o] = s.x - dz * w; P[o + 1] = s.y + 0.05; P[o + 2] = s.z + dx * w; P[o + 3] = s.x + dz * w; P[o + 4] = s.y + 0.05; P[o + 5] = s.z - dx * w;
+      const tt = i < n ? s.t : -99; A[o] = A[o + 3] = tt; A[o + 1] = -1; A[o + 4] = 1; A[o + 2] = A[o + 5] = s.u;
+    }
+    const g = this.o.geometry; g.attributes.position.needsUpdate = g.attributes.aT.needsUpdate = true; g.setDrawRange(0, (n - 1) * 6);
+  }
+  dispose() { this.scene.remove(this.o); this.o.geometry.dispose(); this.m.dispose(); }
+}
+const _stC = new THREE.Color();
+Object.assign(Game.prototype, {
+  stepTick(dt) {
+    const T = this.time;
+    for (const a of this.actors) {
+      const S = a.alive && a.w && SKINS[a.skins && a.skins[a.w.id]], on = !!(S && S.trail), sp = on ? Math.hypot(a.vel.x, a.vel.z) : 0;
+      if (on && sp > 1.0) {
+        if (!this.steps) this.steps = new StepTrail(this.scene);
+        if (!a._gt || a._gt.sk !== S.id) { if (a._gt) a._gt.dispose(); a._gt = new GroundTrail(this.scene, S); a._gt.sk = S.id; (this.gTrails || (this.gTrails = new Set())).add(a._gt); }
+        a._gt.push(a.pos.x, a.pos.y, a.pos.z, T);
+        a._stAcc = (a._stAcc || 0) + dt * (24 + sp * 14);
+        while (a._stAcc >= 1) { a._stAcc--; const r = Math.random(); _stC.set(r < 0.4 ? S.cols[1] : r < 0.8 ? S.cols[2] : S.cols[3] || '#ffffff'); this.steps.emit(a.pos.x, a.pos.y, a.pos.z, _stC, T); }
+      }
+      if (a._gt) a._gt.update(T);
+    }
+    if (this.steps) {
+      const r = this.app.renderer, H = r.domElement.clientHeight || innerHeight;
+      this.steps.update(T, r.getPixelRatio() * H / (2 * Math.tan(this.camera.fov * Math.PI / 360)));
+    }
+  },
+  stepClear() {
+    if (this.steps) { this.steps.dispose(); this.steps = null; }
+    if (this.gTrails) { for (const g of this.gTrails) g.dispose(); this.gTrails = null; }
+    for (const a of this.actors) a._gt = null;
+  },
+});
+// the camera moved or turned since the last frame: move the old ribbon samples the other way (softened),
+// so the ribbon from the muzzle streams out behind the motion instead of hanging on the gun
+const _osQ = new THREE.Quaternion(), _osQ2 = new THREE.Quaternion(), _osI = new THREE.Quaternion(), _osP = new V3(), _osD = new V3(), _osS = new V3(1, 1, 1), _osM = new THREE.Matrix4();
+Game.prototype.vmTrailShift = function (dt) {
+  const cam = this.camera; cam.updateMatrixWorld(); cam.getWorldQuaternion(_osQ); cam.getWorldPosition(_osP);
+  const pr = this._vmPrev || (this._vmPrev = { q: _osQ.clone(), p: _osP.clone() });
+  _osQ2.copy(_osQ).invert();
+  _osD.copy(pr.p).sub(_osP).applyQuaternion(_osQ2).multiplyScalar(0.45);
+  _osQ2.multiply(pr.q); const ang = 2 * Math.acos(Math.min(1, Math.abs(_osQ2.w)));
+  _osQ2.slerp(_osI, 0.4);
+  pr.q.copy(_osQ); pr.p.copy(_osP);
+  if (_osD.lengthSq() > 1 || ang > 1.2) { this.vmTrail.n = 0; return 0; } // a respawn or a teleport: start the ribbon over
+  _osM.compose(_osD, _osQ2, _osS); this.vmTrail.shift(_osM);
+  return ang / Math.max(dt, 0.001);
+};
 
 // ---- 12_net.js ----
 // ===== online with a friend: WebRTC data channel; rooms are found through public relay servers =====
@@ -19207,6 +19410,11 @@ function fancyCaseIcon(c) {
     const pg = x.createRadialGradient(-5, -6, 2, 0, 0, 16); pg.addColorStop(0, '#e8f6ff'); pg.addColorStop(0.5, '#5ab8ff'); pg.addColorStop(1, '#1b2a8a');
     x.fillStyle = pg; x.beginPath(); x.arc(0, 0, 14, 0, TAU); x.fill();
     x.shadowBlur = 0; x.strokeStyle = '#ffe27a'; x.lineWidth = 3; x.beginPath(); x.ellipse(0, 0, 24, 7, -0.35, 0.15 * Math.PI, 1.05 * Math.PI, true); x.stroke();
+  } else if (c.emblem === 'omega') {
+    // a glowing Ω in a ring
+    x.save(); x.globalCompositeOperation = 'lighter'; x.strokeStyle = 'rgba(61,255,242,.6)'; x.lineWidth = 3; x.beginPath(); x.arc(0, 0, 24, 0, TAU); x.stroke(); x.restore();
+    const og = x.createLinearGradient(-18, -18, 18, 18); og.addColorStop(0, '#3dfff2'); og.addColorStop(0.5, '#ffffff'); og.addColorStop(1, '#ff3df0');
+    x.fillStyle = og; x.font = '900 38px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Ω', 0, 2);
   } else if (c.emblem === 'abs') {
     // a rainbow diamond in a ring of rays
     x.save(); x.globalCompositeOperation = 'lighter'; for (let i = 0; i < 12; i++) { x.rotate(TAU / 12); x.fillStyle = i % 2 ? 'rgba(255,242,166,.55)' : 'rgba(123,92,255,.45)'; x.beginPath(); x.moveTo(-2, 0); x.lineTo(0, -30); x.lineTo(2, 0); x.fill(); } x.restore();
@@ -19397,10 +19605,10 @@ const Custom = {
     if (at('divine')) { setTimeout(() => Sfx.lap && Sfx.lap(true), 1700); setTimeout(() => Sfx.boost && Sfx.boost(2), 200); }
     if (at('stellar')) { setTimeout(() => Sfx.boost && Sfx.boost(2), 900); setTimeout(() => Sfx.lap && Sfx.lap(true), 2500); }
     if (at('eternal')) { setTimeout(() => Sfx.roundEnd(true), 3100); }
-    if (s.rar === 'infinity' || s.rar === 'absolute') { for (const d of [1500, 2200, 3800]) setTimeout(() => Sfx.lap && Sfx.lap(true), d); const sc = $('#caseOpen'); sc.classList.remove('shake'); void sc.offsetWidth; sc.classList.add('shake'); }
+    if (s.rar === 'infinity' || s.rar === 'absolute' || s.rar === 'omega') { for (const d of [1500, 2200, 3800]) setTimeout(() => Sfx.lap && Sfx.lap(true), d); const sc = $('#caseOpen'); sc.classList.remove('shake'); void sc.offsetWidth; sc.classList.add('shake'); }
     $('#caseWin').hidden = true;
     const res = $('#caseRes'); res.hidden = false; res.style.setProperty('--rc', RARITY[s.rar].col); res.className = 'cres r-' + s.rar + (s.div ? ' dv' : '') + (s.ultra ? ' ux' : '');
-    if (at('mythic')) { this.caseBurst(s); if (s.rar === 'infinity' || s.rar === 'eternal' || s.rar === 'absolute') setTimeout(() => { if (!$('#caseRes').hidden) this.caseBurst(s, true); }, 900); if (s.rar === 'absolute') setTimeout(() => { if (!$('#caseRes').hidden) this.caseBurst(s, true); }, 1800); }
+    if (at('mythic')) { this.caseBurst(s); if (s.rar === 'infinity' || s.rar === 'eternal' || s.rar === 'absolute' || s.rar === 'omega') setTimeout(() => { if (!$('#caseRes').hidden) this.caseBurst(s, true); }, 900); if (s.rar === 'absolute' || s.rar === 'omega') setTimeout(() => { if (!$('#caseRes').hidden) this.caseBurst(s, true); }, 1800); if (s.rar === 'omega') setTimeout(() => { if (!$('#caseRes').hidden) this.caseBurst(s, true); }, 2700); }
     const pc = $('#caseResPic').getContext('2d'); pc.clearRect(0, 0, 640, 400); pc.drawImage(skinIcon(app, s.id, null, 640, 400), 0, 0);
     $('#caseResName').textContent = (st ? 'StatTrak™ ' : '') + skinTitle(s) + ' | ' + s.name; $('#caseResRar').textContent = RARITY[s.rar].name + (extra ? ' · ' + extra : '');
     const eq = (P.equip || {})[s.gun] === s.id;
@@ -19412,9 +19620,9 @@ const Custom = {
   closeCase() { if (this.spinning) return; $('#caseOpen').hidden = true; $('#caseFx').innerHTML = ''; if (UI.shopTab === 'cases') this.renderCases(); },
   // a burst of sparks and a flash behind the prize (the best ones get confetti in every colour)
   caseBurst(s, again) {
-    const box = $('#caseFx'), div = s.rar === 'divine', ux = !!s.ultra, inf = s.rar === 'infinity' || s.rar === 'absolute';
+    const box = $('#caseFx'), div = s.rar === 'divine', ux = !!s.ultra, inf = s.rar === 'infinity' || s.rar === 'absolute' || s.rar === 'omega';
     const n = inf ? 130 : ux ? 90 : div ? 64 : s.rar === 'relic' ? 40 : 26;
-    const UXC = { stellar: ['#5ad1ff', '#ffffff', '#9fe4ff', '#2f8dff'], ethereal: ['#c084ff', '#ff9ef0', '#7ef1ff', '#ffffff'], eternal: ['#ffd86b', '#ff8a1a', '#fff3c4', '#ffffff'], infinity: ['#ff2d75', '#ff9a1a', '#ffe27a', '#4dff8a', '#2dd6ff', '#7b5cff', '#ffffff'], absolute: ['#ffffff', '#fff2a6', '#ffd36a', '#ff7ad9', '#7dfff0', '#b28bff'] };
+    const UXC = { stellar: ['#5ad1ff', '#ffffff', '#9fe4ff', '#2f8dff'], ethereal: ['#c084ff', '#ff9ef0', '#7ef1ff', '#ffffff'], eternal: ['#ffd86b', '#ff8a1a', '#fff3c4', '#ffffff'], infinity: ['#ff2d75', '#ff9a1a', '#ffe27a', '#4dff8a', '#2dd6ff', '#7b5cff', '#ffffff'], absolute: ['#ffffff', '#fff2a6', '#ffd36a', '#ff7ad9', '#7dfff0', '#b28bff'], omega: ['#3dfff2', '#ff3df0', '#ffffff', '#7d5cff', '#00e5ff'] };
     const cols = UXC[s.rar] || (div ? ['#ff6bf2', '#6bf0ff', '#ffe27a', '#ffffff', '#a37bff', '#7dff9a'] : [RARITY[s.rar].col, '#ffffff', '#ffe27a']);
     let h = again ? '' : '<i class="flash"></i>';
     for (let i = 0; i < n; i++) { const a = Math.random() * TAU, d = 120 + Math.random() * (div ? 380 : 260), sz = 4 + Math.random() * (div ? 9 : 6); h += `<b style="--x:${(Math.cos(a) * d).toFixed(0)}px;--y:${(Math.sin(a) * d * 0.7).toFixed(0)}px;--r:${(Math.random() * 720 - 360).toFixed(0)}deg;--s:${sz.toFixed(1)}px;--c:${pick(cols)};--d:${(0.9 + Math.random() * 1.1).toFixed(2)}s;--w:${(Math.random() * 0.25).toFixed(2)}s"></b>`; }
@@ -19581,7 +19789,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 48;
+const GAME_BUILD = 49;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -19700,7 +19908,7 @@ function b64buf(t) {
 
 // ---- 13e_upgrade.js ----
 // ===== upgrader: put a skin in, pick your chance — hit and you get a better skin, miss and it burns =====
-const UP_BASE = { common: 40, uncommon: 90, rare: 200, epic: 450, legend: 1000, gold: 2600, mythic: 30000, relic: 300000, divine: 1500000, stellar: 3000000, ethereal: 6000000, eternal: 12000000, infinity: 40000000, absolute: 200000000 };
+const UP_BASE = { common: 40, uncommon: 90, rare: 200, epic: 450, legend: 1000, gold: 2600, mythic: 30000, relic: 300000, divine: 1500000, stellar: 3000000, ethereal: 6000000, eternal: 12000000, infinity: 40000000, absolute: 200000000, omega: 900000000 };
 const UP_GUN = { knife: 1.5, ak: 1.2, m4: 1.2, sniper: 1.25, deagle: 1.1, minigun: 1.15, egg: 1.1, scout: 1.0, auto12: 1.0, galil: 0.95, p90: 0.95, shotgun: 0.9, smg: 0.9, mac: 0.85, tec: 0.85, pistol: 0.8 };
 const UP_EDGE = 0.9;   // a 50% try aims at a skin worth 1.8× yours
 // what a skin is worth in coins (rarity × gun, ★ knives extra, a little spread so prices differ)
@@ -19862,7 +20070,7 @@ Object.assign(Custom, {
 // ===== the cutscene for the very best knives out of the Case of Eternity — it can't be skipped =====
 // a dark void, the case shakes and cracks with light, the lid blows off, the knife rises spinning and flips open under the rays
 const CUT_T = { burst: 4.0, title: 6.1, name: 6.7, val: 7.3, flash: 9.75, end: 10.35 };
-const cutWants = (c, s) => !!(c && s && ((c.id === 'eternal' || c.id === 'absolute') && s.gun === 'knife' && (s.rar === 'infinity' || s.rar === 'eternal') || s.rar === 'absolute'));
+const cutWants = (c, s) => !!(c && s && ((c.id === 'eternal' || c.id === 'absolute') && s.gun === 'knife' && (s.rar === 'infinity' || s.rar === 'eternal') || s.rar === 'absolute' || s.rar === 'omega'));
 const _pv1 = new V3(), _pv2 = new V3(), _pv3 = new V3(), _pv4 = new V3();
 const cutSeg = (t, a, b) => clamp((t - a) / (b - a), 0, 1), cutIO = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, cutO = k => 1 - Math.pow(1 - k, 3);
 function cutTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return new THREE.CanvasTexture(c); }
@@ -19995,7 +20203,7 @@ class CutScene {
     this.evs = ['keydown', 'keyup', 'pointerdown', 'pointerup', 'click', 'touchstart', 'touchend', 'wheel', 'contextmenu'];
     for (const ev of this.evs) window.addEventListener(ev, this.block, { capture: true, passive: false });
     // АБСОЛЮТ gets a prologue: a spark lights up in deep space and falls on the Earth, into the case
-    this.pro = s.rar === 'absolute' ? 5.0 : 0;
+    this.pro = s.rar === 'absolute' || s.rar === 'omega' ? 5.0 : 0;
     if (this.pro) this.buildPro(glow, twT);
     Sfx.resume(); if (this.pro) { Sfx.cineAbs && Sfx.cineAbs(); Sfx.cine && Sfx.cine(this.pro); } else Sfx.cine && Sfx.cine();
     this.shake = 0; this.spinBase = 0;
@@ -20321,9 +20529,9 @@ class CutScene {
 // ---- 13h_cloud.js ----
 // ===== the cloud: accounts (coins and skins follow you to another phone), who is online, the developer console =====
 // It all rides the same free public MQTT servers the room search uses. An account is a "retained" message that the
-// servers keep (sent to three of them, the newest copy wins); being online is a heartbeat every few seconds.
+// servers keep (sent to four of them, the newest copy wins); being online is a heartbeat every few seconds.
 const CLOUD_TOPIC = 'chickstrike/cloud1/';
-const CLOUD_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081'];
+const CLOUD_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081', 'wss://mqtt.eclipseprojects.io:443/mqtt'];
 // SHA-256, so the password itself never leaves the phone
 function sha256(str) {
   const K = [], H = [], fr = x => (x - Math.floor(x)) * 4294967296 | 0;
@@ -20343,17 +20551,23 @@ function sha256(str) {
   }
   return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
 }
-// one server: connect, keep alive, subscribe, publish (QoS 0, retained when asked)
+// one server: connect, keep alive (a silent dead line is noticed and redialed), subscribe, publish (QoS 0, retained when asked)
 class CloudConn {
-  constructor(url, hub) { this.url = url; this.hub = hub; this.ok = false; this.buf = new Uint8Array(0); this.pid = 1; this.connect(); }
+  constructor(url, hub) { this.url = url; this.hub = hub; this.ok = false; this.buf = new Uint8Array(0); this.pid = 1; this.fails = 0; this.last = 0; this.connect(); }
   connect() {
-    let ws; try { ws = this.ws = new WebSocket(this.url, ['mqtt']); } catch (e) { return this.retry(); }
-    ws.binaryType = 'arraybuffer';
+    clearTimeout(this.rt); if (this.ws) return;
+    let ws; try { ws = this.ws = new WebSocket(this.url, ['mqtt']); } catch (e) { this.ws = null; return this.retry(); }
+    ws.binaryType = 'arraybuffer'; this.last = Date.now(); this.buf = new Uint8Array(0);
     ws.onopen = () => this.raw(mqttPacket(0x10, [...mqttStr('MQTT'), 4, 0x02, 0, 60, ...mqttStr('cc' + netRnd(14))]));
-    ws.onmessage = e => { if (typeof e.data !== 'string') this.feed(new Uint8Array(e.data)); };
+    ws.onmessage = e => { this.last = Date.now(); if (typeof e.data !== 'string') this.feed(new Uint8Array(e.data)); };
     ws.onerror = ws.onclose = () => { if (this.ws !== ws) return; this.ws = null; this.ok = false; clearInterval(this.ping); this.retry(); };
+    // a server that never finishes the handshake is dropped after 10 s and dialed again
+    clearTimeout(this.ct); this.ct = setTimeout(() => { if (this.ws === ws && !this.ok) this.drop(); }, 10000);
   }
-  retry() { this.ok = false; clearTimeout(this.rt); this.rt = setTimeout(() => this.connect(), 6000 + Math.random() * 6000); }
+  drop() { const ws = this.ws; this.ws = null; this.ok = false; clearInterval(this.ping); try { if (ws) ws.close(); } catch (e) { } this.retry(); }
+  retry() { this.ok = false; clearTimeout(this.rt); const f = Math.min(this.fails++, 5); this.rt = setTimeout(() => this.connect(), (1500 + Math.random() * 1500) * (1 + f)); }
+  // back on screen: redial at once if the line is down, check it if it has been quiet
+  kick() { if (!this.ws) { this.fails = 0; this.connect(); } else if (this.ok && Date.now() - this.last > 20000) this.raw(new Uint8Array([0xC0, 0])); }
   raw(u) { try { if (this.ws && this.ws.readyState === 1) { this.ws.send(u); return true; } } catch (e) { } return false; }
   feed(chunk) {
     const b = new Uint8Array(this.buf.length + chunk.length); b.set(this.buf); b.set(chunk, this.buf.length);
@@ -20369,14 +20583,16 @@ class CloudConn {
   packet(type, flags, body) {
     if (type === 2) {
       if (body[1] !== 0) { try { this.ws.close(); } catch (e) { } return; }
-      this.ok = true; clearInterval(this.ping); this.ping = setInterval(() => this.raw(new Uint8Array([0xC0, 0])), 25000);
+      this.ok = true; this.fails = 0; clearInterval(this.ping);
+      // ping every 15 s; nothing heard for 45 s means the line died without telling us
+      this.ping = setInterval(() => { if (Date.now() - this.last > 45000) return this.drop(); this.raw(new Uint8Array([0xC0, 0])); }, 15000);
       for (const t of this.hub.subs) this.sub(t);
       this.hub.up(this);
     } else if (type === 3) {
       const tl = (body[0] << 8) | body[1], topic = _td.decode(body.subarray(2, 2 + tl)); let k = 2 + tl; if ((flags >> 1) & 3) k += 2;
       const raw = body.subarray(k); if (!raw.length) return;
       let m; try { m = JSON.parse(_td.decode(raw)); } catch (e) { return; }
-      if (m && typeof m === 'object' && topic.startsWith(CLOUD_TOPIC)) this.hub.msg(topic.slice(CLOUD_TOPIC.length), m);
+      if (m && typeof m === 'object' && topic.startsWith(CLOUD_TOPIC)) this.hub.msg(topic.slice(CLOUD_TOPIC.length), m, flags & 1);
     }
   }
   sub(t) { if (!this.ok) return; const id = this.pid++ % 65535 + 1; this.raw(mqttPacket(0x82, [id >> 8, id & 255, ...mqttStr(CLOUD_TOPIC + t), 0])); }
@@ -20387,21 +20603,32 @@ const Cloud = {
   start(app) {
     if (this.app) return; this.app = app;
     this.cid = Store.get('chickenStrike.cid', null) || ('d' + netRnd(10)); Store.set('chickenStrike.cid', this.cid);
-    this.subs.add('cmd/' + this.cid);
+    this.subs.add('cmd/' + this.cid); this.subs.add('ack/' + this.cid);
     const A = app.profile.acc; if (A && A.n) this.subs.add('acc/' + A.n.toLowerCase());
     try { this.conns = (window.CLOUD_BROKERS || CLOUD_BROKERS).map(u => new CloudConn(u, this)); } catch (e) { }
-    setInterval(() => this.beat(), 8000);
+    setInterval(() => this.beat(), 5000);
     setInterval(() => { if (Account.pending) Account.adopt(Account.pending); }, 3000);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) Account.flush(); else this.beat(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { Account.flush(); this.beat(true); }
+      else { for (const c of this.conns) c.kick(); this.beat(); setTimeout(() => this.beat(), 1500); }
+    });
+    addEventListener('pagehide', () => this.beat(true));
     Account.render(); Dev.hook();
   },
   live() { return this.conns.some(c => c.ok); },
   watch(t, again) { const had = this.subs.has(t); this.subs.add(t); if (!had || again) for (const c of this.conns) c.sub(t); },
   pub(t, m, retain) { let n = 0; for (const c of this.conns) if (c.pub(t, m, retain)) n++; return n; },
-  up() { if (!this.beaten) { this.beaten = true; setTimeout(() => this.beat(), 1500); } Account.render(); },
-  msg(t, m) {
-    if (t.startsWith('on/')) { if (m.id) { m.seen = Date.now(); this.on.set(m.id, m); if (Dev.open) Dev.soon(); } }
+  up() { setTimeout(() => this.beat(), 800); Account.render(); Dev.redo(); },
+  msg(t, m, ret) {
+    if (t.startsWith('on/')) {
+      if (!m.id) return; const now = Date.now(), o = this.on.get(m.id);
+      // a kept (retained) copy is the last thing that player said: "seen" is when they said it, not now
+      const seen = ret ? Math.min(now, m.t || 0) : now;
+      if ((o && o.seen > seen) || now - seen > 1200000) return;
+      m.seen = seen; this.on.set(m.id, m); if (Dev.open) Dev.soon();
+    }
     else if (t === 'cmd/' + this.cid) this.command(m);
+    else if (t === 'ack/' + this.cid) Dev.ack(m);
     else if (t.startsWith('acc/')) Account.msg(t.slice(4), m);
   },
   where() {
@@ -20409,24 +20636,49 @@ const Cloud = {
     if (this.app.mode === 'game' && G && G.state) { const mi = MODE_INFO[G.mode], mp = MAPS[G.worldId]; return (mi ? mi.name : G.mode) + (mp ? ' · ' + mp.name : ''); }
     return 'в меню';
   },
-  // "I'm here": name, account, where, coins — every 8 seconds while the game is on screen
-  beat() {
-    if (document.hidden || !this.app) return; const P = this.app.profile;
-    this.pub('on/' + this.cid, { id: this.cid, n: String(P.name || '').slice(0, 24), a: P.acc ? P.acc.n : '', w: this.where(), c: P.coins | 0, r: P.upRig | 0, v: Updater.running(), t: Date.now() });
+  // "I'm here": name, account, where, coins — every 5 seconds while the game is on screen ("off" when it leaves the screen)
+  beat(off) {
+    if (!this.app || (document.hidden && !off)) return; const P = this.app.profile;
+    this.pub('on/' + this.cid, { id: this.cid, n: String(P.name || '').slice(0, 24), a: P.acc ? P.acc.n : '', w: this.where(), c: P.coins | 0, r: P.upRig | 0, v: Updater.running(), t: Date.now(), off: off ? 1 : 0 }, true);
   },
-  // orders from the developer console: tilt the upgrade luck, gifts of coins or a skin (each one used once)
+  // orders from the developer console: tilt the upgrade luck, gifts of coins or a skin. Each one is used once
+  // (remembered on this phone, so logging into an account never replays an old gift) and answered with "got it"
   command(m) {
-    if (!m || !m.k) return; const app = this.app, P = app.profile;
-    P.cmdSeen = Array.isArray(P.cmdSeen) ? P.cmdSeen : []; if (P.cmdSeen.includes(m.k)) return;
-    P.cmdSeen.push(m.k); if (P.cmdSeen.length > 40) P.cmdSeen.shift();
+    if (!m || typeof m !== 'object') return;
+    const list = Array.isArray(m.list) ? m.list : m.k ? [m] : []; if (!list.length) return;
+    const P = this.app.profile;
+    if (!this.seen) { const s = Store.get('chickenStrike.cmdSeen', null); this.seen = Array.isArray(s) ? s : Array.isArray(P.cmdSeen) ? P.cmdSeen.slice() : []; }
+    const keys = []; let did = false;
+    for (const c of list) {
+      if (!c || typeof c !== 'object' || !c.k) continue; keys.push(c.k);
+      if (this.seen.includes(c.k)) continue;
+      this.seen.push(c.k); did = true; this.apply(c);
+    }
+    while (this.seen.length > 100) this.seen.shift();
+    if (did) { Store.set('chickenStrike.cmdSeen', this.seen); P.cmdSeen = this.seen.slice(-40); this.app.save(); setTimeout(() => this.beat(), 300); }
+    if (m.from && keys.length) this.pub('ack/' + m.from, { id: this.cid, k: keys });
+  },
+  apply(m) {
+    const P = this.app.profile;
     if (m.up !== undefined) P.upRig = clamp(m.up | 0, 0, 3);
     let gift = '';
     if (m.coins > 0) { const n = Math.min(1000000000, m.coins | 0); P.coins += n; gift = '+' + coinsFmt(n) + ' монет'; }
     if (m.skin && SKINS[m.skin]) { P.skins[m.skin] = (P.skins[m.skin] || 0) + 1; gift = skinTitle(SKINS[m.skin]) + ' | ' + SKINS[m.skin].name; }
-    app.save();
     if (gift) { Updater.toast('🎁 Тебе подарок: ' + gift); Sfx.buy && Sfx.buy(); if (UI.updateWallet) UI.updateWallet(); }
   },
-  send(cid, o) { return this.pub('cmd/' + cid, Object.assign({ k: netRnd(12), t: Date.now() }, o), true); },
+  // the console keeps the last few orders for each player in one kept message, so a quick second order never
+  // wipes out the first one, and a player who is away gets them all the moment they come back
+  queue(id, o) {
+    const q = this.q || (this.q = Store.get('chickenStrike.devq', null) || {}), now = Date.now(), c = Object.assign({ k: netRnd(12), t: now }, o);
+    const L = (Array.isArray(q[id]) ? q[id] : []).filter(x => x && now - x.t < 86400000); L.push(c); while (L.length > 8) L.shift(); q[id] = L;
+    for (const k in q) if (!Array.isArray(q[k]) || !q[k].length || now - q[k][q[k].length - 1].t > 86400000) delete q[k];
+    Store.set('chickenStrike.devq', q); return c;
+  },
+  flushQ(id) {
+    const L = this.q && this.q[id]; if (!L || !L.length) return 0;
+    // the newest order also sits at the top level, the way phones on older versions read it
+    return this.pub('cmd/' + id, Object.assign({}, L[L.length - 1], { from: this.cid, list: L }), true);
+  },
 };
 const Account = {
   hash(login, pass) { return sha256(login.toLowerCase() + '\u0001' + pass + '\u0001chickstrike'); },
@@ -20444,7 +20696,7 @@ const Account = {
     else if ((m.t || 0) < (A.t || 0)) this.soon();
   },
   adopt(m) {
-    if (App.mode !== 'menu' || App.cut || Custom.spinning || Custom.upBusy) { this.pending = m; return; }
+    if (App.mode !== 'menu' || App.cut || Custom.spinning || Custom.upBusy || Dev.open) { this.pending = m; return; }
     this.pending = null; const d = m.d; if (!d || typeof d !== 'object') return;
     d.acc = { n: m.n, h: m.h, t: m.t }; Store.set(SAVE_KEY, d); Updater.toast('Загружаю прогресс аккаунта…'); setTimeout(() => location.reload(), 700);
   },
@@ -20498,54 +20750,86 @@ const Account = {
 };
 // ===== the developer console: 20 taps on the version number. Who is playing right now, their luck in the upgrader, gifts =====
 const Dev = {
-  open: false, taps: 0, rows: new Map(),
+  open: false, taps: 0, rows: new Map(), wait: new Map(), want: new Map(),
   hook() {
     const v = $('#setVer'); if (v) v.textContent = 'Версия ' + Updater.running();
-    const tap = e => { if (e.target.closest('#setVer, .credits .ver')) this.tap(); };
-    document.addEventListener('click', tap, true);
+    // every touch counts (quick taps on a phone do not always become clicks); a pause of 3 s starts the count over
+    const tap = e => { if (e.target.closest && e.target.closest('#setVer, .credits .ver')) this.tap(); };
+    document.addEventListener(window.PointerEvent ? 'pointerdown' : 'click', tap, true);
     $('#dcX').onclick = () => { Sfx.ui(); this.hide(); };
   },
-  tap() { const now = Date.now(); if (now - (this.t0 || 0) > 8000) { this.taps = 0; this.t0 = now; } if (++this.taps >= 20) { this.taps = 0; this.show(); } },
-  show() { this.open = true; Cloud.watch('on/+'); Cloud.beat(); $('#devCon').hidden = false; this.render(); clearInterval(this.iv); this.iv = setInterval(() => this.render(), 2000); Sfx.buy && Sfx.buy(); },
+  tap() { const now = Date.now(); if (now - (this.t0 || 0) > 3000) this.taps = 0; this.t0 = now; if (++this.taps >= 20) { this.taps = 0; this.show(); } },
+  show() { this.open = true; Cloud.watch('on/+', true); for (const c of Cloud.conns) c.kick(); Cloud.beat(); $('#devCon').hidden = false; this.render(); clearInterval(this.iv); this.iv = setInterval(() => this.render(), 1000); Sfx.buy && Sfx.buy(); },
   hide() { this.open = false; $('#devCon').hidden = true; clearInterval(this.iv); },
   soon() { if (!this.rq) this.rq = setTimeout(() => { this.rq = 0; this.render(); }, 300); },
+  // a server came back: send again whatever has not been confirmed yet
+  redo() { const ids = new Set([...this.wait.values()].map(w => w.id)); for (const id of ids) Cloud.flushQ(id); },
   skinOpts() {
     if (this._opt) return this._opt;
     const top = Object.values(SKINS).filter(s => RAR_ORDER.indexOf(s.rar) >= RAR_ORDER.indexOf('relic')).sort((a, b) => RAR_ORDER.indexOf(b.rar) - RAR_ORDER.indexOf(a.rar) || (b.val || 0) - (a.val || 0));
     return (this._opt = top.map(s => `<option value="${s.id}">${esc(RARITY[s.rar].name)} · ${esc(skinTitle(s))} | ${esc(s.name)}</option>`).join(''));
   },
+  online(p, now) { return p.id === Cloud.cid || (!p.off && now - p.seen < 16000); },
+  ago(ms) { const s = Math.max(1, ms / 1000 | 0); return s < 60 ? s + ' с' : s < 3600 ? (s / 60 | 0) + ' мин' : (s / 3600 | 0) + ' ч'; },
   render() {
-    const list = $('#dcList'), now = Date.now(), live = [...Cloud.on.values()].filter(p => now - p.seen < 25000).sort((a, b) => (a.id === Cloud.cid ? -1 : b.id === Cloud.cid ? 1 : (a.n || '').localeCompare(b.n || '')));
-    $('#dcStat').textContent = (Cloud.live() ? '● на связи' : '○ нет связи') + ' · в игре сейчас: ' + live.length;
-    for (const [id, el] of this.rows) if (!live.some(p => p.id === id)) { el.remove(); this.rows.delete(id); }
-    if (!live.length && !list.querySelector('.dcEmpty')) list.innerHTML = '<p class="dcEmpty">Пока никого. Игроки появятся здесь через несколько секунд (у них должна быть версия 46 или новее).</p>';
-    if (live.length) { const e = list.querySelector('.dcEmpty'); if (e) e.remove(); }
-    for (const p of live) {
-      let el = this.rows.get(p.id);
-      if (!el) {
-        el = document.createElement('div'); el.className = 'dcr'; el.dataset.id = p.id;
-        el.innerHTML = `<div class="dci"><b></b><span></span></div>
-          <div class="dcb"><small>Апгрейд:</small>${[['обычно', 0], ['шанс ×2', 1], ['100% залетит', 2], ['★ золотая карта', 3]].map(([l, v]) => `<button data-up="${v}">${l}</button>`).join('')}</div>
-          <div class="dcb"><small>Подарить:</small><button data-c="1000000">+1 млн</button><button data-c="10000000">+10 млн</button><button data-c="100000000">+100 млн</button></div>
-          <div class="dcb"><select>${this.skinOpts()}</select><button data-skin>Выдать скин</button></div>`;
-        el.onclick = e => {
-          const b = e.target.closest('button'); if (!b) return; Sfx.ui(); let o = null, txt = '';
-          if (b.dataset.up !== undefined) { o = { up: +b.dataset.up }; txt = 'Удача в апгрейде: ' + b.textContent; }
-          else if (b.dataset.c) { o = { coins: +b.dataset.c }; txt = 'Подарок ' + b.textContent; }
-          else if (b.dataset.skin !== undefined) { const id = el.querySelector('select').value; o = { skin: id }; txt = 'Скин отправлен'; }
-          if (!o) return;
-          const n = Cloud.send(p.id, o); Updater.toast(n ? txt + ' → ' + (Cloud.on.get(p.id) || p).n : 'Нет связи с сервером');
-          if (o.up !== undefined) { const q = Cloud.on.get(p.id); if (q) q.r = o.up; this.paint(el, q || p); }
-        };
-        this.rows.set(p.id, el); list.appendChild(el);
-      }
-      this.paint(el, p);
+    const list = $('#dcList'), now = Date.now();
+    for (const [id, p] of Cloud.on) if (now - p.seen > 1200000 && id !== Cloud.cid) Cloud.on.delete(id);
+    for (const [k, w] of this.wait) if (now - w.at > 1800000) this.wait.delete(k);
+    // the order never jumps around: you first, then by name; players who stepped away stay in the list, greyed
+    const ps = [...Cloud.on.values()].sort((a, b) => (b.id === Cloud.cid) - (a.id === Cloud.cid) || (a.n || '').localeCompare(b.n || '') || (a.id < b.id ? -1 : 1));
+    const nOn = ps.filter(p => this.online(p, now)).length, nc = Cloud.conns.filter(c => c.ok).length;
+    $('#dcStat').textContent = (nc ? '● на связи (' + nc + '/' + Cloud.conns.length + ')' : '○ нет связи, подключаюсь…') + ' · в игре сейчас: ' + nOn + (ps.length > nOn ? ' · недавно: ' + (ps.length - nOn) : '');
+    for (const [id, el] of this.rows) if (!Cloud.on.has(id)) { el.remove(); this.rows.delete(id); }
+    const emp = list.querySelector('.dcEmpty');
+    if (!ps.length) { if (!emp) list.insertAdjacentHTML('afterbegin', '<p class="dcEmpty">Пока никого. Игроки появятся здесь через несколько секунд (у них должна быть версия 46 или новее).</p>'); return; }
+    if (emp) emp.remove();
+    let prev = null;
+    for (const p of ps) {
+      const el = this.rows.get(p.id) || this.row(p);
+      this.paint(el, p, now);
+      const at = prev ? prev.nextSibling : list.firstChild; if (el !== at) list.insertBefore(el, at);
+      prev = el;
     }
   },
-  paint(el, p) {
+  row(p) {
+    const el = document.createElement('div'); el.className = 'dcr'; el.dataset.id = p.id;
+    el.innerHTML = `<div class="dci"><b></b><span></span></div>
+      <div class="dcb"><small>Апгрейд:</small>${[['обычно', 0], ['шанс ×2', 1], ['100% залетит', 2], ['★ золотая карта', 3]].map(([l, v]) => `<button data-up="${v}">${l}</button>`).join('')}</div>
+      <div class="dcb"><small>Подарить:</small><button data-c="1000000">+1 млн</button><button data-c="10000000">+10 млн</button><button data-c="100000000">+100 млн</button></div>
+      <div class="dcb"><select>${this.skinOpts()}</select><button data-skin>Выдать скин</button></div><div class="dcs"></div>`;
+    el.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return; Sfx.ui(); let o = null, txt = '';
+      if (b.dataset.up !== undefined) { o = { up: +b.dataset.up }; txt = 'удача в апгрейде «' + b.textContent + '»'; this.want.set(p.id, { r: o.up, t: Date.now() }); }
+      else if (b.dataset.c) { o = { coins: +b.dataset.c }; txt = 'подарок ' + b.textContent; }
+      else if (b.dataset.skin !== undefined) { const sel = el.querySelector('select'), S = SKINS[sel.value]; o = { skin: sel.value }; txt = 'скин ' + (S ? S.name : ''); }
+      if (!o) return;
+      this.send(p.id, o, txt, el); const q = Cloud.on.get(p.id); if (q) this.paint(el, q, Date.now());
+    };
+    this.rows.set(p.id, el); return el;
+  },
+  // send, repeat twice in case a server hiccups, and wait for the player's phone to say "got it"
+  send(id, o, txt, el) {
+    const c = Cloud.queue(id, o), fire = () => Cloud.flushQ(id), n = fire(), nm = (Cloud.on.get(id) || {}).n || 'игрок';
+    const w = { id, txt, el, nm, at: Date.now(), ts: [setTimeout(fire, 1500), setTimeout(fire, 4500), setTimeout(() => { if (this.wait.has(c.k)) this.status(el, '⌛ ' + txt + ' — дойдёт, как только ' + nm + ' будет в сети', 'wait'); }, 9000)] };
+    this.wait.set(c.k, w);
+    this.status(el, n ? '⏳ Отправляю: ' + txt + '…' : '⚠ Нет связи — отправлю, как только появится', n ? '' : 'bad');
+  },
+  ack(m) {
+    if (!m || !Array.isArray(m.k)) return;
+    for (const k of m.k) {
+      const w = this.wait.get(k); if (!w) continue; this.wait.delete(k); w.ts.forEach(clearTimeout);
+      this.status(this.rows.get(w.id) || w.el, '✓ Дошло: ' + w.txt + ' → ' + w.nm, 'ok'); if (this.open) Updater.toast('✓ ' + w.nm + ': ' + w.txt);
+    }
+  },
+  status(el, txt, cls) { const s = el && el.querySelector('.dcs'); if (!s) return; s.textContent = txt; s.className = 'dcs' + (cls ? ' ' + cls : ''); },
+  paint(el, p, now) {
+    const on = this.online(p, now); el.classList.toggle('off', !on);
     el.querySelector('.dci b').textContent = (p.n || 'Курочка') + (p.id === Cloud.cid ? ' (это ты)' : '') + (p.a ? ' · @' + p.a : '');
-    el.querySelector('.dci span').textContent = p.w + ' · ' + coinsFmt(p.c || 0) + ' монет · версия ' + p.v;
-    el.querySelectorAll('[data-up]').forEach(b => b.classList.toggle('on', +b.dataset.up === (p.r | 0)));
+    el.querySelector('.dci span').textContent = (on ? p.w : 'не в сети · был ' + this.ago(now - p.seen) + ' назад') + ' · ' + coinsFmt(p.c || 0) + ' монет · версия ' + p.v;
+    // a luck setting just sent stays lit until the player's phone reports it (or 20 s pass)
+    let r = p.r | 0; const w = this.want.get(p.id);
+    if (w) { if (r === w.r || now - w.t > 20000) this.want.delete(p.id); else r = w.r; }
+    el.querySelectorAll('[data-up]').forEach(b => b.classList.toggle('on', +b.dataset.up === r));
   },
 };
 
