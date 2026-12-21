@@ -7802,7 +7802,39 @@ function rrect(w, h, r) { // rounded rect points centered
 }
 function cz(rFront, rBack, len, seg = 18) { const g = new THREE.CylinderGeometry(rFront, rBack, len, seg); g.rotateX(Math.PI / 2); return g; }
 function lz(pts, seg = 24) { const g = new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), seg); g.rotateX(Math.PI / 2); return g; }
-const bx = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+// boxes with their edges cut at 45° — the cuts catch the light like machined metal; very thin plates stay plain
+const _cbx = new Map();
+function bx(w, h, d) {
+  const c = Math.min(0.0032, Math.min(w, h, d) * 0.16);
+  if (c < 0.0005) return new THREE.BoxGeometry(w, h, d);
+  const key = w.toFixed(5) + ',' + h.toFixed(5) + ',' + d.toFixed(5), hit = _cbx.get(key); if (hit) return hit.clone();
+  const a = w / 2, b = h / 2, e = d / 2, pos = [], nor = [], uv = [];
+  const P = (sx, sy, sz, ax) => [sx * (ax === 0 ? a : a - c), sy * (ax === 1 ? b : b - c), sz * (ax === 2 ? e : e - c)];
+  const tri = (A, B, C) => {
+    const ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2], vx = C[0] - A[0], vy = C[1] - A[1], vz = C[2] - A[2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+    if (nx * (A[0] + B[0] + C[0]) + ny * (A[1] + B[1] + C[1]) + nz * (A[2] + B[2] + C[2]) < 0) { const T = B; B = C; C = T; nx = -nx; ny = -ny; nz = -nz; }
+    const ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz);
+    for (const p of [A, B, C]) {
+      pos.push(p[0], p[1], p[2]); nor.push(nx, ny, nz);
+      if (ax >= ay && ax >= az) uv.push((p[2] + e) / d, (p[1] + b) / h); else if (ay >= az) uv.push((p[0] + a) / w, (p[2] + e) / d); else uv.push((p[0] + a) / w, (p[1] + b) / h);
+    }
+  };
+  const quad = (A, B, C, D) => { tri(A, B, C); tri(A, C, D); };
+  for (const s of [-1, 1]) {
+    quad(P(s, -1, -1, 0), P(s, 1, -1, 0), P(s, 1, 1, 0), P(s, -1, 1, 0));
+    quad(P(-1, s, -1, 1), P(1, s, -1, 1), P(1, s, 1, 1), P(-1, s, 1, 1));
+    quad(P(-1, -1, s, 2), P(1, -1, s, 2), P(1, 1, s, 2), P(-1, 1, s, 2));
+  }
+  for (const s of [-1, 1]) for (const t of [-1, 1]) {
+    quad(P(-1, s, t, 1), P(1, s, t, 1), P(1, s, t, 2), P(-1, s, t, 2));
+    quad(P(s, -1, t, 0), P(s, 1, t, 0), P(s, 1, t, 2), P(s, -1, t, 2));
+    quad(P(s, t, -1, 0), P(s, t, 1, 0), P(s, t, 1, 1), P(s, t, -1, 1));
+  }
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) tri(P(sx, sy, sz, 0), P(sx, sy, sz, 1), P(sx, sy, sz, 2));
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  _cbx.set(key, g); return g.clone();
+}
 const sph = (r, ws = 12, hs = 8) => new THREE.SphereGeometry(r, ws, hs);
 
 class GunBuilder {
@@ -7876,6 +7908,35 @@ function makeC4FaceTexture() {
   });
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
 }
+// small noise in the shine and a fine bump, from the model's own coordinates; it fades out where it would be smaller than a pixel
+const GUN_SURF = {
+  park: { f: 'vec3 q = vGP * 260.0;', h: 'gsN(q) * 0.6 + gsN(q * 2.7) * 0.4', r: 0.3, a: 0.00028 },
+  brush: { f: 'vec3 q = vGP * vec3(900.0, 900.0, 22.0);', h: 'gsN(q) * 0.7 + gsN(q * vec3(2.3, 2.3, 3.0)) * 0.3', r: 0.5, a: 0.00006 },
+  poly: { f: 'vec3 q = vGP * 700.0;', h: 'gsN(q) * 0.65 + gsN(q * 2.1) * 0.35', r: 0.2, a: 0.00016 },
+  paint: { f: 'vec3 q = vGP * 420.0;', h: 'gsN(q) * 0.6 + gsN(q * 2.5) * 0.4', r: 0.16, a: 0.00012 },
+  wood: { f: 'vec3 q = vGP * vec3(90.0, 900.0, 90.0);', h: 'gsN(q) * 0.5 + gsN(q * 3.1) * 0.5', r: 0.22, a: 0.00005 },
+};
+function gunSurface(m, kind) {
+  const K = GUN_SURF[kind]; if (!m || !K) return;
+  m.extensions = Object.assign(m.extensions || {}, { derivatives: true });
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = 'varying vec3 vGP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGP = position;');
+    sh.fragmentShader = `varying vec3 vGP;
+float gsN(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); float n = dot(i, vec3(1.0, 57.0, 113.0));
+  vec4 h1 = fract(sin(vec4(n, n + 1.0, n + 57.0, n + 58.0)) * 43758.5453), h2 = fract(sin(vec4(n + 113.0, n + 114.0, n + 170.0, n + 171.0)) * 43758.5453);
+  vec2 a = mix(h1.xz, h1.yw, f.x), b = mix(h2.xz, h2.yw, f.x); return mix(mix(a.x, a.y, f.y), mix(b.x, b.y, f.y), f.z); }
+` + sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+  {
+    ${K.f} float gF = clamp(1.6 - length(fwidth(q)) * 1.1, 0.0, 1.0), gH = ${K.h};
+    roughnessFactor = clamp(roughnessFactor * (1.0 + (gH - 0.5) * ${K.r.toFixed(3)} * 2.0), 0.03, 1.0);
+    vec2 dH = vec2(dFdx(gH), dFdy(gH)) * ${K.a.toFixed(6)} * gF;
+    vec3 sX = dFdx(-vViewPosition), sY = dFdy(-vViewPosition), R1 = cross(sY, normal), R2 = cross(normal, sX);
+    float det = dot(sX, R1); vec3 grad = sign(det) * (dH.x * R1 + dH.y * R2);
+    if (abs(det) > 1e-12) normal = normalize(abs(det) * normal - grad);
+  }`);
+  };
+  m.customProgramCacheKey = () => 'gsurf-' + kind;
+}
 let GUN_MATS = null;
 function makeGunMats(env) {
   GUN_ENV = env;
@@ -7908,6 +7969,13 @@ function makeGunMats(env) {
     clear: std({ color: 0x5b5d4c, metalness: 0.1, roughness: 0.15, transparent: true, opacity: 0.62, envMapIntensity: 0.9 }),
     edge: std({ color: 0xf2f5f8, metalness: 1, roughness: 0.08, envMapIntensity: 1.3 }),
   };
+  // the fine surface of each material: brushed steel, parkerized gun metal, stippled polymer, varnished wood
+  const kind = { metal: 'park', dark: 'park', steel: 'brush', chrome: 'brush', edge: 'brush', brass: 'brush', wood: 'wood', black: 'poly', tape: 'poly', tan: 'poly', olive: 'poly', navy: 'poly', green: 'poly', grey: 'poly', lgrey: 'poly', yellow: 'paint', orange: 'paint', red: 'paint', white: 'paint', wire: 'paint', pcb: 'paint' };
+  for (const k in kind) gunSurface(GUN_MATS[k], kind[k]);
+  Object.assign(GUN_MATS.black, { color: new THREE.Color(0x17181b), roughness: 0.62, envMapIntensity: 0.32 });
+  Object.assign(GUN_MATS.wood, { roughness: 0.4, envMapIntensity: 0.38 });
+  for (const k of ['yellow', 'orange', 'red', 'olive', 'green', 'tan', 'navy', 'white']) GUN_MATS[k].envMapIntensity = 0.3;
+  GUN_MATS.metal.envMapIntensity = 0.65; GUN_MATS.dark.envMapIntensity = 0.55;
   return GUN_MATS;
 }
 
@@ -8373,6 +8441,75 @@ const KNIFE_BUILD = {
     b.add(bx(0.004, 0.006, 0.012), 'steel', [0.0064, 0.003, -0.012]);   // release button
   },
 };
+// ---------- the finishing pass: pins, levers, ports, sights and rails on top of each gun ----------
+const PIN = (b, mat, x, y, z, r, len) => b.add(cz(r, r, len, 10), mat, [x, y, z], KRX);   // a pin through the receiver: a dot on both sides
+const GUN_MORE = {
+  pistol(b) {
+    for (let i = 0; i < 5; i++) for (const sx of [-1, 1]) b.add(bx(0.002, 0.022, 0.0025), 'dark', [sx * 0.0128, 0.041, 0.104 + i * 0.006], [0, 0, 0], null, 'slide');
+    b.add(bx(0.003, 0.009, 0.026), 'steel', [-0.0104, 0.049, 0.06], [0, 0, 0], null, 'slide');
+    b.add(bx(0.0018, 0.004, 0.022), 'steel', [-0.0128, 0.052, 0.03], [0, 0, 0], null, 'slide');
+    for (const sx of [-1, 1]) b.add(sph(0.0013, 6, 4), 'white', [sx * 0.0055, 0.0605, -0.0225], [0, 0, 0], null, 'slide');
+    for (let i = 0; i < 4; i++) b.add(bx(0.022, 0.003, 0.005), 'dark', [0, 0.0012, 0.086 + i * 0.016]);
+    b.add(bx(0.0236, 0.003, 0.007), 'dark', [0, 0.016, 0.07]);
+    b.add(bx(0.0024, 0.004, 0.022), 'dark', [0.0118, 0.018, 0.038]);
+    PIN(b, 'steel', 0, 0.006, 0.02, 0.0018, 0.0232); PIN(b, 'steel', 0, -0.012, 0.0, 0.0018, 0.0232);
+  },
+  smg(b) {
+    b.add(bx(0.003, 0.018, 0.05), 'dark', [-0.0245, 0.044, 0.08]); b.add(bx(0.0026, 0.01, 0.036), 'steel', [-0.0248, 0.044, 0.08]);
+    b.add(bx(0.032, 0.009, 0.014), 'dark', [0, 0.07, -0.148]);
+    for (const sx of [-1, 1]) { b.add(cz(0.0055, 0.0055, 0.006, 10), 'dark', [sx * 0.025, 0.032, 0.0], KRX); b.add(bx(0.002, 0.004, 0.016), 'yellow', [sx * 0.0278, 0.037, 0.005], [0.5, 0, 0]); }
+    for (const [y, z] of [[0.012, -0.1], [0.012, 0.15], [0.056, -0.05], [0.056, 0.13]]) PIN(b, 'steel', 0, y, z, 0.002, 0.05);
+  },
+  shotgun(b) {
+    b.add(bx(0.005, 0.003, 0.56), 'dark', [0, 0.069, 0.43]);
+    for (let i = 0; i < 9; i++) b.add(bx(0.005, 0.004, 0.003), 'dark', [0, 0.0665, 0.17 + i * 0.06]);
+    b.add(bx(0.028, 0.004, 0.09), 'dark', [0, -0.006, 0.05]);
+    for (const z of [-0.06, 0.1]) PIN(b, 'steel', 0, 0.012, z, 0.0026, 0.05);
+    b.add(cz(0.0045, 0.0045, 0.006, 10), 'red', [0, 0.073, -0.07], [Math.PI / 2, 0, 0]);
+    b.add(sph(0.007, 10, 8), 'brass', [-0.0215, 0.05, 0.05]);
+  },
+  ak(b) {
+    b.add(bx(0.003, 0.01, 0.072), 'dark', [-0.0237, 0.022, 0.018], [0.06, 0, 0]); b.add(bx(0.004, 0.016, 0.012), 'dark', [-0.0243, 0.016, 0.054]);
+    b.add(cz(0.0045, 0.0045, 0.004, 10), 'dark', [-0.0232, 0.026, -0.018], KRX);
+    for (const [y, z] of [[0.012, 0.0], [0.012, 0.125], [0.03, -0.065], [0.012, 0.17]]) PIN(b, 'steel', 0, y, z, 0.0022, 0.046);
+    b.add(bx(0.012, 0.004, 0.04), 'metal', [0, 0.094, 0.19], [-0.06, 0, 0]); b.add(bx(0.016, 0.008, 0.005), 'metal', [0, 0.097, 0.211]);
+    b.add(cz(0.0045, 0.0045, 0.01, 10), 'metal', [0, 0.07, -0.104]);
+    b.add(cz(0.0024, 0.0024, 0.26, 8), 'steel', [0, 0.017, 0.56]);
+    b.add(bx(0.008, 0.012, 0.02), 'metal', [0, 0.022, 0.646]);
+    for (let i = 0; i < 3; i++) b.add(bx(0.004, 0.006, 0.006), 'black', [0, 0.051, 0.714 + i * 0.011]);
+  },
+  sniper(b) {
+    b.add(cz(0.019, 0.015, 0.032, 16), 'dark', [0, 0.05, -0.146]); b.add(cz(0.006, 0.006, 0.012, 10), 'steel', [0, 0.05, -0.166]);
+    for (const [y, z] of [[-0.104, -0.42], [-0.014, 0.3]]) b.add(new THREE.TorusGeometry(0.008, 0.0018, 6, 12), 'steel', [0, y, z], [0, Math.PI / 2, 0]);
+    b.add(bx(0.003, 0.014, 0.05), 'black', [-0.0215, 0.052, 0.035]);
+    for (const z of [0.0, 0.1]) PIN(b, 'steel', 0, 0.022, z, 0.0022, 0.052);
+    b.add(cz(0.0075, 0.0075, 0.012, 12), 'dark', [0, 0.155, 0.02], [Math.PI / 2, 0, 0]);
+  },
+  deagle(b) {
+    b.add(bx(0.003, 0.018, 0.052), 'black', [-0.0156, 0.06, 0.05], [0, 0, 0], null, 'slide'); b.add(bx(0.002, 0.012, 0.042), 'steel', [-0.0158, 0.06, 0.05], [0, 0, 0], null, 'slide');
+    for (const sx of [-1, 1]) b.add(bx(0.004, 0.008, 0.02), 'dark', [sx * 0.0168, 0.07, -0.032], [0, 0, 0], null, 'slide');
+    b.add(bx(0.003, 0.005, 0.032), 'dark', [0.0142, 0.02, 0.05]);
+    for (const [y, z] of [[0.012, 0.1], [-0.02, 0.01], [0.012, -0.03]]) PIN(b, 'steel', 0, y, z, 0.0022, 0.0295);
+    b.add(sph(0.0014, 6, 4), 'white', [0, 0.091, 0.1855], [0, 0, 0], null, 'slide');
+  },
+  m4(b) {
+    b.add(bx(0.003, 0.016, 0.01), 'dark', [0.0215, 0.012, 0.075]);
+    b.add(cz(0.0048, 0.0048, 0.004, 10), 'dark', [0.0215, 0.022, -0.035], KRX); b.add(bx(0.0025, 0.005, 0.022), 'dark', [0.0228, 0.026, -0.028], [-0.4, 0, 0]);
+    b.add(cz(0.0045, 0.0045, 0.006, 10), 'dark', [-0.0225, 0.008, 0.065], KRX);
+    b.add(bx(0.006, 0.012, 0.016), 'dark', [-0.0235, 0.068, 0.028]);
+    b.add(bx(0.016, 0.012, 0.022), 'black', [0, 0.097, -0.072]);
+    b.add(cz(0.017, 0.017, 0.008, 16), 'dark', [0, 0.055, -0.094]);
+    for (const [y, z] of [[0.02, -0.05], [0.02, 0.1], [0.055, 0.12]]) PIN(b, 'steel', 0, y, z, 0.0022, 0.044);
+  },
+  p90(b) {
+    for (const sx of [-1, 1]) b.add(bx(0.006, 0.008, 0.02), 'black', [sx * 0.031, 0.032, 0.06]);
+    b.add(bx(0.022, 0.004, 0.05), 'black', [0, -0.052, -0.2]);
+    for (const z of [-0.25, -0.15, -0.05]) PIN(b, 'black', 0, 0.03, z, 0.0026, 0.06);
+  },
+  tec(b) { for (const z of [-0.03, 0.09]) PIN(b, 'steel', 0, 0.02, z, 0.002, 0.038); },
+  mac(b) { for (const z of [-0.05, 0.08]) PIN(b, 'steel', 0, 0.015, z, 0.0022, 0.052); },
+  scout(b) { b.add(bx(0.003, 0.012, 0.045), 'black', [-0.0192, 0.052, 0.03]); b.add(cz(0.016, 0.013, 0.026, 16), 'steel', [0, 0.05, -0.132]); },
+};
 // the template for a gun with a given skin (case knives bring their own model)
 function gunTemplate(id, skin) { const S = skin && typeof SKINS !== 'undefined' && SKINS[skin]; return (S && S.model && S.gun === id && GUN_TEMPLATES['k_' + S.model]) || GUN_TEMPLATES[id]; }
 const GUN_TEMPLATES = {};
@@ -8380,11 +8517,12 @@ function buildGunTemplates() {
   for (const k of KNIFE_MODELS) {
     const b = new GunBuilder(); KNIFE_BUILD[k](b);
     const g = b.build(GUN_MATS); g.name = 'gun_knife_' + k;
+    if (k === 'butterfly') { const bl = g.getObjectByName('blade'), h2 = g.getObjectByName('h2'); bl.add(h2); h2.position.set(0, -0.002, -0.004); }
     const m = new THREE.Object3D(); m.name = 'muzzle'; m.position.fromArray(GUN_META.knife.muzzle); g.add(m);
     addSkinUVs(g); GUN_TEMPLATES['k_' + k] = g;
   }
   for (const id of GUN_ORDER) {
-    const b = new GunBuilder(); GUN_BUILD[id](b);
+    const b = new GunBuilder(); GUN_BUILD[id](b); if (GUN_MORE[id]) GUN_MORE[id](b);
     const g = b.build(GUN_MATS); g.name = 'gun_' + id;
     const m = new THREE.Object3D(); m.name = 'muzzle'; m.position.fromArray(GUN_META[id].muzzle); g.add(m);
     if (id !== 'bomb') addSkinUVs(g);
@@ -8415,7 +8553,7 @@ function makeGunInstance(id, skin) {
     // the blade tip and a point down the blade: the best knives draw a glowing ribbon between them
     let e = null; g.traverse(o => { if (!e && o.isMesh && o.userData.mk === 'edge') e = o; });
     if (e) { const b = (e.geometry.boundingBox || (e.geometry.computeBoundingBox(), e.geometry.boundingBox)), cx = (b.min.x + b.max.x) / 2, cy = (b.min.y + b.max.y) / 2;
-      tip = new THREE.Object3D(); tip.position.set(cx, cy, b.max.z - 0.004); tipB = new THREE.Object3D(); tipB.position.set(cx, cy, b.min.z + (b.max.z - b.min.z) * 0.5); e.parent.add(tip, tipB); }
+      tip = new THREE.Object3D(); tip.position.set(cx, cy, b.max.z - 0.004); tipB = new THREE.Object3D(); tipB.position.set(cx, cy, b.min.z + (b.max.z - b.min.z) * 0.68); e.parent.add(tip, tipB); }
   }
   const muzzle = g.getObjectByName('muzzle');
   if (!FLASH_TEX) FLASH_TEX = makeFlashTexture();
@@ -8975,7 +9113,7 @@ function knifeFxMat(m, key, S) {
   const blade = key === 'edge' || key === 'steel' || key === 'chrome' || key === 'metal' || key === 'gold';
   const U = { uKC: { value: new THREE.Color(knifeAccent(S)).convertSRGBToLinear() }, uKS: { value: (blade ? 1 : 0.4) * (S && S.div ? 0.55 : 1) } };
   const ob = m.onBeforeCompile, ck = m.customProgramCacheKey.call(m);
-  k = m.clone();
+  k = m.clone(); if (m.extensions) k.extensions = Object.assign({}, m.extensions);
   k.onBeforeCompile = (sh, r) => {
     ob.call(m, sh, r);
     Object.assign(sh.uniforms, { uKT: SKIN_TIME, uKC: U.uKC, uKS: U.uKS });
@@ -10093,9 +10231,17 @@ const Sfx = (() => {
     noise(d, t + 8.6, 1.3, { type: 'bandpass', f0: 300, f1: 3000, q: 1.2, gain: 0.35, att: 1.1 });
     [2093, 2637, 3136].forEach((f, i) => tone(d, t + 9.75 + i * 0.07, 1.6, { wave: 'triangle', f0: f, gain: 0.18 }));
   }
+  // knife tricks: c = the butterfly's handles clack together, w = a whoosh, s = a switchblade snaps open, g = steel rings
+  function kfx(s, k = 1) {
+    const d = out(null, 0.42 * k); if (!d) return; const t = ctx.currentTime;
+    if (s === 'c') { noise(d, t, 0.035, { type: 'bandpass', f0: 4300, q: 5, gain: 1.1 }); tone(d, t, 0.05, { wave: 'triangle', f0: 3150, f1: 2650, gain: 0.32 }); tone(d, t + 0.006, 0.04, { wave: 'square', f0: 1650, gain: 0.1, filt: 1700, fq: 5 }); noise(d, t + 0.03, 0.03, { type: 'bandpass', f0: 3600, q: 6, gain: 0.45 }); }
+    else if (s === 's') { noise(d, t, 0.03, { type: 'highpass', f0: 3800, gain: 1.2 }); tone(d, t, 0.07, { wave: 'triangle', f0: 2300, f1: 1700, gain: 0.35 }); tone(d, t + 0.01, 0.12, { wave: 'sine', f0: 5200, f1: 4800, gain: 0.08 }); }
+    else if (s === 'g') { tone(d, t, 0.5, { wave: 'sine', f0: 3900, f1: 3700, gain: 0.07, att: 0.01 }); tone(d, t, 0.4, { wave: 'sine', f0: 6100, gain: 0.04, att: 0.01 }); noise(d, t, 0.18, { type: 'bandpass', f0: 2500, f1: 6000, q: 1.4, gain: 0.3, att: 0.03 }); }
+    else noise(d, t, 0.16, { type: 'bandpass', f0: 900, f1: 3200, q: 1.3, gain: 0.32, att: 0.05 });
+  }
   function stopWind() { engine(0); skid(0); if (wind) { try { wind.s.stop(); wind.lfo.stop(); } catch (e) { } wind = null; } spin(0); storm(0); }
   return { init, resume, suspend, setVolume, setListener, shot, click, reload, pump, bolt, cluck, squawk, explosion, hit, kill, hurt, pickup, ui, buy, step, land, flap, empty, spin, startWind, stopWind,
-    stab, bounce, smoke, money, beep, keypad, plantStart, defuseStart, planted, defused, bigBoom, roundStart, roundGo, roundEnd, chestHum, chestOpen, build, woodBreak, chop, shield, storm, engine, horn, skid, boost, count, lap, cine, get ready() { return !!ctx && ctx.state === 'running'; } };
+    stab, bounce, smoke, money, beep, keypad, plantStart, defuseStart, planted, defused, bigBoom, roundStart, roundGo, roundEnd, chestHum, chestOpen, build, woodBreak, chop, shield, storm, engine, horn, skid, boost, count, lap, cine, kfx, get ready() { return !!ctx && ctx.state === 'running'; } };
 })();
 
 // ---- 07a_sounds.js ----
@@ -12184,6 +12330,7 @@ class Game {
     this.vmScene = new THREE.Scene(); this.vmCam = new THREE.PerspectiveCamera(60, 1, 0.01, 10);
     this.vmHemi = new THREE.HemisphereLight(0xfff6e8, 0xb08a5a, 0.85); this.vmScene.add(this.vmHemi);
     const vd = new THREE.DirectionalLight(0xfff0d6, 0.85); vd.position.set(-1, 2, 1.5); this.vmScene.add(vd); this.vmDir = vd;
+    const vr = new THREE.DirectionalLight(0xcfe0ff, 0.5); vr.position.set(1.6, 1.0, -2.2); this.vmScene.add(vr);   // a rim from behind: edges of the gun catch the light
     this.vm = new THREE.Group(); this.vmScene.add(this.vm); this.vmGun = null; this.vmGunId = null;
     this.vmWings = this.makeWings(); this.vm.add(this.vmWings);
     this.actors = []; this.eggs = []; this.events = []; this.lastRadio = {};
@@ -12657,9 +12804,10 @@ class Game {
     this.vm.rotation.set(this.vmKick * 0.08 + rel * 0.5 + actK * 0.35 - this.vmSwY * 1.4, this.vmSwX * 1.6, rel * 0.5 - this.vmTilt * 0.07 + Math.sin(ph) * 0.012 * bk * sk);
     const gr = g.root; gr.position.set(0, 0, 0); gr.rotation.set(0, Math.PI, 0);
     if (g.blade) g.blade.rotation.set(0, 0, 0); if (g.h1) g.h1.rotation.set(0, 0, 0); if (g.h2) g.h2.rotation.set(0, 0, 0);
+    this.vmShowK = 0;
     if (def.melee && this.vmSwing > 0) {
       const t = 1 - this.vmSwing, k = Math.sin(t * Math.PI);
-      if (kn) { this.vmDraw = null; this.knifePose(this.vmHeavy ? KA.stab : this.vmSide < 0 ? KA.slashL : KA.slashR, t, g); }
+      if (kn) { this.vmDraw = null; const A = this.vmHeavy ? KA.stab : this.vmSide < 0 ? KA.slashL : KA.slashR; this.knifePose(A, t * A.dur, g); }
       else if (this.vmHeavy) { this.vm.position.z -= k * 0.16; this.vm.rotation.x -= k * 0.5; }
       else { this.vm.position.x += lerp(0.06, -0.16, t) * k * 1.4; this.vm.rotation.y += k * 0.9; this.vm.rotation.z -= k * 0.9; this.vm.rotation.x -= k * 0.3; }
     }
@@ -12668,13 +12816,13 @@ class Game {
     if (dr) {
       const A = KA.draw[dr.m] || KA.draw.knife; dr.t += dt;
       if (dr.t >= A.dur || !kn || this.vmSwing > 0 || this.vmInsp) this.vmDraw = null;
-      else this.knifePose(A, dr.t / A.dur, g);
+      else this.knifePose(A, dr.t, g, dr.t - dt);
     }
     const ins = this.vmInsp;
     if (ins) {
       ins.t += dt; const k = ins.t / ins.dur;
       if (k >= 1 || !kn || this.vmSwing > 0 || (g.model || 'knife') !== ins.m) this.vmInsp = null;
-      else this.knifePose(KA.insp[ins.m] || KA.insp.knife, k, g);
+      else this.knifePose(KA.insp[ins.m] || KA.insp.knife, ins.t, g, ins.t - dt);
     }
     if (def.throwable && this.vmThrow > 0) { const k = Math.sin((1 - this.vmThrow) * Math.PI); this.vm.position.z -= k * 0.2; this.vm.position.y += k * 0.08; this.vm.rotation.x -= k * 0.9; }
     // ✦ the best knives leave a glowing ribbon behind the blade in the tricks and slashes
@@ -12685,7 +12833,9 @@ class Game {
       this.vmTrail.update(dt, g.tip.getWorldPosition(_trA), g.tipB.getWorldPosition(_trB), !!(this.vmDraw || this.vmInsp || this.vmSwing > 0));
     } else if (this.vmTrail) { this.vmTrail.dispose(); this.vmTrail = null; }
     const fm = meta.fore;
-    this.wGrip.position.set(0.0, -0.045, 0.03); this.wGrip.rotation.set(-0.5, 0.15, 0.2);
+    // while a knife is shown off up close, the wing slides under the handle so the knife is in full view
+    const shk = this.vmShowK || 0;
+    this.wGrip.position.set(0.004 * shk, -0.045 - 0.008 * shk, 0.03 - 0.034 * shk); this.wGrip.rotation.set(-0.5 - 0.5 * shk, 0.15 + 0.3 * shk, 0.2); this.wGrip.scale.setScalar(1 - 0.42 * shk);
     if (meta.hand) { this.wFore.position.set(-0.16, -0.18, 0.06); this.wFore.rotation.set(0.4, -0.3, -0.6); }
     else { this.wFore.position.set(-fm[0], fm[1] - 0.01, -fm[2]); this.wFore.rotation.set(-0.2, -0.3, -0.4); }
     g.flash.visible = P.rig.gun && P.rig.gun.flash.visible;
@@ -16403,91 +16553,207 @@ Object.assign(Game.prototype, {
 });
 
 // ---- 11k_knifeanim.js ----
-// ===== knife in first person: draw flourish, alternating slashes, heavy stab and inspect, all keyframed =====
-// a row: [t (0..1), view x, y, z, view pitch, yaw, roll, knife x-spin, y, z-roll (about the knife's own pivot), blade, handle 1, handle 2]
-const KA_PIVOT = { knife: [0, 0, 0], karambit: [0, -0.006, -0.094], butterfly: [0, 0, -0.04], m9: [0, -0.006, -0.02], stiletto: [0, 0, -0.02] };
-const kaRows = rows => rows.map(r => { const o = r.slice(); while (o.length < 13) o.push(0); return o; });
-const PI_ = Math.PI;
-// the "look at it" spot in front of the face that the inspects keep coming back to
-const SHOW = [-0.085, 0.055, 0.02, 0.12, -0.45, 0.32];
-const show = (t, dx = 0, dy = 0, rest = []) => [t, SHOW[0] + dx, SHOW[1] + dy, SHOW[2], SHOW[3], SHOW[4], SHOW[5], ...rest];
-// the butterfly's inspect, beat by beat: [t, dx, dy (around the show spot), knife x-spin, y-spin, z-roll, blade, handle 2] (+ free view rows)
-function bfRoutine() {
-  const S = (t, dx, dy, kx, ky, kz, bl, h2) => show(t, dx, dy, [kx, ky, kz, bl, 0, h2]);
-  const V = (t, x, y, z, p, yw, r, kx, ky, kz, bl, h2) => [t, x, y, z, p, yw, r, kx, ky, kz, bl, 0, h2];
-  const A = SHOW;
-  return [[0],
-    S(0.06, 0, 0, 0, 0, 0, 0, 0), S(0.08, 0, 0.004, 0, 0, 0, 0, 0),
-    // four rollovers and a catch
-    S(0.115, 0, 0.006, 0, 0, 0, PI_, -TAU), S(0.15, 0, 0, 0, 0, 0, 2 * PI_, -2 * TAU), S(0.185, 0, 0.006, 0, 0, 0, 3 * PI_, -3 * TAU), S(0.22, 0, 0, 0, 0, 0, 4 * PI_, -4 * TAU), S(0.25, 0, 0.003, 0, 0, 0, 4 * PI_, -4 * TAU),
-    // the fan: the whole knife turns around the finger, flipping once on the way
-    S(0.29, 0.005, 0.008, -PI_, 0, 0, 5 * PI_, -5 * TAU), S(0.33, 0, 0.004, -TAU, 0, 0, 6 * PI_, -6 * TAU), S(0.35, 0, 0.002, -TAU, 0, 0, 6 * PI_, -6 * TAU),
-    // the aerial: tossed up closed, two spins in the air, caught and snapped open
-    V(0.385, A[0] + 0.01, A[1] + 0.06, A[2], A[3] + 0.1, A[4], A[5], -TAU - 2.2, 0, 0, 7 * PI_, -7 * TAU),
-    V(0.435, A[0] + 0.015, A[1] + 0.1, A[2], A[3] + 0.16, A[4] + 0.1, A[5], -TAU - 6.6, 0, 0.2, 7 * PI_, -7 * TAU),
-    V(0.485, A[0] + 0.005, A[1] - 0.01, A[2], A[3] - 0.05, A[4], A[5] + 0.05, -3 * TAU, 0, 0, 8 * PI_, -8 * TAU),
-    S(0.52, 0, 0.004, -3 * TAU, 0, 0, 8 * PI_, -8 * TAU),
-    // the show: turn it slowly to see both sides of the blade
-    V(0.58, A[0] - 0.01, A[1] + 0.01, A[2] + 0.01, A[3] + 0.05, A[4] - 0.15, A[5] + 0.15, -3 * TAU, 0, PI_ * 0.5, 8 * PI_, -8 * TAU),
-    V(0.66, A[0] - 0.012, A[1] + 0.012, A[2] + 0.01, A[3] + 0.04, A[4] - 0.25, A[5] + 0.2, -3 * TAU, 0, PI_, 8 * PI_, -8 * TAU),
-    S(0.73, 0, 0.004, -3 * TAU, 0, TAU, 8 * PI_, -8 * TAU),
-    // the chaplin: two flips one way, two back, swaying
-    S(0.765, -0.01, 0.006, -3 * TAU, 0, TAU, 9 * PI_, -9 * TAU), S(0.8, 0.01, 0, -3 * TAU, 0, TAU, 10 * PI_, -10 * TAU),
-    S(0.835, -0.01, 0.006, -3 * TAU, 0, TAU, 9 * PI_, -9 * TAU), S(0.87, 0.005, 0, -3 * TAU, 0, TAU, 8 * PI_, -8 * TAU),
-    // a last twirl and back down
-    [0.93, -0.03, 0.025, 0.01, 0.05, -0.12, 0.12, -3 * TAU, -TAU, TAU, 8 * PI_, 0, -8 * TAU],
-    [1, 0, 0, 0, 0, 0, 0, -3 * TAU, -TAU, TAU, 8 * PI_, 0, -8 * TAU]];
-}
-const KA = {
-  // quick slash right-to-left, then the backhand left-to-right (they alternate)
-  slashR: { dur: 0.38, k: kaRows([[0], [0.1, 0.07, 0.045, 0.02, 0.3, -0.4, -0.35], [0.3, -0.04, 0, -0.08, -0.1, 0.45, -0.75], [0.52, -0.17, -0.06, -0.03, -0.4, 0.95, -1.05], [0.78, -0.08, -0.03, 0, -0.15, 0.35, -0.35], [1]]) },
-  slashL: { dur: 0.38, k: kaRows([[0], [0.1, -0.1, 0.04, 0.02, 0.25, 0.55, 0.55], [0.3, 0, 0, -0.08, -0.1, -0.3, 0.8], [0.52, 0.1, -0.05, -0.03, -0.35, -0.75, 1.0], [0.78, 0.05, -0.02, 0, -0.12, -0.25, 0.35], [1]]) },
-  // heavy: pull back with the blade turned flat, then drive it in
-  stab: { dur: 0.6, k: kaRows([[0], [0.16, 0.03, 0.05, 0.06, 0.3, -0.1, -0.25, 0, 0, -1.3], [0.3, -0.04, -0.01, -0.23, -0.12, 0.12, -0.1, 0, 0, -1.45], [0.52, -0.04, -0.015, -0.2, -0.1, 0.1, -0.08, 0, 0, -1.45], [0.8, 0, -0.01, -0.05, 0, 0.02, 0, 0, 0, -0.4], [1]]) },
-  // taking it out: comes up from below with a trick of its own
-  draw: {
-    knife: { dur: 0.7, k: kaRows([[0, 0.05, -0.22, 0.05, -0.8, 0.25, -0.5, 0, 0, -PI_], [0.45, 0, 0.012, 0, 0.08, 0, 0.05, 0, 0, -0.25], [0.7, 0, 0.003, 0, 0.02, 0, 0, 0, 0, 0.04], [1]]) },
-    karambit: { dur: 0.9, k: kaRows([[0, 0.06, -0.24, 0.06, -0.9, 0.3, -0.5], [0.25, 0.02, -0.06, 0.02, -0.2, 0.1, -0.2, -2.5], [0.5, -0.01, 0.015, 0, 0.1, -0.05, 0.1, -5.6], [0.7, 0, 0.005, 0, 0.03, 0, 0.03, -6.2], [1, 0, 0, 0, 0, 0, 0, -TAU]]) },
-    // comes up closed with a fan turn of the whole knife, swings the handle round and snaps open
-    butterfly: { dur: 1.1, k: kaRows([[0, 0.05, -0.22, 0.05, -0.8, 0.25, -0.4, -PI_, 0, 0, PI_, 0, 0], [0.22, 0.012, -0.05, 0, -0.12, 0.1, -0.12, -1.75 * PI_, 0, 0.2, PI_, 0, -2.2], [0.4, -0.01, 0.012, -0.01, 0.12, 0, 0.18, -TAU, 0, -0.15, 1.4, 0, -4.6], [0.53, 0, 0.004, 0, 0.05, 0, 0.05, -TAU, 0, 0.05, 0, 0, -TAU], [0.66, 0, 0, 0, -0.02, 0, 0, -TAU, 0, 0, -0.1, 0, -TAU], [0.8, 0, 0, 0, 0, 0, 0, -TAU, 0, 0, 0.03, 0, -TAU], [1, 0, 0, 0, 0, 0, 0, -TAU, 0, 0, 0, 0, -TAU]]) },
-    m9: { dur: 0.85, k: kaRows([[0, 0.05, -0.24, 0.05, -0.8, 0.2, -0.4], [0.3, 0, -0.02, 0, 0.05, 0, 0, 0, 0, 2.6], [0.5, -0.01, 0.03, 0, 0.12, 0, 0.05, 0, 0, 5.0], [0.7, 0, 0.005, 0, 0.02, 0, 0, 0, 0, 6.2], [1, 0, 0, 0, 0, 0, 0, 0, 0, TAU]]) },
-    stiletto: { dur: 0.9, k: kaRows([[0, 0.05, -0.2, 0.05, -0.7, 0.2, -0.35, 0, 0, 0, PI_], [0.3, 0, -0.02, 0, 0, 0, -0.05, 0, 0, 0, PI_], [0.4, 0, 0, 0, 0.08, 0, 0, 0, 0, 0, 2.2], [0.48, 0, 0.012, 0, 0.12, 0, 0.03, 0, 0, 0, -0.25], [0.58, 0, 0.004, 0, 0.04, 0, 0, 0, 0, 0, 0.1], [0.7, 0, 0, 0, 0, 0, 0, 0, 0, 0, -0.04], [1]]) },
-  },
-  // R: bring it up to the face and show off
-  insp: {
-    knife: { dur: 2.2, k: kaRows([[0], show(0.15, 0, 0, [0, 0, 1.3]), show(0.4, 0, 0.005, [0, 0, 1.5]), [0.55, -0.07, 0.05, 0.02, 0.1, -0.2, -0.3, 0, 0, 4.6], [0.75, -0.07, 0.05, 0.02, 0.1, -0.2, -0.3, 0, 0, 4.75], [0.9, -0.02, 0.01, 0, 0.02, 0, 0, 0, 0, 6.0], [1, 0, 0, 0, 0, 0, 0, 0, 0, TAU]]) },
-    // two spins on the finger ring, a look at the other side, one spin back
-    karambit: { dur: 2.8, k: kaRows([[0], show(0.1), show(0.18, 0, 0, [-0.8]), show(0.32, 0, 0.012, [-TAU]), show(0.44, 0, 0.012, [-2 * TAU]), [0.52, -0.08, 0.06, 0.02, 0.1, -0.2, -0.3, -2 * TAU], [0.62, -0.06, 0.05, 0.02, 0.05, 0.2, -0.8, -2 * TAU], [0.74, -0.07, 0.06, 0.02, 0.1, 0, -0.4, -TAU - 2.5], [0.84, -0.05, 0.04, 0.01, 0.06, -0.1, 0, -TAU], [1, 0, 0, 0, 0, 0, 0, -TAU]]) },
-    // a real balisong routine: four rollovers, a fan around the finger, an aerial toss with two spins, a slow turn to show both sides,
-    // a back-and-forth chaplin and a last twirl
-    butterfly: { dur: 4.8, k: kaRows(bfRoutine()) },
-    // show one flat, turn it over, toss it up and catch
-    m9: { dur: 2.6, k: kaRows([[0], show(0.12, 0, 0, [0, 0, 1.2]), show(0.3, -0.005, 0.005, [0, 0, 1.5]), show(0.42, 0, 0, [0, 0, 1.5 + PI_]), show(0.55, 0, 0.008, [0, 0, 4.7]), [0.65, -0.05, 0.12, 0, 0.2, -0.2, 0.2, -3.2, 0, 4.7], [0.75, -0.04, 0.08, 0, 0.15, -0.1, 0.1, -TAU, 0, 5.6], [0.88, -0.02, 0.02, 0, 0.05, 0, 0.05, -TAU, 0, TAU], [1, 0, 0, 0, 0, 0, 0, -TAU, 0, TAU]]) },
-    // fold the blade, twirl, flick it open, show the other side
-    stiletto: { dur: 2.6, k: kaRows([[0], show(0.1), show(0.18), show(0.26, 0, 0, [0, 0, 0, PI_]), [0.45, -0.07, 0.06, 0.02, 0.15, -0.3, 0.2, 0, 0, TAU, PI_], [0.55, -0.07, 0.06, 0.02, 0.15, -0.3, 0.2, 0, 0, TAU, PI_], [0.6, -0.07, 0.065, 0.02, 0.18, -0.3, 0.2, 0, 0, TAU, -0.3], [0.66, -0.07, 0.062, 0.02, 0.15, -0.3, 0.2, 0, 0, TAU, 0.12], [0.72, -0.07, 0.06, 0.02, 0.14, -0.2, 0.1, 0, 0, TAU, -0.05], [0.8, -0.06, 0.05, 0.02, 0.1, 0.1, -0.5, 0, 0, TAU], [1, 0, 0, 0, 0, 0, 0, 0, 0, TAU]]) },
-  },
+// ===== knives in first person: every move is a little timeline of eased tracks =====
+// channels: 0-5 the hand (x, y, z, pitch, yaw, roll), 6-8 the knife turning around its grip (x = spin in the blade's plane, y = twirl, z = roll),
+// 9-11 the knife away from the hand (tosses), 12 the blade (folding knives, radians) / how closed the butterfly's safe side is (0..1),
+// 13 how closed the butterfly's bite side is (0..1)
+const KA_N = 14, PI_ = Math.PI;
+const KA_PIVOT = { knife: [0, 0, 0], karambit: [0, -0.006, -0.094], butterfly: [0, 0, -0.035], m9: [0, -0.006, -0.02], stiletto: [0, 0, -0.02] };
+const KA_EASE = {
+  l: u => u, si: u => 0.5 - 0.5 * Math.cos(PI_ * u), s: u => u * u * (3 - 2 * u),
+  io: u => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, io5: u => u < 0.5 ? 16 * Math.pow(u, 5) : 1 - Math.pow(-2 * u + 2, 5) / 2,
+  i: u => u * u * u, o: u => 1 - Math.pow(1 - u, 3), o5: u => 1 - Math.pow(1 - u, 5),
+  b: u => { const c = 1.7; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); },   // a little past and back
 };
-// smooth curve through the rows (Catmull-Rom per channel)
-const _ka = new Float32Array(12), _kaE = new THREE.Euler();
-function kaSample(K, t, out) {
-  let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++;
-  const a = K[Math.max(0, i - 1)], b = K[i], c = K[i + 1] || b, d = K[Math.min(K.length - 1, i + 2)];
-  const u = clamp((t - b[0]) / ((c[0] - b[0]) || 1), 0, 1), u2 = u * u, u3 = u2 * u;
-  for (let j = 1; j < 13; j++) { const p0 = a[j], p1 = b[j], p2 = c[j], p3 = d[j]; out[j - 1] = 0.5 * (2 * p1 + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u2 + (-p0 + 3 * p1 - 3 * p2 + p3) * u3); }
+class KAnim {
+  constructor(dur) { this.dur = dur; this.tr = []; for (let i = 0; i < KA_N; i++) this.tr.push([{ t: 0, v: 0, e: 'l' }]); this.ev = []; }
+  last(c) { const T = this.tr[c]; return T[T.length - 1]; }
+  // channel c leaves its value at t0 and reaches v at t1 (keys must come in order per channel)
+  to(c, t0, t1, v, e = 'io') { const T = this.tr[c], L = T[T.length - 1]; if (t0 > L.t + 1e-6) T.push({ t: t0, v: L.v, e: 'l' }); T.push({ t: Math.max(t1, Math.max(t0, L.t) + 1e-4), v, e }); return this; }
+  by(c, t0, t1, dv, e) { return this.to(c, t0, t1, this.last(c).v + dv, e); }
+  set(c, v) { this.tr[c][0].v = v; return this; }
+  hand(t0, t1, p, e = 'si') { p.forEach((v, i) => { if (v !== null && v !== undefined) this.to(i, t0, t1, v, e); }); return this; }
+  // sounds and the little wrist bounce of a catch: c = clack (handles meet), w = whoosh, s = switchblade snap, g = steel ring
+  fx(t, s, k = 1) { this.ev.push({ t, s, k }); return this; }
+  // everything back to rest (spins to the nearest full turn)
+  home(t0, e = 'si') {
+    for (let c = 0; c < KA_N; c++) { const L = this.last(c), v = c >= 6 && c <= 8 ? Math.round(L.v / TAU) * TAU : 0; if (Math.abs(L.v - v) > 1e-5 || L.t < this.dur) this.to(c, Math.max(t0, L.t), this.dur, v, e); }
+    return this;
+  }
+  sample(t, out) {
+    for (let c = 0; c < KA_N; c++) {
+      const T = this.tr[c]; let i = 1; while (i < T.length && T[i].t < t) i++;
+      if (i >= T.length) { out[c] = T[T.length - 1].v; continue; }
+      const a = T[i - 1], b = T[i], u = clamp((t - a.t) / ((b.t - a.t) || 1), 0, 1); out[c] = a.v + (b.v - a.v) * KA_EASE[b.e](u);
+    }
+    // catches shake the wrist a little and settle
+    for (const e of this.ev) {
+      if (e.s !== 'c' && e.s !== 's') continue; const d = t - e.t; if (d < 0 || d > 0.4) continue;
+      const w = e.k * Math.exp(-d * 13) * Math.sin(d * 42);
+      out[5] += w * 0.04; out[3] -= w * 0.022; out[1] -= w * 0.004;
+    }
+    return out;
+  }
 }
+// the "look at it" spot in front of the face that the inspects keep coming back to: [x, y, z, pitch, yaw, roll]
+const SHOW = [-0.12, 0.12, 0.19, 0.3, -1.0, 0.3];
+const sh = (dx = 0, dy = 0, dz = 0, dp = 0, dyw = 0, dr = 0) => [SHOW[0] + dx, SHOW[1] + dy, SHOW[2] + dz, SHOW[3] + dp, SHOW[4] + dyw, SHOW[5] + dr];
+// butterfly helpers: close = the blade with the bite handle swings half a turn round the safe pin, then the bite handle folds over it;
+// open = the same backwards. Each ends with the handles clacking together.
+function bfClose(A, t, d = 0.12) { A.to(12, t, t + d, 1, 'io5').fx(t, 'w', 0.8).to(13, t + d + 0.03, t + d * 2 + 0.03, 1, 'io5').fx(t + d * 2 + 0.03, 'c'); return t + d * 2 + 0.03; }
+function bfOpen(A, t, d = 0.12) { A.to(13, t, t + d, 0, 'io5').fx(t, 'w', 0.8).to(12, t + d + 0.03, t + d * 2 + 0.03, 0, 'io5').fx(t + d * 2 + 0.03, 'c'); return t + d * 2 + 0.03; }
+// set the butterfly's moving parts: the bite handle hangs on its own pin on the blade
+function bfPose(g, cs, cb) {
+  if (g.blade) g.blade.rotation.x = PI_ * clamp(cs, 0, 1);
+  if (g.h2) g.h2.rotation.x = -PI_ * clamp(cb, 0, 1);
+  if (g.h1) g.h1.rotation.x = 0;
+}
+// ---------- the moves ----------
+function kaSlash(side) {   // a quick slash with a wind-up and a follow-through (side 1 = right to left)
+  const A = new KAnim(0.38), s = side;
+  A.hand(0, 0.07, [0.06 * s, 0.045, 0.02, 0.28, -0.42 * s, -0.4 * s], 'o')
+    .hand(0.07, 0.17, [-0.13 * s, -0.04, -0.07, -0.32, 0.85 * s, -0.95 * s], 'io')
+    .hand(0.17, 0.24, [-0.17 * s, -0.065, -0.03, -0.42, 1.0 * s, -1.08 * s], 'o')
+    .to(8, 0.04, 0.16, -0.35 * s, 'io').to(6, 0.04, 0.16, -0.25, 'io');
+  return A.home(0.24, 'si');
+}
+function kaStab() {   // pull back with the blade turned flat, then drive it in
+  const A = new KAnim(0.6);
+  A.hand(0, 0.12, [0.035, 0.055, 0.07, 0.32, -0.12, -0.28], 'o').to(8, 0, 0.12, -1.35, 'io')
+    .hand(0.12, 0.2, [-0.04, -0.012, -0.25, -0.14, 0.12, -0.1], 'io5')
+    .hand(0.2, 0.33, [-0.042, -0.016, -0.22, -0.11, 0.1, -0.08], 'o').to(8, 0.12, 0.34, -1.45, 'o');
+  return A.home(0.36, 'si');
+}
+function kaDraw(m) {
+  let A;
+  if (m === 'butterfly') {
+    // comes up closed doing a rollover, the bite handle flicks out and the blade swings over: clack — open
+    A = new KAnim(1.1).set(12, 1).set(13, 1).set(6, PI_).hand(0, 0, [0.05, -0.22, 0.05, -0.8, 0.25, -0.4]);
+    A.hand(0, 0.3, [0.01, 0.012, 0, 0.1, 0.06, -0.05], 'o').to(6, 0, 0.32, 0, 'o');
+    bfOpen(A, 0.3, 0.11);
+    A.hand(0.3, 0.42, [-0.012, 0.018, -0.01, 0.16, -0.04, 0.22], 'io').hand(0.42, 0.58, [0.006, 0.004, 0, 0.04, 0.02, -0.08], 'io');
+    return A.home(0.62, 'si');
+  }
+  if (m === 'karambit') {
+    // two spins on the finger ring on the way up
+    A = new KAnim(0.95).hand(0, 0, [0.06, -0.24, 0.06, -0.9, 0.3, -0.5]);
+    A.hand(0, 0.36, [0.004, 0.016, 0, 0.12, -0.04, 0.08], 'o').to(6, 0, 0.62, -2 * TAU, 'o').fx(0.05, 'w').fx(0.3, 'w', 0.6);
+    return A.home(0.5, 'si');
+  }
+  if (m === 'm9') {
+    A = new KAnim(0.85).set(8, PI_).hand(0, 0, [0.05, -0.24, 0.05, -0.8, 0.2, -0.4]);
+    A.hand(0, 0.34, [0, 0.03, 0, 0.12, 0, 0.05], 'o').to(8, 0.05, 0.48, TAU, 'o').fx(0.1, 'w').fx(0.45, 'g', 0.7);
+    return A.home(0.5, 'si');
+  }
+  if (m === 'stiletto') {
+    // up closed, then the blade flicks out: snap
+    A = new KAnim(0.9).set(12, PI_).hand(0, 0, [0.05, -0.2, 0.05, -0.7, 0.2, -0.35]);
+    A.hand(0, 0.32, [0, 0.01, 0, 0.06, 0, -0.04], 'o').to(12, 0.36, 0.42, 0, 'o5').fx(0.42, 's').hand(0.36, 0.44, [0, 0.018, 0, 0.14, 0, 0.04], 'o');
+    return A.home(0.5, 'si');
+  }
+  // the plain knife: a flip over the knuckles on the way up
+  A = new KAnim(0.75).set(8, -PI_).hand(0, 0, [0.05, -0.22, 0.05, -0.8, 0.25, -0.5]);
+  A.hand(0, 0.32, [0, 0.014, 0, 0.1, 0, 0.06], 'o').to(8, 0.02, 0.4, 0, 'o').fx(0.05, 'w', 0.7).fx(0.4, 'g', 0.6);
+  return A.home(0.42, 'si');
+}
+function kaInspect(m) {
+  let A;
+  if (m === 'butterfly') {
+    A = new KAnim(5.8);
+    // up to the face, a slow turn to see both sides
+    A.hand(0, 0.4, sh(), 'si').to(8, 0.4, 0.8, PI_, 'si').hand(0.4, 0.8, sh(-0.01, 0.006, 0, 0.02, -0.12, 0.08), 'si').to(8, 0.8, 1.0, TAU, 'io').hand(0.8, 1.0, sh(), 'io');
+    // close: the blade swings down round the safe pin, the bite handle folds over — clack; the wrist rides with it
+    let t = bfClose(A, 1.05);
+    A.hand(1.05, 1.17, sh(0, -0.006, 0, -0.06, 0, 0.12), 'io').hand(1.17, 1.32, sh(0, 0.004, 0, 0.03, 0, -0.06), 'io');
+    // rollover open: the whole knife turns once round the finger while it opens
+    A.to(6, t + 0.04, t + 0.5, -TAU, 'io').fx(t + 0.04, 'w');
+    t = bfOpen(A, t + 0.1, 0.1);
+    A.hand(1.4, 1.75, sh(0.01, 0.008, 0, 0.05, 0.05, -0.05), 'si');
+    // the aerial: tossed up spinning, it closes in the air, caught — clack
+    const a0 = 1.95;
+    A.hand(a0 - 0.08, a0, sh(0, -0.012, 0, -0.08, 0, 0), 'io').hand(a0, a0 + 0.12, sh(0.004, 0.022, 0, 0.12, 0, 0.05), 'o');
+    A.to(10, a0, a0 + 0.27, 0.1, 'o').to(9, a0, a0 + 0.27, -0.012, 'si').to(11, a0, a0 + 0.27, -0.02, 'si').fx(a0, 'w', 1);
+    A.to(6, a0, a0 + 0.56, -3 * TAU, 'l');
+    A.to(12, a0 + 0.08, a0 + 0.2, 1, 'io').to(13, a0 + 0.2, a0 + 0.34, 1, 'io');
+    A.to(10, a0 + 0.27, a0 + 0.56, 0, 'i').to(9, a0 + 0.27, a0 + 0.56, 0, 'si').to(11, a0 + 0.27, a0 + 0.56, 0, 'si').fx(a0 + 0.56, 'c', 1.3);
+    A.hand(a0 + 0.12, a0 + 0.5, sh(0, 0.004, 0, 0.02, 0, 0), 'si').hand(a0 + 0.56, a0 + 0.64, sh(0, -0.014, 0, -0.07, 0, 0.04), 'o').hand(a0 + 0.64, a0 + 0.8, sh(), 'si');
+    // chaplin open with a flick of the wrist
+    t = bfOpen(A, 2.7, 0.11);
+    A.hand(2.7, 2.82, sh(0.008, 0.01, 0, 0.1, 0.12, -0.15), 'io').hand(2.82, 2.98, sh(-0.006, 0, 0, -0.04, -0.06, 0.12), 'io').hand(2.98, 3.1, sh(), 'si');
+    // fans: two fast turns round the finger, the hand circling under it
+    A.to(6, 3.12, 3.72, -5 * TAU, 'io').fx(3.15, 'w', 0.7).fx(3.42, 'w', 0.7);
+    A.hand(3.12, 3.42, sh(0.012, -0.008, 0, 0.02, 0.06, 0), 'si').hand(3.42, 3.72, sh(-0.008, 0.006, 0, -0.02, -0.04, 0), 'si');
+    // show it off: turn the blade to the light
+    A.hand(3.75, 4.2, sh(-0.02, 0.012, 0.01, 0.06, -0.28, 0.3), 'si').to(8, 3.75, 4.2, TAU + 0.55, 'si').to(8, 4.2, 4.5, TAU, 'si');
+    // a quick close and open in a row, then a twirl
+    t = bfClose(A, 4.5, 0.09); t = bfOpen(A, t + 0.04, 0.09);
+    A.hand(4.5, 4.75, sh(0, -0.004, 0, -0.04, 0, 0.1), 'io').hand(4.75, 5.0, sh(0, 0.006, 0, 0.04, 0, -0.06), 'io');
+    A.to(6, 5.0, 5.36, -6 * TAU, 'io').fx(5.0, 'w', 0.8);
+    return A.home(5.3, 'si');
+  }
+  if (m === 'karambit') {
+    A = new KAnim(3.9);
+    A.hand(0, 0.35, sh(), 'si');
+    A.to(6, 0.4, 0.95, -2 * TAU, 'io').fx(0.42, 'w').fx(0.68, 'w', 0.7).hand(0.4, 0.7, sh(0, 0.01, 0, 0.06, 0.04, 0.05), 'si').hand(0.7, 0.98, sh(), 'si');
+    A.to(8, 1.0, 1.45, 0.75, 'si').hand(1.0, 1.45, sh(-0.012, 0.01, 0.01, 0.06, -0.25, 0.25), 'si');
+    A.to(8, 1.5, 1.8, 0, 'io').to(6, 1.55, 2.0, -TAU, 'io').fx(1.58, 'w', 0.8).hand(1.5, 1.85, sh(0.01, 0, 0, -0.03, 0.15, -0.2), 'io');
+    // tossed off the finger and caught on the ring
+    A.to(10, 2.1, 2.32, 0.07, 'o').to(6, 2.1, 2.52, -3 * TAU, 'l').to(10, 2.32, 2.52, 0, 'i').fx(2.1, 'w').fx(2.52, 'c', 0.9);
+    A.hand(2.02, 2.1, sh(0, -0.01, 0, -0.06, 0, 0), 'io').hand(2.1, 2.2, sh(0, 0.016, 0, 0.1, 0, 0), 'o').hand(2.52, 2.6, sh(0, -0.012, 0, -0.06, 0, 0.03), 'o').hand(2.6, 2.8, sh(), 'si');
+    A.to(6, 2.8, 3.2, -2 * TAU, 'io').fx(2.82, 'w', 0.6);
+    return A.home(3.2, 'si');
+  }
+  if (m === 'm9') {
+    A = new KAnim(3.6);
+    A.hand(0, 0.35, sh(), 'si').to(8, 0.1, 0.5, 1.25, 'si');
+    A.to(8, 0.85, 1.1, 1.25 + PI_, 'io').fx(0.85, 'w', 0.6).hand(0.85, 1.1, sh(-0.006, 0.006), 'si');
+    // toss it up end over end and catch it by the handle
+    A.hand(1.35, 1.43, sh(0, -0.012, 0, -0.07), 'io').hand(1.43, 1.55, sh(0, 0.02, 0, 0.12), 'o');
+    A.to(10, 1.43, 1.68, 0.11, 'o').to(6, 1.43, 1.95, -TAU, 'l').to(10, 1.68, 1.95, 0, 'i').fx(1.43, 'w').fx(1.95, 'c', 1);
+    A.hand(1.95, 2.03, sh(0, -0.014, 0, -0.08, 0, 0.04), 'o').hand(2.03, 2.25, sh(), 'si');
+    // and the saw back to the camera
+    A.to(8, 2.3, 2.75, 1.25 + PI_ + 1.1, 'si').hand(2.3, 2.75, sh(-0.01, 0.012, 0.01, 0.1, -0.2, 0.1), 'si');
+    return A.home(2.85, 'si');
+  }
+  if (m === 'stiletto') {
+    A = new KAnim(3.5);
+    A.hand(0, 0.35, sh(), 'si');
+    // fold the blade, twirl it, flick it open — snap
+    A.to(12, 0.45, 0.62, PI_, 'io').fx(0.62, 'c', 0.6).to(6, 0.7, 1.1, -TAU, 'io').fx(0.72, 'w', 0.7);
+    A.hand(0.7, 1.1, sh(-0.004, 0.008, 0, 0.05, -0.08, 0.05), 'si');
+    A.to(12, 1.2, 1.26, 0, 'o5').fx(1.26, 's', 1.2).hand(1.18, 1.27, sh(0, 0.016, 0, 0.12, 0, 0.06), 'o').hand(1.27, 1.45, sh(), 'si');
+    A.to(8, 1.5, 2.0, 1.3, 'si').hand(1.5, 2.0, sh(-0.012, 0.01, 0.01, 0.06, -0.22, 0.22), 'si').to(8, 2.05, 2.45, TAU, 'io');
+    A.to(6, 2.5, 2.9, -TAU, 'io').fx(2.52, 'w', 0.7);
+    return A.home(2.9, 'si');
+  }
+  // the plain knife: show it, a spin over the finger, a toss and catch, the other side
+  A = new KAnim(3.3);
+  A.hand(0, 0.35, sh(), 'si').to(8, 0.15, 0.55, 1.3, 'si');
+  A.to(6, 0.75, 1.15, -TAU, 'io').fx(0.77, 'w', 0.7).hand(0.75, 1.15, sh(0.004, 0.008, 0, 0.05), 'si');
+  A.hand(1.3, 1.38, sh(0, -0.012, 0, -0.07), 'io').hand(1.38, 1.5, sh(0, 0.02, 0, 0.1), 'o');
+  A.to(10, 1.38, 1.6, 0.08, 'o').to(8, 1.38, 1.85, 1.3 + PI_, 'l').to(10, 1.6, 1.85, 0, 'i').fx(1.38, 'w').fx(1.85, 'c', 0.9);
+  A.hand(1.85, 1.93, sh(0, -0.012, 0, -0.07, 0, 0.03), 'o').hand(1.93, 2.15, sh(-0.006, 0.006, 0, 0.04, -0.1, 0.1), 'si');
+  return A.home(2.5, 'si');
+}
+const KA = { slashR: kaSlash(1), slashL: kaSlash(-1), stab: kaStab(), draw: {}, insp: {} };
+for (const m of ['knife', ...KNIFE_MODELS]) { KA.draw[m] = kaDraw(m); KA.insp[m] = kaInspect(m); }
+const _ka = new Float32Array(KA_N), _kaE = new THREE.Euler();
 Object.assign(Game.prototype, {
-  // put the view model and the knife (and its moving parts) into the pose at time t of animation A
-  knifePose(A, t, g) {
-    kaSample(A.k, clamp(t, 0, 1), _ka);
+  // put the view model and the knife (and its moving parts) into the pose at time t (seconds) of animation A; tp = the last time, for its sounds
+  knifePose(A, t, g, tp) {
+    A.sample(clamp(t, 0, A.dur), _ka);
     const vm = this.vm, o = _ka;
     vm.position.x += o[0]; vm.position.y += o[1]; vm.position.z += o[2];
-    vm.rotation.x += o[3]; vm.rotation.y += o[4]; vm.rotation.z += o[5];
+    vm.rotation.x += o[3]; vm.rotation.y += o[4]; vm.rotation.z += o[5]; this.vmShowK = clamp(o[2] / SHOW[2], 0, 1);
     if (o[6] || o[7] || o[8]) { const pv = KA_PIVOT[g.model || 'knife'] || KA_PIVOT.knife; gr_pose(g.root, _insQ.setFromEuler(_kaE.set(o[6], o[7], o[8])), pv[0], pv[1], pv[2]); }
-    if (g.blade) g.blade.rotation.x = o[9]; if (g.h1) g.h1.rotation.x = o[10]; if (g.h2) g.h2.rotation.x = o[11];
+    g.root.position.x += o[9]; g.root.position.y += o[10]; g.root.position.z += o[11];
+    if (g.model === 'butterfly') bfPose(g, o[12], o[13]);
+    else if (g.blade) g.blade.rotation.x = o[12];
+    if (tp !== undefined && tp < t) for (const e of A.ev) if (e.t > tp && e.t <= t) Sfx.kfx && Sfx.kfx(e.s, e.k);
   },
 });
 // ✦ the best knives draw a glowing ribbon behind the blade while they spin and slash
-const TRAIL_N = 16, TRAIL_SUB = 3, _trC = new THREE.Color(), _trA = new V3(), _trB = new V3();
+const TRAIL_N = 12, TRAIL_SUB = 3, _trC = new THREE.Color(), _trA = new V3(), _trB = new V3();
 class KnifeTrail {
   constructor(scene, S) {
     const M = (TRAIL_N - 1) * TRAIL_SUB + 1; this.M = M;
@@ -16519,7 +16785,7 @@ class KnifeTrail {
       }
       const age = f / (TRAIL_N - 1), k = f < last1 ? Math.pow(1 - age, 1.6) * this.on : 0;
       tc.copy(this.c0).lerp(this.c1, Math.min(1, age * 1.6)).lerp(this.c2, Math.max(0, age * 2 - 1));
-      C[j * 6] = tc.r * k; C[j * 6 + 1] = tc.g * k; C[j * 6 + 2] = tc.b * k;
+      C[j * 6] = tc.r * k * 0.8; C[j * 6 + 1] = tc.g * k * 0.8; C[j * 6 + 2] = tc.b * k * 0.8;
       C[j * 6 + 3] = tc.r * k * 0.06; C[j * 6 + 4] = tc.g * k * 0.06; C[j * 6 + 5] = tc.b * k * 0.06;
     }
     this.mesh.geometry.attributes.position.needsUpdate = true; this.mesh.geometry.attributes.color.needsUpdate = true;
@@ -19003,7 +19269,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 42;
+const GAME_BUILD = 43;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -19423,11 +19689,13 @@ class CutScene {
     const s2 = this.shake; cp.x += (Math.random() - 0.5) * s2; cp.y += (Math.random() - 0.5) * s2;
     this.cam.position.copy(cp); this.cam.lookAt(look);
     const camA = this.camA || 0, spinIn = 8 * Math.PI * (cutO(rise) - 1), sh2 = t > B + 2.3 ? t - B - 2.3 : 0, trick = cutIO(cutSeg(t, 7.7, 8.35));
-    kR.rotation.set(Math.sin(sh2 * 1.1) * 0.55 * Math.min(1, sh2), camA + Math.sin(sh2 * 0.7) * 0.22, Math.PI + 0.48 + spinIn + Math.sin(t * 0.6) * 0.04 + (g.blade ? 0 : trick * TAU));
+    kR.rotation.set(Math.sin(sh2 * 1.1) * 0.55 * Math.min(1, sh2), camA + Math.sin(sh2 * 0.7) * 0.22, Math.PI + 0.48 + spinIn + Math.sin(t * 0.6) * 0.04 + (g.model === 'butterfly' ? 0 : trick * TAU));
     // the butterfly comes up closed and flips open, later two more flips
-    if (g.blade) {
-      const op = cutIO(cutSeg(t, B + 1.5, B + 2.2));
-      g.blade.rotation.x = Math.PI * (1 - op) + trick * TAU; if (g.h2) g.h2.rotation.x = -TAU * op - trick * 2 * TAU; if (g.h1) g.h1.rotation.x = 0;
+    if (g.model === 'butterfly') {
+      // up closed; the bite handle swings out and the blade over — open; later a quick close and open
+      const k = (a, b) => cutIO(cutSeg(t, a, b)), o1 = B + 1.45;
+      const cb = 1 - k(o1, o1 + 0.28) + k(7.84, 7.98) - k(8.02, 8.16), cs = 1 - k(o1 + 0.34, o1 + 0.66) + k(7.7, 7.82) - k(8.18, 8.32);
+      bfPose(g, cs, cb);
     }
     // lights orbit the knife; rays and halo behind it
     const after = cutSeg(t, B, B + 0.8);
@@ -19750,7 +20018,7 @@ async function boot(hot) {
   const away = () => { try { Sfx.suspend(); if (App.mode === 'game' && App.game && !App.game.net && App.game.state === 'play' && UI.pause) UI.pause(); } catch (e) { } };
   document.addEventListener('visibilitychange', () => { if (document.hidden) away(); else Sfx.resume(); });
   window.addEventListener('pagehide', away); window.addEventListener('blur', () => { if (document.hidden) away(); });
-  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { cut: (id, cb) => playCut(App, SKINS[id], cb || (() => { })), cutWants, KnifeTrail, GOLD, SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null };
+  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { ka: { KA, SHOW, kaInspect, kaDraw }, cut: (id, cb) => playCut(App, SKINS[id], cb || (() => { })), cutWants, KnifeTrail, GOLD, SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null };
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 
