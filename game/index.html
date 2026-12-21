@@ -418,6 +418,9 @@ body.cut #c{z-index:60}
 #cutVal{font-style:normal;font-weight:800;font-size:clamp(13px,3.1vh,26px);color:#ffe27a;text-shadow:0 2px 0 #3a2400;opacity:0;transition:opacity .7s}
 #cutFx.r3 #cutVal{opacity:1}
 #cutFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#cutTear{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
+#cutTear.go{animation:tearGo 1.4s ease-out forwards}#cutTear.big{animation-duration:1s}
+@keyframes tearGo{0%{opacity:1;clip-path:inset(0 50% 0 50%);transform:scaleY(.3)}10%{opacity:1;clip-path:inset(0 0 0 0);transform:scaleY(1.15)}18%{opacity:.55}24%{opacity:1;transform:scaleY(1)}34%{opacity:.7}100%{opacity:0;clip-path:inset(0 0 0 0);transform:scaleY(1.4)}}
 #cutFx.out{pointer-events:none}#cutFx.out .cb,#cutFx.out .ct{opacity:0;transition:opacity .4s}#cutFx.out #cutFlash{opacity:0!important;transition:opacity .8s ease-out}
 @keyframes cutShine{to{background-position:300% 0}}
 /* the APK builder's stamp never shows */
@@ -1147,7 +1150,7 @@ body.hmode #money{display:none}
 
 <div id="devCon" hidden><div class="dcp"><div class="dch"><b>Консоль разработчика</b><span id="dcStat"></span><button id="dcX" aria-label="Закрыть">✕</button></div><div id="dcList"></div></div></div>
 <div id="goldRev" hidden><div id="grFx"></div><div class="grCard"><div class="grIn"><div class="grF"><b>?</b></div><div class="grB"><canvas id="grPic" width="640" height="400"></canvas></div></div></div><div class="grT"><b>ЗОЛОТАЯ КАРТА!</b><span id="grName"></span><em id="grRar" class="rar"></em><small>нажми, чтобы забрать</small></div></div>
-<div id="cutFx" hidden><i class="cb t"></i><i class="cb b"></i><div class="ct"><b id="cutRar"></b><span id="cutName"></span><em id="cutVal"></em></div><i id="cutFlash"></i></div>
+<div id="cutFx" hidden><i class="cb t"></i><i class="cb b"></i><canvas id="cutTear"></canvas><div class="ct"><b id="cutRar"></b><span id="cutName"></span><em id="cutVal"></em></div><i id="cutFlash"></i></div>
 
 <section id="loadScr" class="screen" hidden>
   <canvas id="loadPic" width="960" height="540"></canvas>
@@ -10366,6 +10369,8 @@ const Sfx = (() => {
     noise(d, t + 7.7, 0.6, { type: 'bandpass', f0: 900, f1: 3000, q: 1.5, gain: 0.3, att: 0.25 });
     noise(d, t + 8.6, 1.3, { type: 'bandpass', f0: 300, f1: 3000, q: 1.2, gain: 0.35, att: 1.1 });
     [2093, 2637, 3136].forEach((f, i) => tone(d, t + 9.75 + i * 0.07, 1.6, { wave: 'triangle', f0: f, gain: 0.18 }));
+    // space tearing open: a ripping sweep and crackle at the blast and once more at the end
+    for (const k of [4.0, 9.45]) { noise(d, t + k - 0.03, 0.55, { type: 'bandpass', f0: 7500, f1: 250, q: 2.2, gain: 1.0 }); for (let i = 0; i < 7; i++) noise(d, t + k + i * 0.05, 0.04, { type: 'highpass', f0: 3000 + i * 400, gain: 0.5 }); tone(d, t + k, 1.2, { wave: 'sawtooth', f0: 55, f1: 28, gain: 0.5, filt: 180, fq: 1 }); }
   }
   // knife tricks: c = the butterfly's handles clack together, w = a whoosh, s = a switchblade snaps open, g = steel rings
   function kfx(s, k = 1) {
@@ -19412,7 +19417,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 46;
+const GAME_BUILD = 47;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -19804,6 +19809,16 @@ class CutScene {
     this.spark = this.mkPts(420); this.sparkS = null;
     this.glit = this.mkPts(170); this.glitS = Array.from({ length: 170 }, () => ({ a: Math.random() * TAU, r: 0.8 + Math.random() * 2.4, y: (Math.random() - 0.5) * 3.4, w: (Math.random() < 0.5 ? -1 : 1) * (0.2 + Math.random() * 0.6), ph: Math.random() * TAU }));
     for (let i = 0; i < 170; i++) { const c = Math.random() < 0.4 ? new THREE.Color(1, 1, 1) : Math.random() < 0.5 ? cA : cB; this.glit.C.set([c.r, c.g, c.b], i * 3); this.glit.Sz[i] = 0.025 + Math.random() * 0.05; }
+    // ✦ two galaxies fall into each other behind the case; at the blast they are torn apart and the debris whirls round the knife
+    this.gal = this.mkGalaxies();
+    // the shock of the collision: a shell of light that grows past the camera
+    const shM = J(new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uK: { value: 0 }, uC: { value: cB.clone().lerp(new THREE.Color(1, 1, 1), 0.4) } },
+      vertexShader: 'varying vec3 vN, vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+      fragmentShader: 'uniform float uK; uniform vec3 uC; varying vec3 vN, vV; void main(){ float f = 1.0 - abs(dot(normalize(vN), normalize(vV))); gl_FragColor = vec4(uC * pow(f, 2.5) * uK, 1.0); }',
+    }));
+    this.shock = new THREE.Mesh(J(new THREE.SphereGeometry(1, 48, 24)), shM); this.shock.position.set(0, 0.8, -13.0); this.shock.visible = false; S.add(this.shock);
+    this.tear = $('#cutTear'); this.tear.className = ''; this.rips = 0;
     // the overlay: letterbox, titles, flash — and it eats every tap and key, so it can't be skipped
     const fx = this.fx = $('#cutFx');
     fx.style.setProperty('--c1', s.cols[1] || R.col); fx.style.setProperty('--c2', s.cols[2] || '#fff');
@@ -19816,6 +19831,65 @@ class CutScene {
     for (const ev of this.evs) window.addEventListener(ev, this.block, { capture: true, passive: false });
     Sfx.resume(); Sfx.cine && Sfx.cine();
     this.shake = 0; this.spinBase = 0;
+  }
+  // the galaxies live on the graphics card: spiral arms turning, tides pulling tails out, the blast, the whirl
+  mkGalaxies() {
+    const n = 6400, A4 = new Float32Array(n * 4), I = new Float32Array(n), P = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const core = Math.random() < 0.18, r = core ? Math.random() * 0.16 : Math.pow(Math.random(), 1.3), arm = Math.random() < 0.5 ? 0 : Math.PI;
+      const th = core ? Math.random() * TAU : arm + r * 5.2 + (Math.random() - 0.5) * (0.5 + r * 0.6);
+      A4.set([r, th, (Math.random() - 0.5) * (core ? 1.6 : 0.5), Math.random()], i * 4); I[i] = i < n / 2 ? 0 : 1;
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('gA', new THREE.BufferAttribute(A4, 4)); g.setAttribute('gI', new THREE.BufferAttribute(I, 1));
+    const m = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uT: { value: 0 }, uBt: { value: CUT_T.burst }, uPx: { value: 500 }, uKY: { value: 0 }, uCA: { value: this.cA }, uCB: { value: this.cB }, uCC: { value: new THREE.Color('#fff4d6') } },
+      vertexShader: `attribute vec4 gA; attribute float gI; uniform float uT, uBt, uPx, uKY; uniform vec3 uCA, uCB, uCC; varying vec3 vC; varying float vA;
+        vec3 rX(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(p.x, p.y * c - p.z * s, p.y * s + p.z * c); }
+        vec3 rZ(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(p.x * c - p.y * s, p.x * s + p.y * c, p.z); }
+        void main(){
+          float r = gA.x, th0 = gA.y, yj = gA.z, sd = gA.w, side = gI * 2.0 - 1.0, t = uT;
+          float k = clamp(t / uBt, 0.0, 1.0), ap = k * k;
+          vec3 cen = mix(vec3(side * 13.0, 1.2 - side * 2.0, -15.0), vec3(side * 3.4, 0.9 - side * 0.5, -13.0), ap);
+          float R = 0.6 + r * 10.5, th = th0 + t * (0.9 / (0.4 + r * 1.6)) * side;
+          vec3 p = vec3(cos(th) * R, yj * (0.25 + 0.6 * (1.0 - r)), sin(th) * R);
+          p = rZ(rX(p, 1.1 + side * 0.25), side * 0.5);
+          p += normalize(vec3(-side, side * 0.2, 0.15)) * ap * ap * r * r * 14.0 * (0.4 + sd) + vec3(0.0, sin(th * 2.0) * ap * r * 2.0, 0.0);
+          vec3 wp = cen + p;
+          float e = max(0.0, t - uBt);
+          if (e > 0.0) {
+            vec3 dir = normalize(wp - vec3(0.0, 0.8, -13.0) + (vec3(sd, fract(sd * 7.3), fract(sd * 3.1)) - 0.5) * 2.0);
+            wp += dir * (1.0 - exp(-e * 1.8)) * (10.0 + 26.0 * sd);
+            float w = smoothstep(1.2, 4.0, e), a2 = th0 * 3.0 + e * (1.5 + 2.5 * (1.0 - r)) * side, R2 = 2.0 + r * 9.0 + sd * 3.0;
+            wp = mix(wp, vec3(cos(a2) * R2, uKY + yj * 1.2 + sin(a2 * 0.5 + sd * 6.0) * 0.8, sin(a2) * R2 - 2.0), w * 0.85);
+          }
+          float hot = smoothstep(0.35, 0.0, r);
+          vC = mix(mix(uCA, uCB, step(0.5, fract(sd * 5.7))), uCC, hot) * (1.0 + (e > 0.0 ? 1.6 * exp(-e * 1.4) : 0.0));
+          vA = (0.35 + 0.65 * hot) * clamp(t * 0.8, 0.0, 1.0);
+          vec4 mv = modelViewMatrix * vec4(wp, 1.0);
+          gl_PointSize = clamp((0.08 + hot * 0.14 + sd * 0.06) * uPx / max(0.5, -mv.z), 1.0, 14.0); gl_Position = projectionMatrix * mv;
+        }`,
+      fragmentShader: 'varying vec3 vC; varying float vA; void main(){ float r = length(gl_PointCoord - 0.5), a = smoothstep(0.5, 0.0, r); gl_FragColor = vec4(vC * a * a * vA, 1.0); }',
+    });
+    const o = new THREE.Points(g, m); o.frustumCulled = false; this.scene.add(o); this.pts.push(m); this.junk.push(g, m); return m;
+  }
+  // a rip in space across the screen: a gap of white light with another sky inside, cracks running off it
+  rip(big) {
+    const cv = this.tear, W = cv.width = Math.min(1600, Math.round(innerWidth * Math.min(2, devicePixelRatio || 1))), H = cv.height = Math.round(W * innerHeight / innerWidth), x = cv.getContext('2d');
+    x.clearRect(0, 0, W, H);
+    const n = 26, a = (Math.random() - 0.5) * 0.5, cy = H * (0.42 + (Math.random() - 0.5) * 0.12), wmax = H * (big ? 0.075 : 0.05), col = '#' + this.cA.getHexString(), col2 = '#' + this.cB.getHexString();
+    const pts = []; for (let i = 0; i <= n; i++) { const u = i / n; pts.push([u * W * 1.1 - W * 0.05, cy + (u - 0.5) * W * Math.tan(a) + (Math.random() - 0.5) * H * 0.07]); }
+    const wU = pts.map((p, i) => Math.sin(Math.PI * i / n) * wmax * (0.55 + Math.random() * 0.45)), wD = pts.map((p, i) => Math.sin(Math.PI * i / n) * wmax * (0.4 + Math.random() * 0.4));
+    const gap = () => { x.beginPath(); pts.forEach(([px, py], i) => i ? x.lineTo(px, py - wU[i]) : x.moveTo(px, py - wU[i])); for (let i = n; i >= 0; i--) x.lineTo(pts[i][0], pts[i][1] + wD[i]); x.closePath(); };
+    x.save(); x.shadowColor = col; x.shadowBlur = H * 0.06; x.fillStyle = col; gap(); x.fill(); x.shadowColor = col2; x.shadowBlur = H * 0.03; x.fillStyle = '#fff'; gap(); x.fill(); x.restore();
+    x.save(); gap(); x.clip(); const g = x.createLinearGradient(0, cy - wmax, 0, cy + wmax); g.addColorStop(0, '#fff'); g.addColorStop(0.5, col2); g.addColorStop(1, '#fff'); x.globalAlpha = 0.85; x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.globalAlpha = 1; x.fillStyle = '#fff'; for (let i = 0; i < 140; i++) x.fillRect(Math.random() * W, cy + (Math.random() - 0.5) * wmax * 2, 2, 2); x.restore();
+    x.strokeStyle = '#fff'; x.shadowColor = col; x.shadowBlur = 12; x.lineCap = 'round';
+    for (let k = 0; k < (big ? 18 : 11); k++) {
+      let [px, py] = pts[2 + (Math.random() * (n - 4) | 0)], ang = (Math.random() < 0.5 ? -1 : 1) * Math.PI / 2 + (Math.random() - 0.5) * 1.2, lw = 2.6;
+      for (let j = 0; j < 8; j++) { x.lineWidth = lw; x.beginPath(); x.moveTo(px, py); ang += (Math.random() - 0.5) * 0.9; px += Math.cos(ang) * H * 0.035; py += Math.sin(ang) * H * 0.035; x.lineTo(px, py); x.stroke(); lw *= 0.85; }
+    }
+    cv.className = ''; void cv.offsetWidth; cv.className = big ? 'go big' : 'go';
   }
   mkPts(n) {
     const g = new THREE.BufferGeometry(), P = new Float32Array(n * 3), C = new Float32Array(n * 3), Sz = new Float32Array(n), A = new Float32Array(n);
@@ -19913,6 +19987,11 @@ class CutScene {
     for (let i = 0; i < G.n; i++) { const q = this.glitS[i]; q.a += dt * q.w; G.P[i * 3] = Math.cos(q.a) * q.r; G.P[i * 3 + 1] = kY + q.y + Math.sin(t * 0.8 + q.ph) * 0.15; G.P[i * 3 + 2] = Math.sin(q.a) * q.r; G.A[i] = gK * (0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(t * 4 + q.ph * 5), 3)); }
     G.dirty();
     // titles and flashes
+    this.gal.uniforms.uT.value = t; this.gal.uniforms.uKY.value = kY;
+    const se = t - B; this.shock.visible = se > 0 && se < 1.9;
+    if (this.shock.visible) { this.shock.scale.setScalar(1 + cutO(se / 1.9) * 40); this.shock.material.uniforms.uK.value = (1 - se / 1.9) * (1 - se / 1.9) * 1.1; }
+    if (this.rips === 0 && t >= B) { this.rips = 1; this.rip(false); }
+    if (this.rips === 1 && t >= 9.45) { this.rips = 2; this.rip(true); }
     const fx = this.fx;
     if (t > T.title) fx.classList.add('r1'); if (t > T.name) fx.classList.add('r2'); if (t > T.val) fx.classList.add('r3');
     const fl = Math.max(1 - t / 0.9, t > B ? Math.max(0, 1 - (t - B) / 0.55) : 0, cutSeg(t, T.flash, T.end - 0.1));
@@ -19927,7 +20006,7 @@ class CutScene {
       this.sparkS.push({ x: top.x, y: top.y, z: top.z, vx: d.x * sp, vy: d.y * sp, vz: d.z * sp, age: 0, life: 1.0 + Math.random() * 1.8 });
       const c = cols[i % 4]; this.spark.C.set([c.r, c.g, c.b], i * 3); this.spark.Sz[i] = 0.04 + Math.random() * 0.09;
     }
-    this.lidV.set(0.7, 7.5, -2.2); this.lidW.set(3.2, 0, 2.1); this.shake = 0.42;
+    this.lidV.set(0.7, 7.5, -2.2); this.lidW.set(3.2, 0, 2.1); this.shake = 0.75;
   }
   render() {
     if (this.over) return;
