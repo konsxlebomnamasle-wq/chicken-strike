@@ -8901,7 +8901,15 @@ const CH_BONES = {
   hair: 'rudy_hair_1_014', hair2: 'rudy_hair_2_015'
 };
 const CH_HEIGHT = 1.15;
-let CH_BASE = null;
+let CH_BASE = null, DEN_BASE = null;
+// the secret den19k chicken (code den19k): a whole ready-made chicken that replaces ours — turned to face forward, sized to our height
+function prepareDen(gltf) {
+  const g = gltf.scene; g.rotation.y = Math.PI; g.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(g), k = CH_HEIGHT / 1.57;
+  const w = new THREE.Group(); w.add(g); g.scale.setScalar(k); g.position.set(-(box.min.x + box.max.x) / 2 * k, -box.min.y * k, -(box.min.z + box.max.z) / 2 * k + 0.05);
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+  DEN_BASE = w;
+}
 function prepareChicken(gltf) {
   const base = gltf.scene; base.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(base);
@@ -8980,7 +8988,7 @@ class ChickenRig {
     this.bandAnchor = mk(1.48, CH_BASE.cz + 0.02);
     const fit = new THREE.Group(); fit.add(m);
     fit.scale.setScalar(S); fit.position.set(-CH_BASE.cx * S, -CH_BASE.minY * S, -CH_BASE.cz * S);
-    this.lean.add(fit);
+    this.lean.add(fit); this.fit = fit;
     this.gunMount = new THREE.Group(); this.gunMount.position.set(-0.36, 0.47, 0.2); this.lean.add(this.gunMount);
     this.gunPitch = new THREE.Group(); this.gunMount.add(this.gunPitch);
     this.gun = null; this.hat = null; this.band = null;
@@ -9049,6 +9057,10 @@ class ChickenRig {
     const def = HATS.find(h => h.id === id);
     const comb = def && def.id !== 'none' ? (def.comb ?? 0.25) : 1;
     this.combScale = comb;
+    // a whole-chicken skin hides our chicken and puts its model in its place
+    if (this.charM) { this.lean.remove(this.charM); this.charM = null; }
+    this.fit.visible = true;
+    if (def && def.char) { if (DEN_BASE) { this.charM = DEN_BASE.clone(); this.lean.add(this.charM); this.fit.visible = false; } return; }
     if (!def || def.id === 'none') return;
     const raw = buildHat(def.id), moving = raw.children.filter(o => o.userData.anim);
     for (const o of moving) raw.remove(o);
@@ -9081,6 +9093,7 @@ class ChickenRig {
     if (amt > 0.05) this.phase += dt * (7 + sp * 2.4);
     else this.phase = damp(this.phase, Math.round(this.phase / Math.PI) * Math.PI, 8, dt);
     const s = Math.sin(this.phase), c = Math.cos(this.phase);
+    if (this.charM) { this.charM.rotation.z = s * 0.12 * amt; this.charM.position.y = Math.abs(s) * 0.06 * amt; }
     this.kick = Math.max(0, this.kick - dt * 9);
     this.flap = Math.max(0, this.flap - dt * 2.2);
     this.hurt = Math.max(0, this.hurt - dt * 4);
@@ -9205,6 +9218,7 @@ const HATS = [
   { id: 'viking', name: 'Шлем викинга', price: 800, comb: 0.1, desc: 'Рога, сталь и боевой клич «Ко-ко!»' },
   { id: 'crown', name: 'Корона', price: 1500, comb: 1, desc: 'Для настоящего короля курятника.' },
   // the new ones: several move, glow or spin
+  { id: 'den19k', name: 'den19k', price: 0, comb: 1, char: true, secret: true, desc: 'Секретный скин курицы: ковбой в шляпе, очках и с усами. Только по коду den19k.' },
   { id: 'santa', name: 'Новогодняя шапка', price: 2500, comb: 0.15, desc: 'Ко-ко-ко, с Новым годом! Пушистый помпон болтается сзади.' },
   { id: 'propeller', name: 'Пропеллер', price: 3000, comb: 0.2, desc: 'Разноцветная шапочка с пропеллером — крутится, когда бежишь.' },
   { id: 'pirate', name: 'Треуголка пирата', price: 6000, comb: 0.15, desc: 'Чёрная треуголка с золотой каймой и черепом. Йо-хо-хо!' },
@@ -12090,7 +12104,7 @@ class Game {
     else for (let i = 0; i < n; i++) teams.push(null);
     const base = R.length;
     teams.forEach((tm, i) => {
-      R.push({ i: base + i, n: name(), h: Math.random() < 0.65 ? pick(HATS).id : 'none', k: 'b', sk: botSkins(),
+      R.push({ i: base + i, n: name(), h: Math.random() < 0.65 ? pick(HATS.filter(h => !h.secret)).id : 'none', k: 'b', sk: botSkins(),
         tm: tm || 'b' + i, b: tm || FFA_COLS[i % FFA_COLS.length], s: duel ? 1 : 0 });
     });
     return R;
@@ -15882,7 +15896,7 @@ Object.assign(Game.prototype, {
     if (o.mode === 'zombie') for (let i = 0; i < Z_POOL; i++) R.push({ i: R.length, n: 'Зомби', h: 'none', k: 'b', tm: 'zombie', b: 0x3e8e2e, s: 0, sk: {}, z: 1 });
     else if (!o.friend) {
       const used = new Set([P.name]), free = BOT_NAMES.filter(s => !used.has(s)), n = clamp(o.bots | 0, 1, 8);
-      for (let i = 0; i < n; i++) R.push({ i: R.length, n: free.length ? free.splice(randi(0, free.length - 1), 1)[0] : 'Курица ' + (i + 1), h: Math.random() < 0.6 ? pick(HATS).id : 'none', k: 'b', tm: 'blue', b: 'blue', s: 0, sk: botSkins() });
+      for (let i = 0; i < n; i++) R.push({ i: R.length, n: free.length ? free.splice(randi(0, free.length - 1), 1)[0] : 'Курица ' + (i + 1), h: Math.random() < 0.6 ? pick(HATS.filter(h => !h.secret)).id : 'none', k: 'b', tm: 'blue', b: 'blue', s: 0, sk: botSkins() });
     }
     return R;
   },
@@ -17501,7 +17515,14 @@ const UI = {
   tryCode() {
     const P = this.app.profile, inp = $('#codeIn'), info = $('#codeInfo'), code = String(inp.value || '').trim().toLowerCase();
     P.codes = P.codes || {};
-    const CODES = { den19k: 1000000, '67gazan': 10000000 };
+    // den19k now gives the den19k chicken skin (and puts it on)
+    if (code === 'den19k') {
+      if (P.hats.includes('den19k')) { info.textContent = 'Скин den19k уже у тебя (магазин → шапки)'; info.className = 'bad'; return; }
+      P.hats.push('den19k'); P.hat = 'den19k'; this.app.save(); if (this.app.stage) this.app.stage.preview(MENU_GUN, P.hat);
+      Sfx.roundEnd(true); setTimeout(() => Sfx.buy(), 500);
+      info.textContent = 'Код принят! Скин курицы den19k твой и уже надет'; info.className = 'good'; inp.value = ''; return;
+    }
+    const CODES = { '67gazan': 10000000 };
     if (!CODES[code]) { info.textContent = 'Неверный код'; info.className = 'bad'; Sfx.ui(); return; }
     if (P.codes[code]) { info.textContent = 'Этот код уже использован'; info.className = 'bad'; return; }
     P.codes[code] = 1; P.coins += CODES[code]; this.app.save(); this.updateWallet();
@@ -17578,9 +17599,9 @@ const UI = {
     if (!silent && this.app.mode === 'game' && was === 'pSettings') $('#pause').hidden = false;
   },
   renderShop() {
-    const P = this.app.profile, icons = this.app.icons, items = HATS;
+    const P = this.app.profile, icons = this.app.icons, items = HATS.filter(h => !h.secret || P.hats.includes(h.id));
     const owned = id => P.hats.includes(id), eq = id => P.hat === id;
-    $('#shopGrid').innerHTML = items.map(it => `<button class="item${this.sel.hats === it.id ? ' sel' : ''}" data-id="${it.id}"><canvas class="ic" width="320" height="200" data-i="${it.id}"></canvas><b>${esc(it.name)}</b><small>Шапка</small>${owned(it.id) ? `<span class="own${eq(it.id) ? ' eq' : ''}">${eq(it.id) ? 'Надето' : 'Есть'}</span>` : `<span class="price"><span class="coin-i"></span>${coinsFmt(it.price)}</span>`}</button>`).join('');
+    $('#shopGrid').innerHTML = items.map(it => `<button class="item${this.sel.hats === it.id ? ' sel' : ''}" data-id="${it.id}"><canvas class="ic" width="320" height="200" data-i="${it.id}"></canvas><b>${esc(it.name)}</b><small>${it.char ? 'Скин курицы' : 'Шапка'}</small>${owned(it.id) ? `<span class="own${eq(it.id) ? ' eq' : ''}">${eq(it.id) ? 'Надето' : 'Есть'}</span>` : `<span class="price"><span class="coin-i"></span>${coinsFmt(it.price)}</span>`}</button>`).join('');
     $$('#shopGrid canvas.ic').forEach(cv => { const src = icons.hats[cv.dataset.i]; if (src) cv.getContext('2d').drawImage(src, 0, 0); });
     $$('#shopGrid .item').forEach(b => b.onclick = () => { Sfx.ui(); this.sel.hats = b.dataset.id; this.renderShop(); });
     const it = items.find(x => x.id === this.sel.hats) || items[0];
@@ -18581,8 +18602,8 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 37;
-const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a"};
+const GAME_BUILD = 38;
+const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
   info: null, busy: false,
@@ -18987,11 +19008,13 @@ async function boot(hot) {
   const prog = [0, 0];
   const upd = () => setLoad(0.05 + 0.6 * (prog[0] * 0.3 + prog[1] * 0.7), `Загружаем курятник… ${Math.round((prog[0] * 0.3 + prog[1] * 0.7) * 100)}%`);
   let bufs;
+  const denBuf = fetchModel('models/den19k.txt', 1167300, () => { }).catch(() => null);
   try { bufs = await Promise.all([fetchModel('models/chicken.txt', 928300, p => { prog[0] = p; upd(); }), fetchModel('models/dust2.txt', 2003900, p => { prog[1] = p; upd(); })]); }
   catch (e) { setLoad(0, 'Не удалось загрузить модели: ' + e.message); return; }
   const pics = Promise.all(Object.keys(MAPS).map(n => loadPic(n).then(im => { App.pics[n] = im; }).catch(() => { })));
   setLoad(0.7, 'Высиживаем курицу…'); await nextFrame();
   prepareChicken(await parseGLB(bufs[0]));
+  try { const db = await denBuf; if (db) prepareDen(await parseGLB(db)); } catch (e) { }
   setLoad(0.78, 'Строим Dust II…'); await nextFrame();
   const m = prepareMap(await parseGLB(bufs[1]), r);
   setLoad(0.86, 'Учим ботов ходить…'); await nextFrame();
