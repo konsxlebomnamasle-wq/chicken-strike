@@ -8925,6 +8925,7 @@ class ChickenRig {
     const raw = buildHat(def.id), moving = raw.children.filter(o => o.userData.anim);
     for (const o of moving) raw.remove(o);
     this.hat = mergeGroup(raw); for (const o of moving) { this.hat.add(o); HAT_ANIM.add(o); }
+    this.hat.position.y = HAT_LIFT[def.id] ?? 0.08;
     this.hatAnchor.add(this.hat);
   }
   setBone(k, rx, ry, rz) {
@@ -9090,6 +9091,8 @@ const HATS = [
   { id: 'diamond', name: 'Корона Императора', price: 150000, comb: 1, desc: 'Платина, бриллианты и огромный рубин. Камни сверкают, верхний вращается.' },
 ];
 // hat parts that move: spin, float, flicker, blink (kept as their own meshes, everything else is merged)
+// how much higher than the old anchor each hat sits (so none of them covers the eyes or sinks into the head)
+const HAT_LIFT = { helmet: 0.11, viking: 0.1, samurai: 0.11, astro: 0.16, shell: 0.1, pirate: 0.1, santa: 0.09, dj: 0.03, halo: 0.02, mohawk: 0.04, horns: 0.04, crown: 0.05, flamecrown: 0.05, diamond: 0.05 };
 const HAT_ANIM = new Set(), HAT_PULSE = [];
 function hatAnimTick(t) {
   for (const o of HAT_ANIM) {
@@ -18443,7 +18446,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 35;
+const GAME_BUILD = 36;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
