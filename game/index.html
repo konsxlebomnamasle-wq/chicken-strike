@@ -44,8 +44,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .btn[disabled]{filter:grayscale(.8);opacity:.7;pointer-events:none}
 /* coins */
 .coin-i{display:inline-block;width:1.05em;height:1.05em;border-radius:50%;vertical-align:-.16em;margin-right:.25em;background:radial-gradient(circle at 35% 32%,#fff7b8 0 18%,#ffd23a 40%,#e49a00 100%);border:2px solid #7a4d00;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
-.wallet{display:inline-flex;align-items:center;gap:8px;background:rgba(10,40,15,.55);border:3px solid rgba(255,255,255,.85);border-radius:999px;padding:6px 18px 6px 8px;color:#fff;font:800 22px var(--fb);box-shadow:0 6px 16px rgba(0,0,0,.2)}
-.wallet .coin-i{font-size:26px;margin:0}
+.wallet{display:inline-flex;align-items:center;gap:6px;background:rgba(10,40,15,.55);border:2px solid rgba(255,255,255,.85);border-radius:999px;padding:4px 14px 4px 6px;color:#fff;font:800 17px var(--fb);white-space:nowrap;max-width:46vw;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.wallet .coin-i{font-size:20px;margin:0}
 .nickb{display:inline-flex;align-items:center;gap:9px;background:rgba(10,40,15,.55);border:3px solid rgba(255,255,255,.85);border-radius:999px;padding:5px 18px 5px 5px;color:#fff;font:800 22px var(--fb);box-shadow:0 6px 16px rgba(0,0,0,.2);max-width:min(340px,calc(var(--vw)*34));transition:transform .08s}
 .nickb b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nickb .nk-ic{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--yel);color:var(--dark);border:2px solid var(--dark)}
@@ -208,8 +208,8 @@ body.short .upPct b,body.short .upPct b.upWin,body.short .upPct b.upLose{font-si
 .tabs{display:flex;gap:6px}
 .tabs button{border:3px solid var(--dark);background:#e9f5df;border-radius:12px;padding:8px 14px;font-weight:800;min-height:44px;color:#2f4220}
 .tabs button.on{background:var(--yel);color:var(--brown)}
-.wallet.sm{font-size:18px;padding:4px 14px 4px 6px;border-width:2px}
-.wallet.sm .coin-i{font-size:20px}
+.wallet.sm{font-size:15px;padding:3px 12px 3px 5px;border-width:2px}
+.wallet.sm .coin-i{font-size:17px}
 /* HUD */
 #hud{font-family:var(--fb);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 8px rgba(0,0,0,.35)}
 #radar{position:absolute;left:calc(var(--sal) + 14px);top:calc(var(--sat) + 14px);width:clamp(110px,calc(var(--vw)*15),170px);height:clamp(110px,calc(var(--vw)*15),170px);pointer-events:none}
@@ -18749,7 +18749,9 @@ const UI = {
   },
   updateWallet() {
     const P = this.app.profile;
-    $$('.coinsV').forEach(e => e.textContent = coinsFmt(P.coins));
+    // big sums in short form (1,25 млрд, 350 млн), the exact number on a long press / hover
+    const c = P.coins, sh = c >= 1e9 ? (c / 1e9).toFixed(c >= 1e10 ? 1 : 2).replace(/\.?0+$/, '').replace('.', ',') + ' млрд' : c >= 1e6 ? (c / 1e6).toFixed(c >= 1e8 ? 0 : 1).replace(/\.0$/, '').replace('.', ',') + ' млн' : coinsFmt(c);
+    $$('.coinsV').forEach(e => { e.textContent = sh; e.title = coinsFmt(c); });
     const s = P.stats, kd = s.deaths ? (s.kills / s.deaths).toFixed(2) : s.kills ? s.kills.toFixed(2) : '0';
     $('#stats').innerHTML = `<div><b>${s.kills}</b>убийств</div><div><b>${s.wins}</b>побед</div><div><b>${kd}</b>K/D</div>`;
   },
@@ -19817,7 +19819,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 50;
+const GAME_BUILD = 51;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
