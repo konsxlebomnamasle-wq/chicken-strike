@@ -9058,7 +9058,7 @@ class ChickenRig {
     const comb = def && def.id !== 'none' ? (def.comb ?? 0.25) : 1;
     this.combScale = comb;
     // a whole-chicken skin hides our chicken and puts its model in its place
-    if (this.charParts) { for (const o of this.charParts) o.parent && o.parent.remove(o); this.charParts = null; this.model.traverse(o => { if (o.isMesh && o.userData.ownMesh) o.visible = true; }); }
+    if (this.charParts) { for (const o of this.charParts) o.parent && o.parent.remove(o); this.charParts = null; this.charArms = null; this.model.traverse(o => { if (o.isMesh && o.userData.ownMesh) o.visible = true; }); }
     if (def && def.char) { if (DEN_BASE) this.wearChar(); return; }
     if (!def || def.id === 'none') return;
     const raw = buildHat(def.id), moving = raw.children.filter(o => o.userData.anim);
@@ -9090,7 +9090,13 @@ class ChickenRig {
         const ng = new THREE.BufferGeometry();
         for (const key in g.attributes) { const A = g.attributes[key], arr = new A.array.constructor(keep.length * 3 * A.itemSize); keep.forEach((t, i) => { for (let j = 0; j < 3 * A.itemSize; j++) arr[i * 3 * A.itemSize + j] = A.array[t * A.itemSize + j]; }); ng.setAttribute(key, new THREE.BufferAttribute(arr, A.itemSize)); }
         const half = new THREE.Mesh(ng, m.material); half.matrix.copy(m.matrix); half.matrixAutoUpdate = true; m.parent.add(half); half.position.copy(m.position); half.quaternion.copy(m.quaternion); half.scale.copy(m.scale); half.updateMatrixWorld(true);
-        const isWing = /Object_8/.test(n); const mx = ax / keep.length; put(half, isWing ? side(mx, 'wingR', 'wingL') : side(mx, 'footR', 'footL'));
+        const isWing = /Object_8/.test(n); const mx = ax / keep.length;
+        if (!isWing) { put(half, side(mx, 'footR', 'footL')); continue; }
+        // arms keep their own shape (our wing bones fold them into the body): a pivot at the shoulder on the body bone, swung by us
+        const bb = new THREE.Box3().setFromObject(half), piv = new THREE.Group();
+        piv.position.set(sg > 0 ? bb.min.x : bb.max.x, bb.max.y - 0.05, (bb.min.z + bb.max.z) / 2); this.lean.add(piv); piv.updateMatrixWorld(true);
+        piv.attach(half); this.bones.body.attach(piv); parts.push(piv); half.castShadow = true; half.frustumCulled = false;
+        (this.charArms || (this.charArms = [])).push({ piv, sg, q: piv.quaternion.clone() });
       }
       m.parent.remove(m);
     }
@@ -9124,6 +9130,7 @@ class ChickenRig {
     if (amt > 0.05) this.phase += dt * (7 + sp * 2.4);
     else this.phase = damp(this.phase, Math.round(this.phase / Math.PI) * Math.PI, 8, dt);
     const s = Math.sin(this.phase), c = Math.cos(this.phase);
+    if (this.charArms) for (const A of this.charArms) { A.piv.quaternion.copy(A.q); A.piv.rotateX(s * 0.45 * amt * A.sg); A.piv.rotateZ(A.sg * (this.flap * 0.9 + (this.dead ? 0.8 : 0)) + Math.sin(this.t * 2) * 0.04); }
     this.kick = Math.max(0, this.kick - dt * 9);
     this.flap = Math.max(0, this.flap - dt * 2.2);
     this.hurt = Math.max(0, this.hurt - dt * 4);
@@ -18632,7 +18639,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 39;
+const GAME_BUILD = 40;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
