@@ -767,6 +767,45 @@ body.racemode .tb.ped{display:flex;align-items:center;justify-content:center}
 body.racemode #tJump{right:calc(var(--sar) + 133px);bottom:calc(var(--sab) + 128px)}
 body.racemode #tHorn{right:calc(var(--sar) + 36px);bottom:calc(var(--sab) + 160px)}
 body.racemode #touch #tReload{visibility:visible;right:calc(var(--sar) + 140px);top:calc(var(--sat) + 14px);bottom:auto;width:48px;height:48px}
+/* bunny hop */
+.mapc.hp .mt b{color:#8fe6ff}
+body.hopmode #money,body.hopmode .hp-box,body.hopmode .ammo-box,body.hopmode #slots,body.hopmode #xh,body.hopmode #carBox,body.hopmode #feed,body.hopmode #moneyPop,body.hopmode #hint{display:none!important}
+body.hopmode #touch #tSwitch,body.hopmode #touch #tAim,body.hopmode #touch #tCrouch,body.hopmode #touch #tFire2,body.hopmode #touch #tBuy{visibility:hidden}
+body.hopmode #touch #tJump:not(.lay){width:118px;height:118px;right:calc(var(--sar) + 28px);bottom:calc(var(--sab) + 44px);background:rgba(46,154,90,.55)}
+body.hopmode #touch #tFire:not(.lay){width:64px;height:64px;right:calc(var(--sar) + 166px);bottom:calc(var(--sab) + 30px)}
+body.hopmode #touch #tUse:not(.lay){height:46px;right:calc(var(--sar) + 34px);bottom:calc(var(--sab) + 178px);background:rgba(20,110,170,.72)}
+body.hopmode #msg{top:calc(var(--sat) + 126px)}body.hopmode #msg b{font-size:clamp(22px,calc(var(--vw)*3.4),40px);-webkit-text-stroke-width:2.5px}body.hopmode #msg span{font-size:clamp(12px,calc(var(--vw)*1.5),16px);margin-top:5px;padding:0 12%}
+#hpLine{position:absolute;top:calc(var(--sat) + 82px);left:50%;transform:translateX(-50%);width:min(calc(var(--vw)*46),470px);height:14px;pointer-events:none}
+#hpLine .hs{position:absolute;inset:3px 0;display:flex;gap:2px;border-radius:6px;overflow:hidden;box-shadow:0 0 0 2px rgba(10,15,8,.65)}
+#hpLine .hs i{opacity:.92}
+#hpLine u{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:#ff9f1a;box-shadow:0 0 0 2px #1a1208;transition:left .12s linear}
+#hpLine u.fr{background:#4fa3ff}#hpLine u.gh{background:rgba(160,235,255,.85);box-shadow:0 0 0 2px rgba(10,60,90,.8)}
+#hpLine u.me{width:17px;height:17px;margin:-8.5px 0 0 -8.5px;background:#ffd400;box-shadow:0 0 0 2.5px #1a1208,0 0 12px rgba(255,212,0,.8)}
+#hpLine>b{position:absolute;right:-9px;top:50%;width:14px;height:18px;margin-top:-9px;border-radius:50% 50% 48% 48%/58% 58% 42% 42%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc62e 55%,#b87900);box-shadow:0 0 0 2px #1a1208}
+#hpSpd{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 14px);text-align:center;pointer-events:none;min-width:130px}
+#hpSpd b{display:block;font:400 34px/1 var(--fh);-webkit-text-stroke:3px rgba(10,20,30,.75);paint-order:stroke fill}
+#hpSpd small{display:block;font:900 10px var(--fb);letter-spacing:.09em;text-transform:uppercase;opacity:.85;margin:1px 0 4px}
+#hpSpd .hb{height:7px;border-radius:5px;background:rgba(10,15,8,.55);overflow:hidden}
+#hpSpd .hb i{display:block;height:100%;width:0;background:#9aa4ad}#hpSpd .hb i.l1{background:#58c23a}#hpSpd .hb i.l2{background:linear-gradient(90deg,#58c23a,#ffd23f)}#hpSpd .hb i.l3{background:linear-gradient(90deg,#ffd23f,#ff5a3d)}
+#hpCombo{position:absolute;right:16%;top:36%;text-align:center;font:400 clamp(34px,calc(var(--vw)*5),58px)/1 var(--fh);color:#fff;-webkit-text-stroke:4px rgba(10,20,30,.8);paint-order:stroke fill;opacity:0;pointer-events:none;transform:rotate(-6deg)}
+#hpCombo small{display:block;font:900 13px var(--fb);letter-spacing:.08em;-webkit-text-stroke:2.5px rgba(10,20,30,.8)}
+#hpCombo.on{animation:hpc 1.5s ease-out forwards}#hpCombo.l1{color:#9cff7a}#hpCombo.l2{color:#ffd23f}#hpCombo.l3{color:#ff7a4a;text-shadow:0 0 18px rgba(255,120,40,.8)}
+@keyframes hpc{0%{opacity:0;transform:rotate(-6deg) scale(1.7)}12%{opacity:1;transform:rotate(-6deg) scale(1)}75%{opacity:1}100%{opacity:0;transform:rotate(-6deg) scale(.95)}}
+#hpLava{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--sat) + 104px);padding:4px 14px;border-radius:999px;background:rgba(90,20,0,.75);border:2px solid #ff7a1a;font:900 13px var(--fb);color:#ffd9b0;pointer-events:none;white-space:nowrap}
+#hpLava b{font:400 17px var(--fh);color:#fff}
+body.hplava #hpLava{animation:pulse .35s infinite}body.hplava #vig{opacity:.75!important}
+#hpFlash{position:absolute;inset:0;pointer-events:none;opacity:0;background:#fff}#hpFlash.lava{background:#ff7a1a}#hpFlash.on{animation:hpf .42s ease-out}
+@keyframes hpf{0%{opacity:.85}100%{opacity:0}}
+#endPrize{display:flex;align-items:center;gap:14px;justify-content:center;background:linear-gradient(100deg,#0c2b4a,#1c6fae);border-radius:16px;padding:8px 16px;color:#fff;text-align:left}#endPrize[hidden]{display:none}
+#endPrize canvas{width:120px;height:75px}
+.estats.five{grid-template-columns:repeat(5,1fr)}
+body.short #endScreen.prz #endBoard{display:none}
+@media (max-height:700px){#endScreen.prz #endBoard{display:none}}
+body.short #pause .pcard{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 20px;width:min(560px,100%)}
+body.short #pause .pcard h2,body.short #pause .pcard .note,body.short #pause #bResume,body.short #pause #bRestart:not([hidden])~#bQuit{grid-column:1/-1}
+body.short #pause .pcard h2{font-size:24px}body.short #pause .btn.big{min-height:60px;padding:12px 24px;font-size:26px}body.short #pause .btn.white{font-size:18px}
+#endPrize b{display:block;font:400 18px var(--fh);color:#ffe27a}#endPrize span{font-weight:800}#endPrize small{display:block;opacity:.8;font-size:11px}
+body.touch #hpSpd b{font-size:26px}body.short #hpLine{top:calc(var(--sat) + 76px)}
 /* knocked down + world markers */
 #knockVig{position:absolute;inset:0;pointer-events:none;display:none;background:radial-gradient(ellipse closest-side,transparent 58%,rgba(200,0,0,.4) 100%)}
 body.touch #knockBox{top:auto;bottom:calc(var(--sab) + 118px)}
@@ -1118,6 +1157,7 @@ body.hmode #money{display:none}
       <button class="mapc zm" data-v="chalo"><canvas width="480" height="270"></canvas><span class="mt"><b>Город зомби</b><small>Зомби · прятки · все против всех</small></span></button>
       <button class="mapc br" data-v="island"><canvas width="480" height="270"></canvas><span class="mt"><b>Остров</b><small>100 куриц · королевская битва</small></span></button>
       <button class="mapc rc" data-v="race"><canvas width="480" height="270"></canvas><span class="mt"><b>Трасса</b><small>Гонки · 3 круга · дрифт</small></span></button>
+      <button class="mapc hp" data-v="hop"><canvas width="480" height="270"></canvas><span class="mt"><b>Небесный банихоп</b><small>7 этапов · прыгающие платформы · лава</small></span></button>
     </div><small id="mapInfo"></small></div>
     <div class="field"><span>Режим</span><div class="seg" id="segMode"></div><small id="modeInfo"></small></div>
     <div class="field" id="botsField"><span>Боты <b id="botsV">9</b></span><input type="range" id="bots" min="3" max="15" step="1"><small id="botsInfo"></small></div>
@@ -1141,7 +1181,7 @@ body.hmode #money{display:none}
     <div id="netRoom" hidden>
       <div class="code-box"><small>Код комнаты</small><b id="roomCode">····</b><span id="roomHint"></span></div>
       <div class="players" id="netPlayers"></div>
-      <div class="field"><span>Режим</span><div class="seg" id="segNetMode"><button data-v="coop">Вместе против ботов</button><button data-v="versus">Друг против друга</button><button data-v="bomb">Закладка бомбы</button><button data-v="duel">Дуэль</button><button data-v="br">Королевская битва</button><button data-v="gg">Гонка вооружений</button><button data-v="zombie">Зомби</button><button data-v="hide">Прятки</button><button data-v="race">Гонки</button><button data-v="heist">Ограбление</button></div><small id="netModeInfo"></small></div>
+      <div class="field"><span>Режим</span><div class="seg" id="segNetMode"><button data-v="coop">Вместе против ботов</button><button data-v="versus">Друг против друга</button><button data-v="bomb">Закладка бомбы</button><button data-v="duel">Дуэль</button><button data-v="br">Королевская битва</button><button data-v="gg">Гонка вооружений</button><button data-v="zombie">Зомби</button><button data-v="hide">Прятки</button><button data-v="race">Гонки</button><button data-v="hop">Банихоп</button><button data-v="heist">Ограбление</button></div><small id="netModeInfo"></small></div>
       <div class="field"><span>Карта</span><div class="seg" id="segNetMap"></div></div>
       <div class="field" id="netBotsField"><span>Боты <b id="netBotsV">6</b></span><input type="range" id="netBots" min="2" max="12" step="1"><small id="netBotsInfo"></small></div>
       <div class="field" id="netDiffField"><span>Сложность ботов</span><div class="seg" id="segNetDiff"><button data-v="easy">Лёгкий</button><button data-v="normal">Нормальный</button><button data-v="hard">Сложный</button><button data-v="insane">Безумный</button></div></div>
@@ -1245,6 +1285,11 @@ body.hmode #money{display:none}
   <div id="rcList" hidden></div>
   <div id="rcSpd" hidden><div class="rk"><b id="rcKmh">0</b><small>км/ч</small></div><div class="rd"><span>ТУРБО</span><div class="rdb"><i id="rcDriftB"></i></div></div></div>
   <div id="rcCount"></div>
+  <div id="hpLine" hidden></div>
+  <div id="hpSpd" hidden><b id="hpV">0</b><small>скорость</small><div class="hb"><i id="hpVB"></i></div></div>
+  <div id="hpCombo"></div>
+  <div id="hpLava" hidden>ЛАВА <b id="hpLavaT">0 м</b></div>
+  <div id="hpFlash"></div>
   <div id="rcWrong">НЕ ТУДА! РАЗВЕРНИСЬ<small>R — вернуться на трассу</small></div>
   <div id="carBox" hidden><div class="cs"><b id="carSpd">0</b><small>км/ч</small></div><div class="cr"><span>⛽</span><div class="cb"><i id="carFuel"></i></div></div><div class="cr"><span>🔧</span><div class="cb"><i id="carHp" class="hp"></i></div></div></div>
   <div id="knockBox" hidden><b>ТЫ РАНЕН</b><span id="knockT">Друг может тебя поднять</span><div class="kb"><i id="knockB"></i></div></div>
@@ -1327,6 +1372,7 @@ body.hmode #money{display:none}
     <h2>Пауза</h2>
     <p class="note" id="pauseNet" hidden>Онлайн-бой не останавливается — друг продолжает играть.</p>
     <button class="btn big" id="bResume">Продолжить</button>
+    <button class="btn white" id="bRestart" hidden>Начать заново</button>
     <button class="btn white" id="bPSettings">Настройки</button>
     <button class="btn white" id="bQuit">Выйти в меню</button>
   </div>
@@ -1338,6 +1384,7 @@ body.hmode #money{display:none}
     <div id="endStats" class="estats"></div>
     <div id="endCoins" class="ecoins"></div>
     <div id="endRank" hidden></div>
+    <div id="endPrize" hidden></div>
     <div id="endBoard"></div>
     <div class="row"><button class="btn big" id="bAgain">Ещё бой</button><button class="btn white" id="bMenu">В меню</button></div>
   </div>
@@ -9687,6 +9734,8 @@ const SKINS = {};
     const id = (model ? 'knife_' + model : gun) + '_' + th;
     SKINS[id] = { id, gun, model: model || undefined, title: model ? '★ ' + KT[model] : undefined, theme: th, name, rar: 'sing', pat: 'sing', sing, cols, val, ultra: true, set: 'S', aura: true, trail: true };
   }
+  // the bunny-hop prize (first gold medal): not in any case
+  SKINS.knife_butterfly_sky = { id: 'knife_butterfly_sky', gun: 'knife', model: 'butterfly', title: '★ ' + KT.butterfly, theme: 'sky', name: 'Небесный прыжок', rar: 'ethereal', pat: 'morpho', cols: ['#0a4f8f', '#7fe0ff', '#ffffff', '#ffd24a'], val: 9000000, hi: true, div: true, ultra: true, set: 'HOP', prize: true };
 })();
 const CASES = [
   { id: 'farm', name: 'Фермерский кейс', price: 150, col: '#7ed957', guns: ['pistol', 'tec', 'mac', 'smg', 'shotgun', 'galil', 'egg'], odds: { common: 52, uncommon: 27, rare: 13.5, epic: 5.6, legend: 1.6, gold: 0.3 }, desc: 'Пистолеты, ПП, дробовик, Galil AR и гранатомёт M79.' },
@@ -11848,9 +11897,22 @@ const Sfx = (() => {
     else if (s === 'g') { tone(d, t, 0.5, { wave: 'sine', f0: 3900, f1: 3700, gain: 0.07, att: 0.01 }); tone(d, t, 0.4, { wave: 'sine', f0: 6100, gain: 0.04, att: 0.01 }); noise(d, t, 0.18, { type: 'bandpass', f0: 2500, f1: 6000, q: 1.4, gain: 0.3, att: 0.03 }); }
     else noise(d, t, 0.16, { type: 'bandpass', f0: 900, f1: 3200, q: 1.3, gain: 0.32, att: 0.05 });
   }
+  // bunny hop: frogs, mushrooms, cracking ice, switch blocks, the rising combo, eggs, a fall, fireworks
+  function hopS(k, pos, n = 0) {
+    const d = out(pos, k === 'frog' ? 0.4 : k === 'fw' ? 0.7 : 0.45, k === 'fw' ? 120 : 34); if (!d) return; const t = ctx.currentTime;
+    if (k === 'frog') { const f = n === 1 ? 150 : n === 2 ? 95 : 210; if (n === 3) { tone(d, t, 0.12, { wave: 'sine', f0: 240, f1: 120, gain: 0.5 }); return; } for (let i = 0; i < 2; i++) tone(d, t + i * 0.09, 0.08, { wave: 'sawtooth', f0: f * (1 + i * 0.25), f1: f * (1.5 + i * 0.3), gain: 0.4, filt: 900, fq: 1.6, vib: 38, vibD: 40 }); tone(d, t + 0.02, 0.2, { wave: 'sine', f0: f, f1: f * 2.4, gain: 0.3 }); }
+    else if (k === 'boing') { const f = n === 2 ? 90 : n === 1 ? 230 : 160; tone(d, t, n === 2 ? 0.9 : 0.42, { wave: 'sine', f0: f, f1: f * 3.4, gain: 0.7, vib: 17, vibD: f * 0.28 }); tone(d, t, 0.2, { wave: 'triangle', f0: f * 2, f1: f * 5, gain: 0.2 }); if (n === 2) noise(d, t, 0.8, { type: 'bandpass', f0: 300, f1: 2600, q: 0.9, gain: 0.7, att: 0.05 }); }
+    else if (k === 'crack') { noise(d, t, n ? 0.3 : 0.09, { type: 'highpass', f0: n ? 1800 : 3200, f1: 1200, gain: n ? 0.8 : 0.5 }); for (let i = 0; i < (n ? 5 : 2); i++) tone(d, t + i * 0.03, 0.06, { wave: 'triangle', f0: 1900 + Math.random() * 2200, f1: 1200, gain: 0.18 }); }
+    else if (k === 'flip') { tone(d, t, 0.09, { wave: 'square', f0: n ? 440 : 660, f1: n ? 660 : 440, gain: 0.2, filt: 1400, fq: 1 }); }
+    else if (k === 'combo') { const f = 392 * Math.pow(2, ([0, 2, 4, 7, 9][n % 5] + 12 * Math.min(2, Math.floor(n / 5))) / 12); tone(d, t, 0.22, { wave: 'triangle', f0: f, gain: 0.42 }); tone(d, t, 0.14, { wave: 'sine', f0: f * 2, gain: 0.12 }); }
+    else if (k === 'egg') { const f = 1046 * (1 + (n % 4) * 0.12); tone(d, t, 0.08, { wave: 'triangle', f0: f, gain: 0.28 }); tone(d, t + 0.06, 0.2, { wave: 'triangle', f0: f * 1.5, gain: 0.28 }); }
+    else if (k === 'gem') { [784, 988, 1175, 1568, 1976, 2349].forEach((f, i) => tone(d, t + i * 0.08, 0.4, { wave: 'sine', f0: f, gain: 0.3 })); }
+    else if (k === 'fall') { tone(d, t, 0.4, { wave: 'sine', f0: 620, f1: 130, gain: 0.4 }); noise(d, t, 0.25, { type: 'bandpass', f0: 1400, f1: 400, q: 1, gain: 0.35 }); }
+    else if (k === 'fw') { tone(d, t, 0.25, { wave: 'sine', f0: 150, f1: 45, gain: 0.8 }); noise(d, t, 0.35, { type: 'lowpass', f0: 2600, f1: 300, gain: 0.7 }); noise(d, t + 0.25, 0.6, { type: 'highpass', f0: 4200, gain: 0.14, att: 0.1 }); }
+  }
   function stopWind() { siren(false); engine(0); skid(0); if (wind) { try { wind.s.stop(); wind.lfo.stop(); } catch (e) { } wind = null; } spin(0); storm(0); }
   return { init, resume, suspend, setVolume, setListener, shot, click, reload, pump, bolt, cluck, squawk, explosion, hit, kill, hurt, pickup, ui, buy, step, land, flap, empty, spin, startWind, stopWind,
-    stab, bounce, smoke, flashbang, ring, money, beep, keypad, plantStart, defuseStart, planted, defused, bigBoom, roundStart, roundGo, roundEnd, chestHum, chestOpen, build, woodBreak, chop, shield, storm, engine, horn, skid, boost, count, lap, cine, cineAbs, cineEl, cineSing, siren, note, buzz, unlock, singShot, singKill, singStage, kfx, get ready() { return !!ctx && ctx.state === 'running'; }, get ac() { return ctx; } };
+    stab, bounce, smoke, flashbang, ring, money, beep, keypad, plantStart, defuseStart, planted, defused, bigBoom, roundStart, roundGo, roundEnd, chestHum, chestOpen, build, woodBreak, chop, shield, storm, engine, horn, skid, boost, count, lap, cine, cineAbs, cineEl, cineSing, siren, note, buzz, unlock, hopS, singShot, singKill, singStage, kfx, get ready() { return !!ctx && ctx.state === 'running'; }, get ac() { return ctx; } };
 })();
 
 // ---- 07a_sounds.js ----
@@ -12074,6 +12136,8 @@ class Actor {
     if (this.brs === 'fall' || this.brs === 'glide') return this.airPhysics(dt);
     if (this.brs === 'bus' || this.vehicle) return;
     if (this.climbing) { this.grounded = false; return; }   // a zombie on a ladder: its brain moves it
+    if (this.rail) return;   // a bunny-hop bot: its brain flies it from platform to platform
+    if (G.hop) G.hopPre(this, dt);
     const frozen = G.frozen || !!this.act || !!this.blind;
     const sp = this.maxSpeed();
     // bunny hop (knife in hand): hop again right as you land and the speed carries over and grows
@@ -12085,15 +12149,17 @@ class Actor {
     const tx = wx * sp, tz = wz * sp;
     // on the ground: speed builds up in ~0.15 s and bleeds off with friction in ~0.3 s (like Standoff / CS), in the air you only steer
     let dx = 0, dz = 0;
-    if (!this.grounded && knife && this.bhop > 1.001 && !frozen) {
+    const ice = G.hop && this.plat && this.plat.ice;   // slippery: slow to speed up, slow to stop
+    if (G.hop && !this.grounded && !frozen) G.hopAir(this, wx, wz, wl, sp, dt);
+    else if (!this.grounded && knife && this.bhop > 1.001 && !frozen) {
       // mid-hop you steer the speed you carry (air strafe) instead of being braked to the run speed
       const v = Math.hypot(this.vel.x, this.vel.z);
       if (wl >= 0.1 && v > 0.1) { const cur = Math.atan2(this.vel.x, this.vel.z), a = cur + clamp(wrapAng(Math.atan2(wx, wz) - cur), -3.4 * dt, 3.4 * dt); this.vel.x = Math.sin(a) * v; this.vel.z = Math.cos(a) * v; }
     } else if (this.grounded && wl < 0.1) {
-      const v = Math.hypot(this.vel.x, this.vel.z), drop = Math.max(v, 1.3) * PH.decelG * dt, k = v > 1e-4 ? Math.max(0, v - drop) / v : 0;
+      const v = Math.hypot(this.vel.x, this.vel.z), drop = Math.max(v, 1.3) * PH.decelG * (ice ? 0.22 : 1) * dt, k = v > 1e-4 ? Math.max(0, v - drop) / v : 0;
       dx = this.vel.x * (k - 1); dz = this.vel.z * (k - 1);
     } else if (this.grounded || wl >= 0.1) {
-      const acc = (this.grounded ? PH.accelG * Math.max(sp, 2.5) : PH.accelA) * dt;
+      const acc = (this.grounded ? PH.accelG * Math.max(sp, 2.5) * (ice ? 0.4 : 1) : PH.accelA) * dt;
       dx = tx - this.vel.x; dz = tz - this.vel.z; const dl = Math.hypot(dx, dz);
       if (dl > acc) { dx *= acc / dl; dz *= acc / dl; }
     }
@@ -12102,7 +12168,7 @@ class Actor {
     if (this.jumpReq) {
       this.jumpReq = false;
       if (frozen) { }
-      else if (this.grounded) { this.vel.y = PH.jumpV * (this.crouchK > 0.5 ? 0.9 : 1); this.grounded = false; this.jumps = 1; this.groundLock = 0.12; }
+      else if (this.grounded) { this.vel.y = PH.jumpV * (this.crouchK > 0.5 ? 0.9 : 1); if (G.hop) G.hopJump(this, true); this.grounded = false; this.jumps = 1; this.groundLock = 0.12; }
       else if (knife && this.vel.y < 0 && (this.gh ?? 9) < 1.4) this.hopBuf = 0.25;   // pressed just before landing: hop on touchdown
       else if (this.jumps < 2) {
         this.vel.y = Math.max(this.vel.y, PH.flapV); this.jumps = 2; this.rig.doFlap(); Sfx.flap(this.pos);
@@ -12119,29 +12185,34 @@ class Actor {
         if (!g.sphereCollide(_c, PH.r)) break;
         for (let k = 0; k < g.nContacts; k++) { const nn = g.contacts[k]; const vn = this.vel.x * nn.x + this.vel.y * nn.y + this.vel.z * nn.z; if (vn < 0) { this.vel.x -= nn.x * vn; this.vel.y -= nn.y * vn; this.vel.z -= nn.z * vn; } }
       }
+      if (G.hop) G.hopCollide(this, _c);
       this.pos.set(_c.x, _c.y - PH.bodyY, _c.z);
     }
     if (G.cars && G.cars.length) G.vehPush(this);
     this.groundLock -= dt;
     const gy = this.probeGround();
-    const was = this.grounded; let hop = false;
-    if (this.groundLock <= 0 && gy !== null && this.vel.y <= 0.01) {
-      const snap = was ? PH.step : 0.08 + Math.max(0, -this.vel.y * dt) * 1.5;
+    const was = this.grounded; let hop = false, up = 0;
+    // a platform on its way up catches you, one on its way down keeps you
+    const pv = G.hop && this.plat ? this.plat.vy : 0, ride = G.hop && was && this.plat && this.plat === this.platG;
+    if (this.groundLock <= 0 && gy !== null && (this.vel.y - pv <= 0.01 || ride)) {
+      const snap = was ? PH.step : 0.08 + Math.max(0, (pv - this.vel.y) * dt) * 1.5;
       if (this.pos.y - gy <= snap) {
         if (!was) {
-          const v = -this.vel.y;
+          const v = pv - this.vel.y;
           if (v > 5.5) { this.rig.land(v); Sfx.land(this.pos); }
-          if (v > 8.5) { this.landT = 0.22; this.vel.x *= 0.7; this.vel.z *= 0.7; }
+          if (v > 8.5 && !G.hop) { this.landT = 0.22; this.vel.x *= 0.7; this.vel.z *= 0.7; }
           if (this.isPlayer && G.onPlayerLand) G.onPlayerLand(v);
-          if (knife && !frozen && (this.hopBuf > 0 || this.jumpHold)) {
-            this.bhop = Math.min(1.6, (this.bhop || 1) + 0.1);
+          if (G.hop && (up = G.hopLand(this, v))) this.hopBuf = 0;
+          else if (knife && !frozen && (this.hopBuf > 0 || this.jumpHold)) {
+            this.bhop = Math.min(G.hop ? 1.4 : 1.6, (this.bhop || 1) + 0.1);
             const hs = Math.hypot(this.vel.x, this.vel.z), base = PH.speed * (GUN_MOVE.knife || 1), want = Math.min(base * this.bhop, Math.max(hs * 1.07, base));
             if (hs > 0.5) { this.vel.x *= want / hs; this.vel.z *= want / hs; }
             this.hopBuf = 0; this.landT = 0; hop = true;
           }
         }
         this.pos.y = gy;
-        if (hop) { this.vel.y = PH.jumpV; this.grounded = false; this.jumps = 1; this.groundLock = 0.12; }
+        if (up) { this.vel.y = up; this.grounded = false; this.jumps = 1; this.groundLock = 0.12; }
+        else if (hop) { this.vel.y = PH.jumpV; if (G.hop) G.hopJump(this, false); this.grounded = false; this.jumps = 1; this.groundLock = 0.12; }
         else { this.vel.y = 0; this.grounded = true; this.jumps = 0; }
       } else this.grounded = false;
     } else this.grounded = false;
@@ -12199,7 +12270,7 @@ class Actor {
       const y = top - t; if (y > this.pos.y + 0.5) continue;
       if (best === null || y > best) best = y;
     }
-    return best;
+    return this.g.hop ? this.g.hopProbe(this, best) : best;
   }
   weapon(dt) {
     const w = this.w, def = w.def;
@@ -12343,6 +12414,7 @@ class Actor {
   takeDamage(amount, attacker, dir, head, gunId, point) {
     if (!this.alive || this.protectT > 0 || amount <= 0) return;
     const G = this.g;
+    if (G.hop) { G.hopHit(this, attacker, dir); return; }   // bunny hop: a knife only pushes
     if (attacker && attacker !== this && !G.isEnemy(attacker, this)) return;
     if (G.isClient) {
       // online client: report our own hits, the host decides what happens
@@ -13352,6 +13424,7 @@ const NET_MAPS = { coop: ['dust2', 'sandyards'], versus: ['dust2', 'sandyards', 
 function buildWorld(def, data) {
   if (def.br) return buildIslandWorld(def, data);
   if (def.race) return buildRaceWorld(def, data);
+  if (def.hop) return buildHopWorld(def, data);
   const { root, grid, nav } = data;
   const W = { def, id: def.id, root, grid, nav, group: new THREE.Group() };
   W.group.add(root);
@@ -14247,6 +14320,497 @@ function prepareBank(renderer) {
   return { root, grid, nav };
 }
 
+// ---- 10e_hop.js ----
+// ===== «Небесный банихоп»: a bunny-hop course in the sky, built here in code (no model file) =====
+// Seven stages wind up around a volcano: meadow, jumping frogs, mushrooms, red / blue switch blocks, machines, ice, the crater.
+// Every platform is an exact shape of its own (a box or a disc) that the hop physics asks directly, so it can jump, slide,
+// crumble or vanish; the triangle grid only holds the volcano (for the camera).
+MAPS.hop = {
+  id: 'hop', name: 'Небесный банихоп', gen: true, size: 1, loading: 'Строим небесную трассу…', hop: true,
+  desc: 'Семь этапов над облаками вокруг вулкана: прыгающие лягушки, грибы-батуты, блоки-переключатели, механизмы, лёд и жерло с лавой.',
+  modes: ['hop'], bots: [1, 7], botsDef: 4,
+  prepare: () => prepareHop(),
+  zones: [], face: { any: [0, 0] }, pickups: { n: 0 },
+  env: { sky: [0x2b7fe0, 0x86c8f7, 0xfff0d6], fog: [0xcfe6f6, 110, 460], hemi: [0xf4f9ff, 0x9fb7a4, 0.86], sun: [0xfff0d0, 1.0], clear: 0x9fd2f6, deco: 'none' },
+  kindOf: () => 'dust',
+};
+MODE_INFO.hop = { name: 'Банихоп', team: false, limit: 7, hop: true };
+NET_MAPS.hop = ['hop'];
+const HOP_STAGES = ['ЛУГ', 'ПРЫГУНЫ', 'ГРИБЫ', 'ПЕРЕКЛЮЧАТЕЛИ', 'МЕХАНИЗМЫ', 'ЛЁД', 'ЖЕРЛО'];
+const HOP_COLS = [0x5fbf3a, 0x35c98f, 0xe2483d, 0x8a5cff, 0xe0912f, 0x5cc8ff, 0xff5a1f];
+
+// ---- the line the course follows: a spiral around the volcano that turns in through a cave and goes on inside the crater ----
+const HOP_PATH = (() => {
+  const TH1 = 9.02, TH2 = TH1 + 0.62, RIN = 9.6;
+  const R = th => th <= TH1 ? 61 - 34 * Math.pow(th / TH1, 0.92) : th <= TH2 ? lerp(27, RIN, (() => { const k = (th - TH1) / (TH2 - TH1); return k * k * (3 - 2 * k); })()) : RIN;
+  const X = [], Z = [], S = []; let s = 0, px = 0, pz = 0;
+  for (let i = 0; i <= 9000; i++) { const th = i * 0.0022, r = R(th), x = r * Math.cos(th), z = r * Math.sin(th); if (i) s += Math.hypot(x - px, z - pz); X.push(x); Z.push(z); S.push(s); px = x; pz = z; }
+  const at = (q, o = {}) => {
+    if (q <= 0) { const dx = X[4] - X[0], dz = Z[4] - Z[0], L = Math.hypot(dx, dz); o.x = X[0] + dx / L * q; o.z = Z[0] + dz / L * q; o.yaw = Math.atan2(dx, dz); return o; }
+    let a = 0, b = S.length - 2; while (a < b) { const m = (a + b + 1) >> 1; if (S[m] <= q) a = m; else b = m - 1; }
+    const u = (q - S[a]) / Math.max(1e-6, S[a + 1] - S[a]), i0 = Math.max(0, a - 40), i1 = Math.min(S.length - 1, a + 40);
+    o.x = X[a] + (X[a + 1] - X[a]) * u; o.z = Z[a] + (Z[a + 1] - Z[a]) * u; o.yaw = Math.atan2(X[i1] - X[i0], Z[i1] - Z[i0]); return o;
+  };
+  return { at, entryS: (() => { let i = 0; while (i * 0.0022 < TH1) i++; return S[i]; })(), entryTh: (TH1 + TH2) / 2, inS: (() => { let i = 0; while (i * 0.0022 < TH2) i++; return S[i]; })() };
+})();
+
+// ---- the course itself ----
+// kinds: isle, lily, stump, cap (a brown mushroom), frog, tramp (a red mushroom), flip, move, wheel, beam, crumb, turbo, basalt, neon, plank, ice
+function hopCourse() {
+  const P = [], nodes = [], gates = [], eggs = [], secrets = [], pend = []; let s = 0, y = 12, last = null, stage = 0;
+  const mk = o => {
+    const c = HOP_PATH.at(o.s), rx = -Math.cos(c.yaw), rz = Math.sin(c.yaw);
+    const p = Object.assign({ id: P.length, x: 0, y: 0, z: 0, hx: 1.2, hz: 1.2, h: 0.7, round: false, solid: true, stage, vx: 0, vy: 0, vz: 0, dx: 0, dy: 0, dz: 0, sq: 1 }, o);
+    p.x = c.x + rx * (o.lat || 0); p.z = c.z + rz * (o.lat || 0); p.yaw = c.yaw + (o.turn || 0); p.y = o.y;
+    p.dx = p.dy = p.dz = 0; p.bx = p.x; p.by = p.y; p.bz = p.z; p.sin = Math.sin(p.yaw); p.cos = Math.cos(p.yaw); p.rad = Math.hypot(p.hx, p.hz); p.ice = p.k === 'ice' || (p.k === 'crumb' && !p.lava);
+    P.push(p); return p;
+  };
+  // the next platform of the route: gap = edge to edge along the line, L long, W wide, dy up from the last one
+  const add = (k, gap, o = {}) => {
+    const L = o.L || 2.4, W = o.W || L; y += o.dy || 0; s += (last ? last.hz : 0) + gap + L / 2;
+    const p = mk(Object.assign({ k, s, y, hx: W / 2, hz: L / 2, lat: 0 }, o)); p.n = nodes.length; nodes.push({ i: p.n, p: [p], stage }); last = p; return p;
+  };
+  const gate = (n, k, gap, o) => { stage = n; const p = add(k, gap, Object.assign({ L: 5, W: 5.4 }, o)); p.gate = n; p.cp = gates.length; gates.push({ p, stage: n, main: true }); return p; };
+  const flag = (k, gap, o) => { const p = add(k, gap, Object.assign({ L: 3.4, W: 3.6 }, o)); p.cp = gates.length; gates.push({ p, stage, main: false }); return p; };
+  // side platforms that are not on the route (the way to a secret)
+  const side = (k, ds, lat, dy, o = {}) => { const L = o.L || 1.9; return mk(Object.assign({ k, s: s + ds, y: y + dy, lat, hx: L / 2, hz: L / 2, side: true }, o)); };
+  const secret = (p, up = 1.0) => secrets.push({ x: p.x, y: p.y + up, z: p.z });
+
+  // 1 · the meadow: plain hops to get the rhythm
+  gate(0, 'isle', 0, { L: 9, W: 8.4 });
+  add('isle', 2.0, { L: 3, W: 3.4, dy: 0.2 }); add('isle', 2.1, { L: 2.8, W: 3, dy: 0.3, lat: 1.2 }); add('isle', 2.3, { L: 2.6, dy: 0.3, lat: -0.8 });
+  add('isle', 2.4, { L: 2.5, dy: 0.3, lat: -2 });
+  { const a = side('isle', 1.6, -5.6, 0.3), b = side('isle', 5.2, -8.6, 0.8); secret(b); }
+  add('isle', 2.4, { L: 2.5, lat: 0 }); add('isle', 2.6, { L: 2.4, dy: 0.4, lat: 1.5 }); add('isle', 2.6, { L: 2.3, dy: 0.4 }); add('isle', 2.6, { L: 2.4, dy: -0.2 });
+
+  // 2 · the jumpers: frogs hop on the spot, throw you up the stump, and carry you across the pond
+  gate(1, 'isle', 2.4, { dy: 0.4 });
+  const frog = (gap, o) => add('frog', gap, Object.assign({ L: 2.7, W: 2.7, h: 1.25, round: true, rest: 1.15, air: 0.8, H: 1.5, ph: 0 }, o));
+  frog(2.1, { dy: 0.1 }); add('lily', 2.1, { L: 2.6, h: 0.3, round: true, dy: 0.2 }); frog(2.1, { dy: 0.1, ph: 0.9 }); add('lily', 2.1, { L: 2.6, h: 0.3, round: true, dy: 0.1 });
+  frog(1.7, { H: 3.4, air: 1.12, rest: 1.25, ph: 0.4 }); add('stump', 0.7, { L: 3.4, W: 3.6, h: 4.2, dy: 3.1 });
+  // a carrier: the perch by us, the perch across the water
+  const carry = (far, o = {}) => {
+    const a = add('frog', 0.55, Object.assign({ L: 2.7, W: 2.7, h: 1.25, round: true, rest: 1.25, air: 1.0, H: 2.2, ph: 0 }, o));
+    const c = HOP_PATH.at(a.s + far), lat = o.lat2 || 0;
+    a.legs = [[a.x, a.y, a.z], [c.x - Math.cos(c.yaw) * lat, a.y + (o.up || 0), c.z + Math.sin(c.yaw) * lat]]; a.carry = true; s = a.s + far; y += o.up || 0; return a;
+  };
+  carry(9.2); flag('lily', 0.55, { h: 0.35, round: true });
+  carry(9.6, { ph: 2.1, up: 0.8 }); add('lily', 0.55, { L: 2.8, h: 0.3, round: true });
+  frog(2.0, { dy: 0.3, H: 1.2, ph: 0 }); frog(2.0, { dy: 0.3, H: 1.2, ph: 0.55 }); frog(2.0, { dy: 0.3, H: 1.2, ph: 1.1 });
+
+  // 3 · mushrooms: red ones throw you, brown ones are for standing
+  gate(2, 'isle', 2.2, { dy: 0.4 });
+  const tramp = (gap, pow, o = {}) => add('tramp', gap, Object.assign({ L: 2.9, W: 2.9, h: 0.5, round: true, pow }, o));
+  const cap = (gap, o = {}) => add('cap', gap, Object.assign({ L: 3.2, W: 3.2, h: 0.5, round: true }, o));
+  tramp(2.0, 13.5); cap(2.9, { dy: 2.6 }); { const t = tramp(2.0, 14.5); secrets.push({ x: t.x, y: t.y + 7.3, z: t.z }); }
+  tramp(3.8, 13.5, { dy: 1.6 }); tramp(3.9, 13.5, { dy: 1.2, lat: 2.2 }); flag('cap', 3.2, { dy: 2.0, round: true, h: 0.5 });
+  tramp(2.0, 19, { lat: -0.8 }); cap(3.4, { dy: 7 }); tramp(2.0, 14);
+
+  // 4 · switch blocks: every hop off one turns the red ones into the blue ones and back
+  gate(3, 'neon', 2.8, { dy: 1.6 });
+  let col = 0; const flip = (gap, o) => { const p = add('flip', gap, Object.assign({ L: 2.3, W: 2.5, h: 0.5, col }, o)); col ^= 1; return p; };
+  flip(2.2, { dy: 0.2 }); flip(2.4, { lat: 1.3, dy: 0.2 }); flip(2.4, { dy: 0.2 }); flip(2.4, { lat: -1.4, dy: 0.2 }); flip(2.4, { dy: 0.3 }); flip(2.4, { lat: 1.4, dy: 0.2 });
+  flag('neon', 2.4, { dy: 0.2 }); col = 0;
+  flip(2.4, { lat: -1.6, L: 2.1, dy: 0.3 }); flip(2.5, { lat: 0.4, L: 2.1, dy: 0.3 }); flip(2.5, { lat: 2, L: 2.1, dy: 0.3 }); flip(2.5, { lat: 0, L: 2.1, dy: 0.3 });
+
+  // 5 · machines: platforms on the move, a wheel, a beam under swinging eggs, a lift
+  gate(4, 'plank', 2.4, { dy: 0.3 });
+  const move = (gap, o) => add('move', gap, Object.assign({ L: 2.5, W: 2.8, h: 0.35, amp: 2.3, per: 4.6, ph: 0 }, o));
+  move(2.3, {}); move(2.4, { ph: Math.PI, dy: 0.2 });
+  { // the wheel: four planks going round, any of them will do
+    const R = 3.5, L = 2.5, gap = 1.5; s += last.hz + gap + R + L / 2; const c = HOP_PATH.at(s), w = [], hub = { x: c.x, y: y + 0.1, z: c.z, R, yaw: c.yaw };
+    y += 0.1; for (let i = 0; i < 4; i++) { const p = mk({ k: 'wheel', s, y, hx: 1.25, hz: 1.25, h: 0.35, round: true, hub, wi: i }); p.n = nodes.length; w.push(p); }
+    nodes.push({ i: nodes.length, p: w, stage, hub }); last = { hz: R + L / 2 };
+  }
+  flag('plank', 1.5, { dy: 0.3 });
+  { const b = add('beam', 1.9, { L: 13, W: 1.15, h: 0.5 }); for (let i = 0; i < 3; i++) { const c = HOP_PATH.at(b.s - 3.9 + i * 3.9); pend.push({ x: c.x, y: b.y + 5.4, z: c.z, yaw: b.yaw, len: 4.45, r: 0.66, ph: i * 1.25, per: 2.7 + i * 0.15 }); } b.beam = true; }
+  move(2.2, { vert: true, amp: 1.7, per: 4.2, W: 2.6, dy: 1.6 }); add('plank', 2.0, { L: 2.8, dy: 2.0 }); move(2.3, { ph: 1.2, per: 3.8, amp: 2.0 });
+
+  // 6 · ice: tiles that crack under you and turbo plates that shoot you over long gaps
+  gate(5, 'ice', 2.3, { dy: 0.3 });
+  const crumb = (gap, o) => add('crumb', gap, Object.assign({ L: 2.4, W: 2.5, h: 0.4 }, o));
+  const turbo = (gap, o) => add('turbo', gap, Object.assign({ L: 2.8, W: 3, h: 0.35, pow: 7.6, spd: 11.4 }, o));
+  crumb(2.2, { dy: 0.2 }); crumb(2.4, { lat: 1.4, dy: 0.2 }); crumb(2.4, { lat: -0.4, dy: 0.2 }); crumb(2.4, { lat: -1.6, dy: 0.2 });
+  { const a = side('crumb', 1.8, 3.4, 0.5, { h: 0.4, L: 2.1 }), b = side('ice', 5.0, 6.6, 1.0, { L: 2 }); secret(b); }
+  add('ice', 2.4, { L: 2.8, dy: 0.2 }); turbo(2.0, {}); flag('ice', 5.0, { L: 5, W: 4 });
+  turbo(2.0, {}); turbo(4.9, { dy: 0.2, L: 4, W: 3.6 }); add('ice', 5.0, { L: 4.6, W: 3.8 });
+  crumb(2.3, { lat: 1.2, dy: 0.4 }); crumb(2.4, { lat: -0.6, dy: 0.5 }); crumb(2.4, { lat: 0.8, dy: 0.5 });
+
+  // 7 · the crater: in through the cave, up the inside with the lava rising behind you, and out of the top
+  gate(6, 'basalt', 2.3, { dy: 0.4, W: 5 });
+  const bas = (gap, o) => add('basalt', gap, Object.assign({ L: 2.6, W: 2.8, h: 0.8 }, o));
+  bas(2.1, { dy: 0.3 }); bas(2.2, { dy: 0.4 }); bas(2.2, { dy: 0.5 }); bas(2.2, { dy: 0.7 }); crumb(2.1, { dy: 0.8, lava: true, L: 2.3 }); bas(2.0, { dy: 0.8, L: 2.4 });
+  frog(1.6, { H: 3.4, air: 1.12, rest: 1.15, ph: 0.2, lava: true }); flag('basalt', 0.7, { L: 3.2, W: 3, dy: 3.1, h: 0.9 });
+  col = 0; flip(2.1, { L: 2.2, dy: 0.7 }); flip(2.1, { L: 2.2, dy: 0.7 }); flip(2.1, { L: 2.2, dy: 0.7 });
+  tramp(1.9, 14.5, { dy: 0.4, lava: true }); bas(2.6, { dy: 3.8 }); crumb(2.1, { dy: 0.7, lava: true, L: 2.2 }); crumb(2.1, { dy: 0.8, lava: true, L: 2.2 }); bas(2.1, { dy: 0.7 });
+  const big = tramp(1.9, 27, { L: 3.4, W: 3.4, dy: 0.4, lava: true, big: true });
+  // the golden island over the rim: straight on from the last mushroom (not round the crater)
+  stage = 7; y += 15.5;
+  { const c = HOP_PATH.at(big.s), D = 12.5, p = mk({ k: 'finish', s: big.s, y, hx: 5, hz: 5, h: 1.2, round: true });
+    p.x = p.bx = c.x + Math.sin(c.yaw) * D; p.z = p.bz = c.z + Math.cos(c.yaw) * D; p.yaw = c.yaw; p.sin = Math.sin(p.yaw); p.cos = Math.cos(p.yaw); p.n = nodes.length; nodes.push({ i: p.n, p: [p], stage: 6, fin: true }); }
+
+  // golden eggs hang over the gaps
+  for (let i = 1; i < nodes.length; i++) {
+    const a = nodes[i - 1].p[0], b = nodes[i].p[0]; if (i % 2 === 0 && b.k !== 'tramp' && a.k !== 'tramp') continue;
+    if (a.k === 'wheel' || b.k === 'wheel' || a.k === 'beam' || b.k === 'beam') continue;
+    const A = a.legs ? a.legs[1] : [a.bx, a.by, a.bz], up = a.k === 'tramp' ? a.pow * a.pow / 38 * 0.8 : a.k === 'turbo' ? 1.7 : 1.5;
+    if (a.big) { for (let j = 1; j <= 5; j++) eggs.push({ x: a.bx + (b.bx - a.bx) * 0.12 * j * 0.8, y: a.by + 2.2 + j * 2.6, z: a.bz + (b.bz - a.bz) * 0.12 * j * 0.8 }); continue; }
+    eggs.push({ x: (A[0] + b.bx) / 2, y: Math.max(A[1], b.by) + (a.k === 'tramp' ? Math.max(1.2, up - Math.max(0, b.by - A[1])) : up), z: (A[2] + b.bz) / 2 });
+  }
+  // how low you may fall before you count as fallen: under the lowest platform close by
+  for (const nd of nodes) { let lo = 1e9; for (let j = Math.max(0, nd.i - 2); j <= Math.min(nodes.length - 1, nd.i + 2); j++) for (const p of nodes[j].p) lo = Math.min(lo, p.by - (p.vert ? p.amp : 0)); nd.kill = lo - 4.6; }
+  let c = 0; for (const nd of nodes) { nd.cp = c; if (nd.p[0].cp !== undefined) c = nd.p[0].cp; nd.cp = c; }
+  return { P, nodes, gates, eggs, secrets, pend, len: s };
+}
+
+// ---- where the moving ones are at time T (the same on both phones: only the clock matters) ----
+const _hs = { x: 0, y: 0, z: 0, sq: 1, face: 0, air: 0 };
+function hopPose(p, T, o = _hs) {
+  o.x = p.bx; o.y = p.by; o.z = p.bz; o.sq = 1; o.air = 0;
+  if (p.k === 'frog') {
+    const n = p.legs ? 2 : 1, per = p.rest + p.air, tot = per * n, u = (((T + p.ph) % tot) + tot) % tot, leg = Math.floor(u / per), w = u - leg * per;
+    const A = p.legs ? p.legs[leg % n] : null, B = p.legs ? p.legs[(leg + 1) % n] : null;
+    if (w >= p.rest) {
+      const t = (w - p.rest) / p.air; o.air = 1;
+      if (A) { o.x = A[0] + (B[0] - A[0]) * t; o.y = A[1] + (B[1] - A[1]) * t; o.z = A[2] + (B[2] - A[2]) * t; }
+      o.y += 4 * p.H * t * (1 - t); o.sq = 1 + 0.16 * Math.sin(Math.PI * Math.min(1, t * 2.2));
+    } else {
+      if (A) { o.x = A[0]; o.y = A[1]; o.z = A[2]; }
+      const pre = clamp((w - (p.rest - 0.34)) / 0.34, 0, 1), post = clamp(1 - w / 0.2, 0, 1); o.sq = 1 - 0.3 * Math.sin(pre * Math.PI * 0.5) - 0.22 * Math.sin(post * Math.PI); o.y -= (1 - o.sq) * p.h * 0.8;
+    }
+    o.leg = leg; o.w = w;
+  } else if (p.k === 'move') {
+    const a = Math.sin(T * TAU / p.per + p.ph) * p.amp;
+    if (p.vert) o.y += a; else { o.x += p.cos * a; o.z -= p.sin * a; }
+  } else if (p.k === 'wheel') {
+    const a = T * TAU / 8.4 + p.wi * Math.PI / 2; o.x = p.hub.x + Math.sin(a) * p.hub.R; o.z = p.hub.z + Math.cos(a) * p.hub.R;
+  }
+  return o;
+}
+
+// ===== geometry: everything is low-poly with painted corners, so a whole stage is one draw call =====
+class HopGeo {
+  constructor() { this.L = []; }
+  // geometry, colour (or a function of the point), then where it goes; smooth keeps its own normals
+  add(g, col, m, smooth) {
+    let q = g.index ? g.toNonIndexed() : g.clone(); if (m) q.applyMatrix4(m);
+    if (!smooth) q.computeVertexNormals();
+    const p = q.attributes.position, c = new Float32Array(p.count * 3), C = new THREE.Color(), f = typeof col === 'function' ? col : null; if (!f) C.set(col);
+    // round things are painted corner by corner (soft edges between colours), the cut ones face by face
+    if (f && smooth) for (let i = 0; i < p.count; i++) { f(p.getX(i), p.getY(i), p.getZ(i), C); c[i * 3] = C.r; c[i * 3 + 1] = C.g; c[i * 3 + 2] = C.b; }
+    else for (let i = 0; i < p.count; i += 3) {
+      if (f) { const x = (p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3, y = (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3, z = (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)) / 3; f(x, y, z, C); }
+      for (let j = 0; j < 3; j++) { c[(i + j) * 3] = C.r; c[(i + j) * 3 + 1] = C.g; c[(i + j) * 3 + 2] = C.b; }
+    }
+    const o = new THREE.BufferGeometry(); o.setAttribute('position', p); o.setAttribute('normal', q.attributes.normal); o.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    this.L.push(o); return this;
+  }
+  merge() { return this.L.length === 1 ? this.L[0] : THREE.BufferGeometryUtils.mergeBufferGeometries(this.L, false); }
+}
+const hpM = (x, y, z, ry = 0, sx = 1, sy = sx, sz = sx, rx = 0, rz = 0) => new THREE.Matrix4().compose(new V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), new V3(sx, sy, sz));
+const hpAt = p => new THREE.Matrix4().compose(new V3(p.bx, p.by, p.bz), new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), p.yaw), new V3(1, 1, 1));
+const hpMul = (a, b) => new THREE.Matrix4().multiplyMatrices(a, b);
+const hpBox = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+// a box with cut corners (looks solid, not like a cardboard box)
+function hpBev(w, h, d, c = 0.08) {
+  const s = new THREE.Shape(), a = w / 2 - c, b = d / 2 - c; s.moveTo(-a, -b); s.lineTo(a, -b); s.lineTo(a, b); s.lineTo(-a, b); s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: h - 2 * c, bevelEnabled: true, bevelThickness: c, bevelSize: c, bevelSegments: 1, curveSegments: 1 }); g.rotateX(-Math.PI / 2); g.translate(0, -h + c, 0); return g;
+}
+// rings of a rounded-square outline from the top down to a point: floating islands
+function hpIsle(hx, hz, bands, rng, n = 20, round) {
+  const pos = [], cols = [], q = round ? 2 : 4.6, ring = [];
+  const out = i => { const a = i / n * TAU, c = Math.cos(a), s = Math.sin(a), r = 1 / Math.pow(Math.pow(Math.abs(c) / hx, q) + Math.pow(Math.abs(s) / hz, q), 1 / q); return [c * r, s * r]; };
+  const jit = Array.from({ length: n }, () => rng());
+  for (const b of bands) { const R = []; for (let i = 0; i < n; i++) { const [x, z] = out(i), k = b.s * (1 + (jit[i] - 0.5) * (b.j || 0)); R.push([x * k, b.y + (jit[(i * 7) % n] - 0.5) * (b.jy || 0), z * k]); } ring.push(R); }
+  const tri = (a, b, c, col) => { pos.push(...a, ...b, ...c); cols.push(col); };
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n; tri([0, bands[0].y, 0], ring[0][j], ring[0][i], bands[0].c); }
+  for (let k = 1; k < ring.length; k++) for (let i = 0; i < n; i++) { const j = (i + 1) % n, A = ring[k - 1], B = ring[k]; tri(A[i], A[j], B[j], bands[k].c); tri(A[i], B[j], B[i], bands[k].c2 && jit[i] > 0.5 ? bands[k].c2 : bands[k].c); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); let t = 0;
+  const tint = (x, y, z, C) => { C.set(cols[t++]); C.offsetHSL(0, 0, (rng() - 0.5) * 0.035); };
+  return { g, tint };
+}
+const HP_PAL = {
+  isle: ['#74c93e', '#58ab2e', '#8a5a34', '#74492a', '#6e6a66', '#57534f'], glade: ['#4fae6a', '#3c8f58', '#6b4a62', '#563a50', '#5a5566', '#474354'],
+  ice: ['#f4fbff', '#d5eefc', '#8fcdf0', '#74b4e0', '#5f93c4', '#4a78a8'], basalt: ['#6a6470', '#565060', '#45404c', '#38333e', '#2c2831', '#221f27'], finish: ['#7ccf42', '#ffc62e', '#8a5a34', '#74492a', '#6e6a66', '#57534f'],
+};
+function hpIsleBands(pal, d) { const c = HP_PAL[pal]; return [{ s: 1, y: 0, c: c[0] }, { s: 1.03, y: -0.12, c: c[1] }, { s: 0.97, y: -0.3, c: c[1], j: 0.05, jy: 0.14 }, { s: 0.86, y: -0.62 * d, c: c[2], c2: c[3], j: 0.12, jy: 0.1 }, { s: 0.62, y: -1.15 * d, c: c[4], c2: c[3], j: 0.24, jy: 0.3 }, { s: 0.3, y: -1.85 * d, c: c[5], c2: c[4], j: 0.4, jy: 0.4 }, { s: 0.02, y: -2.4 * d, c: c[5] }]; }
+const hpIco = (r, d = 0) => new THREE.IcosahedronGeometry(r, d), hpCone = (r, h, n = 6) => { const g = new THREE.ConeGeometry(r, h, n); g.translate(0, h / 2, 0); return g; };
+const hpCyl = (r0, r1, h, n = 10) => { const g = new THREE.CylinderGeometry(r1, r0, h, n); g.translate(0, h / 2, 0); return g; };
+const hpLathe = (pts, n = 24) => new THREE.LatheGeometry(pts.map(q => new THREE.Vector2(q[0], q[1])), n);
+
+// small things that grow on the islands (never where they would be in the way: right at the edge)
+function hpDress(B, p, kind, rng) {
+  const M = hpAt(p), edge = () => { const s = rng() < 0.5 ? -1 : 1; return [s * (p.hx - 0.22), (rng() * 1.6 - 0.8) * p.hz]; };
+  const n = Math.round(3 + p.hx * p.hz * 0.8);
+  for (let i = 0; i < n; i++) {
+    const [x, z] = edge(), a = rng() * TAU, at = (y, sc, sy) => hpMul(M, hpM(x, y, z, a, sc, sy || sc, sc));
+    if (kind === 'isle') {
+      if (rng() < 0.62) for (let k = 0; k < 3; k++) B.add(hpCone(0.045, 0.2 + rng() * 0.14, 4), rng() < 0.5 ? '#4f9f2b' : '#8fdc4e', hpMul(M, hpM(x + (rng() - 0.5) * 0.18, -0.01, z + (rng() - 0.5) * 0.18, a, 1, 1, 1, (rng() - 0.5) * 0.5, (rng() - 0.5) * 0.5)));
+      else { B.add(hpCyl(0.014, 0.012, 0.2, 4), '#3f8a24', at(0, 1)); const c = ['#ff5f7a', '#ffd23f', '#ffffff', '#b07cff'][Math.floor(rng() * 4)]; for (let k = 0; k < 5; k++) B.add(hpIco(0.045), c, hpMul(M, hpM(x + Math.cos(k * TAU / 5) * 0.06, 0.22, z + Math.sin(k * TAU / 5) * 0.06, 0, 1, 0.5, 1))); B.add(hpIco(0.035), '#ffb300', at(0.23, 1)); }
+    } else if (kind === 'glade') {
+      if (rng() < 0.5) { B.add(hpCyl(0.035, 0.028, 0.16, 6), '#efe6d2', at(0, 1)); B.add(hpLathe([[0, 0.1], [0.07, 0.08], [0.12, 0.02], [0.1, 0], [0, 0.01]], 8), rng() < 0.5 ? '#b07cff' : '#ff8ad0', at(0.15, 0.7 + rng() * 0.6)); }
+      else B.add(hpCone(0.05, 0.26, 4), '#2f8a58', at(-0.01, 1));
+    } else if (kind === 'ice') { if (rng() < 0.55) B.add(hpCone(0.09, 0.3 + rng() * 0.3, 5), rng() < 0.5 ? '#bfe9ff' : '#8fd2f7', hpMul(M, hpM(x, -0.03, z, a, 1, 1, 1, (rng() - 0.5) * 0.6, (rng() - 0.5) * 0.6))); else B.add(hpIco(0.14), '#ffffff', at(0.0, 1, 0.5)); }
+    else if (kind === 'basalt') B.add(hpIco(0.12 + rng() * 0.08), rng() < 0.4 ? '#8a828f' : '#3c3742', at(0.02, 1, 0.6));
+  }
+}
+function hpTree(B, M, rng, snow) {
+  const h = 1.5 + rng() * 0.8; B.add(hpCyl(0.13, 0.08, h * 0.5, 6), '#7a5230', M);
+  if (snow) for (let k = 0; k < 3; k++) { const r = 0.75 - k * 0.2, y = h * 0.3 + k * 0.5; B.add(hpCone(r, 0.8, 7), '#3b8a72', hpMul(M, hpM(0, y, 0, k))); B.add(hpCone(r * 0.62, 0.42, 7), '#f4fbff', hpMul(M, hpM(0, y + 0.4, 0, k))); }
+  else for (let k = 0; k < 4; k++) B.add(hpIco(0.5 + rng() * 0.2, 1), k % 2 ? '#4f9f2b' : '#66b838', hpMul(M, hpM((rng() - 0.5) * 0.6, h * 0.55 + rng() * 0.7, (rng() - 0.5) * 0.6, rng() * 6)));
+}
+// ---- the movable ones, one mesh each ----
+let HP_GEO = null;
+function hopGeos() {
+  if (HP_GEO) return HP_GEO;
+  const G = {}, sph = (r, w = 14, h = 10) => new THREE.SphereGeometry(r, w, h);
+  // a square-ish frog with a flat back to stand on (1 = its radius), eyes and a smile in front
+  const frog = (body, dark, belly, eye) => {
+    const B = new HopGeo(), g = sph(1, 28, 22), q = g.attributes.position;
+    for (let i = 0; i < q.count; i++) { let x = q.getX(i), y = q.getY(i), z = q.getZ(i); const f = v => Math.sign(v) * Math.pow(Math.abs(v), 0.62); x = f(x) * 0.93; z = f(z) * 0.95; y = f(y); y = y > 0 ? y * 0.44 : y * 0.5; q.setXYZ(i, x, y - 0.44, z); }
+    g.computeVertexNormals();
+    B.add(g, (x, y, z, C) => C.set(y < -0.52 ? belly : y > -0.03 ? dark : body), null, true);
+    for (const s of [-1, 1]) {
+      B.add(sph(0.23), body, hpM(s * 0.52, 0.02, 0.78), true); B.add(sph(0.19), '#ffffff', hpM(s * 0.52, 0.07, 0.86), true); B.add(sph(0.1), eye, hpM(s * 0.52, 0.08, 0.99, 0, 1, 1.25, 0.7), true); B.add(sph(0.035, 8, 6), '#ffffff', hpM(s * 0.55, 0.14, 1.05), true);
+      B.add(sph(0.3), dark, hpM(s * 0.92, -0.66, 0.32, 0, 0.7, 0.62, 1.1), true); B.add(sph(0.36), body, hpM(s * 0.95, -0.6, -0.5, 0, 0.62, 0.85, 1.25), true);
+      for (let k = -1; k <= 1; k++) { B.add(sph(0.1, 8, 6), belly, hpM(s * 0.98 + k * 0.12, -0.84, 0.62, 0, 1, 0.45, 1.3), true); B.add(sph(0.11, 8, 6), belly, hpM(s * 1.05 + k * 0.13, -0.85, 0.0, 0, 1, 0.45, 1.3), true); }
+      B.add(sph(0.05, 8, 6), '#ff8fa0', hpM(s * 0.72, -0.3, 0.83, 0, 1.4, 1, 0.6), true);
+    }
+    const sm = new THREE.TorusGeometry(0.4, 0.028, 6, 18, Math.PI * 0.8); sm.rotateZ(Math.PI * 1.1); B.add(sm, '#26381f', hpM(0, -0.12, 0.95, 0, 1, 0.55, 1), true);
+    for (const [x, z, r] of [[-0.45, -0.3, 0.15], [0.35, -0.5, 0.19], [0.1, 0.15, 0.12], [-0.2, -0.65, 0.1], [0.55, 0.12, 0.1]]) B.add(sph(r, 10, 6), belly, hpM(x, -0.008, z, 0, 1, 0.1, 1), true);
+    return B.merge();
+  };
+  G.frog = frog('#58c23a', '#4bb02f', '#d9f2a0', '#16210f'); G.frogC = frog('#ffb52e', '#f7a11a', '#fff0c0', '#2a1604'); G.frogL = frog('#3c3440', '#4a3f4c', '#ff7a2a', '#ff3b00');
+  // the bouncy mushroom and the one you stand on
+  const mush = (cap, dot, stem, gill) => {
+    const B = new HopGeo(); B.add(hpLathe([[0, 0.0], [0.45, -0.015], [0.8, -0.06], [0.98, -0.17], [1.03, -0.3], [0.95, -0.38], [0.6, -0.34], [0.26, -0.36], [0, -0.36]], 28), (x, y, z, C) => C.set(y < -0.32 && Math.hypot(x, z) < 0.97 ? gill : cap), null, true);
+    B.add(hpLathe([[0.24, -0.34], [0.2, -0.8], [0.24, -1.3], [0.36, -1.7], [0.2, -1.82], [0, -1.84]], 14), stem, null, true);
+    if (dot) for (const [r, a, s] of [[0, 0, 0.2], [0.5, 0.3, 0.15], [0.52, 1.6, 0.18], [0.48, 2.9, 0.14], [0.53, 4.1, 0.17], [0.5, 5.3, 0.13], [0.84, 0.9, 0.11], [0.85, 2.2, 0.12], [0.84, 3.5, 0.1], [0.85, 4.75, 0.12], [0.84, 5.9, 0.1]]) B.add(sph(s, 10, 6), dot, hpM(Math.cos(a) * r, r > 0.7 ? -0.085 : r > 0.3 ? -0.022 : 0, Math.sin(a) * r, 0, 1, 0.16, 1, r > 0.7 ? 0 : 0), true);
+    return B.merge();
+  };
+  G.tramp = mush('#e8352c', '#ffffff', '#f3ead6', '#f6d9b8'); G.cap = mush('#a9713f', '#c48f5a', '#efe4cc', '#e2c79c'); G.trampL = mush('#ff7a1a', '#ffe27a', '#4a414c', '#ffb14a');
+  const lily = new HopGeo(); { const s = new THREE.Shape(); s.moveTo(0, 0); for (let i = 0; i <= 26; i++) { const a = 0.18 + i / 26 * (TAU - 0.36); s.lineTo(Math.cos(a), Math.sin(a)); } s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: 0.07, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 1, curveSegments: 1 }); g.rotateX(-Math.PI / 2); g.translate(0, -0.1, 0);
+    lily.add(g, (x, y, z, C) => C.set(y > -0.02 ? (Math.floor((Math.atan2(z, x) + 7) * 3.2) % 2 ? '#49b356' : '#54c263') : '#2f8a45')); for (let i = 0; i < 7; i++) lily.add(hpBox(0.86, 0.012, 0.02), '#8fe08a', hpMul(hpM(0, 0.004, 0, 0.5 + i * 0.88), hpM(0.46, 0, 0))); lily.add(hpCyl(0.05, 0.05, 1.6, 6), '#2f7a3a', hpM(0, -1.7, 0)); } G.lily = lily.merge();
+  // a flying plank platform with a frame and two little rotors under it (made for 2.5 × 2.8)
+  const plank = (w, d, arrows) => {
+    const B = new HopGeo(); for (let i = 0; i < 5; i++) B.add(hpBev(w * 0.94, 0.12, d / 5 - 0.03, 0.02), i % 2 ? '#c98d4f' : '#b87d42', hpM(0, 0, -d / 2 + d / 5 * (i + 0.5)));
+    for (const s of [-1, 1]) { B.add(hpBev(0.12, 0.24, d, 0.025), '#5d646c', hpM(s * (w / 2 - 0.05), 0.015, 0)); B.add(hpBev(w, 0.2, 0.12, 0.025), '#4c535a', hpM(0, -0.05, s * (d / 2 - 0.06))); for (const z of [-1, 1]) B.add(hpCyl(0.05, 0.05, 0.03, 8), '#ffc83a', hpM(s * (w / 2 - 0.05), 0.012, z * (d / 2 - 0.12))); }
+    if (arrows) for (const s of [-1, 1]) { const a = new THREE.Shape(); a.moveTo(0, 0.22); a.lineTo(0.3, 0); a.lineTo(0, -0.22); a.lineTo(0.09, 0); a.closePath(); const g = new THREE.ShapeGeometry(a); g.rotateX(-Math.PI / 2); B.add(g, '#ffd23f', hpM(s * 0.42, 0.014, 0, s > 0 ? 0 : Math.PI)); B.add(g, '#ffd23f', hpM(s * 0.72, 0.014, 0, s > 0 ? 0 : Math.PI)); }
+    for (const s of [-1, 1]) { B.add(hpCyl(0.09, 0.07, 0.34, 8), '#3a4046', hpM(s * w * 0.3, -0.5, 0)); }
+    return B.merge();
+  };
+  G.plank = plank(2.8, 2.5, true); G.wheel = plank(2.1, 2.1); G.lift = plank(2.6, 2.5);
+  const rot = new HopGeo(); for (let i = 0; i < 3; i++) rot.add(hpBox(0.62, 0.015, 0.1), '#e8edf2', hpMul(hpM(0, 0, 0, i * TAU / 3), hpM(0.33, 0, 0, 0, 1, 1, 1, 0.25))); rot.add(sph(0.06, 8, 6), '#e2483d', null, true); G.rotor = rot.merge();
+  // the ice tile that breaks, whole and as shards; the lava one is a crust
+  const crumb = (a, b, c) => { const B = new HopGeo(), rng = mulberry32(77); B.add(hpBev(2.5, 0.4, 2.4, 0.09), (x, y, z, C) => C.set(y > -0.02 ? a : b));
+    for (let k = 0; k < 5; k++) { let x = (rng() - 0.5) * 0.7, z = (rng() - 0.5) * 0.7, an = k * TAU / 5 + rng() * 0.6; for (let i = 0; i < 3; i++) { const L = 0.42; B.add(hpBox(L, 0.012, 0.035), c, hpM(x + Math.cos(an) * L / 2, 0.004, z - Math.sin(an) * L / 2, an)); x += Math.cos(an) * L; z -= Math.sin(an) * L; an += (rng() - 0.5) * 1.2; if (Math.abs(x) > 0.95 || Math.abs(z) > 0.95) break; } } return B.merge(); };
+  G.crumb = crumb('#c9efff', '#7cc6ee', '#ffffff'); G.crumbL = crumb('#5a4c52', '#3a3036', '#ff8a2a');
+  // a big egg on a chain with a very cross face
+  const pe = new HopGeo(), eg = sph(0.66, 22, 16); { const q = eg.attributes.position; for (let i = 0; i < q.count; i++) { const y = q.getY(i); q.setXYZ(i, q.getX(i) * (y > 0 ? 1 - y * 0.22 : 1), y * 1.18, q.getZ(i) * (y > 0 ? 1 - y * 0.22 : 1)); } eg.computeVertexNormals(); }
+  pe.add(eg, (x, y, z, C) => C.set(Math.abs(y - 0.02) < 0.1 ? '#e2483d' : '#fbf3e2'), hpM(0, -4.45, 0), true);
+  for (const f of [0, Math.PI]) { const M = hpM(0, -4.45, 0, f); for (const s of [-1, 1]) { pe.add(sph(0.11, 10, 8), '#1c1a18', hpMul(M, hpM(s * 0.22, 0.24, 0.55, 0, 1, 1.2, 0.5)), true); pe.add(hpBox(0.26, 0.06, 0.06), '#1c1a18', hpMul(M, hpM(s * 0.23, 0.42, 0.52, 0, 1, 1, 1, 0, s * 0.45))); } pe.add(hpBox(0.3, 0.05, 0.05), '#1c1a18', hpMul(M, hpM(0, -0.26, 0.6))); }
+  for (let i = 0; i < 18; i++) { const l = new THREE.TorusGeometry(0.075, 0.022, 5, 8); pe.add(l, i % 2 ? '#8a9199' : '#6b727a', hpM(0, -0.1 - i * 0.2, 0, i % 2 ? 0 : Math.PI / 2, 1, 1.5, 1), true); }
+  G.pend = pe.merge();
+  const egg = sph(0.24, 14, 10); { const q = egg.attributes.position; for (let i = 0; i < q.count; i++) { const y = q.getY(i); q.setXYZ(i, q.getX(i) * (y > 0 ? 1 - y * 0.6 : 1), y * 1.28, q.getZ(i) * (y > 0 ? 1 - y * 0.6 : 1)); } egg.computeVertexNormals(); } G.egg = egg;
+  return HP_GEO = G;
+}
+// ---- pictures drawn on canvases: the gate signs, the switch blocks, the turbo plate ----
+function hpTex(w, h, draw, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+function hopMats() {
+  const M = {}; M.v = new THREE.MeshLambertMaterial({ vertexColors: true });
+  M.vs = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0, envMap: GUN_ENV, envMapIntensity: 0.35 });
+  M.ice = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.18, metalness: 0.05, envMap: GUN_ENV, envMapIntensity: 0.7 });
+  M.gold = new THREE.MeshStandardMaterial({ color: 0xffc62e, metalness: 1, roughness: 0.22, envMap: GUN_ENV, envMapIntensity: 1.25, emissive: 0x6a3c00, emissiveIntensity: 0.55 });
+  M.gem = new THREE.MeshStandardMaterial({ color: 0x9ff2ff, metalness: 0.25, roughness: 0.06, envMap: GUN_ENV, envMapIntensity: 1.7, emissive: 0x1a7ad0, emissiveIntensity: 0.6 });
+  const block = (a, b) => hpTex(256, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(255,255,255,.95)'; x.lineWidth = 14; x.strokeRect(14, 14, w - 28, h - 28); x.lineWidth = 5; x.globalAlpha = 0.5; x.strokeRect(36, 36, w - 72, h - 72); x.globalAlpha = 1;
+    x.fillStyle = 'rgba(255,255,255,.92)'; x.beginPath(); x.moveTo(128, 78); x.lineTo(174, 128); x.lineTo(146, 128); x.lineTo(146, 178); x.lineTo(110, 178); x.lineTo(110, 128); x.lineTo(82, 128); x.closePath(); x.fill(); });
+  const ghost = c => hpTex(256, 256, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = c; x.globalAlpha = 0.16; x.fillRect(0, 0, w, h); x.globalAlpha = 0.9; x.strokeStyle = c; x.lineWidth = 9; x.setLineDash([26, 17]); x.strokeRect(9, 9, w - 18, h - 18); });
+  M.flip = [['#ff4a3d', '#c4121f', '#ff6a5c'], ['#3fa0ff', '#1450d8', '#6ab6ff']].map(([a, b, c]) => ({ on: new THREE.MeshBasicMaterial({ map: block(a, b) }), off: new THREE.MeshBasicMaterial({ map: ghost(c), transparent: true, depthWrite: false, side: THREE.DoubleSide }) }));
+  M.turboT = hpTex(128, 128, (x, w, h) => { x.fillStyle = '#12202e'; x.fillRect(0, 0, w, h); for (let i = -1; i < 2; i++) { const y = i * 64; x.fillStyle = '#2ff0ff'; x.beginPath(); x.moveTo(64, y + 6); x.lineTo(118, y + 44); x.lineTo(118, y + 66); x.lineTo(64, y + 28); x.lineTo(10, y + 66); x.lineTo(10, y + 44); x.closePath(); x.fill(); } }, true);
+  M.turbo = new THREE.MeshBasicMaterial({ map: M.turboT });
+  M.line = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 });
+  return M;
+}
+function hopSign(big, small, col) {
+  const c = '#' + new THREE.Color(col).getHexString();
+  return hpTex(1024, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#26332a'); g.addColorStop(1, '#131b16'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = c; x.fillRect(0, 0, w, 16); x.fillRect(0, h - 16, w, 16);
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; if (small) { x.font = '700 46px Rubik, Arial'; x.fillStyle = '#ffe9a8'; x.fillText(small, w / 2, 62); }
+    let fs = 118; x.font = `400 ${fs}px "Russo One", Arial`; while (x.measureText(big).width > w - 70) { fs -= 6; x.font = `400 ${fs}px "Russo One", Arial`; } x.lineWidth = 14; x.strokeStyle = '#0a0f0c'; x.strokeText(big, w / 2, small ? 156 : 128); x.fillStyle = '#fff'; x.fillText(big, w / 2, small ? 156 : 128); });
+}
+// lava and clouds move by themselves
+const HP_NOISE = `float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1,0)), f.x), mix(h21(i + vec2(0,1)), h21(i + vec2(1,1)), f.x), f.y); }
+float fb(vec2 p){ return ns(p) * 0.55 + ns(p * 2.1 + 7.3) * 0.3 + ns(p * 4.3 + 1.7) * 0.15; }`;
+function hopLavaMat(flow) {
+  return new THREE.ShaderMaterial({ uniforms: { t: { value: 0 } }, side: THREE.DoubleSide,
+    vertexShader: 'varying vec2 u; varying vec3 w; void main(){ u = uv; vec4 q = modelMatrix * vec4(position, 1.0); w = q.xyz; gl_Position = projectionMatrix * viewMatrix * q; }',
+    fragmentShader: HP_NOISE + `varying vec2 u; varying vec3 w; uniform float t;
+void main(){ vec2 p = ${flow ? 'vec2(u.x * 3.0, u.y * 9.0 + t * 0.55)' : 'w.xz * 0.42 + vec2(t * 0.05, -t * 0.04)'}; float a = fb(p + fb(p * 1.3 - t * 0.12) * 1.6), c = smoothstep(0.3, 0.57, a);
+vec3 k = mix(vec3(1.0, 0.72, 0.16), vec3(0.88, 0.16, 0.01), c); k = mix(k, vec3(0.16, 0.025, 0.02), smoothstep(0.53, 0.74, a)); ${flow ? 'float e = smoothstep(0.0, 0.16, u.x) * smoothstep(1.0, 0.84, u.x); k = mix(vec3(0.12, 0.05, 0.05), k, e);' : ''} gl_FragColor = vec4(pow(k, vec3(1.0 / 2.2)), 1.0); }` });
+}
+
+// ===== the world =====
+function prepareHop() {
+  const C = hopCourse(), G = hopGeos(), M = hopMats(), root = new THREE.Group(), rng = mulberry32(2026), H = Object.assign({}, C);
+  const stages = Array.from({ length: 8 }, () => ({ v: new HopGeo(), ice: new HopGeo() }));
+  const mesh = (g, m, sh = true) => { const o = new THREE.Mesh(g, m); o.castShadow = sh; o.receiveShadow = sh; return o; };
+  H.spin = []; H.flips = []; H.turbo = M.turboT; H.lavas = [];
+  // ---- platforms ----
+  for (const p of C.P) {
+    const S = stages[p.stage], at = hpAt(p); let o = null;
+    const isle = (pal, dep, to = S.v) => { const I = hpIsle(p.hx, p.hz, hpIsleBands(pal, dep), rng, p.hx > 3 ? 26 : 18, p.round); to.add(I.g, I.tint, at); };
+    if (p.k === 'isle') { const gl = p.gate === 2; isle(gl ? 'glade' : 'isle', 0.75 + p.hx * 0.16); hpDress(S.v, p, gl ? 'glade' : 'isle', rng); }
+    else if (p.k === 'ice') { isle('ice', 0.7 + p.hx * 0.16, S.ice); hpDress(S.ice, p, 'ice', rng); }
+    else if (p.k === 'basalt') { isle('basalt', 0.6 + p.hx * 0.14); hpDress(S.v, p, 'basalt', rng); }
+    else if (p.k === 'finish') { isle('finish', 1.3); }
+    else if (p.k === 'neon') { S.v.add(hpBev(p.hx * 2, 0.6, p.hz * 2, 0.12), (x, y, z, c) => c.set(y > -0.02 ? '#3a3560' : '#252145'), at); for (const [w, d, x, z] of [[p.hx * 2 - 0.3, 0.09, 0, p.hz - 0.2], [p.hx * 2 - 0.3, 0.09, 0, -p.hz + 0.2], [0.09, p.hz * 2 - 0.3, p.hx - 0.2, 0], [0.09, p.hz * 2 - 0.3, -p.hx + 0.2, 0]]) S.v.add(hpBox(w, 0.02, d), '#b48cff', hpMul(at, hpM(x, 0.006, z)));
+      S.v.add(hpCyl(0.1, p.hx * 0.7, 1.5, 6), '#1c1936', hpMul(at, hpM(0, -2.1, 0))); }
+    else if (p.k === 'plank') { const n = Math.round(p.hz * 2 / 0.55); for (let i = 0; i < n; i++) S.v.add(hpBev(p.hx * 1.94, 0.16, p.hz * 2 / n - 0.03, 0.025), i % 2 ? '#c98d4f' : '#b87d42', hpMul(at, hpM(0, 0, -p.hz + p.hz * 2 / n * (i + 0.5)))); for (const s of [-1, 1]) { S.v.add(hpBev(0.16, 0.36, p.hz * 2, 0.03), '#5d646c', hpMul(at, hpM(s * (p.hx - 0.07), 0.012, 0))); S.v.add(hpBox(p.hx * 1.8, 0.14, 0.14), '#4c535a', hpMul(at, hpM(0, -0.24, s * p.hz * 0.6))); }
+      S.v.add(hpCyl(0.32, 0.5, 0.7, 8), '#4c535a', hpMul(at, hpM(0, -1.0, 0))); S.v.add(hpCone(0.36, 0.5, 8), '#e2483d', hpMul(at, hpM(0, -0.95, 0, 0, 1, -1.3, 1))); }
+    else if (p.k === 'stump') { S.v.add(hpCyl(p.hx * 1.12, p.hx, p.h, 12), (x, y, z, c) => c.set(y > p.by - 0.02 ? '#d9b27a' : (Math.floor(Math.atan2(z - p.bz, x - p.bx) * 5) % 2 ? '#7a5230' : '#6a4526')), hpMul(at, hpM(0, -p.h, 0))); for (let k = 1; k < 5; k++) S.v.add(new THREE.TorusGeometry(p.hx * k / 5.2, 0.018, 4, 22), '#a87c48', hpMul(at, hpM(0, 0.004, 0, 0, 1, 1, 1, Math.PI / 2))); S.v.add(hpCone(p.hx * 1.1, 2.4, 10), '#5a3a20', hpMul(at, hpM(0, -p.h, 0, 0, 1, -1, 1))); }
+    else if (p.k === 'lily') { const g = G.lily.clone(); g.applyMatrix4(hpMul(at, hpM(0, 0, 0, rng() * TAU, p.hx, 1, p.hz))); S.v.L.push(g);
+      const a = rng() < 0.5 ? 1 : -1, f = hpMul(at, hpM(a * (p.hx - 0.12), 0, -p.hz * 0.45)); for (let k = 0; k < 8; k++) S.v.add(hpCone(0.09, 0.34, 4), k % 2 ? '#ff9ec7' : '#ffd0e4', hpMul(f, hpM(0, 0.02, 0, k * TAU / 8, 1, 1, 0.5, 0.75))); S.v.add(hpIco(0.08), '#ffd23f', hpMul(f, hpM(0, 0.1, 0))); }
+    else if (p.k === 'beam') { S.v.add(hpBev(p.hx * 2, 0.5, p.hz * 2, 0.06), (x, y, z, c) => c.set(y > p.by - 0.03 ? '#c98d4f' : '#9a6632'), at); for (let i = 0; i < 6; i++) S.v.add(hpBev(p.hx * 2 + 0.12, 0.56, 0.16, 0.03), '#5d646c', hpMul(at, hpM(0, 0.012, -p.hz + 0.2 + i * (p.hz * 2 - 0.4) / 5))); }
+    else if (p.k === 'cap') { const g = G.cap.clone(); g.applyMatrix4(hpMul(at, hpM(0, 0, 0, rng() * TAU, p.hx, p.hx, p.hz))); S.v.L.push(g); }
+    else if (p.k === 'frog') { o = mesh(p.lava ? G.frogL : p.carry ? G.frogC : G.frog, M.vs); o.scale.setScalar(p.hx); p.sc = p.hx; p.face = p.yaw; o.rotation.y = p.yaw; }
+    else if (p.k === 'tramp') { o = mesh(p.lava ? G.trampL : G.tramp, M.vs); o.scale.setScalar(p.hx); p.sc = p.hx; }
+    else if (p.k === 'flip') { const g = hpBox(p.hx * 2, p.h, p.hz * 2); g.translate(0, -p.h / 2, 0); o = mesh(g, M.flip[p.col].on, false); o.castShadow = true; o.add(new THREE.LineSegments(new THREE.EdgesGeometry(g), M.line)); p.mats = M.flip[p.col]; H.flips.push(p); }
+    else if (p.k === 'move' || p.k === 'wheel') {
+      o = mesh(p.k === 'wheel' ? G.wheel : p.vert ? G.lift : G.plank, M.v);
+      if (p.k === 'move') for (const s of [-1, 1]) { const r = mesh(G.rotor, M.v, false); r.position.set(s * p.hx * 0.6, -0.53, 0); o.add(r); H.spin.push(r); }
+    }
+    else if (p.k === 'crumb') { o = mesh(p.lava ? G.crumbL : G.crumb, p.lava ? M.v : M.ice); o.scale.set(p.hx / 1.25, 1, p.hz / 1.2); p.state = 0; }
+    else if (p.k === 'turbo') { S.v.add(hpBev(p.hx * 2 + 0.16, 0.36, p.hz * 2 + 0.16, 0.06), '#2b3d50', hpMul(at, hpM(0, -0.012, 0))); S.v.add(hpCone(p.hx * 0.7, 0.9, 6), '#1c2a38', hpMul(at, hpM(0, -0.35, 0, 0, 1, -1, 1))); const t = mesh(new THREE.PlaneGeometry(p.hx * 2 - 0.12, p.hz * 2 - 0.12), M.turbo, false); const uv = t.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i), uv.getY(i) * p.hz * 1.1); t.rotation.order = 'YXZ'; t.rotation.set(-Math.PI / 2, p.yaw + Math.PI, 0); t.position.set(p.bx, p.by + 0.006, p.bz); root.add(t); }
+    if (o) { o.position.set(p.bx, p.by, p.bz); if (p.k !== 'frog') o.rotation.y = p.yaw; p.mesh = o; root.add(o); }
+  }
+  // ---- gates, flags, the wheel's hub, the frames the eggs hang from ----
+  for (const g of C.gates) {
+    const p = g.p, S = stages[p.stage].v, at = hpAt(p);
+    if (g.main) {
+      const x = p.hx - 0.18, col = HOP_COLS[g.stage], z = g.stage ? 0 : p.hz - 0.5;
+      for (const s of [-1, 1]) { S.add(hpCyl(0.15, 0.13, 3.5, 8), '#f2ede0', hpMul(at, hpM(s * x, 0, z))); S.add(hpCyl(0.24, 0.24, 0.24, 8), new THREE.Color(col), hpMul(at, hpM(s * x, 0, z))); for (const y of [1.1, 2.2]) S.add(hpCyl(0.155, 0.155, 0.36, 8), new THREE.Color(col), hpMul(at, hpM(s * x, y, z))); S.add(hpIco(0.24, 1), '#ffd23f', hpMul(at, hpM(s * x, 3.62, z))); }
+      const t = hopSign(g.stage ? HOP_STAGES[g.stage] : 'БАНИХОП', g.stage ? 'ЭТАП ' + (g.stage + 1) : 'ЭТАП 1 · ЛУГ', col), w = x * 2 - 0.1, m = new THREE.MeshBasicMaterial({ map: t }), h = Math.min(1.25, w / 4);
+      for (const f of [0, Math.PI]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); q.position.set(p.bx + p.sin * z, p.by + 3.1, p.bz + p.cos * z); q.rotation.y = p.yaw + Math.PI + f; q.translateZ(0.075); root.add(q); }
+      S.add(hpBev(w + 0.1, h + 0.12, 0.13, 0.03), '#1c241e', hpMul(at, hpM(0, 3.1 + h / 2 + 0.06, z)));
+    } else {
+      const x = -(p.hx - 0.2) * (p.round ? 0.86 : 1), z = p.round ? -p.hz * 0.35 : 0; S.add(hpCyl(0.05, 0.04, 2.3, 6), '#e8edf2', hpMul(at, hpM(x, 0, z))); S.add(hpIco(0.09, 1), '#ffd23f', hpMul(at, hpM(x, 2.34, z)));
+      const fl = new THREE.PlaneGeometry(1.0, 0.62, 6, 1); fl.translate(0.5, 0, 0); g.mat = new THREE.MeshLambertMaterial({ color: 0x9aa3ab, side: THREE.DoubleSide }); g.cloth = new THREE.Mesh(fl, g.mat); g.cloth.position.set(x, 1.95, z).applyMatrix4(at); g.cloth.rotation.y = p.yaw + 0.5; g.cloth.castShadow = true; root.add(g.cloth);
+    }
+  }
+  for (const nd of C.nodes) if (nd.hub) {
+    const h = nd.hub, B = new HopGeo(); B.add(hpCyl(0.34, 0.34, 0.7, 12), '#e2483d', hpM(0, -0.62, 0)); B.add(hpCyl(0.2, 0.2, 0.2, 12), '#ffd23f', hpM(0, 0.06, 0)); for (let i = 0; i < 4; i++) B.add(hpBox(0.16, 0.14, h.R - 0.6), '#5d646c', hpMul(hpM(0, -0.32, 0, i * Math.PI / 2), hpM(0, 0, h.R / 2)));
+    const o = mesh(B.merge(), M.v); o.position.set(h.x, h.y, h.z); root.add(o); h.mesh = o;
+    const S = stages[nd.stage].v; S.add(hpCyl(0.5, 0.24, 3.2, 8), '#4c535a', hpM(h.x, h.y - 3.8, h.z)); S.add(hpCone(0.7, 1.6, 8), '#3a4046', hpM(h.x, h.y - 3.8, h.z, 0, 1, -1, 1));
+  }
+  for (const e of C.pend) {
+    const S = stages[4].v, at = hpM(e.x, e.y, e.z, e.yaw); for (const s of [-1, 1]) { S.add(hpCyl(0.13, 0.11, 7.4, 7), '#5d646c', hpMul(at, hpM(s * 2.9, -7.2, 0))); S.add(hpCone(0.4, 1.0, 7), '#4c535a', hpMul(at, hpM(s * 2.9, -7.1, 0, 0, 1, -1, 1))); S.add(hpBox(0.12, 0.12, 1.2), '#4c535a', hpMul(at, hpM(s * 2.55, -0.32, 0, Math.PI / 2, 1, 1, 1, s * -0.7))); } S.add(hpBox(6.1, 0.2, 0.2), '#e0912f', hpMul(at, hpM(0, 0.1, 0)));
+    e.mesh = mesh(G.pend, M.vs); e.mesh.position.set(e.x, e.y, e.z); e.mesh.rotation.order = 'YXZ'; e.mesh.rotation.y = e.yaw; root.add(e.mesh);
+  }
+  // the finish: a golden egg on a pedestal, a ring of flags, trees
+  const F = C.nodes[C.nodes.length - 1].p[0]; {
+    const S = stages[7].v, at = hpAt(F); S.add(hpCyl(0.95, 0.8, 0.32, 10), '#f4efe2', hpMul(at, hpM(0, 0, 2.2))); S.add(hpCyl(0.7, 0.55, 0.5, 10), '#e2d8bf', hpMul(at, hpM(0, 0.32, 2.2)));
+    for (let i = 0; i < 9; i++) { const a = -0.9 * Math.PI + i * 0.225 * Math.PI + 0.0, x = Math.sin(a + Math.PI) * 4.55, z = -Math.cos(a) * 4.55; if (z < -3.6) continue; S.add(hpCyl(0.045, 0.035, 1.9, 5), '#f2ede0', hpMul(at, hpM(x, 0, z))); S.add(hpBox(0.6, 0.36, 0.03), [0xe2483d, 0xffd23f, 0x3fa0ff, 0x58c23a][i % 4], hpMul(at, hpM(x + 0.32, 1.66, z, 0.2))); }
+    // a chequered court round the golden egg
+    for (let i = 0; i < 28; i++) for (let k = 0; k < 3; k++) { const a0 = i / 28 * TAU, a1 = (i + 1) / 28 * TAU, r0 = 0.95 + k * 0.48, r1 = r0 + 0.48, g = new THREE.BufferGeometry(), P = (r, a) => [Math.sin(a) * r, 0.012, Math.cos(a) * r + 2.2]; if (Math.hypot(...[0, 2].map(q => P(r1, (a0 + a1) / 2)[q])) > 4.7) continue; g.setAttribute('position', new THREE.Float32BufferAttribute([...P(r0, a0), ...P(r1, a0), ...P(r1, a1), ...P(r0, a0), ...P(r1, a1), ...P(r0, a1)], 3)); S.add(g, (i + k) % 2 ? '#1c1f24' : '#f6f3ea', at); }
+    for (const [x, z] of [[-3.4, 2.4], [3.5, 2.0], [-2.2, 3.7], [2.4, 3.6]]) hpTree(S, hpMul(at, hpM(x, -0.03, z, 0, 1.15)), rng);
+    H.trophy = mesh(G.egg, M.gold); H.trophy.scale.setScalar(4.2); H.trophy.position.set(0, 1.95, 2.2).applyMatrix4(at); root.add(H.trophy); H.fin = F;
+    const t = hopSign('ФИНИШ', '', 0xffc62e), m = new THREE.MeshBasicMaterial({ map: t }); for (const s of [-1, 1]) S.add(hpCyl(0.14, 0.12, 4.1, 8), '#ffd23f', hpMul(at, hpM(s * 2.7, 0, 3.4)));
+    for (const f of [0, Math.PI]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 1.3), m); q.position.set(F.bx + F.sin * 3.4, F.by + 3.9, F.bz + F.cos * 3.4); q.rotation.y = F.yaw + Math.PI + f; q.translateZ(0.06); root.add(q); }
+  }
+  // ---- the volcano: outer slope, crater wall with an opening where the course goes in, lava ----
+  const s7 = C.gates.find(g => g.main && g.stage === 6).p, inY = s7.by, floorY = inY - 3.2, bigP = C.nodes[C.nodes.length - 2].p[0], rimY = bigP.by + 2.6, RI = 14.6, RO = 19.2, eTh = HOP_PATH.entryTh % TAU, HOLE = 0.5;
+  H.vol = { inY, floorY, rimY, RI };
+  const vr = y => y >= inY - 7 ? lerp(RO + 1.6, RI + 1.7, clamp((y - inY + 7) / (rimY - inY + 7), 0, 1)) : lerp(47, RO + 1.6, Math.pow(clamp((y + 26) / (inY + 19), 0, 1), 0.62));
+  const inHole = (th, y) => { const d = Math.abs(wrapAng(th - eTh)); return y > inY - 2.6 && y < inY + 7.4 && d < HOLE * (y > inY + 5 ? 0.8 : 1); };
+  {
+    const N = 72, ys = []; for (let y = -26; y < inY - 7; y += 3.4) ys.push(y); for (let y = inY - 7; y < rimY; y += 2.4) ys.push(y); ys.push(rimY);
+    const nz = mulberry32(9), J = ys.map(() => Array.from({ length: N }, () => nz())), pt = (i, k) => { const th = (i % N) / N * TAU, y = ys[k], r = vr(y) * (1 + (J[k][i % N] - 0.5) * (y < inY - 7 ? 0.11 : 0.05) + Math.sin(th * 5 + y * 0.12) * (y < inY - 7 ? 0.045 : 0.015)); return [r * Math.cos(th), y + (k && k < ys.length - 1 ? (J[k][(i + 9) % N] - 0.5) * 1.3 : 0), r * Math.sin(th)]; };
+    const pos = [], solid = []; for (let k = 0; k < ys.length - 1; k++) for (let i = 0; i < N; i++) { if (inHole((i + 0.5) / N * TAU, (ys[k] + ys[k + 1]) / 2)) continue; const a = pt(i, k), b = pt(i + 1, k), c = pt(i + 1, k + 1), d = pt(i, k + 1); pos.push(...a, ...c, ...b, ...a, ...d, ...c); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); const cr = mulberry32(3), V = new HopGeo(), A = new THREE.Color(), C2 = new THREE.Color();
+    V.add(g, (x, y, z, c) => { const k = clamp((y + 10) / (inY + 6), 0, 1), n = cr(); if (k < 0.34) c.set(n < 0.4 ? '#4f8f38' : n < 0.8 ? '#5a9c3f' : '#6b7a45'); else if (k < 0.48) c.set(n < 0.35 - (k - 0.34) * 2 ? '#5f8f42' : n < 0.7 ? '#7d6a55' : '#8b7862'); else c.set('#7d6a5a').lerp(A.set('#3a333a'), clamp((k - 0.48) * 1.9, 0, 1)); c.offsetHSL(0, 0, (n - 0.5) * 0.05); C2.copy(c); });
+    const o = mesh(V.merge(), M.v); o.castShadow = false; root.add(o); H.volMesh = o;
+    // lava rivers down the slope
+    const lm = hopLavaMat(true); H.lavas.push(lm);
+    for (const [t0, w, dep] of [[0.75, 0.13, 0.85], [2.0, 0.1, 0.7], [4.35, 0.15, 0.95], [5.5, 0.08, 0.55]]) {
+      const P2 = [], UV = [], y1 = rimY + 0.15, y0 = lerp(rimY, -14, dep), n = 34; let lx = null;
+      for (let k = 0; k <= n; k++) { const u = k / n, y = lerp(y1, y0, u), th = t0 + Math.sin(u * 7 + t0 * 5) * 0.09, r = vr(y) * 1.055 + 0.35, hw = w * (RI / r) * (1 + u * 1.6) * 1.6 * Math.min(1, 0.04 + (1 - u) * 7); const q = [[r * Math.cos(th - hw), y, r * Math.sin(th - hw)], [r * Math.cos(th + hw), y, r * Math.sin(th + hw)]]; if (lx) { P2.push(...lx[0], ...q[1], ...lx[1], ...lx[0], ...q[0], ...q[1]); const v0 = (k - 1) / n, v1 = u; UV.push(0, 1 - v0, 1, 1 - v1, 1, 1 - v0, 0, 1 - v0, 0, 1 - v1, 1, 1 - v1); } lx = q; }
+      const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(P2, 3)); rg.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); root.add(new THREE.Mesh(rg, lm));
+    }
+  }
+  {
+    // the inside of the crater: rock that glows near the lava
+    const N = 48, K = 22, pos = [], nz = mulberry32(21), J = Array.from({ length: K + 1 }, () => Array.from({ length: N }, () => nz())), y0 = floorY - 2, y1 = rimY;
+    const pt = (i, k) => { const th = (i % N) / N * TAU, y = lerp(y0, y1, k / K), r = RI * (1 + (J[k][i % N] - 0.5) * 0.09); return [r * Math.cos(th), y, r * Math.sin(th)]; };
+    for (let k = 0; k < K; k++) for (let i = 0; i < N; i++) { if (inHole((i + 0.5) / N * TAU, lerp(y0, y1, (k + 0.5) / K))) continue; const a = pt(i, k), b = pt(i + 1, k), c = pt(i + 1, k + 1), d = pt(i, k + 1); pos.push(...a, ...b, ...c, ...a, ...c, ...d); }
+    // the flat top of the rim, outside to inside
+    for (let i = 0; i < N * 2; i++) { const a = i / (N * 2) * TAU, b = (i + 1) / (N * 2) * TAU, ro = vr(rimY) * 1.02; pos.push(RI * Math.cos(a), rimY, RI * Math.sin(a), RI * Math.cos(b), rimY, RI * Math.sin(b), ro * Math.cos(b), rimY + 0.1, ro * Math.sin(b), RI * Math.cos(a), rimY, RI * Math.sin(a), ro * Math.cos(b), rimY + 0.1, ro * Math.sin(b), ro * Math.cos(a), rimY + 0.1, ro * Math.sin(a)); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+    const m = H.wallMat = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, ly: { value: floorY }, top: { value: rimY } }, side: THREE.DoubleSide,
+      vertexShader: 'varying vec3 w, n; void main(){ vec4 q = modelMatrix * vec4(position, 1.0); w = q.xyz; n = normal; gl_Position = projectionMatrix * viewMatrix * q; }',
+      fragmentShader: HP_NOISE + `varying vec3 w, n; uniform float t, ly, top;
+void main(){ float a = atan(w.z, w.x) * 9.0, r = fb(vec2(a, w.y * 0.55)); vec3 k = mix(vec3(0.05, 0.035, 0.045), vec3(0.16, 0.115, 0.125), r) * (0.62 + 0.5 * abs(n.y) + 0.35 * n.x) + vec3(0.1, 0.12, 0.17) * smoothstep(top - 11.0, top, w.y) * 0.8;
+float c = abs(fb(vec2(a * 0.8 + 3.0, w.y * 0.42)) - 0.5), g = exp(-max(0.0, w.y - ly) * 0.2); k += vec3(1.0, 0.24, 0.03) * g * (0.42 + 0.12 * sin(t * 1.7 + w.y)); k += vec3(1.0, 0.36, 0.05) * smoothstep(0.03, 0.0, c) * (0.25 + 1.1 * g); gl_FragColor = vec4(pow(k, vec3(1.0 / 2.2)), 1.0); }` });
+    H.wall = new THREE.Mesh(g, m); root.add(H.wall);
+    const lm = hopLavaMat(false); H.lavas.push(lm); H.lava = new THREE.Mesh(new THREE.CircleGeometry(RI + 0.4, 40), lm); H.lava.rotation.x = -Math.PI / 2; H.lava.position.y = floorY; root.add(H.lava);
+    H.glow = new THREE.PointLight(0xff6a1a, 1.5, 30, 1.4); H.glow.position.set(0, floorY + 3, 0); root.add(H.glow);
+    // boulders around the way in hide the gap between the two walls
+    const R = new HopGeo(), rr = mulberry32(5); for (let i = 0; i < 96; i++) { const u = i / 96 * TAU, d = HOLE * 1.02 * Math.cos(u), y = inY + 2.5 + 5.4 * Math.sin(u), rad = lerp(RI - 0.2, RO + 1.4, rr()); if (y < inY - 2.9) continue; const th = eTh + d * (y > inY + 5 ? 0.9 : 1.04); R.add(hpIco(1.0 + rr() * 0.85, 0), rr() < 0.5 ? '#3d3640' : rr() < 0.5 ? '#4a424c' : '#2e2932', hpM(rad * Math.cos(th), y, rad * Math.sin(th), rr() * 6, 1, 0.8 + rr() * 0.5, 1, rr() * 6)); }
+    for (let i = 0; i < 60; i++) { const th = eTh + (rr() - 0.5) * HOLE * 2.2, rad = lerp(RI - 0.3, RO + 1.5, rr()), up = rr() < 0.5; R.add(hpIco(1.1 + rr() * 0.8, 0), rr() < 0.5 ? '#3d3640' : '#2e2932', hpM(rad * Math.cos(th), up ? inY + 8.3 + rr() : inY - 3.4 - rr() * 0.6, rad * Math.sin(th), rr() * 6, 1.1, 0.9, 1.1, rr() * 6)); }
+    const o = mesh(R.merge(), M.v); o.castShadow = false; root.add(o);
+  }
+  // ---- static stages, one mesh each ----
+  for (const S of stages) { if (S.v.L.length) root.add(mesh(S.v.merge(), M.v)); if (S.ice.L.length) root.add(mesh(S.ice.merge(), M.ice)); }
+  // ---- eggs to pick up ----
+  H.eggM = new THREE.InstancedMesh(G.egg, M.gold, C.eggs.length); H.eggM.frustumCulled = false; H.eggM.castShadow = false; root.add(H.eggM);
+  for (const e of C.secrets) { e.mesh = mesh(G.egg, M.gem, false); e.mesh.scale.setScalar(1.75); e.mesh.position.set(e.x, e.y, e.z); root.add(e.mesh); const rg = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.035, 6, 32), new THREE.MeshBasicMaterial({ color: 0x9ff2ff, transparent: true, opacity: 0.8 })); rg.position.copy(e.mesh.position); root.add(rg); e.ring = rg; }
+  hopSky(H, root, M, rng);
+  // the grid is only for the camera: the crater's rock (inside) and a floor far below
+  const solid = []; { const a = H.wall.geometry.attributes.position.array; for (let i = 0; i < a.length; i++) solid.push(a[i]); }
+  const mats = new Uint8Array(solid.length / 9 + 12), tris = solid.concat(Array.from(boxTris(-150, -90, -150, 150, -89, 150))), grid = new TriGrid(new Float32Array(tris), mats.subarray(0, tris.length / 9)); grid.meshNames = ['rock'];
+  root.userData.hop = H;
+  return { root, grid, nav: { hop: true, mainList: [], minX: 0, minZ: 0, nearestXZ: () => -1, nearest: () => -1, randomMain: () => -1 } };
+}
+// clouds under everything, islands and balloons in the distance, a rainbow, smoke over the crater
+function hopSky(H, root, M, rng) {
+  const sea = H.sea = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, fog: { value: new THREE.Color(0xcfe6f6) } }, transparent: true, depthWrite: false,
+    vertexShader: 'varying vec3 w; void main(){ vec4 q = modelMatrix * vec4(position, 1.0); w = q.xyz; gl_Position = projectionMatrix * viewMatrix * q; }',
+    fragmentShader: HP_NOISE + `varying vec3 w; uniform float t; uniform vec3 fog; void main(){ vec2 p = w.xz * 0.021 + vec2(t * 0.006, t * 0.003); float a = fb(p + fb(p * 1.7) * 0.7), b = fb(p * 2.6 - t * 0.01); float d = length(w.xz); vec3 lo = vec3(0.55, 0.72, 0.9), hi = vec3(1.0, 0.99, 0.96); vec3 k = mix(lo, hi, smoothstep(0.28, 0.72, a * 0.75 + b * 0.3)); k = mix(k, pow(fog, vec3(1.0 / 2.2)), smoothstep(150.0, 430.0, d)); gl_FragColor = vec4(k, 1.0); }` });
+  const pl = new THREE.Mesh(new THREE.CircleGeometry(900, 48), sea); pl.rotation.x = -Math.PI / 2; pl.position.y = -17; pl.renderOrder = -5; root.add(pl);
+  // puffs: a few round lumps per cloud, all in one instanced mesh
+  const list = [], cloud = (x, y, z, s, n = 5) => { for (let i = 0; i < n; i++) list.push([x + (rng() - 0.5) * s * 2.2, y + (rng() - 0.35) * s * 0.35, z + (rng() - 0.5) * s * 1.7, s * (0.55 + rng() * 0.5)]); };
+  for (let i = 0; i < 46; i++) { const a = rng() * TAU, r = 30 + Math.sqrt(rng()) * 190; cloud(r * Math.cos(a), -17 + rng() * 2, r * Math.sin(a), 8 + rng() * 9, 5); }
+  for (let i = 0; i < 26; i++) { const a = rng() * TAU, r = 84 + rng() * 120; cloud(r * Math.cos(a), 4 + rng() * 70, r * Math.sin(a), 3 + rng() * 5, 6); }
+  const cg = new THREE.IcosahedronGeometry(1, 2), im = new THREE.InstancedMesh(cg, new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x8fa9c4, emissiveIntensity: 0.42 }), list.length), m4 = new THREE.Matrix4();
+  list.forEach((c, i) => im.setMatrixAt(i, m4.compose(new V3(c[0], c[1], c[2]), new THREE.Quaternion(), new V3(c[3], c[3] * 0.56, c[3])))); im.frustumCulled = false; root.add(im);
+  // far islands with trees and waterfalls
+  const B = new HopGeo(), W = []; for (let i = 0; i < 9; i++) {
+    const a = i / 9 * TAU + rng() * 0.5, r = 100 + rng() * 45, y = 6 + rng() * 52, s = 5 + rng() * 6, at = hpM(r * Math.cos(a), y, r * Math.sin(a), rng() * 6), I = hpIsle(s, s * (0.7 + rng() * 0.4), hpIsleBands(i % 4 === 3 ? 'ice' : 'isle', s * 0.72), rng, 22, true); B.add(I.g, I.tint, at);
+    for (let k = 0; k < 4 + s * 0.4; k++) { const b = rng() * TAU, q = rng() * s * 0.6; hpTree(B, hpMul(at, hpM(Math.cos(b) * q, -0.05, Math.sin(b) * q, 0, 1.5 + rng())), rng, i % 4 === 3); }
+    if (i % 3 === 0) W.push([r * Math.cos(a), y, r * Math.sin(a), s, a]);
+  }
+  const far = new THREE.Mesh(B.merge(), M.v); root.add(far);
+  const wm = H.fall = new THREE.ShaderMaterial({ uniforms: { t: { value: 0 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: HP_NOISE + 'varying vec2 u; uniform float t; void main(){ float a = ns(vec2(u.x * 14.0, u.y * 7.0 + t * 2.6)), e = smoothstep(0.0, 0.2, u.x) * smoothstep(1.0, 0.8, u.x); gl_FragColor = vec4(mix(vec3(0.62, 0.85, 1.0), vec3(1.0), a), e * (0.35 + 0.55 * a) * smoothstep(0.0, 0.45, u.y)); }' });
+  for (const [x, y, z, s, a] of W) { const f = new THREE.Mesh(new THREE.PlaneGeometry(s * 0.4, 26), wm), k = 0.93; f.position.set(x - Math.cos(a) * s * k, y - 13, z - Math.sin(a) * s * k); f.rotation.y = -a - Math.PI / 2; root.add(f); }
+  // hot-air balloons that look like chickens
+  H.balloons = []; for (let i = 0; i < 4; i++) {
+    const Q = new HopGeo(), c = ['#ffffff', '#ffd23f', '#ff7a5c', '#7cc8ff'][i], c2 = ['#f3e8d6', '#ffb52e', '#e2483d', '#3fa0ff'][i], env = hpLathe([[0, 5.2], [1.6, 4.9], [2.9, 3.9], [3.4, 2.4], [3.0, 0.8], [1.9, -0.8], [0.9, -1.7], [0.75, -1.8]], 20); Q.add(env, (x, y, z, C) => C.set(Math.floor((Math.atan2(z, x) + Math.PI) / TAU * 10 + 0.01) % 2 ? c : c2), null, true);
+    Q.add(hpCone(0.55, 1.3, 4), '#ffa51f', hpM(0, 2.2, 3.15, 0, 1, 1, 0.8, Math.PI / 2)); for (const s of [-1, 1]) { Q.add(new THREE.SphereGeometry(0.5, 12, 8), '#ffffff', hpM(s * 1.15, 3.1, 2.75), true); Q.add(new THREE.SphereGeometry(0.24, 10, 8), '#161616', hpM(s * 1.2, 3.12, 3.18), true); } for (let k = 0; k < 3; k++) Q.add(new THREE.SphereGeometry(0.62, 10, 8), '#e2261f', hpM(0, 5.3 + (k === 1 ? 0.35 : 0), 0.7 - k * 0.8, 0, 0.55, 1.15, 0.9), true);
+    Q.add(hpBev(1.3, 0.95, 1.3, 0.08), '#a9713f', hpM(0, -2.7, 0)); for (const x of [-0.55, 0.55]) for (const z of [-0.55, 0.55]) Q.add(hpCyl(0.025, 0.025, 1.0, 4), '#5a3a20', hpM(x, -2.75, z));
+    const o = new THREE.Mesh(Q.merge(), M.v), a = i * 1.55 + 0.6, r = 78 + i * 7; o.scale.setScalar(1.35); o.userData = { a, r, y: 22 + i * 13, ph: i * 2 }; root.add(o); H.balloons.push(o);
+  }
+  // rainbow
+  const rb = new THREE.RingGeometry(150, 172, 90, 12, 0.12, Math.PI - 0.24), rc = new Float32Array(rb.attributes.position.count * 3), cc = new THREE.Color(); for (let i = 0; i < rb.attributes.position.count; i++) { const r = Math.hypot(rb.attributes.position.getX(i), rb.attributes.position.getY(i)); cc.setHSL(clamp((172 - r) / 22, 0, 1) * 0.76, 0.95, 0.6); rc[i * 3] = cc.r; rc[i * 3 + 1] = cc.g; rc[i * 3 + 2] = cc.b; }
+  rb.setAttribute('color', new THREE.BufferAttribute(rc, 3)); const rm = new THREE.Mesh(rb, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false, fog: false })); rm.position.set(-120, -34, 170); rm.rotation.y = 0.62 + Math.PI; root.add(rm);
+  // smoke over the crater
+  const st = hpTex(128, 128, (x, w, h) => { const rr = mulberry32(12); for (let i = 0; i < 26; i++) { const a = rr() * TAU, r = rr() * 30, q = 14 + rr() * 20, cx = 64 + Math.cos(a) * r, cy = 64 + Math.sin(a) * r, g = x.createRadialGradient(cx, cy, 0, cx, cy, q); g.addColorStop(0, 'rgba(255,255,255,.2)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); } });
+  H.smoke = Array.from({ length: 18 }, (_, i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: st, color: i % 3 ? 0xa39aa0 : 0xc9bfc0, transparent: true, depthWrite: false, opacity: 0 })); s.material.rotation = i * 1.7; root.add(s); return s; });
+}
+function buildHopWorld(def, data) {
+  const { root, grid, nav } = data, W = { def, id: def.id, root, grid, nav, group: new THREE.Group(), zones: [{ name: 'небе', side: 'mid', node: -1, x: 0, y: 0, z: 0 }], spawnNodes: { red: [], blue: [] }, spawnAll: [], sites: [], pickups: [], kinds: ['dust'], radarPX: 4, radarImg: null };
+  W.group.add(root); W.hop = root.userData.hop; root.userData.hop = null; W.deco = new THREE.Group(); W.group.add(W.deco); return W;
+}
+
 // ---- 11_game.js ----
 // ===== game: match logic, camera, world dressing =====
 const Input = { keys: {}, mdx: 0, mdy: 0, tdx: 0, tdy: 0, fire: false, touchFire: false, aim: false, jump: false, reload: false, wheel: 0, slot: -1, lastWeapon: false, joy: { x: 0, y: 0, on: false }, board: false, crouchT: false, use: false, drop: false, spec: false };
@@ -14338,7 +14902,7 @@ class Game {
   start(o) {
     // Союзники: the bomb rounds 2 на 2, to 10 wins (sides swap after round 9)
     const allies = o.mode === 'allies'; if (allies) { DIFF.allies = rankDiff(Ranks.idx()); o = Object.assign({}, o, { mode: 'bomb', bots: 3, rounds: 10, friend: null, diff: 'allies' }); }
-    this.stop(); this.allies = allies;
+    this.stop(); this.allies = allies; this.lastO = o;
     this.setWorld(o.map);
     const MI = MODE_INFO[o.mode];
     this.mode = o.mode; this.teamMode = MI.team; this.diff = o.diff; this.rounds = !!MI.rounds; this.regen = !this.rounds; this.frozen = false;
@@ -14370,6 +14934,7 @@ class Game {
     else if (MI.zombie) { this.timeLimit = 3 * 3600; this.zmStart(o); }
     else if (MI.hide) { this.timeLimit = 3 * 3600; this.hdStart(o); }
     else if (MI.race) this.raceStart(o);
+    else if (MI.hop) this.hopStart(o);
     else if (MI.heist) { this.heist = { pre: true }; if (!this.isClient) for (const a of this.actors) this.respawn(a, true); this.heistStart(o); }
     else if (MI.gold) { this.gold = { pre: true }; for (const a of this.actors) a.gg = 0; if (!this.isClient) for (const a of this.actors) this.respawn(a, true); this.goldStart(o); }
     else {
@@ -14507,6 +15072,7 @@ class Game {
       if (this.brs) this.brTick(dt);
       if (this.zm || this.hd) this.modeTick(dt);
       if (this.race) this.raceTick(dt);
+      if (this.hop) this.hopTick(dt);
       this.stepTick(dt); this.utilTick(dt);
       if (this.gold) this.goldTick(dt);
       if (this.heist && this.heist.objs) this.heistTick(dt);
@@ -14522,11 +15088,11 @@ class Game {
         a.update(dt);
         if (a.useItem) this.brItemTick(a, dt);
       }
-      if (!a.alive && this.state === 'play' && !this.rounds && !this.brs && !this.zm && !this.hd && !this.race) { a.respawnT -= dt; if (a.respawnT <= 0 && !client) this.respawn(a); }
+      if (!a.alive && this.state === 'play' && !this.rounds && !this.brs && !this.zm && !this.hd && !this.race && !this.hop) { a.respawnT -= dt; if (a.respawnT <= 0 && !client) this.respawn(a); }
     }
     // actor separation (network puppets act as immovable)
     const A = this.actors;
-    for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) {
+    if (!this.hop) for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) {
       const a = A[i], b = A[j]; if (!a.alive || !b.alive || (a.remote && b.remote) || a.far || b.far || a.brs === 'bus' || b.brs === 'bus' || a.vehicle || b.vehicle) continue;
       const dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z, d2 = dx * dx + dz * dz;
       if (d2 < 0.49 && d2 > 1e-6 && Math.abs(a.pos.y - b.pos.y) < 0.9) {
@@ -14538,6 +15104,7 @@ class Game {
     if (this.rounds) this.bombVisual(dt);
     if (this.brs) this.brVisual(dt);
     if (this.race) this.raceVisual(dt);
+    if (this.hop) this.hopVisual(dt);
     this.updatePickups(dt);
     this.fx.update(dt);
     this.events = this.events.filter(e => this.time - e.t < 20);
@@ -14592,7 +15159,8 @@ class Game {
     P.jumpHold = !!(I.keys.Space || I.jumpHold);   // held jump keeps bunny-hopping with the knife
     const use = !!(I.keys.KeyE || I.use), useEdge = use && !P.use; P.use = use;
     const nd = useEdge && this.brs ? this.nearDrop(P, 1.1) : null;
-    if (useEdge && this.brs && this.cars && this.cars.length && (P.vehicle || (this.carNear(P) && !this.chestNear(P, 1.5) && !this.brKnockedMate(P, 2.1) && !(P.card != null && this.brStationNear(P)) && !(nd && this.dropTake(P, nd))))) this.carUse(P);
+    if (this.hop) { if (useEdge) this.hopBack('key'); }
+    else if (useEdge && this.brs && this.cars && this.cars.length && (P.vehicle || (this.carNear(P) && !this.chestNear(P, 1.5) && !this.brKnockedMate(P, 2.1) && !(P.card != null && this.brStationNear(P)) && !(nd && this.dropTake(P, nd))))) this.carUse(P);
     else if (useEdge && !(this.rounds && this.canAct(P)) && !(this.brs && this.chestNear(P, 1.5))) this.useDrop(P);
     if (this.isClient && this.rounds) P.act = (use && this.canAct(P)) || null;
     if (I.drop) { I.drop = false; this.dropCurrent(P); }
@@ -14692,9 +15260,9 @@ class Game {
     }
     if (Math.abs(cam.fov - fov) > 0.01) { cam.fov = damp(cam.fov, fov, 18, dt); cam.updateProjectionMatrix(); }
     // sun follows
-    const tx = Math.round(cam.position.x / 2) * 2, tz = Math.round(cam.position.z / 2) * 2;
-    this.sun.target.position.set(tx, 0, tz); this.sun.position.set(tx + SUN_DIR.x * 70, SUN_DIR.y * 70, tz + SUN_DIR.z * 70);
-    this.sky.position.copy(cam.position);
+    const tx = Math.round(cam.position.x / 2) * 2, tz = Math.round(cam.position.z / 2) * 2, ty = this.hop ? Math.round(P.pos.y / 2) * 2 : 0;
+    this.sun.target.position.set(tx, ty, tz); this.sun.position.set(tx + SUN_DIR.x * 70, ty + SUN_DIR.y * 70, tz + SUN_DIR.z * 70);
+    this.sky.position.copy(cam.position); if (this.hop) this.hopCam(dt);
     if (this.torch && this.dark) { cam.getWorldDirection(_g1); const r = rightFromYaw(Math.atan2(_g1.x, _g1.z), _g2); this.torch.position.copy(cam.position).addScaledVector(r, -0.25); this.torch.position.y -= 0.15; this.torch.target.position.copy(cam.position).addScaledVector(_g1, 10); this.torch.target.updateMatrixWorld(); }
     Sfx.setListener(cam.position, dirFromYawPitch(P.yaw, 0, _g1));
   }
@@ -15049,7 +15617,7 @@ class Game {
   onPlayerLand(v) { if (v > 6) this.landDip = Math.min(1, (v - 5) / 6); }
   onPlayerHurt(att, amount) { this.hud.damage(att, amount); Sfx.hurt(); this.shake = Math.min(1, this.shake + 0.25); }
   onPlayerSwitch() { this.hud.slots(); }
-  standings() { if (this.race && this.race.order) return this.race.order.map(v => v.seats[0]).filter(Boolean); const gg = this.mode === 'gg', hd = !!this.hd; return this.actors.filter(a => !a.zombie).sort((a, b) => (gg ? (b.gg | 0) - (a.gg | 0) : 0) || (hd ? (b.pts | 0) - (a.pts | 0) : 0) || b.kills - a.kills || a.deaths - b.deaths); }
+  standings() { if (this.race && this.race.order) return this.race.order.map(v => v.seats[0]).filter(Boolean); if (this.hop && this.hop.order) return this.hop.order; const gg = this.mode === 'gg', hd = !!this.hd; return this.actors.filter(a => !a.zombie).sort((a, b) => (gg ? (b.gg | 0) - (a.gg | 0) : 0) || (hd ? (b.pts | 0) - (a.pts | 0) : 0) || b.kills - a.kills || a.deaths - b.deaths); }
   // best chicken other than the player — shown in the right score box
   rival() { const P = this.player; let best = null; for (const a of this.standings()) if (a !== P) { best = a; break; } return best; }
   end(fromHost, why) {
@@ -15069,12 +15637,14 @@ class Game {
     if (this.zm) { win = this.zm.wave > 10; place = 1; }
     const rc = this.race && P.vehicle && P.vehicle.rc;
     if (rc) { place = rc.place || this.cars.length; win = place === 1 && !!rc.fin; draw = false; }
+    if (this.hop && P.hr) { place = P.hr.place || this.actors.length; win = place === 1 && !!P.hr.fin; draw = false; }
     if (this.hd) { const st = this.standings(); place = st.indexOf(P) + 1; win = place === 1 && (st.length < 2 || (st[1].pts | 0) < (P.pts | 0)); draw = st.length > 1 && (st[0].pts | 0) === (st[1].pts | 0) && st.indexOf(P) < 2; }
     if (why) { win = false; draw = false; }
     this.lastWin = win && !draw; this.rankRes = this.allies && !why && !this.isClient ? Ranks.result(this, win && !draw) : null;
     if (!why) Daily.match(this, win && !draw);
     let bonus = COIN_K * (this.zm && !why ? Math.max(0, this.zm.wave - 1) * 30 : this.brs && !why ? (place === 1 ? 300 : place <= 5 ? 150 : place <= 10 ? 100 : place <= 25 ? 60 : 30) : win ? 150 : draw ? 75 : why ? 40 : (!this.teamMode && this.mode !== 'duel' && place <= 3 ? 75 : 40));
     if (rc && !why) bonus = rc.fin ? (RACE_PRIZE[place - 1] || 1500) : 800;
+    if (this.hop) bonus = why ? 0 : P.hr.fin && this.actors.length > 1 ? (HOP_PAY.place[place - 1] || 3000) : 0;
     if (this.heist && this.heist.objs) { const h = this.heist; bonus = why ? 0 : Math.round(this.earn * HEIST.bonus / 100000) * 100000; this.heistEnd = { bags: h.bags, golds: h.golds, kills: h.kills, bank: !!h.bank }; } else this.heistEnd = null;
     if (this.gold) { bonus = 0; const g = this.gold; this.goldEnd = { eggs: g.eggs, gems: g.gems, bosses: g.bosses, best: g.best }; this.goldUnboss(); } else this.goldEnd = null;
     this.earn += bonus;
@@ -15114,6 +15684,7 @@ class HUD {
     const G = this.g, P = G.player;
     if (G.brs) return '';
     if (G.race) return this.raceScore();
+    if (G.hop) return this.hopScore();
     const box = (cls, n, cap, sub) => `<div class="sb ${cls}"><b>${n}</b><i>${esc(cap)}</i>${sub ? `<u>${sub}</u>` : ''}</div>`;
     if (G.rounds) {
       const R = G.rd, B = G.bomb, mine = P.team, other = mine === 'red' ? 'blue' : 'red';
@@ -15213,13 +15784,15 @@ class HUD {
       }
     } else if (G.state === 'play' && !P.alive && canBuy && !G.rounds) hint = isTouch ? 'Можно купить оружие, пока ждёшь' : 'B — магазин, пока ждёшь';
     if (G.bankUse && P.alive) { useL = G.bankUse; hint = (isTouch ? '' : 'E — ') + 'взломать замок'; }
+    if (G.hop) { useL = G.state === 'play' && G.hop.phase === 'run' && P.hr && !P.hr.fin ? 'К флажку' : ''; hint = ''; }
     this.set('hint', R.hint, hint); this.show('hint', R.hint, !!hint);
     if (P.act && isTouch) useL = P.act === 'plant' ? 'Бомба' : P.act === 'chest' ? 'Открыть' : P.act === 'revive' ? 'Поднять' : P.act === 'reboot' ? 'Возродить' : 'Обезвредить';
     this.show('tuse', R.tUse, !!useL && isTouch); if (useL) this.set('tuseL', R.tUseL, useL);
     if (isTouch) R.tCrouch.classList.toggle('on', !!Input.crouchT);
     if (G.brs) this.brUpdate(dt);
     if (G.race) this.raceUpdate(dt);
-    if (this.t > 0.066) { this.t = 0; if (G.brs) this.drawRadarBR(); else if (G.race) this.drawRadarRace(); else this.drawRadar(); }
+    if (G.hop) this.hopUpdate(dt);
+    if (this.t > 0.066) { this.t = 0; if (G.brs) this.drawRadarBR(); else if (G.race) this.drawRadarRace(); else if (G.hop) this.drawRadarHop(); else this.drawRadar(); }
     if (G.net) { const bad = G.state === 'play' && Net.silence() > 2.5; if (R.net.hidden === bad) R.net.hidden = !bad; }
     R.board.hidden = !Input.board || G.state !== 'play';
     if (Input.board && G.state === 'play' && (!this.boardT || G.time - this.boardT > 0.5)) { this.boardT = G.time; this.renderBoard(R.board); }
@@ -15341,7 +15914,8 @@ class HUD {
     const ico = a => G.rounds && G.bomb && G.bomb.carrier === a && a.team === P.team ? ' <span class="bico sm"></span>' : '';
     const row = (a, i) => `<tr class="${a === P ? 'me' : ''}${a.alive ? '' : ' dead'}"><td>${i + 1}</td><td><span class="nm">${esc(a.name)}${tag(a)}${ico(a)}</span>${sig(a)}</td><td>${a.kills}</td><td>${a.deaths}</td><td>${G.mode === 'gg' ? G.ggScore(a) + ' · ' + esc(GUNS[G.ggGun(a)].name) : a.hs}</td>${cash(a)}</tr>`;
     const head = '<tr><th>#</th><th>Игрок</th><th>Уб.</th><th>См.</th><th>' + (G.mode === 'gg' ? 'Уровень' : 'В гол.') + '</th>' + (G.rounds ? '<th>$</th>' : '') + '</tr>';
-    if (G.race) {
+    if (G.hop) el.innerHTML = this.hopBoard(tag, sig);
+    else if (G.race) {
       const L = G.race.order || G.cars, lead = L[0];
       const rrow = v => { const a = v.seats[0]; if (!a) return ''; const rc = v.rc; return `<tr class="${a === P ? 'me' : ''}"><td>${rc.place}</td><td><span class="nm">${esc(a.name)}${tag(a)}</span>${sig(a)}</td><td>${rc.fin ? RACE_LAPS : Math.min(RACE_LAPS, rc.lap + 1)}/${RACE_LAPS}</td><td>${raceTime(rc.best)}</td><td>${rc.fin ? raceTime(rc.fin) : v === lead ? '—' : '+' + Math.max(0, Math.round(lead.rc.prog - rc.prog)) + ' м'}</td></tr>`; };
       el.innerHTML = `<div class="tm n"><h3>Гонка · ${RACE_LAPS} круга</h3><table><tr><th>#</th><th>Гонщик</th><th>Круг</th><th>Лучший</th><th>Время</th></tr>${L.map(rrow).join('')}</table></div>`;
@@ -15358,8 +15932,9 @@ class HUD {
   }
   end(r) {
     const G = this.g, P = G.player, s = $('#endScreen'); s.hidden = false;
-    let title, sub;
+    let title, sub; $('#endPrize').hidden = true; $('#endScreen').classList.remove('prz'); const HP = G.hop && !r.why ? this.hopEnd(r) : null;
     if (r.why) { title = r.why; sub = 'Бой остановлен'; }
+    else if (HP) { title = HP.title; sub = HP.sub; }
     else if (G.zm) { const w = Math.max(0, G.zm.wave - 1); title = w >= 10 ? 'ЛЕГЕНДЫ ВЫЖИВАНИЯ!' : 'ЗОМБИ ПОБЕДИЛИ'; sub = 'Вы продержались ' + w + ' ' + (w % 10 === 1 && w % 100 !== 11 ? 'волну' : w % 10 >= 2 && w % 10 <= 4 && (w % 100 < 10 || w % 100 >= 20) ? 'волны' : 'волн') + ' · убито зомби: ' + G.actors.reduce((s, a) => s + (a.zombie ? 0 : a.kills), 0); }
     else if (G.hd) { const st = G.standings(); title = r.draw ? 'НИЧЬЯ' : r.win ? 'ПОБЕДА!' : 'ПОРАЖЕНИЕ'; sub = 'Очки за раунды: ' + st.slice(0, 4).map(a => a.name + ' ' + (a.pts | 0)).join(' · '); }
     else if (G.race) { const rc = P.vehicle && P.vehicle.rc; title = !rc || !rc.fin ? 'НЕ ДОЕХАЛ' : r.place === 1 ? 'ПОБЕДА! 1 МЕСТО' : r.place + ' МЕСТО'; sub = rc && rc.fin ? 'Время ' + raceTime(rc.fin) + ' · лучший круг ' + raceTime(rc.best) : 'Гонка закончилась раньше, чем ты доехал'; }
@@ -15372,9 +15947,9 @@ class HUD {
     $('#endTitle').textContent = title; $('#endTitle').className = r.win ? 'win' : r.draw ? '' : 'lose'; $('#endSub').textContent = sub;
     const rc = G.race && P.vehicle && P.vehicle.rc;
     const GD = G.goldEnd, HE = G.heistEnd;
-    $('#endStats').innerHTML = HE ? `<div><b>${HE.bags}</b>мешков</div><div><b>${HE.golds}</b>золотых</div><div><b>${HE.kills}</b>охранников</div><div><b>${P.deaths}</b>смертей</div>` : GD ? `<div><b>${P.kills}</b>убийств</div><div><b>${GD.eggs + GD.gems}</b>яиц</div><div><b>${GD.bosses}</b>золотых куриц</div><div><b>×${String(GD.best).replace('.', ',')}</b>лучшая серия</div>` : rc ? `<div><b>${rc.place}</b>место</div><div><b>${raceTime(rc.fin)}</b>время</div><div><b>${raceTime(rc.best)}</b>лучший круг</div><div><b>${G.cars.length}</b>машин</div>`
+    $('#endStats').classList.toggle('five', !!HP); $('#endStats').innerHTML = HP ? HP.stats : HE ? `<div><b>${HE.bags}</b>мешков</div><div><b>${HE.golds}</b>золотых</div><div><b>${HE.kills}</b>охранников</div><div><b>${P.deaths}</b>смертей</div>` : GD ? `<div><b>${P.kills}</b>убийств</div><div><b>${GD.eggs + GD.gems}</b>яиц</div><div><b>${GD.bosses}</b>золотых куриц</div><div><b>×${String(GD.best).replace('.', ',')}</b>лучшая серия</div>` : rc ? `<div><b>${rc.place}</b>место</div><div><b>${raceTime(rc.fin)}</b>время</div><div><b>${raceTime(rc.best)}</b>лучший круг</div><div><b>${G.cars.length}</b>машин</div>`
       : `<div><b>${P.kills}</b>убийств</div><div><b>${P.deaths}</b>смертей</div><div><b>${P.hs}</b>в голову</div><div><b>${P.bestStreak}</b>серия</div>`;
-    $('#endCoins').innerHTML = (HE ? `<span class="coin-i"></span>+${coinsFmt(r.earn)} <small>за ограбление</small>` : GD ? `<span class="coin-i"></span>+${coinsFmt(r.earn)} <small>в банке за ${GOLD.min} минут</small>` : rc ? `<span class="coin-i"></span>+${coinsFmt(r.earn)} <small>${r.place === 1 && rc.fin ? 'приз за первое место' : rc.fin ? 'приз за ' + r.place + ' место' : 'за участие'}</small>` : `<span class="coin-i"></span>+${r.earn} <small>(за бой ${r.earn - r.bonus} + бонус ${r.bonus})</small>`) + (G.lastXP ? ` <small class="xpg">· +${G.lastXP} XP</small>` : '');
+    $('#endCoins').innerHTML = (HP ? `<span class="coin-i"></span>+${coinsFmt(r.earn)} <small>за забег${r.bonus ? ' · из них ' + coinsFmt(r.bonus) + ' за ' + r.place + ' место' : ''}</small>` : HE ? `<span class="coin-i"></span>+${coinsFmt(r.earn)} <small>за ограбление</small>` : GD ? `<span class="coin-i"></span>+${coinsFmt(r.earn)} <small>в банке за ${GOLD.min} минут</small>` : rc ? `<span class="coin-i"></span>+${coinsFmt(r.earn)} <small>${r.place === 1 && rc.fin ? 'приз за первое место' : rc.fin ? 'приз за ' + r.place + ' место' : 'за участие'}</small>` : `<span class="coin-i"></span>+${r.earn} <small>(за бой ${r.earn - r.bonus} + бонус ${r.bonus})</small>`) + (G.lastXP ? ` <small class="xpg">· +${G.lastXP} XP</small>` : '');
     Ranks.endRow(G);
     this.renderBoard($('#endBoard'));
     this.r.death.hidden = true; this.r.net.hidden = true; this.r.act.hidden = true; this.r.hint.hidden = true;
@@ -18236,10 +18811,11 @@ Object.assign(Game.prototype, {
     }
     return R;
   },
-  brainFor(r, mode) { return mode === 'br' ? BRBot : mode === 'race' ? RaceBrain : r.z ? ZombieBrain : mode === 'hide' ? HideBrain : BotBrain; },
+  brainFor(r, mode) { return mode === 'br' ? BRBot : mode === 'race' ? RaceBrain : mode === 'hop' ? HopBrain : r.z ? ZombieBrain : mode === 'hide' ? HideBrain : BotBrain; },
   modeTick(dt) { if (this.zm) this.zmTick(dt); if (this.hd) this.hdTick(dt); },
   modeStop() {
     if (this.race) this.raceStop();
+    if (this.hop) this.hopStop();
     if (this.hd) for (const a of this.actors) this.hdSetProp(a, 0);
     this.zm = null; this.hd = null; document.body.classList.remove('hiding', 'blind', 'zmode', 'hmode');
   },
@@ -20481,6 +21057,453 @@ const BZ = {
   },
 };
 
+// ---- 11t_hop.js ----
+// ===== Банихоп: seven stages in the sky — platforms that jump, throw, switch, crumble; medals, a ghost of your best run, bots and a friend =====
+const HOP_V = 1;   // course version: a ghost recorded on another course is thrown away
+const HOP_HINT = [
+  isTouch ? 'Держи кнопку прыжка — курица скачет сама, а этим же пальцем поворачивай' : 'Держи пробел — курица скачет сама, мышкой поворачивай прямо в воздухе',
+  'Лягушки прыгают! Зелёные подкидывают, оранжевые перевозят на спине',
+  'Красные грибы — батуты, коричневые — чтобы постоять',
+  'Прыгнул с блока — красные и синие поменялись местами',
+  'Всё едет и крутится. Берегись злых яиц на цепях',
+  'Плиты трескаются под ногами, бирюзовые дают турбо',
+  'Лава поднимается! Скачи наверх и вылетай из жерла',
+];
+// time to beat, coins (the first time ×5), colour — from the best down
+const HOP_MEDALS = [null, { n: 'БРОНЗА', t: 300, c: 10000, col: '#e39a5c' }, { n: 'СЕРЕБРО', t: 200, c: 25000, col: '#dfe8f0' }, { n: 'ЗОЛОТО', t: 140, c: 60000, col: '#ffd23f' }, { n: 'АВТОРСКАЯ', t: 110, c: 120000, col: '#7df3ff' }];
+const HOP_PAY = { fin: 25000, egg: 1000, sec: 50000, secNew: 250000, place: [50000, 25000, 10000] };
+const HOP_SKIN = 'knife_butterfly_sky';
+const hopMedal = t => { for (let i = 4; i > 0; i--) if (t > 0 && t <= HOP_MEDALS[i].t) return i; return 0; };
+const _hp1 = new V3(), _hp2 = new V3(), _hp3 = new V3(), _hpo = { x: 0, y: 0, z: 0, sq: 1 }, _hpm = new THREE.Matrix4(), _hpq = new THREE.Quaternion(), _hpe = new THREE.Euler(), _hps = new V3();
+// a spot on a platform, in its own directions (across, along)
+const hopAt = (p, lx, lz, o = new V3()) => o.set(p.x + lx * p.cos + lz * p.sin, p.y, p.z - lx * p.sin + lz * p.cos);
+
+Object.assign(Game.prototype, {
+  hopProf() { const p = this.app.profile; if (!p.hop || typeof p.hop !== 'object') p.hop = {}; const h = p.hop; h.best = +h.best || 0; h.medal = h.medal | 0; h.runs = h.runs | 0; h.fins = h.fins | 0; h.sec = Array.isArray(h.sec) ? h.sec : []; h.splits = Array.isArray(h.splits) ? h.splits : []; return h; },
+  hopStart(o) {
+    const H = this.world.hop, P = this.player, G0 = H.P[0];
+    this.hop = { W: H, phase: 'grid', t: 0, goT: 5.2, T: -5.2, cd: 4, flip: 0, lavaY: H.vol.floorY, lavaT: 0, lavaK: { easy: 0.34, normal: 0.44, hard: 0.52, insane: 0.6 }[o.diff] || 0.44, combo: 0, top: 0, lastN: 0, gt: 0, got: new Uint8Array(H.eggs.length), eggs: 0, secs: 0, splits: [], lastFin: 0, rec: [], recT: 0, fw: 0, erupt: 0, net: !!this.net, res: null, order: null, imm: 0,
+      mov: H.P.filter(p => p.k === 'frog' || p.k === 'move' || p.k === 'wheel'), crumbs: H.P.filter(p => p.k === 'crumb'), tr: H.P.filter(p => p.k === 'tramp'), cp7: H.gates.findIndex(g => g.main && g.stage === 6) };
+    document.body.classList.add('hopmode'); this.frozen = true; this.timeLimit = 3 * 3600; this.hopProf().runs++;
+    this.hopFlip(0, true); this.hopCrumbs(); this.hopPlatforms(0);
+    for (const g of H.gates) this.hopFlag(g, false);
+    H.eggs.forEach(e => { e.k = 1; }); H.secrets.forEach(e => { e.got = false; e.mesh.visible = e.ring.visible = true; });
+    // people in the front row, the bots behind them (the same order on both phones: it comes from the roster)
+    const L = this.actors.filter(a => !a.isBot).concat(this.actors.filter(a => a.isBot));
+    L.forEach((a, k) => {
+      const row = Math.floor(k / 4), n = Math.min(4, L.length - row * 4), lx = -((k % 4) - (n - 1) / 2) * 1.55, lz = 1.9 - row * 1.75;
+      a.setLoadout(['knife']); a.spawn(hopAt(G0, lx, lz, _hp1), G0.yaw); a.protectT = 0; a.plat = a.platG = G0; a.grounded = true; a.buyUntil = 0; a.bhop = 1; a.hopBuf = 0;
+      a.hr = { node: 0, prog: 0, cp: 0, fin: 0, falls: 0, place: 0 };
+      if (a.brain && a.brain.place) a.brain.place(G0, lx, lz);
+    });
+    P.pitch = -0.1; this.hopGhost(); this.hud.hopSetup();
+    for (const id of ['#rcList', '#hpLine', '#hpSpd']) $(id).hidden = false;
+    this.hud.banner('БАНИХОП', isTouch ? 'Держи прыжок и скачи до золотого яйца над вулканом' : 'Держи пробел и скачи до золотого яйца над вулканом · E — к флажку · ЛКМ — толкнуть', 'rc');
+  },
+  hopStop() {
+    const S = this.hop; if (!S) return;
+    this.hopFlip(0, true); this.hopCrumbs(); if (S.gh) { this.scene.remove(S.gh.rig.root); S.gh.rig.dispose && S.gh.rig.dispose(); } if (S.mark) this.scene.remove(S.mark);
+    S.W.lava.position.y = S.W.vol.floorY; this.hop = null; this.frozen = false;
+    document.body.classList.remove('hopmode', 'hplava');
+    for (const id of ['#rcList', '#hpLine', '#hpSpd', '#hpLava']) $(id).hidden = true;
+    $('#hpCombo').className = '';
+  },
+
+  // ---------- the platforms ----------
+  hopPlatforms(dt) {
+    const S = this.hop, T = S.T;
+    for (const p of S.mov) {
+      const o = hopPose(p, T, _hpo), dx = o.x - p.x, dy = o.y - p.y, dz = o.z - p.z, jump = dt <= 0 || Math.abs(dx) + Math.abs(dy) + Math.abs(dz) > 3;
+      p.dx = jump ? 0 : dx; p.dy = jump ? 0 : dy; p.dz = jump ? 0 : dz; const iv = jump ? 0 : 1 / dt; p.vx = dx * iv; p.vy = dy * iv; p.vz = dz * iv;
+      if (p.k === 'frog') { if (o.air && !p.fly && !jump && this.camera.position.distanceTo(_hp1.set(o.x, o.y, o.z)) < 26) Sfx.hopS('frog', _hp1.clone(), p.carry ? 1 : p.lava ? 2 : 0); p.fly = o.air; p.leg = o.leg | 0; p.w = o.w || 0; }
+      p.x = o.x; p.y = o.y; p.z = o.z; p.sq = o.sq;
+    }
+  },
+  // red or blue switch blocks are solid: every hop off one changes it
+  hopFlip(v, quiet) {
+    const S = this.hop; if (!quiet && S.flip === v) return; S.flip = v;
+    for (const p of S.W.flips) { p.solid = p.col === v; p.mesh.material = p.mats[p.solid ? 'on' : 'off']; p.mesh.castShadow = p.solid; p.pop = quiet ? 0 : 1; }
+    if (!quiet) Sfx.hopS('flip', null, v);
+  },
+  hopCrumbs() { for (const p of this.hop.crumbs) { p.state = 0; p.tm = 0; p.solid = true; p.mesh.visible = true; p.mesh.position.set(p.bx, p.by, p.bz); p.mesh.rotation.set(0, p.yaw, 0); } },
+  hopFlag(g, on) { g.on = on; if (g.mat) { g.mat.color.set(on ? 0x4be06a : 0x9aa3ab); g.mat.emissive.set(on ? 0x0f5a20 : 0x000000); } },
+  // who stands on a moving one goes with it
+  hopPre(a, dt) { const p = a.plat; a.platG = null; if (a.grounded && p) { a.pos.x += p.dx; a.pos.y += p.dy; a.pos.z += p.dz; a.platG = p; } },
+  // the body (a ball at chest height) against the sides and bottoms of the platforms
+  hopCollide(a, c) {
+    const R = PH.r, L = this.hop.W.P;
+    for (let i = 0; i < L.length; i++) {
+      const p = L[i]; if (!p.solid) continue;
+      const dx = c.x - p.x, dz = c.z - p.z, m = p.rad + R; if (dx > m || dx < -m || dz > m || dz < -m) continue;
+      const dy = c.y - p.y; if (dy > R || dy < -p.h - R) continue;
+      const lx = dx * p.cos - dz * p.sin, lz = dx * p.sin + dz * p.cos, qy = clamp(dy, -p.h, 0); let qx, qz;
+      if (p.round) { const r = Math.hypot(lx, lz), k = r > p.hx ? p.hx / r : 1; qx = lx * k; qz = lz * k; } else { qx = clamp(lx, -p.hx, p.hx); qz = clamp(lz, -p.hz, p.hz); }
+      let nx = lx - qx, ny = dy - qy, nz = lz - qz, d = Math.hypot(nx, ny, nz); if (d >= R) continue;
+      let k = R - d;
+      if (d < 1e-4) {   // right inside: out through the nearest side
+        const ex = p.hx - Math.abs(lx), ez = p.hz - Math.abs(lz); nx = nz = ny = 0; if (p.round) { const r = Math.hypot(lx, lz) || 1; nx = lx / r; nz = lz / r; k = p.hx - r + R; } else if (ex < ez) { nx = Math.sign(lx) || 1; k = ex + R; } else { nz = Math.sign(lz) || 1; k = ez + R; } k = Math.min(k, 0.4);
+      } else { nx /= d; ny /= d; nz /= d; }
+      const wx = nx * p.cos + nz * p.sin, wz = -nx * p.sin + nz * p.cos; c.x += wx * k; c.y += ny * k; c.z += wz * k;
+      const vn = (a.vel.x - p.vx) * wx + (a.vel.y - p.vy) * ny + (a.vel.z - p.vz) * wz; if (vn < 0) { a.vel.x -= wx * vn; a.vel.y -= ny * vn; a.vel.z -= wz * vn; }
+    }
+  },
+  // the highest platform under the feet (a little past the edge still counts); `best` is the ground the map's own triangles gave
+  hopProbe(a, best) {
+    const L = this.hop.W.P, M = 0.2, y0 = a.pos.y - 1.25, y1 = a.pos.y + 0.5; let bp = null;
+    for (let i = 0; i < L.length; i++) {
+      const p = L[i]; if (!p.solid || p.y > y1 || p.y < y0 || (best !== null && p.y <= best)) continue;
+      const dx = a.pos.x - p.x, dz = a.pos.z - p.z, m = p.rad + M; if (dx > m || dx < -m || dz > m || dz < -m) continue;
+      const lx = dx * p.cos - dz * p.sin, lz = dx * p.sin + dz * p.cos; if (p.round ? lx * lx + lz * lz > (p.hx + M) * (p.hx + M) : Math.abs(lx) > p.hx + M || Math.abs(lz) > p.hz + M) continue;
+      best = p.y; bp = p;
+    }
+    a.plat = bp; return best;
+  },
+  // in the air: the stick turns the speed you carry, pulling back brakes, letting go slows a little
+  hopAir(a, wx, wz, wl, sp, dt) {
+    const V = a.vel, v = Math.hypot(V.x, V.z);
+    if (wl < 0.1) { const k = v > 1e-3 ? Math.max(0, v - 5 * dt) / v : 0; V.x *= k; V.z *= k; return; }
+    const nx = wx / wl, nz = wz / wl;
+    if (v < 0.6) { V.x += nx * 14 * dt; V.z += nz * 14 * dt; return; }
+    if ((V.x * nx + V.z * nz) / v > -0.4) {
+      const cur = Math.atan2(V.x, V.z), d = wrapAng(Math.atan2(nx, nz) - cur), an = cur + clamp(d, -4.6 * dt, 4.6 * dt);
+      let nv = v < sp ? Math.min(sp, v + 12 * dt) : a.walk ? Math.max(sp, v - 10 * dt) : v; if (Math.abs(d) > 0.9) nv = Math.max(Math.min(nv, 3), nv - 9 * dt);
+      V.x = Math.sin(an) * nv; V.z = Math.cos(an) * nv;
+    } else { V.x += nx * 18 * dt; V.z += nz * 18 * dt; }
+  },
+  // leaving a platform on your own feet
+  hopJump(a, standing) {
+    const p = a.plat, S = this.hop; if (!p) return;
+    a.vel.y += 0.75 * clamp(p.vy, 0, 12); if (standing) { a.vel.x += p.vx; a.vel.z += p.vz; }
+    if (a === this.player) { if (p.k === 'flip') this.hopFlip(p.col ^ 1); if (p.k === 'frog' && p.vy > 4) { Sfx.hopS('boing', null, 1); this.hopPuff(a.pos, 0xd9f2a0, 6); } S.gt = 0; }
+  },
+  // touching down; what comes back is the speed it throws you up with (0 = just ground)
+  hopLand(a, v) {
+    const S = this.hop, p = a.plat; if (!p || a !== this.player || !a.hr) return 0;
+    const pos = a.pos; S.airV = v;
+    if (p.n !== undefined) this.hopReach(p);
+    if (p.k === 'crumb' && !p.state) { p.state = 1; p.tm = 0; Sfx.hopS('crack', null, 0); }
+    if (p.cp !== undefined && S.flip) this.hopFlip(0);
+    if (p.k === 'tramp' || p.k === 'turbo') {
+      // both take the running speed you'd have at an easy pace, so the flight always fits
+      const V = a.vel, hs = Math.hypot(V.x, V.z);
+      if (p.k === 'tramp') { p.boing = 1; Sfx.hopS('boing', null, p.big ? 2 : 0); if (hs > 5.6) { V.x *= 5.6 / hs; V.z *= 5.6 / hs; } a.bhop = 1.1; this.hopPuff(pos, p.lava ? 0xffb14a : 0xffffff, p.big ? 16 : 8); if (p.big) this.shake = 0.8; }
+      else { const w = a.wish, wl = Math.hypot(w.x, w.z), an = wl > 0.3 ? p.yaw + clamp(wrapAng(Math.atan2(w.x, w.z) - p.yaw), -0.5, 0.5) : p.yaw; V.x = Math.sin(an) * p.spd; V.z = Math.cos(an) * p.spd; a.bhop = 1.4; S.turbo = 0.8; Sfx.boost(2); this.hopPuff(pos, 0x2ff0ff, 10); }
+      a.rig.doFlap(); return p.pow;
+    }
+    if (p.k === 'frog') { Sfx.hopS('frog', null, 3); this.hopPuff(pos, 0xffffff, 3); }
+    return 0;
+  },
+  hopPuff(p, col, n) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU; this.fx.puffs.spawn(p.x + Math.cos(a) * 0.3, p.y + 0.05, p.z + Math.sin(a) * 0.3, Math.cos(a) * rand(1, 2.6), rand(0.2, 1), Math.sin(a) * rand(1, 2.6), rand(0.3, 0.6), rand(0.06, 0.13), col); } },
+
+  // ---------- your run ----------
+  hopReach(p) {
+    const S = this.hop, H = S.W, hr = this.player.hr, nd = H.nodes[p.n], fresh = p.n > hr.node; if (hr.fin) return;
+    // combo: platform after platform without stopping
+    if (fresh && S.phase === 'run') { S.combo++; S.top = Math.max(S.top, S.combo); this.hud.hopCombo(S.combo); if (S.combo > 1) Sfx.hopS('combo', null, S.combo - 2); }
+    hr.node = p.n;
+    if (nd.cp > hr.cp) {
+      for (let i = hr.cp + 1; i <= nd.cp; i++) this.hopFlag(H.gates[i], true);
+      const g = H.gates[nd.cp]; hr.cp = nd.cp; S.lavaT = 0;
+      if (g.main) {
+        S.splits[g.stage] = r2(S.T); const old = this.hopProf().splits[g.stage], d = old ? S.T - old : 0; Sfx.lap(false);
+        this.hud.banner('ЭТАП ' + (g.stage + 1) + ' · ' + HOP_STAGES[g.stage], (old ? raceTime(S.T) + ' · ' + (d <= 0 ? '−' : '+') + Math.abs(d).toFixed(2) + ' к рекорду · ' : '') + HOP_HINT[g.stage], old && d <= 0 ? 'rc win' : 'rc');
+      } else { Sfx.pickup(); this.hud.toast('Флажок! Упадёшь — вернёшься сюда'); }
+      if (this.net) this.net.send({ t: 'hc', i: this.player.id, c: nd.cp });
+    }
+    if (nd.fin) this.hopDone();
+  },
+  hopDone() {
+    const S = this.hop, P = this.player, hr = P.hr, t = r2(S.T), pr = this.hopProf(), med = hopMedal(t), rec = !pr.best || t < pr.best, first = med > pr.medal;
+    hr.fin = t; hr.prog = S.W.nodes.length - 1; S.lastFin = S.t; S.combo = 0; this.hud.hopCombo(0);
+    const place = 1 + this.actors.filter(a => a !== P && a.hr && a.hr.fin && a.hr.fin < t).length, pay = HOP_PAY.fin + (med ? HOP_MEDALS[med].c * (first ? 5 : 1) : 0);
+    S.res = { t, med, rec, was: pr.best, first, pay }; this.earn += pay; pr.fins++;
+    if (rec) { pr.best = t; pr.splits = S.splits.slice(); Store.set('cs_hop_ghost', { v: HOP_V, t, d: S.rec }); }
+    if (first) pr.medal = med;
+    const prof = this.app.profile; if (med >= 3 && !pr.prize && SKINS[HOP_SKIN]) { pr.prize = 1; prof.skins[HOP_SKIN] = (prof.skins[HOP_SKIN] | 0) + 1; S.res.prize = HOP_SKIN; }
+    this.app.save(); S.fw = 8; S.erupt = 7; this.shake = 1.2; Sfx.lap(true); Sfx.roundEnd(true); Sfx.bigBoom && Sfx.bigBoom(_hp1.set(0, S.W.vol.rimY, 0).clone());
+    this.hud.banner(rec && S.res.was ? 'НОВЫЙ РЕКОРД!' : place === 1 ? 'ФИНИШ! ПЕРВОЕ МЕСТО!' : 'ФИНИШ! ' + place + ' МЕСТО', raceTime(t) + (med ? ' · ' + HOP_MEDALS[med].n + (first ? ' — первый раз!' : '') : ' · до бронзы не хватило ' + (t - HOP_MEDALS[1].t).toFixed(1) + ' с'), 'rc win');
+  },
+  // back to the last flag (after a fall, or on E)
+  hopBack(why) {
+    const S = this.hop, P = this.player, hr = P.hr; if (!S || S.phase !== 'run' || hr.fin || !P.alive) return;
+    const H = S.W, g = H.gates[hr.cp], p = g.p, nx = H.nodes[Math.min(H.nodes.length - 1, p.n + 1)].p[0];
+    hr.falls++; S.combo = 0; this.hud.hopCombo(0); S.gt = 0;
+    this.fx.featherBurst(P.body(_hp1), 14, 0, 1, 0, FEATHER_COLS, -99, 1.2);
+    hopAt(p, 0, -p.hz * 0.35, P.pos); P.pos.y += 0.02; P.vel.set(0, 0, 0); P.visY = P.pos.y; P.yaw = Math.atan2(nx.bx - P.pos.x, nx.bz - P.pos.z); P.pitch = -0.12;
+    P.plat = P.platG = p; P.grounded = true; P.jumps = 0; P.bhop = 1; P.hopBuf = 0; P.landT = 0; hr.node = p.n; S.imm = this.time + 1.5;
+    this.hopFlip(0, true); this.hopCrumbs(); S.lavaT = 0; S.lavaY = Math.min(S.lavaY, p.y - 4.2); if (hr.cp < S.cp7) S.lavaY = H.vol.floorY;
+    Sfx.hopS('fall', null, 0); const f = $('#hpFlash'); f.className = ''; void f.offsetWidth; f.className = 'on' + (why === 'lava' ? ' lava' : '');
+    if (why === 'lava') this.hud.toast('Лава! Быстрее наверх'); else if (hr.falls === 1) this.hud.toast(isTouch ? 'Потяни назад в полёте — притормозишь' : 'S в полёте — притормозить, мышь — повернуть');
+  },
+  // ---------- every frame, before the chickens move ----------
+  hopTick(dt) {
+    const S = this.hop, H = S.W, P = this.player, hr = P.hr, N = H.nodes; S.t += dt; S.T = S.t - S.goT; if (!hr) return;
+    if (S.phase === 'grid') {
+      const left = S.goT - S.t, n = Math.ceil(left);
+      if (n !== S.cd && n <= 3 && n >= 1) { S.cd = n; Sfx.count(n); this.hud.raceCount(String(n)); }
+      if (left <= 0 && (!this.isClient || S.hostGo || left < -1.5)) this.hopGo();   // a friend's phone starts with the host's
+    }
+    this.hopPlatforms(dt);
+    for (const p of S.crumbs) {
+      if (!p.state) continue; p.tm += dt;
+      if (p.state === 1 && p.tm > 0.85) { p.state = 2; p.tm = 0; p.solid = false; Sfx.hopS('crack', null, 1); for (let i = 0; i < 9; i++) { const k = this.fx.shards.spawn(p.x + rand(-1, 1), p.y, p.z + rand(-1, 1), rand(-1, 1), rand(0, 1.6), rand(-1, 1), rand(0.8, 1.4), rand(0.1, 0.25), p.lava ? 0x5a4c52 : 0xbfeaff); this.fx.shards.floor[k] = -99; } }
+      else if (p.state === 2 && p.tm > 2.8) { p.state = 0; p.tm = 0; p.solid = true; p.mesh.visible = true; p.mesh.position.set(p.bx, p.by, p.bz); p.mesh.rotation.set(0, p.yaw, 0); p.pop = 1; }
+    }
+    if (S.phase === 'run' && P.alive) {
+      const y = P.pos.y;
+      // stopped for a moment: the combo is over (riding a frog or the wheel doesn't count as stopping)
+      if (P.grounded) { const k = P.plat && P.plat.k; S.gt += dt; if (S.combo && S.gt > 0.35 && k !== 'frog' && k !== 'wheel' && k !== 'move' && k !== 'beam') { S.combo = 0; this.hud.hopCombo(0); } } else S.gt = 0;
+      // golden eggs and the three hidden ones
+      for (let i = 0; i < H.eggs.length; i++) {
+        const e = H.eggs[i]; if (S.got[i]) continue; const dx = e.x - P.pos.x, dy = e.y - y - 0.6, dz = e.z - P.pos.z; if (dx * dx + dy * dy * 0.7 + dz * dz > 1.05) continue;
+        S.got[i] = 1; S.eggs++; this.earn += HOP_PAY.egg; Sfx.hopS('egg', null, S.eggs); for (let k = 0; k < 6; k++) this.fx.sparks.spawn(e.x, e.y, e.z, rand(-3, 3), rand(0, 4), rand(-3, 3), rand(0.2, 0.4), 1.3, 0xffd23f);
+      }
+      H.secrets.forEach((e, i) => {
+        if (e.got || Math.hypot(e.x - P.pos.x, (e.y - y - 0.6) * 0.8, e.z - P.pos.z) > 1.35) return;
+        const pr = this.hopProf(), neu = !pr.sec[i], c = neu ? HOP_PAY.secNew : HOP_PAY.sec; e.got = true; e.mesh.visible = e.ring.visible = false; pr.sec[i] = 1; S.secs++; this.earn += c; this.app.save();
+        Sfx.hopS('gem'); this.hud.banner('ТАЙНОЕ ЯЙЦО!', '+' + coinsFmt(c) + ' монет · найдено ' + [0, 1, 2].filter(k => pr.sec[k]).length + ' из 3', 'rc win'); for (let k = 0; k < 20; k++) this.fx.sparks.spawn(e.x, e.y, e.z, rand(-5, 5), rand(0, 6), rand(-5, 5), rand(0.3, 0.7), 1.6, 0x9ff2ff);
+      });
+      // angry eggs on chains
+      if (this.time > S.imm) for (const e of H.pend) {
+        const w = TAU / e.per, a = 1.05 * Math.sin(S.T * w + e.ph), ox = Math.sin(a) * e.len, ex = e.x + Math.cos(e.yaw) * ox, ez = e.z - Math.sin(e.yaw) * ox, ey = e.y - Math.cos(a) * e.len, dx = P.pos.x - ex, dy = y + 0.6 - ey, dz = P.pos.z - ez;
+        if (dx * dx + dy * dy * 0.7 + dz * dz > (e.r + 0.34) * (e.r + 0.34)) continue;
+        const s = Math.sign(Math.cos(S.T * w + e.ph)) || 1; P.vel.set(Math.cos(e.yaw) * s * 7.5, 4.6, -Math.sin(e.yaw) * s * 7.5); P.grounded = false; P.jumps = 1; P.groundLock = 0.2; P.bhop = 1; S.imm = this.time + 1; this.shake = 1; P.rig.doHurt(); Sfx.stab(null); Sfx.squawk(P.pos, 0.7);
+      }
+      // the lava climbs once you leave the flag inside the crater
+      if (hr.cp >= S.cp7 && !hr.fin) {
+        if (P.plat !== H.gates[hr.cp].p || !P.grounded) S.lavaT += dt;
+        if (S.lavaT > 2) S.lavaY = Math.min(H.vol.rimY - 1.4, S.lavaY + S.lavaK * dt);
+        if (y < S.lavaY + 0.1 && Math.hypot(P.pos.x, P.pos.z) < H.vol.RI) { for (let i = 0; i < 16; i++) this.fx.fire.spawn(P.pos.x + rand(-0.4, 0.4), S.lavaY + 0.2, P.pos.z + rand(-0.4, 0.4), rand(-2, 2), rand(2, 6), rand(-2, 2), rand(0.4, 0.8), rand(0.15, 0.35), pick([0xffd36b, 0xff7a1a])); this.hopBack('lava'); }
+      }
+      if (!hr.fin && (P.pos.y < N[hr.node].kill || (P.grounded && !P.plat))) this.hopBack('fall');
+      if (hr.fin && P.pos.y < H.fin.y - 7) { hopAt(H.fin, 0, 0, P.pos); P.vel.set(0, 0, 0); P.visY = P.pos.y; }
+      if (!hr.fin) {
+        const A = N[hr.node], B = N[Math.min(N.length - 1, hr.node + 1)], a = A.hub || A.p[0], b = B.hub || B.p[0], bx = (b.bx ?? b.x) - (a.bx ?? a.x), bz = (b.bz ?? b.z) - (a.bz ?? a.z), L2 = bx * bx + bz * bz || 1;
+        hr.prog = hr.node + clamp(((P.pos.x - (a.bx ?? a.x)) * bx + (P.pos.z - (a.bz ?? a.z)) * bz) / L2, 0, 0.98);
+        S.recT -= dt; if (S.recT <= 0) { S.recT += 0.1; if (S.rec.length < 24000) S.rec.push(Math.round(P.pos.x * 100), Math.round(P.pos.y * 100), Math.round(P.pos.z * 100), Math.round(P.yaw * 100)); }
+      }
+    }
+    // places: finished first (by time), then by how far along
+    const order = this.actors.filter(a => a.hr).sort((x, z) => (x.hr.fin && z.hr.fin ? x.hr.fin - z.hr.fin : x.hr.fin ? -1 : z.hr.fin ? 1 : z.hr.prog - x.hr.prog)); order.forEach((a, k) => { a.hr.place = k + 1; }); S.order = order;
+    if (!this.isClient && S.phase === 'run' && S.lastFin) {
+      const all = this.actors.every(a => a.isBot || (a.hr && a.hr.fin));
+      if ((all && S.t - S.lastFin > 7.5) || S.t - S.lastFin > 180) this.end();
+    }
+  },
+  hopGo() { const S = this.hop; if (S.phase !== 'grid') return; S.phase = 'run'; S.cd = 0; this.frozen = false; Sfx.count(0); this.hud.raceCount('СКАЧИ!', true); },
+  // a knife in this mode doesn't hurt: it pushes
+  hopHit(v, att, dir) {
+    if (!att || att === v || !v.hr || v.hr.fin || this.hop.phase !== 'run') return;
+    const L = Math.hypot(dir ? dir.x : 0, dir ? dir.z : 0) || 1, dx = dir ? dir.x / L : 0, dz = dir ? dir.z / L : 0; v.rig.doHurt(); this.fx.featherBurst(v.body(_hp1), 8, dx, 0.4, dz, FEATHER_COLS, -99); if (att === this.player) this.hud.hitMarker(false, false);
+    if (v === this.player) this.hopShove(dx, dz, att); else if (v.remote) { if (this.net) this.net.send({ t: 'hs', i: v.id, a: att.id, d: [r2(dx), r2(dz)] }); } else if (v.brain && v.brain.shove) v.brain.shove(dx, dz);
+  },
+  hopShove(dx, dz, att) {
+    const S = this.hop, P = this.player; if (this.time < S.imm || P.hr.fin || !P.alive) return; S.imm = this.time + 2.5; P.vel.set(dx * 7, 4.4, dz * 7); P.grounded = false; P.jumps = 1; P.groundLock = 0.15; P.bhop = 1; this.shake = 0.9; Sfx.hurt(); P.rig.doHurt(); if (att) this.hud.toast(att.name + ' толкнул тебя!');
+  },
+
+  // ---------- the ghost of your best run ----------
+  hopGhost() {
+    const S = this.hop, g = Store.get('cs_hop_ghost', null), pr = this.hopProf(); if (!g || g.v !== HOP_V || !Array.isArray(g.d) || g.d.length < 40 || !pr.best) return;
+    const rig = new ChickenRig({ hat: this.player.hat }), mat = new THREE.MeshLambertMaterial({ color: 0x5fd0ff, emissive: 0x1a78b8, transparent: true, opacity: 0.58, depthWrite: true });
+    rig.root.traverse(o => { if (o.isMesh) { o.material = mat; o.castShadow = o.receiveShadow = false; } }); rig.root.visible = false; this.scene.add(rig.root);
+    // how far along it is at every tenth of a second (for the dot on the progress line)
+    const N = S.W.nodes, n = g.d.length / 4 | 0, pg = new Float32Array(n); let k = 0; const D = (i, j) => { const q = N[j].hub || N[j].p[0]; return Math.hypot(g.d[i * 4] / 100 - (q.bx ?? q.x), g.d[i * 4 + 2] / 100 - (q.bz ?? q.z), (g.d[i * 4 + 1] / 100 - (q.by ?? q.y)) * 0.6); };
+    for (let i = 0; i < n; i++) { while (k < N.length - 1 && D(i, k + 1) < D(i, k)) k++; const a = D(i, k), b = k < N.length - 1 ? D(i, k + 1) : 1; pg[i] = k + (k < N.length - 1 ? clamp(a / (a + b), 0, 0.98) : 0); }
+    S.gh = { rig, d: g.d, n, pg, t: g.t, prog: 0 };
+  },
+  hopGhostTick(dt) {
+    const S = this.hop, g = S.gh; if (!g) return; const f = clamp(S.T, 0, 1e6) * 10, i = Math.floor(f), on = i < g.n - 1 && S.phase === 'run', R = g.rig.root;
+    if (!on) { if (S.T > g.t) g.prog = S.W.nodes.length - 1; R.visible = false; return; }
+    const u = f - i, d = g.d, a = i * 4, b = a + 4, x = lerp(d[a], d[b], u) / 100, y = lerp(d[a + 1], d[b + 1], u) / 100, z = lerp(d[a + 2], d[b + 2], u) / 100, far = Math.abs(d[b] - d[a]) + Math.abs(d[b + 2] - d[a + 2]) > 400; g.prog = lerp(g.pg[i], g.pg[i + 1], u);
+    if (!far) { R.position.set(x, y, z); R.rotation.y = d[a + 3] / 100 + angDiff(d[a + 3] / 100, d[b + 3] / 100) * u; }
+    g.rig.update(dt, { speed: Math.hypot(d[b] - d[a], d[b + 2] - d[a + 2]) / 10, grounded: Math.abs(d[b + 1] - d[a + 1]) < 4, pitch: 0 }); R.visible = this.camera.position.distanceTo(R.position) > 1.7;
+  },
+
+  // ---------- every frame, any state: what you see ----------
+  hopVisual(dt) {
+    const S = this.hop, H = S.W, T = S.T, t = this.time, P = this.player; if (this.state !== 'play') { S.t += dt; S.T = S.t - S.goT; this.hopPlatforms(dt); }
+    const near = o => Math.abs(o.x - P.pos.x) + Math.abs(o.z - P.pos.z) < 70;
+    for (const p of S.mov) {
+      const m = p.mesh; m.position.set(p.x, p.y, p.z);
+      if (p.k === 'frog') {
+        // it turns to where it will jump next, leans into the jump
+        let yaw = p.yaw; if (p.legs) { const A = p.legs[p.leg % 2], B = p.legs[(p.leg + 1) % 2]; yaw = Math.atan2(B[0] - A[0], B[2] - A[2]); }
+        p.face = p.face + clamp(angDiff(p.face, yaw), -7 * dt, 7 * dt); const s = p.sc, q = p.sq; m.rotation.set(p.fly ? clamp(-p.vy * 0.03, -0.3, 0.3) : 0, p.face, 0); m.scale.set(s * (2 - q) ** 0.5, s * q, s * (2 - q) ** 0.5);
+      }
+    }
+    for (const p of S.tr) if (p.boing > 0) { p.boing = Math.max(0, p.boing - dt * 2.2); const k = Math.sin(p.boing * 17) * p.boing * 0.34; p.mesh.scale.set(p.sc * (1 + k * 0.5), p.sc * (1 - k), p.sc * (1 + k * 0.5)); }
+    for (const p of H.flips) if (p.pop > 0) { p.pop = Math.max(0, p.pop - dt * 5); const k = 1 + (p.solid ? 0.12 : -0.1) * p.pop; p.mesh.scale.set(k, k, k); }
+    for (const p of S.crumbs) {
+      const m = p.mesh;
+      if (p.state === 1) m.position.set(p.bx + rand(-0.03, 0.03), p.by - 0.03, p.bz + rand(-0.03, 0.03));
+      else if (p.state === 2) { m.position.y = p.by - 9 * p.tm * p.tm; m.rotation.x += dt * 1.3; m.rotation.z += dt * 0.8; if (p.tm > 1.3) m.visible = false; }
+    }
+    for (const r of H.spin) r.rotation.y += dt * 24; H.turbo.offset.y -= dt * 1.6;
+    for (const n of H.nodes) if (n.hub) n.hub.mesh.rotation.y = T * TAU / 8.4;
+    for (const e of H.pend) e.mesh.rotation.z = 1.05 * Math.sin(T * TAU / e.per + e.ph);
+    // golden eggs turn and bob, picked ones shrink away
+    const M = H.eggM; for (let i = 0; i < H.eggs.length; i++) { const e = H.eggs[i]; if (S.got[i]) { if (e.k > 0) e.k = Math.max(0, e.k - dt * 6); } _hpm.compose(_hp1.set(e.x, e.y + Math.sin(t * 2.4 + i) * 0.09, e.z), _hpq.setFromEuler(_hpe.set(0.18, t * 2 + i, 0)), _hps.setScalar(Math.max(1e-4, e.k * 1.15))); M.setMatrixAt(i, _hpm); } M.instanceMatrix.needsUpdate = true;
+    for (const e of H.secrets) if (!e.got) { e.mesh.rotation.y = t * 1.3; e.mesh.position.y = e.y + Math.sin(t * 2) * 0.12; e.ring.position.y = e.mesh.position.y; e.ring.rotation.set(Math.PI / 2 + Math.sin(t) * 0.5, t, 0); }
+    H.trophy.rotation.y = t * 0.8; H.trophy.position.y = H.fin.y + 1.95 + Math.sin(t * 1.6) * 0.1;
+    for (const g of H.gates) if (g.cloth && near(g.p)) { const q = g.cloth.geometry.attributes.position; for (let i = 0; i < q.count; i++) { const x = q.getX(i); q.setZ(i, Math.sin(t * 6 - x * 5 + g.p.id) * 0.09 * x); } q.needsUpdate = true; }
+    for (const b of H.balloons) { const u = b.userData, a = u.a + t * 0.012; b.position.set(Math.cos(a) * u.r, u.y + Math.sin(t * 0.4 + u.ph) * 1.2, Math.sin(a) * u.r); b.rotation.y = -a + Math.PI / 2 + Math.sin(t * 0.2 + u.ph) * 0.5; }
+    // lava: the pool climbs behind the player; after the finish it blows out of the top
+    if (S.erupt > 0) { S.erupt -= dt; S.lavaY = Math.min(H.vol.rimY - 0.4, S.lavaY + 9 * dt); const q = this.quality > 0 ? 5 : 2; for (let i = 0; i < q; i++) { const a = Math.random() * TAU, r = Math.random() * 7; this.fx.fire.spawn(Math.cos(a) * r, S.lavaY, Math.sin(a) * r, Math.cos(a) * rand(1, 7), rand(12, 30), Math.sin(a) * rand(1, 7), rand(0.8, 1.6), rand(0.5, 1.3), pick([0xffd36b, 0xffa53a, 0xff5a1a])); if (i < 3) this.fx.sparks.spawn(Math.cos(a) * r, S.lavaY, Math.sin(a) * r, Math.cos(a) * rand(2, 10), rand(14, 26), Math.sin(a) * rand(2, 10), rand(1, 2), 4, 0xffc46b); } }
+    H.lava.position.y = damp(H.lava.position.y, S.lavaY, 6, dt); H.glow.position.y = H.lava.position.y + 3; H.glow.intensity = 1.4 + Math.sin(t * 5) * 0.2; H.wallMat.uniforms.t.value = t; H.wallMat.uniforms.ly.value = H.lava.position.y; for (const l of H.lavas) l.uniforms.t.value = t; H.sea.uniforms.t.value = t; H.fall.uniforms.t.value = t;
+    if (P.hr && P.hr.cp >= S.cp7 && !P.hr.fin && Math.random() < dt * 26) { const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * 13; this.fx.fire.spawn(Math.cos(a) * r, S.lavaY + 0.1, Math.sin(a) * r, rand(-0.6, 0.6), rand(2, 6), rand(-0.6, 0.6), rand(0.7, 1.5), rand(0.08, 0.2), 0xffa53a); }
+    const sm = H.smoke; for (let i = 0; i < sm.length; i++) { const u = (t * 0.04 + i / sm.length) % 1, a = i * 2.4, s = sm[i]; s.position.set(Math.cos(a) * (4 + u * 9) + u * 14, H.vol.rimY - 1 + u * 36, Math.sin(a) * (4 + u * 9) + u * 8); s.scale.setScalar(9 + u * 20); s.material.opacity = 0.62 * Math.min(1, u * 6) * (1 - u); }
+    if (S.turbo > 0) { S.turbo -= dt; this.fx.sparks.spawn(P.pos.x + rand(-0.2, 0.2), P.pos.y + rand(0.1, 0.7), P.pos.z + rand(-0.2, 0.2), -P.vel.x * 0.4, rand(-1, 1), -P.vel.z * 0.4, 0.3, 1.6, 0x2ff0ff); }
+    // fireworks at the finish
+    if (S.fw > 0) { S.fw -= dt; S.fwT = (S.fwT || 0) - dt; if (S.fwT <= 0) { S.fwT = rand(0.18, 0.45); const a = Math.random() * TAU, r = rand(5, 13), x = H.fin.x + Math.cos(a) * r, y = H.fin.y + rand(3, 11), z = H.fin.z + Math.sin(a) * r, c = pick([0xff4a5c, 0xffd23f, 0x3fa0ff, 0x5dff7a, 0xd06bff, 0xffffff]); Sfx.hopS('fw', _hp1.set(x, y, z).clone()); for (let i = 0; i < 26; i++) { const d = randomInCone(_upY, Math.PI, _hp2), s = rand(5, 9); this.fx.sparks.spawn(x, y, z, d.x * s, d.y * s + 1.5, d.z * s, rand(0.6, 1.1), 2.6, i % 5 ? c : 0xffffff); } } }
+    this.hopMark(); this.hopGhostTick(dt);
+  },
+  // the ring that shows what is right under you while you fly
+  hopMark() {
+    const S = this.hop, P = this.player; let m = S.mark;
+    if (!m) { m = S.mark = new THREE.Group(); const a = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.38, 28), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false })), b = new THREE.Mesh(new THREE.CircleGeometry(0.3, 24), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.3, depthWrite: false })); m.add(a, b); m.rotation.x = -Math.PI / 2; m.renderOrder = 3; this.scene.add(m); }
+    let y = -1e9; if (P.alive && !P.grounded && this.state === 'play') for (const p of S.W.P) { if (!p.solid || p.y > P.pos.y + 0.3 || p.y < P.pos.y - 22 || p.y <= y) continue; const dx = P.pos.x - p.x, dz = P.pos.z - p.z, lx = dx * p.cos - dz * p.sin, lz = dx * p.sin + dz * p.cos; if (p.round ? lx * lx + lz * lz < p.hx * p.hx : Math.abs(lx) < p.hx && Math.abs(lz) < p.hz) y = p.y; }
+    m.visible = y > -1e8; if (m.visible) { m.position.set(P.pos.x, y + 0.03, P.pos.z); const s = 1 + clamp((P.pos.y - y) * 0.06, 0, 0.8); m.scale.set(s, s, 1); }
+  },
+  // the opening flight: over the crater, along the course, into your chicken
+  hopCam(dt) {
+    const S = this.hop, cam = this.camera; if (S.phase !== 'grid') return; const k = clamp(S.t / (S.goT - 1.4), 0, 1); if (k >= 1) return;
+    const F = S.W.fin, mid = S.W.nodes[Math.floor(S.W.nodes.length * 0.42)].p[0], a = Math.atan2(mid.bz, mid.bx), A = S.W.P[0], pts = S.cam || (S.cam = [new V3(F.x * 1.2 + 15, F.y + 13, F.z * 1.2 + 15), new V3(Math.cos(a + 1.1) * 62, F.y + 2, Math.sin(a + 1.1) * 62), new V3(Math.cos(a) * 78, mid.by + 14, Math.sin(a) * 78), new V3(A.x + 14 - A.sin * 10, A.y + 12, A.z + 14 - A.cos * 10)]);
+    const all = pts.concat([cam.position.clone()]), u = (k * k * (3 - 2 * k)) * 4, i = Math.min(3, Math.floor(u)), f = u - i, p = q => all[clamp(q, 0, 4)], P0 = p(i - 1), P1 = p(i), P2 = p(i + 1), P3 = p(i + 2), c = (a0, b, c0, d) => 0.5 * (2 * b + (c0 - a0) * f + (2 * a0 - 5 * b + 4 * c0 - d) * f * f + (3 * b - a0 - 3 * c0 + d) * f * f * f);
+    cam.getWorldDirection(_hp1); const e = clamp((k - 0.55) / 0.45, 0, 1), ez = e * e * (3 - 2 * e); _hp2.copy(cam.position).addScaledVector(_hp1, 14); _hp3.set(0, lerp(F.y, mid.by, clamp(k * 1.8, 0, 1)), 0).lerp(_hp2, ez);
+    cam.position.set(c(P0.x, P1.x, P2.x, P3.x), c(P0.y, P1.y, P2.y, P3.y), c(P0.z, P1.z, P2.z, P3.z)); cam.lookAt(_hp3); this.vm.visible = false; this.player.rig.root.visible = true; this.sky.position.copy(cam.position);
+  },
+
+  // ---------- network ----------
+  // host → friend: clock, then per chicken: how far, checkpoint, finish time, falls
+  hopNet() { const S = this.hop; return [S.phase === 'grid' ? 0 : 1, r2(S.t), this.actors.filter(a => a.hr).map(a => [a.id, r2(a.hr.prog), a.hr.cp, r2(a.hr.fin || 0), a.hr.falls])]; },
+  hopNetApply(m) {
+    const S = this.hop; if (!S || !Array.isArray(m) || !Array.isArray(m[2]) || !Number.isFinite(m[1])) return;
+    const e = m[1] + Math.max(0, this.net.rtt || 0) / 2000 - S.t; if (Math.abs(e) > 0.6) S.t += e; else S.t += e * 0.06;   // the platforms run on this clock on both phones
+    S.hostGo = !!m[0]; if (m[0] && S.phase === 'grid' && S.t > S.goT - 0.4) this.hopGo();
+    for (const q of m[2]) { const a = this.actorById(q[0]); if (!a || a === this.player || !a.hr) continue; a.hr.prog = +q[1] || 0; a.hr.node = Math.floor(a.hr.prog); a.hr.cp = q[2] | 0; a.hr.fin = +q[3] || 0; a.hr.falls = q[4] | 0; }
+  },
+  hopNetMine() { const h = this.player && this.player.hr; return h ? [r2(h.prog), h.cp, r2(h.fin || 0), h.falls] : undefined; },
+  hopNetFriend(x, m) {
+    const S = this.hop, h = x.hr; if (!S || !h || !Array.isArray(m) || !m.every(Number.isFinite)) return;
+    h.prog = clamp(m[0], 0, S.W.nodes.length); h.node = Math.floor(h.prog); h.cp = m[1] | 0; h.falls = m[3] | 0; if (m[2] > 0 && !h.fin) { h.fin = m[2]; S.lastFin = S.t; this.hud.toast(x.name + ' на финише: ' + raceTime(h.fin)); }
+  },
+});
+
+// ---------- bots: they fly from platform to platform along exact arcs, so nobody ever gets stuck ----------
+class HopBrain {
+  constructor(a, g, diff) {
+    this.a = a; this.g = g; this.extraSpread = 0; a.rail = true;
+    const D = { easy: [1.0, 0.05, 5.6, 1], normal: [0.55, 0.026, 6.3, 0.9], hard: [0.2, 0.011, 6.8, 0.6], insane: [0.04, 0.004, 7.2, 0.3] }[diff] || [0.55, 0.026, 6.5, 0.9];
+    this.pause = D[0] * rand(0.8, 1.25); this.miss = D[1]; this.vmax = D[2] * rand(0.97, 1.03); this.rub = D[3];
+    this.st = 'stand'; this.t = 0; this.wait = rand(0.05, 0.6); this.p = null; this.lx = this.lz = 0; this.J = null; this.vx = this.vy = this.vz = 0;
+  }
+  reset() { } hear() { } onHurt() { } roundStart() { } roundOver() { } farMove() { } onKill() { } onPickup() { } remember() { } outOfAmmo() { }
+  place(p, lx, lz) { this.p = p; this.lx = lx; this.lz = lz; this.st = 'stand'; this.t = 0; }
+  // the arc that comes down on platform q where it will be by then (or null: not now)
+  plan(v0, vm, q, lx, lz) {
+    const a = this.a.pos, T = this.g.hop.T, g = PH.grav;
+    for (let t = Math.max(0.15, v0 / g); t < 3.6; t += 0.025) {
+      const o = hopPose(q, T + t, _hpo), y = a.y + v0 * t - g / 2 * t * t; if (y > o.y) continue; if (y < o.y - 0.75) return null;
+      const x = o.x + lx * q.cos + lz * q.sin, z = o.z - lx * q.sin + lz * q.cos, d = Math.hypot(x - a.x, z - a.z); if (d / t > vm) return null;
+      return { q, lx, lz, dur: t, t: 0, x: a.x, y: a.y, z: a.z, vx: (x - a.x) / t, vz: (z - a.z) / t, v0 };
+    }
+    return null;
+  }
+  update(dt) {
+    const a = this.a, G = this.g, S = G.hop, hr = a.hr; if (!S || !hr || !this.p) return; const N = S.W.nodes, x0 = a.pos.x, y0 = a.pos.y, z0 = a.pos.z; this.t += dt; a.wish.set(0, 0, 0); let face = null;
+    if (this.st === 'stand') {
+      const p = this.p; hopAt(p, this.lx, this.lz, a.pos); a.grounded = true; a.jumps = 0; hr.prog = hr.node;
+      if (S.phase === 'run' && this.t >= this.wait) {
+        if (hr.fin) { const r = Math.sqrt(Math.random()) * 3.6, an = Math.random() * TAU, j = this.plan(PH.jumpV, 5, p, Math.cos(an) * r, Math.sin(an) * r); if (j) this.go(j, p); }
+        else {
+          const nd = N[hr.node + 1], th = p.k === 'tramp' || p.k === 'turbo', v0 = th ? p.pow : PH.jumpV + 0.75 * clamp(p.vy, 0, 12), vm = p.k === 'turbo' ? 13 : p.k === 'tramp' ? 9.5 : this.vmax; let best = null;
+          for (const q of nd.p) {
+            // aim at the near side of it, anywhere between there and the middle
+            const dx = a.pos.x - q.x, dz = a.pos.z - q.z, mx = Math.max(0, q.hx - 0.5), mz = Math.max(0, q.hz - 0.5), u = rand(0.15, 1); let lx = clamp(dx * q.cos - dz * q.sin, -mx, mx) * u + rand(-0.2, 0.2), lz = clamp(dx * q.sin + dz * q.cos, -mz, mz) * u; const r = Math.hypot(lx, lz); if (q.round && r > mx) { lx *= mx / r; lz *= mx / r; }
+            const j = this.plan(v0, vm, q, lx, lz); if (j && (!best || j.dur < best.dur)) best = j;
+          }
+          if (best) this.go(best, p);
+          else {   // too far or not here yet: run to the edge that looks at it
+            const q = nd.p[0], dx = q.x - p.x, dz = q.z - p.z, tx = clamp(dx * p.cos - dz * p.sin, -p.hx + 0.35, p.hx - 0.35), tz = clamp(dx * p.sin + dz * p.cos, -p.hz + 0.35, p.hz - 0.35), ex = tx - this.lx, ez = tz - this.lz, L = Math.hypot(ex, ez), s = Math.min(L, PH.speed * dt);
+            if (L > 0.02) { this.lx += ex / L * s; this.lz += ez / L * s; } face = Math.atan2(q.x - a.pos.x, q.z - a.pos.z);
+          }
+        }
+      }
+    } else if (this.st === 'air') {
+      const J = this.J; J.t += dt; const t = J.t; a.pos.set(J.x + J.vx * t, J.y + J.v0 * t - PH.grav / 2 * t * t, J.z + J.vz * t); a.grounded = false; a.jumps = 1; if (!hr.fin) hr.prog = hr.node + 0.96 * Math.min(1, t / J.dur);
+      if (t >= J.dur) {
+        if (J.fail) { this.st = 'fall'; this.vx = J.vx; this.vz = J.vz; this.vy = J.v0 - PH.grav * t; this.t = 0; }
+        else this.land(J);
+      }
+    } else {
+      this.vy -= PH.grav * dt; a.pos.x += this.vx * dt; a.pos.y += this.vy * dt; a.pos.z += this.vz * dt; a.grounded = false;
+      if (a.pos.y < N[hr.node].kill - 3) { const g = S.W.gates[hr.cp].p; hr.falls++; hr.node = g.n; this.place(g, rand(-0.5, 0.5) * g.hx, rand(-0.6, 0) * g.hz); this.wait = rand(0.4, 1.1); hopAt(g, this.lx, this.lz, a.pos); a.visY = a.pos.y; a.vel.set(0, 0, 0); a.yaw = g.yaw; return; }
+    }
+    const iv = 1 / Math.max(dt, 1e-3); a.vel.set((a.pos.x - x0) * iv, (a.pos.y - y0) * iv, (a.pos.z - z0) * iv);
+    if (face === null && this.st === 'air') face = Math.atan2(this.J.vx, this.J.vz); if (face !== null) a.yaw = wrapAng(a.yaw + clamp(angDiff(a.yaw, face), -9 * dt, 9 * dt));
+  }
+  go(j, p) {
+    if (!this.a.hr.fin && this.a.hr.node > 1 && Math.random() < this.miss) { const k = rand(0.35, 0.6); j.vx *= k; j.vz *= k; j.fail = true; }
+    this.J = j; this.st = 'air'; if (p.k === 'tramp') p.boing = 1; if (this.g.camera.position.distanceTo(this.a.pos) < 20) { if (p.k === 'tramp') Sfx.hopS('boing', this.a.pos.clone(), 0); }
+  }
+  land(J) {
+    const a = this.a, S = this.g.hop, hr = a.hr, p = J.q; this.place(p, J.lx, J.lz); hopAt(p, J.lx, J.lz, a.pos); a.rig.land(5);
+    if (hr.fin) { this.wait = rand(0.2, 1.6); return; }
+    hr.node = p.n; hr.cp = Math.max(hr.cp, S.W.nodes[p.n].cp); if (S.W.nodes[p.n].fin) { hr.fin = r2(S.T); hr.prog = S.W.nodes.length - 1; this.g.hud.toast(a.name + ' на финише: ' + raceTime(hr.fin)); this.wait = 0.6; return; }
+    // stay near the people: rest longer in front of them, hurry when far behind
+    let lead = -1; for (const o of this.g.actors) if (!o.isBot && o.hr && !o.hr.fin) lead = Math.max(lead, o.hr.prog); const k = lead < 0 ? 1 : clamp(1 + (hr.prog - lead) * 0.1 * this.rub, 0.25, 3);
+    this.wait = p.k === 'tramp' || p.k === 'turbo' ? 0 : rand(0.1, 1.2) * this.pause * k;
+  }
+  shove(dx, dz) { if (this.st === 'fall') return; this.st = 'fall'; this.vx = dx * 6; this.vz = dz * 6; this.vy = 4.6; this.t = 0; }
+}
+
+// ---------- on the screen ----------
+Object.assign(HUD.prototype, {
+  hopSetup() {
+    const G = this.g, S = G.hop, H = S.W, M = H.nodes.length - 1, mg = H.gates.filter(g => g.main).map(g => g.p.n).concat([M]);
+    $('#hpLine').innerHTML = '<div class="hs">' + HOP_COLS.map((c, i) => `<i style="flex:${mg[i + 1] - mg[i]};background:#${c.toString(16).padStart(6, '0')}"></i>`).join('') + '</div>' + (S.gh ? '<u class="gh" data-i="g"></u>' : '') + G.actors.map(a => a === G.player ? '' : `<u data-i="${a.id}" class="${a.isBot ? '' : 'fr'}"></u>`).join('') + `<u class="me" data-i="${G.player.id}"></u><b></b>`;
+    this.hpD = $$('#hpLine u').map(e => [e, e.dataset.i === 'g' ? null : G.actorById(+e.dataset.i)]); this.hpT = 0; this.last.hpl = null;
+  },
+  hopScore() {
+    const G = this.g, S = G.hop, hr = G.player.hr; if (!S || !hr) return ''; const t = hr.fin || Math.max(0, S.T), st = S.W.nodes[hr.node].stage; let k = 0; for (let i = 1; i < 5; i++) if (t <= HOP_MEDALS[i].t) k = i; const Md = k ? HOP_MEDALS[hr.fin ? hopMedal(hr.fin) || k : k] : null;
+    return `<div class="sb y"><b>${hr.place || '–'}</b><i>место из ${G.actors.length}</i></div><span class="t">${raceTime(t).replace('—', '0:00.00')}<i>${hr.fin ? 'финиш!' : 'этап ' + (st + 1) + '/7 · ' + HOP_STAGES[st].toLowerCase()}</i></span><div class="sb o"${Md ? ` style="background:${Md.col};color:#16242c;text-shadow:none"` : ''}><b class="sm">${Md ? raceTime(Md.t) : raceTime(G.hopProf().best)}</b><i>${Md ? Md.n.toLowerCase() : 'твой рекорд'}</i></div>`;
+  },
+  hopCombo(n) { const e = $('#hpCombo'); if (n < 2) { e.className = ''; return; } e.innerHTML = `×${n}<small>${n >= 30 ? 'ЛЕГЕНДА!' : n >= 20 ? 'НЕУДЕРЖИМО!' : n >= 12 ? 'ОГОНЬ!' : n >= 6 ? 'ОТЛИЧНО!' : 'серия'}</small>`; e.className = ''; void e.offsetWidth; e.className = 'on' + (n >= 20 ? ' l3' : n >= 12 ? ' l2' : n >= 6 ? ' l1' : ''); },
+  hopUpdate(dt) {
+    const G = this.g, S = G.hop, P = G.player, hr = P.hr; if (!S || !hr) return;
+    const v = Math.hypot(P.vel.x, P.vel.z), u = Math.round(v * 50); this.set('hpv', $('#hpV'), String(u)); const b = $('#hpVB'); b.style.width = Math.round(clamp(v / 7, 0, 1) * 100) + '%'; const lv = v > 6.6 ? 3 : v > 5.7 ? 2 : v > 4.6 ? 1 : 0; if (this.last.hplv !== lv) { this.last.hplv = lv; b.className = 'l' + lv; }
+    const inL = hr.cp >= S.cp7 && !hr.fin, dl = P.pos.y - S.lavaY; this.show('hpl', $('#hpLava'), inL); if (inL) { this.set('hplt', $('#hpLavaT'), Math.max(0, dl).toFixed(dl < 10 ? 1 : 0) + ' м'); const hot = dl < 3; if (this.last.hot !== hot) { this.last.hot = hot; document.body.classList.toggle('hplava', hot); } } else if (this.last.hot) { this.last.hot = false; document.body.classList.remove('hplava'); }
+    this.hpT -= dt; if (this.hpT > 0) return; this.hpT = 0.1; const M = S.W.nodes.length - 1;
+    for (const [e, a] of this.hpD || []) { const q = a ? (a.hr ? a.hr.prog : 0) : S.gh ? S.gh.prog : 0; e.style.left = (clamp(q / M, 0, 1) * 100).toFixed(1) + '%'; }
+    this.hplT = (this.hplT || 0) - 0.1; if (this.hplT > 0) return; this.hplT = 0.3;
+    const L = S.order || G.actors, row = a => { const h = a.hr; return `<div class="${a === P ? 'me' : ''}${h.fin ? ' fin' : ''}"><b>${h.place}</b><i style="background:#${HOP_COLS[Math.min(6, S.W.nodes[Math.min(M, Math.floor(h.prog))].stage)].toString(16).padStart(6, '0')}"></i><span>${esc(a.name)}</span><small>${h.fin ? raceTime(h.fin) : 'эт. ' + (Math.min(6, S.W.nodes[Math.min(M, Math.floor(h.prog))].stage) + 1)}</small></div>`; };
+    const nr = isTouch ? 4 : 5; let R = L.slice(0, nr); if (!R.includes(P)) R = R.slice(0, nr - 1).concat([P]); this.set('rlist', $('#rcList'), R.map(row).join(''), 'innerHTML');
+  },
+  // the spiral from above, coloured by stage, with a dot for everybody
+  drawRadarHop() {
+    const G = this.g, S = G.hop, c = this.r.radar, x = this.rc; if (!S) return; const W = c.width, H = c.height, N = S.W.nodes, k = W / 138, mx = X => W / 2 + X * k, mz = Z => H / 2 + Z * k, q = n => n.hub ? n.hub : { x: n.p[0].bx, z: n.p[0].bz };
+    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H); x.fillStyle = 'rgba(20,50,80,0.6)'; x.beginPath(); x.arc(W / 2, H / 2, W / 2 - 2, 0, TAU); x.fill();
+    x.fillStyle = 'rgba(70,58,62,0.9)'; x.beginPath(); x.arc(W / 2, H / 2, 20 * k, 0, TAU); x.fill(); x.fillStyle = '#ff6a1a'; x.beginPath(); x.arc(W / 2, H / 2, 13 * k, 0, TAU); x.fill();
+    x.lineCap = 'round'; x.lineWidth = W * 0.022; for (let i = 1; i < N.length; i++) { const a = q(N[i - 1]), b = q(N[i]); x.strokeStyle = '#' + HOP_COLS[N[i].stage].toString(16).padStart(6, '0'); x.beginPath(); x.moveTo(mx(a.x), mz(a.z)); x.lineTo(mx(b.x), mz(b.z)); x.stroke(); }
+    if (S.gh && S.gh.rig.root.visible) { const p = S.gh.rig.root.position; x.fillStyle = 'rgba(160,235,255,.85)'; x.beginPath(); x.arc(mx(p.x), mz(p.z), W * 0.022, 0, TAU); x.fill(); }
+    for (const a of G.actors) { if (a === G.player) continue; x.fillStyle = a.isBot ? '#ff9f1a' : '#4fa3ff'; x.strokeStyle = '#111'; x.lineWidth = W * 0.008; x.beginPath(); x.arc(mx(a.pos.x), mz(a.pos.z), W * 0.022, 0, TAU); x.fill(); x.stroke(); }
+    const P = G.player; x.save(); x.translate(mx(P.pos.x), mz(P.pos.z)); x.rotate(Math.PI - P.yaw); x.fillStyle = '#ffd400'; x.strokeStyle = '#111'; x.lineWidth = W * 0.01; const s = W * 0.045; x.beginPath(); x.moveTo(0, -s); x.lineTo(s * 0.7, s * 0.8); x.lineTo(0, s * 0.35); x.lineTo(-s * 0.7, s * 0.8); x.closePath(); x.fill(); x.stroke(); x.restore();
+    x.strokeStyle = 'rgba(255,255,255,0.5)'; x.lineWidth = 3; x.beginPath(); x.arc(W / 2, H / 2, W / 2 - 2, 0, TAU); x.stroke();
+  },
+  // the results: medal, record, what is left to the next medal, a prize knife
+  hopEnd(r) {
+    const G = this.g, S = G.hop, P = G.player, R = S.res, hr = P.hr, nx = R && R.med < 4 ? HOP_MEDALS[R.med + 1] : null;
+    const title = !R ? 'НЕ ДОСКАКАЛ' : R.rec && R.was ? 'НОВЫЙ РЕКОРД!' : r.place === 1 ? 'ПЕРВОЕ МЕСТО!' : r.place + ' МЕСТО', sub = !R ? 'Забег закончился раньше финиша' : raceTime(R.t) + (R.med ? ' · ' + HOP_MEDALS[R.med].n : '') + (R.was ? ' · прошлый рекорд ' + raceTime(R.was) : '') + (nx ? ' · до медали «' + nx.n.toLowerCase() + '» ' + (R.t - nx.t).toFixed(1) + ' с' : ' · лучше медали нет!');
+    const m = R && R.med ? HOP_MEDALS[R.med] : null, E = $('#endPrize'), z = R && R.prize ? SKINS[R.prize] : null; E.hidden = !z; $('#endScreen').classList.toggle('prz', !!z);
+    if (z) { E.innerHTML = `<canvas width="320" height="200"></canvas><div><b>Награда за золото!</b><span>${esc(skinTitle(z))} | ${esc(z.name)}</span><small>такого ножа нет ни в одном кейсе</small></div><button class="btn sm">Надеть</button>`; $('#endPrize canvas').getContext('2d').drawImage(skinIcon(G.app, z.id), 0, 0); $('#endPrize button').onclick = e => { G.app.profile.equip.knife = z.id; G.app.save(); Sfx.buy(); e.target.disabled = true; e.target.textContent = 'Надет'; }; }
+    return { title, sub, stats: `<div><b>${R ? raceTime(R.t) : '—'}</b>время</div><div><b${m ? ` style="color:${R.med === 2 ? '#7d8a96' : R.med === 4 ? '#0fa3b8' : R.med === 1 ? '#b8692c' : '#c98a00'}"` : ''}>${m ? m.n : '—'}</b>медаль</div><div><b>${hr.falls}</b>${hr.falls % 10 === 1 && hr.falls % 100 !== 11 ? 'падение' : hr.falls % 10 >= 2 && hr.falls % 10 <= 4 && (hr.falls % 100 < 10 || hr.falls % 100 > 20) ? 'падения' : 'падений'}</div><div><b>${S.eggs}/${S.W.eggs.length}</b>золотых яиц</div><div><b>×${S.top}</b>лучшая серия</div>` };
+  },
+  hopBoard(tag, sig) {
+    const G = this.g, S = G.hop, P = G.player, N = S.W.nodes, M = N.length - 1, L = S.order || G.actors;
+    return `<div class="tm n"><h3>Банихоп · семь этапов</h3><table><tr><th>#</th><th>Курица</th><th>Этап</th><th>Пад.</th><th>Время</th></tr>${L.map(a => { const h = a.hr || {}; return `<tr class="${a === P ? 'me' : ''}"><td>${h.place || ''}</td><td><span class="nm">${esc(a.name)}${tag(a)}</span>${sig(a)}</td><td>${h.fin ? '✓' : (N[Math.min(M, Math.floor(h.prog || 0))].stage + 1) + '/7'}</td><td>${h.falls | 0}</td><td>${h.fin ? raceTime(h.fin) : Math.round((h.prog || 0) / M * 100) + '%'}</td></tr>`; }).join('')}</table></div>`;
+  },
+});
+
 // ---- 12_net.js ----
 // ===== online with a friend: WebRTC data channel; rooms are found through public relay servers =====
 // Several free relays are tried at once (different hosting companies), so one blocked service doesn't break the game.
@@ -20842,13 +21865,14 @@ Object.assign(Game.prototype, {
       if (this.rounds && this.rd) m.R = this.bombNet();
       if (this.brs) { const B = this.brs, S = B.storm; m.B = [r2(B.bus.t), S.phase, r2(S.t), r2(S.cx), r2(S.cz), r2(S.r), r2(S.ncx), r2(S.ncz), r2(S.nr), S.shrink ? 1 : 0, B.alive, this.actors.filter(a => a.knocked && a.alive).map(a => [a.id, Math.round(clamp(a.reviveT / KNOCK.revive, 0, 1) * 100)])]; m.C = this.carsSnap(); }
       if (this.race) { m.C = this.carsSnap(); m.RR = this.raceNet(); }
+      if (this.hop) m.HP = this.hopNet();
       if (this.netSnapN % 20 === 0) m.sc = this.actors.map(x => [x.id, x.kills, x.deaths, x.hs, x.money]);
       net.send(m);
     } else {
       const P = this.player; if (!P || this.netAcc < 0.033) return;
       this.netAcc = 0;
       let need = false; for (const w of P.weapons) if (w.reserve < w.def.reserve) need = true;
-      net.send({ t: 'c', cv: P.vehicle && P.seat === 0 ? this.carPose(P.vehicle) : undefined, rp: this.race ? this.raceNetMine() : undefined, T: r3(this.time), p: [r2(P.pos.x), r2(P.pos.y), r2(P.pos.z)], v: [r2(P.vel.x), r2(P.vel.y), r2(P.vel.z)], y: r3(P.yaw), pi: r3(P.pitch), w: GUN_ORDER.indexOf(P.w.id), f: netFlags(P), rl: P.reloadT > 0 ? r2(clamp(1 - P.reloadT / P.reloadDur, 0, 1)) : 0, n: need ? 1 : 0, q: P.spawnSeq });
+      net.send({ t: 'c', cv: P.vehicle && P.seat === 0 ? this.carPose(P.vehicle) : undefined, rp: this.race ? this.raceNetMine() : undefined, hp: this.hop ? this.hopNetMine() : undefined, T: r3(this.time), p: [r2(P.pos.x), r2(P.pos.y), r2(P.pos.z)], v: [r2(P.vel.x), r2(P.vel.y), r2(P.vel.z)], y: r3(P.yaw), pi: r3(P.pitch), w: GUN_ORDER.indexOf(P.w.id), f: netFlags(P), rl: P.reloadT > 0 ? r2(clamp(1 - P.reloadT / P.reloadDur, 0, 1)) : 0, n: need ? 1 : 0, q: P.spawnSeq });
     }
   },
   // the clock we sample puppets at: newest remote time minus a little buffer
@@ -20883,6 +21907,7 @@ Object.assign(Game.prototype, {
         if (m.B && this.brs) this.brNetApply(m.B);
         if (m.C && (this.brs || this.race)) this.carsApply(m.C);
         if (m.RR && this.race) this.raceNetApply(m.RR);
+        if (m.HP && this.hop) this.hopNetApply(m.HP);
         return;
       }
       case 'c': {   // friend's own chicken state
@@ -20895,6 +21920,7 @@ Object.assign(Game.prototype, {
         x.interp.push({ t: m.T, x: m.p[0], y: m.p[1], z: m.p[2], yaw: m.y, pitch: m.pi, vx: m.v[0], vy: m.v[1], vz: m.v[2], f: m.f, w: m.w, rl: m.rl });
         if (Array.isArray(m.cv) && m.cv.length >= 9 && m.cv.every(Number.isFinite) && this.cars) { const v = this.cars[m.cv[0]]; if (v && v.seats[0] === x) this.carRemotePose(v, m.cv); }
         if (this.race && m.rp) this.raceNetFriend(x, m.rp);
+        if (this.hop && m.hp) this.hopNetFriend(x, m.hp);
         x.needAmmo = !!m.n; x.fire = !!(m.f & 16); x.crouch = !!(m.f & 32); x.walk = !!(m.f & 512);
         if (this.brs && x.alive && x.brs !== 'dead') { const st = m.f & 4096 ? 'bus' : m.f & 1024 ? 'fall' : m.f & 2048 ? 'glide' : 'ground'; if (st !== x.brs) { if (x.brs === 'bus') { x.rig.revive(); x.rig.root.visible = true; x.equipVisual(); } x.brs = st; x.rig.setGlider(st === 'glide'); } }
         // the friend's use key: plant / defuse are handled by the bomb rules, otherwise it swaps a gun on the floor
@@ -20965,6 +21991,11 @@ Object.assign(Game.prototype, {
       case 'zw': { if (this.isClient) this.zmNet(m); return; }
       case 'hx': { if (this.heist) this.heistNet(m); return; }
       case 'hd': { if (this.isClient) this.hdNet(m); return; }
+      case 'hs': {   // bunny hop: somebody got pushed
+        if (!this.hop || !Array.isArray(m.d) || !m.d.every(Number.isFinite)) return; const x = A(m.i), dx = clamp(m.d[0], -1, 1), dz = clamp(m.d[1], -1, 1); if (!x) return;
+        if (x === P) this.hopShove(dx, dz, A(m.a)); else if (!this.isClient && x.brain && x.brain.shove) x.brain.shove(dx, dz); return;
+      }
+      case 'hc': { if (this.hop && Number.isInteger(m.c) && this.hop.W.gates[m.c]) { const x = this.actors.find(q => q.remote && !q.isBot), g = this.hop.W.gates[m.c]; if (x && g.main) this.hud.toast(x.name + ': этап ' + (g.stage + 1)); } return; }
       case 'tn': { const a = A(m.i); if (this.isClient && a && a.alive) Sfx.cluck(a.pos, 1, rand(0.9, 1.25)); return; }
       case 'pp': {   // a hider changed disguise
         const a = this.isClient ? A(m.i) : this.actors.find(q => q.remote && !q.isBot);
@@ -21189,6 +22220,7 @@ const LOAD_TIPS = {
   coop: ['Держитесь вместе с другом — боты бьют поодиночке'],
   versus: ['Боты помогают обеим командам поровну'],
   race: ['Зажми «Дрифт» (Пробел) в повороте — машина уйдёт в занос', 'Долгий занос заряжает турбо: синие искры — слабое, оранжевые — сильное', 'Отпусти ручник после заноса — и получишь ускорение', 'Застрял или едешь не туда? R или кнопка ↺ вернёт на трассу', 'Песок за белой линией тормозит машину', 'Первое место — 54 450 монет!'],
+  hop: ['Держи прыжок — курица скачет сама, а каждая удачная посадка разгоняет её', 'Прыгай с зелёной лягушки, когда она сама взлетает — подбросит вдвое выше', 'Потяни назад в полёте — притормозишь и не перелетишь', 'Красные и синие блоки меняются с каждым твоим прыжком с них', 'За первое «золото» дают нож, которого нет ни в одном кейсе', 'Три тайных яйца спрятаны в стороне от трассы — смотри по сторонам', 'Ножом можно столкнуть соперника с платформы', 'Голубая курица — это призрак твоего лучшего забега'],
   br: ['Руби деревья топором — дерево нужно для стен, полов и рамп', 'Шторм сжимается: смотри белый круг на карте (M)', 'Золотые сундуки светятся и звенят — зажми E рядом', 'Щит поглощает урон раньше здоровья', 'Цвет оружия — редкость: зелёное, синее, фиолетовое, золотое', 'Под обстрелом поставь стену — Q, потом ЛКМ', 'Прыгай из курятника подальше от толпы, если хочешь спокойно собрать лут', 'Вдвоём: раненого друга можно поднять — подойди и зажми E', 'Друг выбыл? Подбери его карточку и отнеси в возрождалку — зелёный плюс на карте'],
 };
 const DIFF_INFO = { easy: 'Медленно реагируют и мажут', normal: 'Укрываются, переговариваются, стреляют очередями', hard: 'Быстрая реакция, обходят и добивают', insane: 'Почти не промахиваются. Удачи!' };
@@ -21251,9 +22283,11 @@ const UI = {
     $('#bResume').onclick = () => this.resume();
     $('#bPSettings').onclick = () => { $('#pause').hidden = true; this.openPanel('pSettings'); };
     $('#bQuit').onclick = () => this.quit();
+    $('#bRestart').onclick = () => { const G = app.game, o = G.lastO; Sfx.ui(); if (!G.hop || G.net || !o) return; if (G.earn > 0) { app.profile.coins += G.earn; app.save(); } $('#pause').hidden = true; this.enterGame(o); };
     $('#bAgain').onclick = () => {
       Sfx.ui();
       if (app.game.net) { if (Net.host) this.netGo(); return; }
+      if (app.game.mode === 'hop' && app.game.lastO) { this.enterGame(app.game.lastO); return; }   // no loading screen between runs
       $('#endScreen').hidden = true; this.startGame();
     };
     $('#bMenu').onclick = () => { $('#endScreen').hidden = true; this.quit(); };
@@ -21304,6 +22338,7 @@ const UI = {
     if (mode === 'heist') { $('#timeField').hidden = true; $('#botsInfo').textContent = `${Math.floor(n / 3)} бандитов с тобой против ${n - Math.floor(n / 3)} охранников`; $('#diffInfo').textContent = DIFF_INFO[L.diff]; $('#modeInfo').textContent = `${HEIST.min} минут. Вскрой хранилище (жёлтый луч), хватай мешок с золотом (${mlnFmt(HEIST.bagMin)}–${mlnFmt(HEIST.bagMax)}, иногда золотой на ${mlnFmt(HEIST.goldBag)}) и неси к вертолёту (голубой луч). Охрана охотится на тебя: убьют — мешок упадёт, подбери его снова. За охранника ${mlnFmt(HEIST.kill)}, в конце +10% бонус. Хорошо играешь — около 700 млн.`; return; }
     if (mode === 'gold') { $('#timeField').hidden = true; $('#botsInfo').textContent = `Ты против ${n} куриц, каждая сама за себя`; $('#diffInfo').textContent = DIFF_INFO[L.diff] + (L.diff === 'hard' ? '' : ' · на «Сложно» боты опаснее, но фарм тот же'); $('#modeInfo').textContent = `${GOLD.min} минут фарма монет: ${coinsFmt(GOLD.kill)} за убийство (в голову +${coinsFmt(GOLD.head)}), каждое убийство без смерти — множитель до ×${GOLD.max}. По карте лежат золотые яйца (${coinsFmt(GOLD.egg)}) и алмазные (${coinsFmt(GOLD.gem)}). Каждую минуту одна курица становится Золотой — ${coinsFmt(GOLD.boss)}. Хорошо играешь — за 10 минут 1,5 миллиона, как раз на Кейс Вечности. Сразу даём AK и Deagle.`; return; }
     if (mode === 'race') { $('#timeField').hidden = true; $('#botsInfo').textContent = `Ты и ${n} ${n === 1 ? 'соперник' : n < 5 ? 'соперника' : 'соперников'} на трассе`; $('#diffInfo').textContent = L.diff === 'easy' ? 'Боты ездят осторожно и тормозят заранее' : L.diff === 'hard' ? 'Боты идут по идеальной траектории на пределе' : 'Боты едут быстро, но ошибаются'; $('#modeInfo').textContent = `${RACE_LAPS} круга на гоночной трассе. Пробел (или «Дрифт») — ручник: зажми в повороте и уйди в занос, а после долгого дрифта получишь турбо. Первое место — ${coinsFmt(RACE_PRIZE[0])} монет.`; return; }
+    if (mode === 'hop') { const h = app.game && app.game.hopProf ? app.game.hopProf() : {}; $('#timeField').hidden = true; $('#botsInfo').textContent = `Ты и ${n} ${n === 1 ? 'соперник' : n < 5 ? 'соперника' : 'соперников'}, все скачут одновременно`; $('#diffInfo').textContent = L.diff === 'easy' ? 'Боты отдыхают на платформах, лава ползёт медленно' : L.diff === 'hard' || L.diff === 'insane' ? 'Боты почти не останавливаются, лава быстрее' : 'Боты скачут уверенно, но иногда падают'; $('#modeInfo').textContent = `Доскачи до золотого яйца над вулканом. Лягушки прыгают вместе с тобой, грибы подкидывают, блоки меняются с каждым прыжком, лёд трескается, а в жерле поднимается лава. Упал — вернёшься к флажку. ${h.best ? `Рекорд ${raceTime(h.best)}${h.medal ? ', медаль «' + HOP_MEDALS[h.medal].n.toLowerCase() + '»' : ''}.` : `Успеешь за ${raceTime(HOP_MEDALS[3].t)} — золото и особый нож.`}`; return; }
     if (mode === 'br') { $('#botsInfo').textContent = `Ты и ${n} ботов на острове. Последняя курица побеждает`; $('#timeField').hidden = true; $('#diffInfo').textContent = DIFF_INFO[L.diff]; $('#modeInfo').textContent = 'Прыгай из летящего курятника, собирай оружие и щиты в сундуках, руби деревья и строй стены, рампы и полы. Шторм сжимает остров — останься последней!'; return; }
     $('#botsInfo').textContent = bomb ? `Ты и ${al} союзн. против ${en}. Сначала ты в атаке, в середине матча — смена сторон` : mode === 'tdm' ? `Ты и ${al} союзн. против ${en} врагов` : `Ты против ${n} куриц, каждая сама за себя`;
     $('#diffInfo').textContent = duel ? `Один бот-соперник, бой до ${MODE_INFO.duel.limit} убийств. ${DIFF_INFO_1[L.diff]}` : DIFF_INFO[L.diff];
@@ -21529,7 +22564,7 @@ const UI = {
   },
   endButtons(G) {
     const a = $('#bAgain'), m = $('#bMenu');
-    const again = G.race ? 'Ещё гонка' : 'Ещё бой';
+    const again = G.race ? 'Ещё гонка' : G.hop ? 'Ещё раз' : 'Ещё бой';
     if (!G.net) { a.hidden = false; a.disabled = false; a.textContent = again; m.textContent = 'В меню'; return; }
     const ok = Net.ok();
     a.hidden = !ok; a.disabled = !Net.host || !!this.netBusy; a.textContent = Net.host ? (this.netBusy ? 'Ждём друга…' : again) : 'Ждём друга…';
@@ -21550,7 +22585,7 @@ const UI = {
     this.seg('#segNetTime', String(N.time), v => { N.time = +v; upd(); });
     this.seg('#segNetRounds', String(N.rounds), v => { N.rounds = +v; upd(); });
     $('#segNetMap').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled || !Net.host) return; Sfx.ui(); N.maps[N.mode] = b.dataset.v; upd(); };
-    const nb = $('#netBots'); nb.value = N.bots; nb.oninput = () => { if (N.mode === 'bomb') N.bbots = +nb.value; else if (N.mode === 'race') N.rbots = +nb.value; else N.bots = +nb.value; upd(); };
+    const nb = $('#netBots'); nb.value = N.bots; nb.oninput = () => { if (N.mode === 'bomb') N.bbots = +nb.value; else if (N.mode === 'race' || N.mode === 'hop') N.rbots = +nb.value; else N.bots = +nb.value; upd(); };
     $('#bNetGo').onclick = () => { Sfx.ui(); this.netGo(); };
     Net.on.status = () => this.netRender();
     Net.on.relays = () => this.netRenderRelays();
@@ -21575,7 +22610,7 @@ const UI = {
   netLobby() {
     const N = this.app.profile.net, mode = N.mode, maps = NET_MAPS[mode] || ['dust2'];
     const map = maps.includes(N.maps[mode]) ? N.maps[mode] : maps[0];
-    return { mode, map, bots: mode === 'bomb' ? N.bbots : mode === 'race' ? N.rbots : N.bots, diff: N.diff, time: N.time, rounds: N.rounds };
+    return { mode, map, bots: mode === 'bomb' ? N.bbots : mode === 'race' || mode === 'hop' ? N.rbots : N.bots, diff: N.diff, time: N.time, rounds: N.rounds };
   },
   netSettings() {
     if (Net.host || !Net.lobby) return this.netLobby();
@@ -21599,7 +22634,7 @@ const UI = {
     $('#segNetMap').innerHTML = (NET_MAPS[S.mode] || []).map(m => `<button data-v="${m}">${esc(MAPS[m].name)}</button>`).join('');
     segSet('#segNetMode', S.mode); segSet('#segNetDiff', S.diff); segSet('#segNetTime', S.time); segSet('#segNetRounds', S.rounds); segSet('#segNetMap', S.map);
     const duel = S.mode === 'duel', bomb = S.mode === 'bomb', br = S.mode === 'br';
-    const race = S.mode === 'race', nb = $('#netBots'), lo = bomb || race ? 0 : 2, hi = bomb ? 8 : race ? 6 : 12, n = clamp(+S.bots || 0, lo, hi);
+    const hop = S.mode === 'hop', race = S.mode === 'race' || hop, nb = $('#netBots'), lo = bomb || race ? 0 : 2, hi = bomb ? 8 : race ? 6 : 12, n = clamp(+S.bots || 0, lo, hi);
     nb.min = lo; nb.max = hi; nb.value = n; nb.disabled = !host; $('#netBotsV').textContent = n;
     const nob = S.mode === 'zombie' || S.mode === 'hide';
     $('#netBotsField').hidden = duel || br || nob; $('#netDiffField').hidden = duel || nob || (bomb && n === 0);
@@ -21613,6 +22648,7 @@ const UI = {
       S.mode === 'zombie' ? `Вы с ${fr} вдвоём против волн зомби в тёмном городке. Между волнами — патроны и магазин · ${mapN}` : S.mode === 'hide' ? `Прятки вдвоём: один прячется предметом, другой ищет, каждый раунд роли меняются · ${HD.rounds} раунда · ${mapN}` :
       heist ? (S.map === 'bank' ? `Ограбление банка вдвоём: ты, ${fr}${al ? ' и ' + al + ' бот.' : ''} · взломайте три замка (головоломки у обоих одинаковые), потом 2 минуты в хранилище против ${n - al} полицейских, деньги общие` : `Ограбление вдвоём: ты, ${fr}${al ? ' и ' + al + ' бот.' : ''} против ${n - al} охранников · вскройте хранилище и несите мешки к вертолёту, деньги общие · ${HEIST.min} минут · ${mapN}`) :
       S.mode === 'gg' ? `Каждый сам за себя: ты, ${fr} и ${n} бот. · каждое убийство — новое оружие, кто первым убьёт ножом — победил · ${mapN}` :
+      hop ? `Банихоп: ты, ${fr}${n ? ' и ' + n + ' бот.' : ''} скачете одновременно · семь этапов, кто первый у золотого яйца — победил, ножом можно столкнуть · ${mapN}` :
       race ? `Гонка: ты, ${fr}${n ? ' и ' + n + ' бот.' : ''} · ${RACE_LAPS} круга · кто первый — получает ${coinsFmt(RACE_PRIZE[0])} монет · ${mapN}` : `Один на один · ${mapN} · до ${MODE_INFO.duel.limit} убийств`;
     $('#netBotsInfo').textContent = bomb && !n ? 'Без ботов — честная дуэль один на один' : 'Боты бегают на телефоне хозяина комнаты';
     $('#bNetGo').hidden = !host; $('#bNetGo').disabled = !conn || !!this.netBusy;
@@ -21644,7 +22680,7 @@ const UI = {
     this.showLoad(map, S.mode, 'Играешь с другом: ' + (Net.friend ? Net.friend.n : 'друг'));
     try { await this.withLoader(map); }
     catch (e) { this.netBusy = false; this.hideLoad(); this.netRender(); $('#netStatus').textContent = 'Не удалось загрузить карту'; return; }
-    const o = { map, mode: S.mode, bots: S.mode === 'duel' ? 0 : S.mode === 'br' ? 98 : S.mode === 'bomb' ? clamp(S.bots, 0, 8) : S.mode === 'race' ? clamp(S.bots, 0, 6) : clamp(S.bots, 2, 12), diff: S.diff, time: S.time, rounds: S.rounds, friend: Net.friend };
+    const o = { map, mode: S.mode, bots: S.mode === 'duel' ? 0 : S.mode === 'br' ? 98 : S.mode === 'bomb' ? clamp(S.bots, 0, 8) : S.mode === 'race' || S.mode === 'hop' ? clamp(S.bots, 0, 6) : clamp(S.bots, 2, 12), diff: S.diff, time: S.time, rounds: S.rounds, friend: Net.friend };
     o.roster = app.game.makeRoster(o); o.seed = (Math.random() * 1e9) | 0;
     this.netPending = o;
     Net.send({ t: 'st', map, mode: o.mode, diff: o.diff, time: o.time, rounds: o.rounds, roster: o.roster, me: 1, seed: o.seed });
@@ -21688,7 +22724,7 @@ const UI = {
     const app = this.app; if (app.mode !== 'game' || app.game.state !== 'play' || this.isPaused()) return;
     if (BuyUI.open) BuyUI.close();
     if (app.game.net) app.overlay = true; else app.paused = true;   // online matches keep running
-    $('#pause').hidden = false; $('#pauseNet').hidden = !app.game.net;
+    $('#pause').hidden = false; $('#pauseNet').hidden = !app.game.net; $('#bRestart').hidden = !app.game.hop || !!app.game.net;
     Input.fire = Input.aim = Input.touchFire = false;
     if (document.pointerLockElement) document.exitPointerLock();
     Sfx.spin(0);
@@ -21699,9 +22735,9 @@ const UI = {
   quit() {
     const app = this.app, G = app.game, online = !!G.net;
     // «Золотая лихорадка»: leaving early keeps what's in the bank
-    if ((G.gold || (G.heist && G.heist.objs)) && G.state === 'play' && G.earn > 0) {
+    if ((G.gold || (G.heist && G.heist.objs) || G.hop) && G.state === 'play' && G.earn > 0) {
       app.profile.coins += G.earn; app.save(); this.updateWallet();
-      const t = $('#menuToast'); t.textContent = 'Банк сохранён: +' + coinsFmt(G.earn) + ' монет'; t.hidden = false; clearTimeout(this._mtT); this._mtT = setTimeout(() => { t.hidden = true; }, 3000);
+      const t = $('#menuToast'); t.textContent = (G.hop ? 'Собрано в забеге: +' : 'Банк сохранён: +') + coinsFmt(G.earn) + ' монет'; t.hidden = false; clearTimeout(this._mtT); this._mtT = setTimeout(() => { t.hidden = true; }, 3000);
     }
     if (online && G.state === 'play') Net.send({ t: 'q' });
     app.paused = false; app.overlay = false; G.stop(); this.netStarted = false;
@@ -21813,7 +22849,7 @@ const UI = {
     }
     const tap = (id, fn) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); fn(); });
     tap('#tJump', () => I.jump = true);
-    { const j = $('#tJump'), off = () => { I.jumpHold = false; }; j.addEventListener('pointerdown', () => { I.jumpHold = true; }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) j.addEventListener(ev, off); }
+    { const j = $('#tJump'), off = () => { I.jumpHold = false; }; j.addEventListener('pointerdown', () => { I.jumpHold = true; }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) j.addEventListener(ev, off); j.addEventListener('pointerdown', lookStart); j.addEventListener('pointermove', lookMove); j.addEventListener('pointerup', lookEnd); j.addEventListener('pointercancel', lookEnd); }
     tap('#tReload', () => I.reload = true);
     tap('#tSwitch', () => I.wheel = 1);
     tap('#tCrouch', () => { I.crouchT = !I.crouchT; });
@@ -22257,7 +23293,7 @@ const Custom = {
     const pr = casePrice(c);
     if (P.coins < pr || this.spinning) return;
     // the prize is decided and saved right away — closing the game mid-spin loses nothing
-    const rg = P.caseRig && RARITY[P.caseRig] ? Object.values(SKINS).filter(q => q.rar === P.caseRig) : null; if (P.caseRig) { P.caseRig = 0; this.app.save(); }
+    const rg = P.caseRig && RARITY[P.caseRig] ? Object.values(SKINS).filter(q => q.rar === P.caseRig && !q.prize) : null; if (P.caseRig) { P.caseRig = 0; this.app.save(); }
     const win = (rg && rg.length ? pick(rg) : null) || rollCase(c), N = 48, at = 42, items = [], st = Math.random() < 0.15 && !(P.st && win.id in P.st), dup = (P.skins[win.id] || 0) > 0 && !st, back = dup ? Math.round(pr * 0.4) : 0;
     if (st) { P.st = P.st || {}; P.st[win.id] = 0; }   // StatTrak™: counts your kills with this skin
     P.coins -= pr - back; P.skins[win.id] = (P.skins[win.id] || 0) + 1; app.save(); UI.updateWallet();
@@ -22480,8 +23516,8 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 63;
-const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "models/sandstone.glb": "8d0e20086148", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a", "maps/sandstone.jpg": "c45e3510f1f5", "maps/bank.jpg": "e7721fe78f09"};
+const GAME_BUILD = 64;
+const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "models/sandstone.glb": "8d0e20086148", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a", "maps/sandstone.jpg": "c45e3510f1f5", "maps/bank.jpg": "e7721fe78f09", "maps/hop.jpg": "8b2fb538e1f4"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
   info: null, busy: false,
@@ -22619,7 +23655,7 @@ Object.assign(Custom, {
   // skins worth about (your skin ÷ chance), closest first
   upTargets(id, ch) {
     const mine = this.upValue(id), want = mine * UP_EDGE / ch;
-    return Object.keys(SKINS).filter(k => k !== id && skinValue(k) > mine).map(k => [Math.abs(Math.log(skinValue(k) / want)), k]).sort((a, b) => a[0] - b[0]).slice(0, 8).map(q => q[1]);
+    return Object.keys(SKINS).filter(k => k !== id && !SKINS[k].prize && skinValue(k) > mine).map(k => [Math.abs(Math.log(skinValue(k) / want)), k]).sort((a, b) => a[0] - b[0]).slice(0, 8).map(q => q[1]);
   },
   renderUp() {
     const app = this.app, P = app.profile;
@@ -24661,6 +25697,7 @@ function loadProfile(hot) {
   if (![3, 5, 8].includes(+N.rounds)) N.rounds = 5;
   N.bots = clamp(Math.round(+N.bots) || 6, 2, 12); N.bbots = clamp(Math.round(+N.bbots) || 0, 0, 8);
   N.rbots = Number.isFinite(+N.rbots) && N.rbots !== null && N.rbots !== '' ? clamp(Math.round(+N.rbots), 0, 6) : 3;
+  { const h = p.hop && typeof p.hop === 'object' ? p.hop : {}, n = v => Number.isFinite(+v) && +v > 0 ? +v : 0; p.hop = { best: n(h.best), medal: clamp(n(h.medal) | 0, 0, 4), runs: n(h.runs) | 0, fins: n(h.fins) | 0, prize: h.prize ? 1 : 0, sec: Array.isArray(h.sec) ? h.sec.slice(0, 3).map(v => v ? 1 : 0) : [], splits: Array.isArray(h.splits) ? h.splits.slice(0, 8).map(n) : [] }; }
   p.owned = Array.isArray(p.owned) ? p.owned.filter(id => GUNS[id]) : ['pistol']; if (!p.owned.includes('pistol')) p.owned.unshift('pistol');
   p.hats = Array.isArray(p.hats) ? p.hats.filter(id => HATS.some(h => h.id === id)) : ['none']; if (!p.hats.includes('none')) p.hats.unshift('none');
   if (!p.owned.includes(p.gun)) p.gun = 'pistol';
@@ -24827,7 +25864,7 @@ async function boot(hot) {
   const away = () => { try { Sfx.suspend(); if (App.mode === 'game' && App.game && !App.game.net && App.game.state === 'play' && UI.pause) UI.pause(); } catch (e) { } };
   document.addEventListener('visibilitychange', () => { if (document.hidden) away(); else Sfx.resume(); });
   window.addEventListener('pagehide', away); window.addEventListener('blur', () => { if (document.hidden) away(); });
-  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { SingLens, SING_LIVE, SingState, singStage, Ranks, Daily, Medal, RANKS, rankDiff, GUN_MAT_KEY, makeGunInstance, liqTick, MAPS, Levels, lvXPFor, HEIST, Cloud, Account, Dev, sha256, ka: { KA, SHOW, kaInspect, kaDraw }, cut: (id, cb) => playCut(App, SKINS[id], cb || (() => { })), cutWants, KnifeTrail, GOLD, SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, GB: id => GUN_BUILD[id] || KNIFE_BUILD[id], Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null };
+  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { hop: { hopPose, hopCourse, HOP_PATH, HOP_MEDALS, HopBrain, PH }, SingLens, SING_LIVE, SingState, singStage, Ranks, Daily, Medal, RANKS, rankDiff, GUN_MAT_KEY, makeGunInstance, liqTick, MAPS, Levels, lvXPFor, HEIST, Cloud, Account, Dev, sha256, ka: { KA, SHOW, kaInspect, kaDraw }, cut: (id, cb) => playCut(App, SKINS[id], cb || (() => { })), cutWants, KnifeTrail, GOLD, SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, GB: id => GUN_BUILD[id] || KNIFE_BUILD[id], Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null };
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 
