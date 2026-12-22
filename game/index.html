@@ -522,6 +522,33 @@ html::before,html::after,body::before,body::after{content:none!important;display
 @keyframes scZoom{to{transform:scale(1.05)}}
 @keyframes scShake{0%{translate:0 0}25%{translate:-16px 10px}50%{translate:14px -12px}75%{translate:-9px -7px}100%{translate:0 0}}
 @keyframes scRed{0%{opacity:.55}50%{opacity:1}}
+/* the bank robbery's puzzles */
+#bzPz,#bzPz *{pointer-events:auto}
+#bzPz{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(4,7,12,.62);touch-action:none;--u:min(50px,9.6vh)}
+#bzPz .bzc{position:relative;width:min(94vw,600px);max-height:96vh;background:linear-gradient(180deg,#1d242d,#11161c);border:2px solid #3e4a57;border-radius:16px;padding:10px 14px 14px;box-shadow:0 10px 40px rgba(0,0,0,.6),inset 0 0 30px rgba(60,160,255,.08);color:#e8f1ff;display:flex;flex-direction:column;gap:6px}
+#bzPz .bzh{display:flex;align-items:center;justify-content:space-between;gap:10px}#bzPz .bzh b{font-family:var(--fh);font-size:min(20px,4.6vh);letter-spacing:.04em;color:#7fd2ff}
+#bzX{flex:none;width:40px;height:40px;border-radius:10px;border:0;background:#2a333d;color:#fff;font-size:20px;font-weight:900}
+#bzS{color:#b9c7d6;font-size:min(14px,3.6vh);line-height:1.25;min-height:1.25em}
+#bzB{display:flex;justify-content:center;align-items:center;min-height:calc(var(--u)*3)}
+#bzOk{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-family:var(--fh);font-size:min(44px,10vh);color:#5dff8f;background:rgba(8,28,16,.88);border-radius:14px;text-shadow:0 0 20px #2dff6a}
+#bzPz.ok #bzOk{display:flex;animation:bzIn .35s cubic-bezier(.2,1.5,.4,1)}
+@keyframes bzIn{from{transform:scale(.6);opacity:0}}
+@keyframes bzShake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#bzB button{border:0;color:#fff;font-weight:900;font-family:var(--fh);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.bzRow{display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center}
+.bzDsp{font:900 min(38px,8vh) monospace;letter-spacing:.3em;color:#7dffb0;background:#071410;border:2px solid #1f3a2a;border-radius:10px;padding:6px 6px 6px 16px;text-align:center}
+.bzDsp.bad{color:#ff5a5a;animation:bzShake .3s}
+.bzKp{display:grid;grid-template-columns:repeat(3,calc(var(--u)*1.35));gap:6px}.bzKp button{height:var(--u);border-radius:10px;background:#2b3542;font-size:calc(var(--u)*.5);box-shadow:inset 0 -3px 0 rgba(0,0,0,.35)}.bzKp button:active{background:#3f5064}
+.bzW{position:relative;width:min(360px,80vw);height:calc(var(--u)*4.4)}.bzW svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bzW button{position:absolute;width:calc(var(--u)*1.2);height:calc(var(--u)*.62);border-radius:8px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.35),0 0 0 3px #0d1115}
+.bzW button.sel{box-shadow:0 0 0 3px #fff,0 0 14px #fff}.bzW button.done{opacity:.55}.bzW button.bad{animation:bzShake .3s}
+.bzSm{display:grid;grid-template-columns:repeat(2,calc(var(--u)*1.7));gap:10px}.bzSm button{height:calc(var(--u)*1.45);border-radius:14px;opacity:.45;transition:opacity .1s,transform .1s}
+.bzSm button:nth-child(1){background:#ff3b3b}.bzSm button:nth-child(2){background:#3bff6a}.bzSm button:nth-child(3){background:#3b8bff}.bzSm button:nth-child(4){background:#ffd23b}
+.bzSm button.on{opacity:1;transform:scale(1.05);box-shadow:0 0 24px currentColor,0 0 0 3px #fff}
+.bzN{display:grid;grid-template-columns:repeat(4,var(--u));gap:6px}.bzN button{height:calc(var(--u)*.82);border-radius:9px;background:#2b3542;font-size:calc(var(--u)*.42)}
+.bzN button.done{background:#1f5a34;color:#9dffbf}.bzN button.bad{background:#7a2020;animation:bzShake .3s}
+.bzP{display:grid;grid-template-columns:repeat(6,calc(var(--u)*1.05));gap:6px}.bzP button{height:calc(var(--u)*1.2);border-radius:10px;background:linear-gradient(135deg,#2f6bd0,#1c3d7a);font-size:calc(var(--u)*.62)}
+.bzP button i{font-style:normal;opacity:0;transition:opacity .15s}.bzP button.up{background:#e9eef5}.bzP button.up i{opacity:1}.bzP button.done{background:#bff5cf}
 /* СИНГУЛЯРНОСТЬ */
 .cres.r-sing,.rar.rr-sing,.lootRar.rr-sing,.odd.rr-sing{--g:linear-gradient(90deg,#000,#b266ff,#ff7a1a,#fff2c8,#00e5ff,#ff2df0,#000)}
 .cres.r-sing b{font-size:42px;animation:relicShine .8s linear infinite,sgPulse 1.1s steps(1) infinite}
@@ -1085,6 +1112,7 @@ body.hmode #money{display:none}
       <button class="mapc" data-v="dust2"><canvas width="480" height="270"></canvas><span class="mt"><b>Dust II</b><small>Бомба · команды · все против всех</small></span></button>
       <button class="mapc" data-v="sandyards"><canvas width="480" height="270"></canvas><span class="mt"><b>Sandyards</b><small>Бомба · команды · дуэль</small></span></button>
       <button class="mapc" data-v="mirage"><canvas width="480" height="270"></canvas><span class="mt"><b>Mirage 2x2</b><small>Бомба · дуэль · команды</small></span></button>
+      <button class="mapc" data-v="bank"><canvas width="480" height="270"></canvas><span class="mt"><b>Банк</b><small>Ограбление · головоломки · хранилище</small></span></button>
       <button class="mapc" data-v="sandstone"><canvas width="480" height="270"></canvas><span class="mt"><b>Sandstone</b><small>Союзники 2 на 2 · бомба · команды</small></span></button>
       <button class="mapc" data-v="arena"><canvas width="480" height="270"></canvas><span class="mt"><b>Арена</b><small>Дуэль · все против всех</small></span></button>
       <button class="mapc zm" data-v="chalo"><canvas width="480" height="270"></canvas><span class="mt"><b>Город зомби</b><small>Зомби · прятки · все против всех</small></span></button>
@@ -1276,6 +1304,7 @@ body.hmode #money{display:none}
 <div id="lvUp" hidden><b>НОВЫЙ УРОВЕНЬ</b><i class="lvb big" id="lvUpN">2</i><span id="lvUpT"></span></div>
 <div id="devCon" hidden><div class="dcp"><div class="dch"><b>Консоль разработчика</b><span id="dcStat"></span><button id="dcX" aria-label="Закрыть">✕</button></div><div id="dcList"></div></div></div>
 <div id="goldRev" hidden><div id="grFx"></div><div class="grCard"><div class="grIn"><div class="grF"><b>?</b></div><div class="grB"><canvas id="grPic" width="640" height="400"></canvas></div></div></div><div class="grT"><b>ЗОЛОТАЯ КАРТА!</b><span id="grName"></span><em id="grRar" class="rar"></em><small>нажми, чтобы забрать</small></div></div>
+<div id="bzPz" hidden><div class="bzc"><div class="bzh"><b id="bzT">Взлом</b><button id="bzX" aria-label="Закрыть">✕</button></div><small id="bzS"></small><div id="bzB"></div><div id="bzOk">✔ ВЗЛОМАНО</div></div></div>
 <div id="cutFx" hidden><i class="cb t"></i><i class="cb b"></i><canvas id="cutTear"></canvas><canvas id="cutFlood"></canvas><div class="ct"><b id="cutRar"></b><span id="cutDrip"><i style="left:7%;animation-delay:.1s"></i><i style="left:21%;animation-delay:1.3s"></i><i style="left:36%;animation-delay:.6s"></i><i style="left:50%;animation-delay:1.9s"></i><i style="left:63%;animation-delay:.3s"></i><i style="left:78%;animation-delay:1.1s"></i><i style="left:92%;animation-delay:2.2s"></i></span><span id="cutName"></span><em id="cutVal"></em></div><i id="cutFlash"></i></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="elWob" x="-5%" y="-25%" width="110%" height="150%"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.045" numOctaves="2" seed="4" result="n"><animate attributeName="baseFrequency" values="0.008 0.045;0.012 0.06;0.008 0.045" dur="3s" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 
@@ -11004,6 +11033,21 @@ const Sfx = (() => {
   function woodBreak(pos) { const d = out(pos, 0.75, 60); if (!d) return; const t = ctx.currentTime; for (let i = 0; i < 4; i++) noise(d, t + i * 0.035 + Math.random() * 0.02, 0.07, { type: 'bandpass', f0: rand(900, 2200), f1: 400, q: 1.6, gain: 0.8 }); noise(d, t, 0.35, { type: 'lowpass', f0: 900, f1: 120, gain: 0.8 }); tone(d, t, 0.18, { wave: 'sine', f0: 120, f1: 50, gain: 0.6 }); }
   function chop(pos) { const d = out(pos, 0.6, 40); if (!d) return; const t = ctx.currentTime; noise(d, t, 0.07, { type: 'bandpass', f0: 1100, f1: 600, q: 2, gain: 1 }); tone(d, t, 0.08, { wave: 'triangle', f0: 260, f1: 140, gain: 0.5 }); noise(d, t + 0.05, 0.18, { type: 'lowpass', f0: 500, f1: 150, gain: 0.35 }); }
   function shield() { const d = out(null, 0.3); if (!d) return; const t = ctx.currentTime; tone(d, t, 0.08, { wave: 'sine', f0: 2400, f1: 3100, gain: 0.3 }); noise(d, t, 0.05, { type: 'highpass', f0: 5000, gain: 0.35 }); }
+  // the bank's alarm: a wailing siren while the vault is open
+  function siren(on) {
+    if (!ctx) return;
+    if (on && !siren.s) {
+      const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 720;
+      const l = ctx.createOscillator(); l.frequency.value = 0.75; const lg = ctx.createGain(); lg.gain.value = 260; l.connect(lg); lg.connect(o.frequency);
+      const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1600; const g = ctx.createGain(); g.gain.value = 0.0001;
+      o.connect(f); f.connect(g); g.connect(master); o.start(); l.start(); siren.s = { o, l, g };
+    }
+    if (siren.s) { siren.s.g.gain.setTargetAtTime(on ? 0.055 : 0.0001, ctx.currentTime, 0.2); if (!on) { const S = siren.s; siren.s = null; setTimeout(() => { try { S.o.stop(); S.l.stop(); } catch (e) { } }, 900); } }
+  }
+  // the puzzles: a pad's note, a wrong-answer buzz, a lock giving way
+  function note(i) { const d = out(null, 0.4); if (!d) return; const t = ctx.currentTime, f = [392, 523.25, 659.25, 783.99, 987.77][i % 5]; tone(d, t, 0.3, { wave: 'triangle', f0: f, gain: 0.4 }); tone(d, t, 0.2, { wave: 'sine', f0: f * 2, gain: 0.08 }); }
+  function buzz() { const d = out(null, 0.4); if (!d) return; const t = ctx.currentTime; tone(d, t, 0.28, { wave: 'square', f0: 140, f1: 110, gain: 0.25, filt: 600, fq: 1 }); }
+  function unlock() { const d = out(null, 0.6); if (!d) return; const t = ctx.currentTime; noise(d, t, 0.12, { type: 'bandpass', f0: 2500, q: 3, gain: 0.6 }); tone(d, t + 0.05, 0.25, { wave: 'sine', f0: 180, f1: 90, gain: 0.7 }); [784, 988, 1175, 1568].forEach((f, i) => tone(d, t + 0.12 + i * 0.07, 0.35, { wave: 'triangle', f0: f, gain: 0.22 })); }
   function storm(on) { // low rumble while the player is in the storm
     if (!ctx) return;
     if (on && !storm.s) {
@@ -11185,9 +11229,9 @@ const Sfx = (() => {
     else if (s === 'g') { tone(d, t, 0.5, { wave: 'sine', f0: 3900, f1: 3700, gain: 0.07, att: 0.01 }); tone(d, t, 0.4, { wave: 'sine', f0: 6100, gain: 0.04, att: 0.01 }); noise(d, t, 0.18, { type: 'bandpass', f0: 2500, f1: 6000, q: 1.4, gain: 0.3, att: 0.03 }); }
     else noise(d, t, 0.16, { type: 'bandpass', f0: 900, f1: 3200, q: 1.3, gain: 0.32, att: 0.05 });
   }
-  function stopWind() { engine(0); skid(0); if (wind) { try { wind.s.stop(); wind.lfo.stop(); } catch (e) { } wind = null; } spin(0); storm(0); }
+  function stopWind() { siren(false); engine(0); skid(0); if (wind) { try { wind.s.stop(); wind.lfo.stop(); } catch (e) { } wind = null; } spin(0); storm(0); }
   return { init, resume, suspend, setVolume, setListener, shot, click, reload, pump, bolt, cluck, squawk, explosion, hit, kill, hurt, pickup, ui, buy, step, land, flap, empty, spin, startWind, stopWind,
-    stab, bounce, smoke, flashbang, ring, money, beep, keypad, plantStart, defuseStart, planted, defused, bigBoom, roundStart, roundGo, roundEnd, chestHum, chestOpen, build, woodBreak, chop, shield, storm, engine, horn, skid, boost, count, lap, cine, cineAbs, cineEl, cineSing, singShot, singKill, singStage, kfx, get ready() { return !!ctx && ctx.state === 'running'; }, get ac() { return ctx; } };
+    stab, bounce, smoke, flashbang, ring, money, beep, keypad, plantStart, defuseStart, planted, defused, bigBoom, roundStart, roundGo, roundEnd, chestHum, chestOpen, build, woodBreak, chop, shield, storm, engine, horn, skid, boost, count, lap, cine, cineAbs, cineEl, cineSing, siren, note, buzz, unlock, singShot, singKill, singStage, kfx, get ready() { return !!ctx && ctx.state === 'running'; }, get ac() { return ctx; } };
 })();
 
 // ---- 07a_sounds.js ----
@@ -13267,6 +13311,323 @@ function raceGrid(T, n) {
   return out;
 }
 
+// ---- 10d_bank.js ----
+// ===== «Банк»: a whole bank for the robbery, built here in code (no model file) =====
+// The street with the getaway van; the hall with the tellers' counter behind glass; the back office, the security
+// room, the archive and the manager's office; a corridor with a laser grid; the vault behind a round steel door.
+const BANK_F = 0.45, BANK_H = 3.4, BANK_T = 0.3;   // the floor inside, the ceiling height, wall thickness
+MAPS.bank = {
+  id: 'bank', name: 'Банк', gen: true, size: 1, loading: 'Строим банк…', bank: true,
+  desc: 'Настоящий банк: зал с кассами, офисы, серверная, коридор с лазерами и хранилище за круглой дверью.',
+  modes: ['heist'], bots: [2, 9], botsDef: 6,
+  prepare: (gl, r) => prepareBank(r),
+  zones: [
+    { n: 'улице', p: [0, 24], side: 't' }, { n: 'входе', p: [0, 13], side: 't' }, { n: 'зале', p: [0, 6], side: 'mid' }, { n: 'банкоматах', p: [-13, 5], side: 'mid' },
+    { n: 'кассах', p: [-2, -5], side: 'mid' }, { n: 'офисе', p: [6, -7], side: 'mid' }, { n: 'серверной', p: [-12, -7], side: 'ct' }, { n: 'архиве', p: [-9, -18], side: 'ct' },
+    { n: 'кабинете директора', p: [9, -18], side: 'ct' }, { n: 'коридоре', p: [0, -16], side: 'ct' }, { n: 'хранилище', p: [0, -30], side: 'ct' },
+  ],
+  spawns: { red: [-21, 24, 3.2], blue: [22, 24, 3.2] },
+  face: { red: [0, 12], blue: [0, 12], any: [0, 0] },
+  pickups: { n: 3, gap: 9, seed: 9, degree: 8, avoid: [[-21, 24, 6], [22, 24, 6]] },
+  radar: { y0: -0.3, y1: 4.2, lo: 0x3b3a44, hi: 0xd9d2c3, edge: '#0e0e12' },
+  env: { sky: [0x1d2b4a, 0x4a6a9a, 0xd8a878], fog: [0x6d7f9c, 60, 170], hemi: [0xf2efe6, 0x6a5a48, 0.95], sun: [0xffe2c0, 0.7], clear: 0x4a6a9a, deco: 'none' },
+  kindOf: (i, name) => /wood|carpet/.test(name) ? 'wood' : /glass/.test(name) ? 'glass' : 'dust',
+};
+// ---- textures, all drawn here ----
+const bkR = mulberry32(4242);
+function bkTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
+}
+function bkGrain(x, w, h, n, a, cols) { for (let i = 0; i < n; i++) { x.globalAlpha = a * (0.3 + bkR()); x.fillStyle = cols[Math.floor(bkR() * cols.length)]; x.fillRect(bkR() * w, bkR() * h, 1 + bkR() * 2.5, 1 + bkR() * 2.5); } x.globalAlpha = 1; }
+function bkVeins(x, w, h, n, col, lw) {
+  x.strokeStyle = col; x.lineCap = 'round';
+  for (let i = 0; i < n; i++) { let px = bkR() * w, py = bkR() * h; x.lineWidth = lw * (0.4 + bkR()); x.globalAlpha = 0.25 + bkR() * 0.4; x.beginPath(); x.moveTo(px, py);
+    for (let k = 0; k < 6; k++) { px += (bkR() - 0.3) * w * 0.25; py += (bkR() - 0.5) * h * 0.2; x.lineTo(px, py); } x.stroke(); }
+  x.globalAlpha = 1;
+}
+function bankMats() {
+  const lam = (map, o) => new THREE.MeshLambertMaterial(Object.assign({ map }, o || {}));
+  const M = {};
+  // the hall's floor: big polished marble tiles, light and a touch darker in a chequer, thin grout
+  M.marble = lam(bkTex(512, 512, (x, w, h) => {
+    for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { x.fillStyle = (i + j) % 2 ? '#e2dccf' : '#efebe2'; x.fillRect(i * w / 2, j * h / 2, w / 2, h / 2); }
+    bkGrain(x, w, h, 3000, 0.08, ['#b8b0a2', '#ffffff']); bkVeins(x, w, h, 14, '#9d968a', 2.2);
+    x.strokeStyle = '#a79f91'; x.lineWidth = 3; x.globalAlpha = 0.8; for (let k = 0; k <= 2; k++) { x.beginPath(); x.moveTo(k * w / 2, 0); x.lineTo(k * w / 2, h); x.moveTo(0, k * h / 2); x.lineTo(w, k * h / 2); x.stroke(); } x.globalAlpha = 1;
+  }), { name: 'marble' }); M.marble.userData.tile = 2;
+  M.dark = lam(bkTex(256, 256, (x, w, h) => { x.fillStyle = '#2a2622'; x.fillRect(0, 0, w, h); bkGrain(x, w, h, 900, 0.1, ['#4a443d', '#151310']); bkVeins(x, w, h, 8, '#d9d2c4', 1.4); }), { name: 'marble2' }); M.dark.userData.tile = 1.2;
+  // walls: cream paint, dark wooden panels below a rail, a skirting board (one tile = the whole height)
+  M.wall = lam(bkTex(256, 512, (x, w, h) => {
+    x.fillStyle = '#ece2cc'; x.fillRect(0, 0, w, h); bkGrain(x, w, h, 900, 0.05, ['#d8ccb2', '#fff8e8']);
+    const wy = h * 0.7; x.fillStyle = '#5e3b22'; x.fillRect(0, wy, w, h - wy); bkGrain(x, w, h - wy, 500, 0.12, ['#3e2616', '#7a5232']);
+    x.strokeStyle = '#3c2414'; x.lineWidth = 4; x.strokeRect(14, wy + 18, w / 2 - 22, h - wy - 44); x.strokeRect(w / 2 + 8, wy + 18, w / 2 - 22, h - wy - 44);
+    x.fillStyle = '#c9a25a'; x.fillRect(0, wy - 6, w, 8); x.fillStyle = '#2c1a0e'; x.fillRect(0, h - 16, w, 16);
+    x.fillStyle = '#d9cdb3'; x.fillRect(0, 0, w, 10);
+  }), { name: 'wall' }); M.wall.userData.tile = 2; M.wall.userData.wall = true;
+  M.wallG = lam(bkTex(256, 512, (x, w, h) => { x.fillStyle = '#9aa3ad'; x.fillRect(0, 0, w, h); bkGrain(x, w, h, 900, 0.06, ['#7f8892', '#c0c8d0']); x.fillStyle = '#3d444c'; x.fillRect(0, h - 22, w, 22); x.fillStyle = '#6c757e'; x.fillRect(0, h * 0.62, w, 6); }), { name: 'wallg' });
+  M.wallG.userData.tile = 2; M.wallG.userData.wall = true;
+  M.wood = lam(bkTex(256, 256, (x, w, h) => { x.fillStyle = '#6e4326'; x.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { x.strokeStyle = bkR() < 0.5 ? '#4f2e18' : '#8a5a36'; x.globalAlpha = 0.35; x.lineWidth = 1 + bkR() * 2; const y = bkR() * h; x.beginPath(); x.moveTo(0, y); x.bezierCurveTo(w * 0.3, y + (bkR() - 0.5) * 12, w * 0.7, y + (bkR() - 0.5) * 12, w, y); x.stroke(); } x.globalAlpha = 1; }), { name: 'wood' }); M.wood.userData.tile = 1.2;
+  M.carpet = lam(bkTex(128, 128, (x, w, h) => { x.fillStyle = '#2c3a4f'; x.fillRect(0, 0, w, h); bkGrain(x, w, h, 2500, 0.12, ['#22303f', '#3c4c63']); x.fillStyle = 'rgba(200,170,90,.18)'; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) x.fillRect(i * 32 + 14, j * 32 + 14, 4, 4); }), { name: 'carpet' }); M.carpet.userData.tile = 1.5;
+  M.red = lam(bkTex(128, 128, (x, w, h) => { x.fillStyle = '#7d1420'; x.fillRect(0, 0, w, h); bkGrain(x, w, h, 1500, 0.1, ['#5a0c16', '#9a2430']); x.strokeStyle = '#c9a25a'; x.lineWidth = 6; x.strokeRect(6, 6, w - 12, h - 12); }), { name: 'carpet' }); M.red.userData.tile = 3;
+  // steel: brushed plates with seams and rivets (the vault, the corridor's end)
+  M.steel = new THREE.MeshStandardMaterial({ name: 'steel', map: bkTex(256, 256, (x, w, h) => {
+    x.fillStyle = '#8e959c'; x.fillRect(0, 0, w, h); for (let i = 0; i < 400; i++) { x.globalAlpha = 0.12; x.fillStyle = bkR() < 0.5 ? '#6f767d' : '#b5bcc3'; x.fillRect(0, bkR() * h, w, 1); } x.globalAlpha = 1;
+    x.strokeStyle = '#4b5157'; x.lineWidth = 3; x.strokeRect(1, 1, w - 2, h - 2); x.fillStyle = '#5a6066'; for (const [a, b] of [[10, 10], [w - 10, 10], [10, h - 10], [w - 10, h - 10], [w / 2, 10], [w / 2, h - 10]]) { x.beginPath(); x.arc(a, b, 4, 0, TAU); x.fill(); }
+  }), metalness: 0.55, roughness: 0.45, envMap: GUN_ENV, envMapIntensity: 0.6 }); M.steel.userData.tile = 1.6;
+  // the vault's walls: rows of deposit boxes
+  M.boxes = new THREE.MeshStandardMaterial({ name: 'steel', map: bkTex(256, 256, (x, w, h) => {
+    x.fillStyle = '#3f444a'; x.fillRect(0, 0, w, h);
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const bx = i * 64 + 3, by = j * 64 + 3; const g = x.createLinearGradient(bx, by, bx + 58, by + 58); g.addColorStop(0, '#c2c8ce'); g.addColorStop(1, '#8c939a'); x.fillStyle = g; x.fillRect(bx, by, 58, 58);
+      x.fillStyle = '#4a4f55'; x.beginPath(); x.arc(bx + 44, by + 30, 5, 0, TAU); x.fill(); x.fillStyle = '#d4af37'; x.fillRect(bx + 8, by + 8, 18, 8); x.fillStyle = '#333'; x.font = 'bold 9px Arial'; x.fillText(String(100 + j * 4 + i + Math.floor(bkR() * 300)), bx + 8, by + 50); }
+  }), metalness: 0.6, roughness: 0.4, envMap: GUN_ENV, envMapIntensity: 0.7 }); M.boxes.userData.tile = 1.1; M.boxes.userData.wallPlain = true;
+  M.ceil = new THREE.MeshBasicMaterial({ color: 0xdcd8cf, map: bkTex(256, 256, (x, w, h) => { x.fillStyle = '#ebe8e1'; x.fillRect(0, 0, w, h); bkGrain(x, w, h, 900, 0.06, ['#d0ccc2', '#ffffff']); x.strokeStyle = '#c4bfb3'; x.lineWidth = 4; for (let k = 0; k <= 2; k++) { x.beginPath(); x.moveTo(k * w / 2, 0); x.lineTo(k * w / 2, h); x.moveTo(0, k * h / 2); x.lineTo(w, k * h / 2); x.stroke(); } }), name: 'ceil' }); M.ceil.userData.tile = 2.4;
+  M.stone = lam(bkTex(256, 256, (x, w, h) => { x.fillStyle = '#d2c3a2'; x.fillRect(0, 0, w, h); bkGrain(x, w, h, 1800, 0.12, ['#b5a582', '#e8dcc0']); x.strokeStyle = '#a8977a'; x.lineWidth = 3; for (let j = 0; j < 4; j++) { const y = j * 64; x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); for (let i = 0; i < 2; i++) { const xx = i * 128 + (j % 2) * 64; x.beginPath(); x.moveTo(xx, y); x.lineTo(xx, y + 64); x.stroke(); } } }), { name: 'stone' }); M.stone.userData.tile = 2.5;
+  M.asph = lam(bkTex(256, 256, (x, w, h) => { x.fillStyle = '#3a3c3f'; x.fillRect(0, 0, w, h); bkGrain(x, w, h, 5000, 0.18, ['#2a2c2e', '#55585c', '#46484b']); }), { name: 'asphalt' }); M.asph.userData.tile = 4;
+  M.walk = lam(bkTex(256, 256, (x, w, h) => { x.fillStyle = '#a9a59c'; x.fillRect(0, 0, w, h); bkGrain(x, w, h, 2000, 0.1, ['#8f8b82', '#c2beb4']); x.strokeStyle = '#86827a'; x.lineWidth = 3; for (let k = 0; k <= 4; k++) { x.beginPath(); x.moveTo(k * 64, 0); x.lineTo(k * 64, h); x.moveTo(0, k * 64); x.lineTo(w, k * 64); x.stroke(); } }), { name: 'walk' }); M.walk.userData.tile = 2;
+  M.facade = lam(bkTex(256, 512, (x, w, h) => {   // the houses across the street: brick, lit shop windows
+    x.fillStyle = '#7d4a36'; x.fillRect(0, 0, w, h); for (let j = 0; j < 64; j++) for (let i = 0; i < 9; i++) { x.fillStyle = bkR() < 0.5 ? '#8a5440' : '#6f3f2d'; x.fillRect(i * 30 + (j % 2) * 15 - 15, j * 8, 28, 6); }
+    for (const [y0, y1] of [[40, 150], [200, 300]]) for (let i = 0; i < 2; i++) { x.fillStyle = '#1b2430'; x.fillRect(20 + i * 120, y0, 96, y1 - y0); x.fillStyle = 'rgba(255,214,140,.55)'; x.fillRect(26 + i * 120, y0 + 6, 84, y1 - y0 - 12); x.fillStyle = '#e8dccb'; x.fillRect(16 + i * 120, y1, 104, 6); }
+    x.fillStyle = '#2b1d16'; x.fillRect(0, 380, w, 132); x.fillStyle = 'rgba(255,230,170,.7)'; x.fillRect(16, 400, w - 32, 70); x.fillStyle = '#c23b2b'; x.fillRect(0, 372, w, 14);
+  }), { name: 'stone' }); M.facade.userData.tile = 6; M.facade.userData.facade = true;
+  M.glass = new THREE.MeshStandardMaterial({ name: 'glass', color: 0xa9d8f0, transparent: true, opacity: 0.22, roughness: 0.05, metalness: 0.3, envMap: GUN_ENV, envMapIntensity: 1.2, depthWrite: false });
+  M.window = new THREE.MeshBasicMaterial({ name: 'glass', map: bkTex(128, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#9cc4e4'); g.addColorStop(0.5, '#3b5a7a'); g.addColorStop(1, '#7fa6c8'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.25)'; x.beginPath(); x.moveTo(0, h * 0.2); x.lineTo(w, 0); x.lineTo(w, h * 0.15); x.lineTo(0, h * 0.4); x.fill(); x.strokeStyle = '#2a2622'; x.lineWidth = 10; x.strokeRect(0, 0, w, h); x.beginPath(); x.moveTo(w / 2, 0); x.lineTo(w / 2, h); x.stroke(); }) });
+  M.lamp = new THREE.MeshBasicMaterial({ name: 'lamp', color: 0xfff6dc });
+  M.gold = new THREE.MeshStandardMaterial({ name: 'gold', color: 0xffc83a, metalness: 1, roughness: 0.22, envMap: GUN_ENV, envMapIntensity: 1.1 });
+  M.brass = new THREE.MeshStandardMaterial({ name: 'gold', color: 0xc9a25a, metalness: 0.9, roughness: 0.3, envMap: GUN_ENV, envMapIntensity: 0.9 });
+  M.black = new THREE.MeshLambertMaterial({ name: 'black', color: 0x1c1d20 });
+  M.white = new THREE.MeshLambertMaterial({ name: 'white', color: 0xe8e6e0 });
+  M.green = new THREE.MeshLambertMaterial({ name: 'plant', color: 0x2f7a35 });
+  M.pot = new THREE.MeshLambertMaterial({ name: 'pot', color: 0x8a4b2c });
+  M.cash = lam(bkTex(128, 64, (x, w, h) => { x.fillStyle = '#5f8f4a'; x.fillRect(0, 0, w, h); x.fillStyle = '#7fae66'; x.fillRect(6, 6, w - 12, h - 12); x.fillStyle = '#3f6a32'; x.font = 'bold 30px Arial'; x.fillText('100', 40, 44); x.beginPath(); x.arc(22, 32, 13, 0, TAU); x.fill(); x.fillStyle = '#f2efe2'; x.fillRect(w / 2 - 6, 0, 12, h); }), { name: 'cash' });
+  M.cash.map.wrapS = M.cash.map.wrapT = THREE.ClampToEdgeWrapping;
+  M.screen = new THREE.MeshBasicMaterial({ name: 'screen', map: bkTex(128, 96, (x, w, h) => { x.fillStyle = '#0c2238'; x.fillRect(0, 0, w, h); for (let i = 0; i < 9; i++) { x.fillStyle = i % 3 ? '#3aa0ff' : '#7dffb0'; x.globalAlpha = 0.7; x.fillRect(8, 8 + i * 9, 20 + bkR() * 90, 4); } x.globalAlpha = 1; }) });
+  M.cams = new THREE.MeshBasicMaterial({ name: 'screen', map: bkTex(256, 128, (x, w, h) => {   // the security room's camera feeds
+    for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) { const bx = i * 85 + 2, by = j * 64 + 2; x.fillStyle = '#1d2a22'; x.fillRect(bx, by, 81, 60); x.fillStyle = '#3c5a46'; x.fillRect(bx + 6, by + 30, 70, 26); x.fillStyle = '#7da88c'; x.fillRect(bx + 10 + bkR() * 50, by + 16, 8, 16);
+      x.fillStyle = '#ff3b3b'; x.fillRect(bx + 4, by + 4, 5, 5); x.fillStyle = '#cfe8d6'; x.font = '9px monospace'; x.fillText('CAM ' + (j * 3 + i + 1), bx + 12, by + 11); }
+  }) });
+  M.rack = lam(bkTex(64, 256, (x, w, h) => { x.fillStyle = '#16181b'; x.fillRect(0, 0, w, h); for (let j = 0; j < 16; j++) { x.fillStyle = '#25282d'; x.fillRect(4, j * 16 + 2, w - 8, 12); for (let i = 0; i < 4; i++) { x.fillStyle = bkR() < 0.5 ? '#38ff7a' : bkR() < 0.5 ? '#ffb020' : '#3aa0ff'; x.fillRect(8 + i * 6, j * 16 + 7, 3, 3); } } }), { name: 'black', emissive: 0x222222, emissiveMap: null });
+  M.rack.emissiveMap = M.rack.map;
+  M.sign = new THREE.MeshBasicMaterial({ name: 'sign', map: bkTex(1024, 192, (x, w, h) => {
+    x.fillStyle = '#123b2c'; x.fillRect(0, 0, w, h); x.strokeStyle = '#d4af37'; x.lineWidth = 10; x.strokeRect(10, 10, w - 20, h - 20);
+    const eg = x.createRadialGradient(140, 86, 8, 150, 100, 70); eg.addColorStop(0, '#fff6c8'); eg.addColorStop(0.5, '#ffd34d'); eg.addColorStop(1, '#a87412'); x.fillStyle = eg; x.beginPath(); x.ellipse(150, 98, 46, 60, 0, 0, TAU); x.fill();
+    x.fillStyle = '#ffe9a0'; x.font = '900 104px Arial'; x.textBaseline = 'middle'; x.fillText('БАНК «РЯБА»', 230, 100);
+  }) });
+  M.sign.map.wrapS = M.sign.map.wrapT = THREE.ClampToEdgeWrapping;
+  M.portrait = new THREE.MeshLambertMaterial({ name: 'wood', map: bkTex(128, 160, (x, w, h) => {   // the founder: a very serious hen
+    x.fillStyle = '#6b3a1c'; x.fillRect(0, 0, w, h); x.fillStyle = '#c9a25a'; x.fillRect(6, 6, w - 12, h - 12); x.fillStyle = '#2f3a2a'; x.fillRect(12, 12, w - 24, h - 24);
+    x.fillStyle = '#f4efe4'; x.beginPath(); x.ellipse(64, 100, 34, 40, 0, 0, TAU); x.fill(); x.beginPath(); x.arc(64, 58, 22, 0, TAU); x.fill();
+    x.fillStyle = '#d22'; x.beginPath(); x.moveTo(54, 38); x.lineTo(60, 26); x.lineTo(66, 36); x.lineTo(72, 26); x.lineTo(76, 40); x.fill(); x.fillStyle = '#f2a114'; x.beginPath(); x.moveTo(84, 58); x.lineTo(98, 62); x.lineTo(84, 66); x.fill();
+    x.fillStyle = '#111'; x.beginPath(); x.arc(72, 54, 3, 0, TAU); x.fill(); x.fillStyle = '#1a1a1a'; x.fillRect(40, 118, 48, 30); x.fillStyle = '#d4af37'; x.fillRect(58, 118, 12, 30);
+  }) });
+  M.portrait.map.wrapS = M.portrait.map.wrapT = THREE.ClampToEdgeWrapping;
+  M.road = new THREE.MeshLambertMaterial({ name: 'asphalt', color: 0xf2f0e6 });
+  M.police = new THREE.MeshLambertMaterial({ name: 'black', color: 0x1f2f5a }); M.policeW = new THREE.MeshLambertMaterial({ name: 'white', color: 0xf0f2f5 });
+  M.van = new THREE.MeshLambertMaterial({ name: 'black', color: 0x2c3036 });
+  M.tire = new THREE.MeshLambertMaterial({ name: 'black', color: 0x111111 });
+  M.redL = new THREE.MeshBasicMaterial({ name: 'lamp', color: 0xff2a2a }); M.blueL = new THREE.MeshBasicMaterial({ name: 'lamp', color: 0x2a5aff });
+  M.exitL = new THREE.MeshBasicMaterial({ name: 'lamp', map: bkTex(128, 48, (x, w, h) => { x.fillStyle = '#0a8a3a'; x.fillRect(0, 0, w, h); x.fillStyle = '#e9ffe9'; x.font = '900 30px Arial'; x.fillText('ВЫХОД', 12, 35); }) });
+  M.exitL.map.wrapS = M.exitL.map.wrapT = THREE.ClampToEdgeWrapping;
+  return M;
+}
+// ---- geometry: boxes and cylinders in world space, merged per material; solid ones also go to the collision grid ----
+function bankBuilder(M) {
+  const parts = new Map(), B = { M };
+  const uv = (g, mat) => {
+    const p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, d = mat.userData || {}, T = d.tile || 2;
+    if (!u || d.keepUV) return;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i));
+      if (ay > 0.5) u.setXY(i, x / T, z / T);
+      else { const s = (ax > 0.5 ? z : x) / T; u.setXY(i, s, d.wall ? (y - BANK_F) / BANK_H : d.facade ? y / 8 : y / T); }
+    }
+  };
+  B.add = (g, mat, o = {}) => {
+    if (!o.keepUV) uv(g, mat);
+    const solid = o.solid !== false, shadow = o.shadow !== false, k = mat.uuid + (solid ? 's' : 'n') + (shadow ? 'c' : 'x');
+    let L = parts.get(k); if (!L) parts.set(k, L = { mat, solid, shadow, geos: [] });
+    L.geos.push(g.index ? g.toNonIndexed() : g);
+  };
+  B.box = (x0, y0, z0, x1, y1, z1, mat, o) => { const g = new THREE.BoxGeometry(Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0)); g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); B.add(g, mat, o); };
+  B.cyl = (x, y0, z, r0, r1, h, mat, o = {}) => { const g = new THREE.CylinderGeometry(r1, r0, h, o.seg || 16); g.translate(x, y0 + h / 2, z); B.add(g, mat, o); };
+  B.geo = (g, mat, o) => B.add(g, mat, Object.assign({ keepUV: true }, o));
+  B.finish = root => {
+    for (const L of parts.values()) {
+      const g = THREE.BufferGeometryUtils.mergeBufferGeometries(L.geos); g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, L.mat); m.castShadow = L.shadow && L.solid; m.receiveShadow = true; m.userData.solid = L.solid; m.matrixAutoUpdate = false; root.add(m);
+      for (const x of L.geos) x.dispose();
+    }
+  };
+  return B;
+}
+// a wall along x (at z) or along z (at x), with openings [from, to, top] cut out of it and a header over each
+function bkWallX(B, x0, x1, z, mat, holes = [], y0 = BANK_F, y1 = BANK_F + BANK_H, th = BANK_T) {
+  let a = x0; for (const [h0, h1, top] of holes.slice().sort((p, q) => p[0] - q[0])) { if (h0 > a) B.box(a, y0, z - th / 2, h0, y1, z + th / 2, mat); B.box(h0, y0 + top, z - th / 2, h1, y1, z + th / 2, mat); a = h1; }
+  if (a < x1) B.box(a, y0, z - th / 2, x1, y1, z + th / 2, mat);
+}
+function bkWallZ(B, z0, z1, x, mat, holes = [], y0 = BANK_F, y1 = BANK_F + BANK_H, th = BANK_T) {
+  let a = z0; for (const [h0, h1, top] of holes.slice().sort((p, q) => p[0] - q[0])) { if (h0 > a) B.box(x - th / 2, y0, a, x + th / 2, y1, h0, mat); B.box(x - th / 2, y0 + top, h0, x + th / 2, y1, h1, mat); a = h1; }
+  if (a < z1) B.box(x - th / 2, y0, a, x + th / 2, y1, z1, mat);
+}
+// the places a lock's note can be hidden, by the part of the bank you can reach before that lock
+const BANK_NOTES = [   // [x, height above the floor, z, where, and the wall it is stuck to (nx, nz) if it is not lying flat]
+  [[-15.03, 0.75, 3.0, 'на банкомате', 1, 0], [-8.1, 0.49, 6.0, 'на скамейке в зале'], [0.3, 1.12, 6.6, 'на стойке справочной'], [4.55, 0.63, 10.6, 'в горшке у входа'], [-4.6, 1.11, 1.0, 'на стойке с бланками'], [13.6, 0.81, 9.6, 'на урне у окна']],
+  [[-4.8, 0.79, -4.8, 'на столе в офисе'], [6.2, 0.79, -8.4, 'на столе в офисе'], [14.98, 0.9, -4.4, 'на шкафу в офисе', -1, 0], [-12.5, 0.79, -4.2, 'на столе охраны'], [-9.8, 1.1, -20.12, 'на полке в архиве', 0, 1], [9.0, 0.83, -19.2, 'на столе директора'], [14.65, 1.01, -13.25, 'на тумбе в кабинете']],
+];
+function prepareBank(renderer) {
+  const root = new THREE.Group(), M = bankMats(), B = bankBuilder(M), F = BANK_F, H = BANK_H, top = F + H;
+  const box = B.box, cyl = B.cyl;
+  // ---- the street: asphalt, the kerb and pavement, houses across the street, the side blocks ----
+  box(-34, -0.3, 16.5, 34, 0, 34, M.asph);
+  box(-34, -0.3, 12, 34, 0.12, 16.5, M.walk);
+  for (let x = -32; x < 34; x += 4) box(x, 0, 25.15, x + 2.2, 0.012, 25.35, M.road, { solid: false, shadow: false });
+  box(-34, 0, 33.6, 34, 9, 34.4, M.facade); box(-34.4, 0, 12, -33.6, 9, 34, M.facade); box(33.6, 0, 12, 34.4, 9, 34, M.facade);
+  box(-34, 0, 11.6, -16, 9, 12.2, M.facade); box(16, 0, 11.6, 34, 9, 12.2, M.facade);
+  // street lamps and bins
+  for (const x of [-26, -10, 10, 26]) { cyl(x, 0.12, 16.0, 0.09, 0.07, 4.6, M.black, { seg: 8 }); box(x - 0.1, 4.5, 15.2, x + 0.1, 4.62, 16.05, M.black, { solid: false }); box(x - 0.18, 4.42, 15.05, x + 0.18, 4.5, 15.45, M.lamp, { solid: false, shadow: false }); }
+  for (const x of [-17, 17]) cyl(x, 0.12, 15.6, 0.3, 0.32, 0.9, M.black, { seg: 10 });
+  // the getaway van (the robbers come from here) and two police cars (the police come from there)
+  const car = (x, z, len, wid, hgt, mat, roof, lights) => {
+    box(x - len / 2, 0.35, z - wid / 2, x + len / 2, hgt, z + wid / 2, mat);
+    if (roof) box(x - len / 2 + 0.6, hgt, z - wid / 2 + 0.08, x + len / 2 - 1.1, hgt + 0.55, z + wid / 2 - 0.08, roof);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const g = new THREE.CylinderGeometry(0.36, 0.36, 0.26, 12); g.rotateX(Math.PI / 2); g.translate(x + sx * (len / 2 - 0.7), 0.36, z + sz * (wid / 2 - 0.05)); B.geo(g, M.tire, { solid: false }); }
+    box(x + len / 2 - 0.02, hgt - 0.6, z - wid / 2 + 0.15, x + len / 2 + 0.01, hgt - 0.12, z + wid / 2 - 0.15, M.window, { solid: false, shadow: false });
+    if (lights) { box(x - 0.3, hgt + 0.55, z - 0.55, x + 0.1, hgt + 0.7, z - 0.05, M.redL, { solid: false, shadow: false }); box(x - 0.3, hgt + 0.55, z + 0.05, x + 0.1, hgt + 0.7, z + 0.55, M.blueL, { solid: false, shadow: false }); }
+  };
+  car(-21, 21.5, 5.4, 2.2, 2.3, M.van, null, false);
+  car(22, 20.5, 4.4, 1.9, 1.2, M.police, M.policeW, true); car(25, 27.5, 4.4, 1.9, 1.2, M.police, M.policeW, true);
+  // ---- the building: floor, outer walls (stone outside, panelled inside), the roof (it casts no shadow: the hall is lit) ----
+  box(-16, -0.3, -36, 16, F, 12, M.marble);
+  box(-16, 0, 11.7, -2.2, top + 1.2, 12, M.stone); box(2.2, 0, 11.7, 16, top + 1.2, 12, M.stone); box(-2.2, F + 2.9, 11.7, 2.2, top + 1.2, 12, M.stone);
+  box(-7, top + 1.2, 11.7, 7, top + 2.9, 12, M.stone); box(-7.2, top + 2.9, 11.65, 7.2, top + 3.1, 12.15, M.white);   // the tall middle of the front, for the sign
+  box(-16, 0, -36, 16, top + 1.2, -35.7, M.stone); box(-16, 0, -36, -15.7, top + 1.2, 12, M.stone); box(15.7, 0, -36, 16, top + 1.2, 12, M.stone);
+  box(-16.3, top, -36.3, 16.3, top + 0.35, 12.3, M.stone, { shadow: false });
+  box(-15.7, top - 0.02, -35.7, 15.7, top, 11.7, M.ceil, { solid: false, shadow: false });
+  // the facade: steps up to the doors, columns, big windows, the sign
+  box(-5.5, 0, 12, 5.5, 0.285, 13.6, M.dark); box(-5, 0, 12, 5, F, 13.0, M.dark);
+  for (const x of [-4.4, -2.9, 2.9, 4.4]) { cyl(x, F, 12.55, 0.3, 0.3, top + 0.8 - F, M.white, { seg: 14 }); }
+  box(-5.6, top + 0.8, 12, 5.6, top + 1.25, 13.1, M.white);
+  box(-5.2, top + 1.4, 12.02, 5.2, top + 2.7, 12.06, M.sign, { solid: false, shadow: false });
+  for (const x of [-13, -9, 9, 13]) box(x - 1.3, F + 0.6, 12.0, x + 1.3, F + 3.0, 12.05, M.window, { solid: false, shadow: false });
+  // ---- the hall ----
+  box(-15.7, F, -15.68 + 13.68, 15.7, F + 0.004, 11.7, M.marble, { solid: false, shadow: false });
+  box(-4, F + 0.004, 1.5, 4, F + 0.01, 11.6, M.red, { solid: false, shadow: false });    // a red carpet from the doors to the tellers
+  for (const z of [-2]) bkWallX(B, -15.7, -12, z, M.wall);
+  // the tellers' counter: wood with a dark marble top, glass above it, a header with the sign; the staff door at its end
+  box(-12, F, -2.45, 9, F + 1.1, -1.55, M.wood); box(-12.05, F + 1.1, -2.5, 9.05, F + 1.16, -1.5, M.dark);
+  box(-12, F + 1.16, -2.03, 9, F + 2.45, -1.97, M.glass, { shadow: false });
+  for (let x = -10.5; x < 9; x += 3) box(x - 0.04, F + 1.16, -2.06, x + 0.04, F + 2.45, -1.94, M.brass, { shadow: false });
+  box(-12, F + 2.45, -2.15, 9, top, -1.85, M.wall);
+  box(-6, F + 2.55, -1.84, 6, F + 3.25, -1.8, M.sign, { solid: false, shadow: false });
+  bkWallX(B, 9, 15.7, -2, M.wall, [[10.4, 12.0, 2.6]]);
+  // columns, benches, plants, the help desk, ATMs, a stand with forms, bins, the founder's portrait
+  for (const [x, z] of [[-6.5, 3], [6.5, 3], [-6.5, 8.6], [6.5, 8.6]]) { cyl(x, F, z, 0.42, 0.42, H, M.white, { seg: 18 }); box(x - 0.55, F, z - 0.55, x + 0.55, F + 0.3, z + 0.55, M.dark); box(x - 0.55, top - 0.3, z - 0.55, x + 0.55, top, z + 0.55, M.white); }
+  for (const x of [-8.5, 8.5]) { box(x - 1.5, F + 0.38, 5.7, x + 1.5, F + 0.48, 6.3, M.wood); for (const sx of [-1.3, 1.3]) box(x + sx - 0.06, F, 5.75, x + sx + 0.06, F + 0.38, 6.25, M.black); }
+  for (const [x, z] of [[-4.3, 10.6], [4.3, 10.6], [-14.8, 10.8], [14.8, -0.6]]) { cyl(x, F, z, 0.26, 0.34, 0.62, M.pot, { seg: 12 }); const g = new THREE.IcosahedronGeometry(0.6, 0); g.scale(1, 1.4, 1); g.translate(x, F + 1.35, z); B.geo(g, M.green, { solid: false }); }
+  cyl(0, F, 7.0, 1.1, 1.1, 1.05, M.wood, { seg: 24 }); cyl(0, F + 1.05, 7.0, 1.18, 1.18, 0.06, M.dark, { seg: 24 });
+  for (const z of [3.2, 5.0, 6.8]) { box(-15.7, F, z - 0.45, -15.05, F + 1.8, z + 0.45, M.steel); box(-15.06, F + 1.0, z - 0.3, -15.04, F + 1.45, z + 0.3, M.screen, { solid: false, shadow: false }); }
+  box(-5.2, F, 0.7, -4.0, F + 1.1, 1.3, M.wood);
+  for (const [x, z] of [[13.6, 9.6], [-13.2, 10.6]]) cyl(x, F, z, 0.24, 0.26, 0.8, M.steel, { seg: 10 });
+  for (const x of [-3.8, -1.4, 1.4, 3.8]) { cyl(x, F, 1.0, 0.05, 0.05, 1.0, M.brass, { seg: 8 }); }
+  box(-3.8, F + 0.85, 0.98, 3.8, F + 0.9, 1.02, M.red, { solid: false, shadow: false });
+  box(11.6, F + 1.2, 11.66, 13.4, F + 3.0, 11.7, M.portrait, { solid: false, shadow: false });
+  box(-1.2, top - 0.55, 11.6, 1.2, top - 0.1, 11.68, M.exitL, { solid: false, shadow: false });
+  // ---- behind the counter: the back office (carpet, desks with computers, cabinets, a water cooler) ----
+  box(-7.85, F, -12, 15.7, F + 0.005, -2.15, M.carpet, { solid: false, shadow: false });
+  bkWallZ(B, -12, -2, -8, M.wall, [[-7.8, -6.2, 2.6]]);
+  const desk = (x, z, rot) => { const w = rot ? 0.8 : 1.6, d = rot ? 1.6 : 0.8; box(x - w / 2, F + 0.72, z - d / 2, x + w / 2, F + 0.78, z + d / 2, M.wood); box(x - w / 2, F, z - d / 2, x + w / 2, F + 0.72, z + d / 2, M.wood); box(x - 0.25, F + 0.78, z - 0.06, x + 0.25, F + 1.12, z - 0.02, M.black, { solid: false }); box(x - 0.23, F + 0.8, z - 0.017, x + 0.23, F + 1.1, z - 0.015, M.screen, { solid: false, shadow: false }); };
+  for (const [x, z] of [[-5.2, -5], [-1.2, -5], [2.8, -5], [6.8, -5], [-5.2, -8.6], [-1.2, -8.6], [2.8, -8.6], [5.8, -8.6]]) desk(x, z);
+  for (let z = -11.4; z < -3; z += 1.4) box(15.0, F, z - 0.6, 15.7, F + 1.3, z + 0.6, M.steel);
+  cyl(-7.2, F, -11.2, 0.22, 0.22, 1.25, M.white, { seg: 10 });
+  // the security room: grey walls, camera screens, a desk with the console, server racks humming
+  box(-15.7, F, -12, -8.15, F + 0.005, -2.15, M.carpet, { solid: false, shadow: false });
+  box(-15.66, F + 1.3, -9.6, -15.64, F + 2.6, -3.6, M.cams, { solid: false, shadow: false });
+  box(-15.7, F, -9.4, -14.4, F + 0.82, -3.8, M.black); box(-15.7, F + 0.82, -9.4, -14.3, F + 0.86, -3.8, M.dark);
+  box(-13.2, F, -4.8, -11.8, F + 0.78, -3.6, M.wood);
+  for (const x of [-11.0, -9.8]) box(x - 0.45, F, -11.8, x + 0.45, F + 2.4, -11.0, M.rack);
+  // ---- the north side: the corridor to the vault, the archive (west) and the manager's office (east) ----
+  bkWallX(B, -15.7, 15.7, -12, M.wall, [[-1.85, 1.85, 2.9]]);
+  bkWallZ(B, -24.5, -12, -2, M.wall, [[-15.6, -14.0, 2.6]]); bkWallZ(B, -24.5, -12, 2, M.wall, [[-15.6, -14.0, 2.6]]);
+  box(-1.85, F, -24.5, 1.85, F + 0.005, -12.15, M.steel, { solid: false, shadow: false });
+  box(-15.7, F, -24.5, -2.15, F + 0.005, -12.15, M.carpet, { solid: false, shadow: false });
+  for (let x = -14.6; x < -3; x += 2.4) for (const z of [-15.8, -20.5]) { box(x - 0.9, F, z - 0.35, x + 0.9, F + 2.2, z + 0.35, M.wood); for (let k = 1; k < 4; k++) box(x - 0.86, F + k * 0.55 - 0.18, z - 0.37, x + 0.86, F + k * 0.55, z + 0.37, M.white, { solid: false }); }
+  box(2.15, F, -24.5, 15.7, F + 0.005, -12.15, M.red, { solid: false, shadow: false });
+  box(7.6, F, -19.8, 10.4, F + 0.82, -18.6, M.wood); box(8.6, F, -21.2, 9.4, F + 1.2, -20.6, M.black);
+  for (let x = 4; x < 14; x += 1.6) box(x - 0.75, F, -24.45, x + 0.75, F + 2.6, -24.0, M.wood);
+  box(3.2, F, -14.2, 5.8, F + 0.5, -13.2, M.red); box(3.2, F + 0.5, -14.2, 5.8, F + 0.9, -13.9, M.red);
+  box(14.3, F, -13.6, 15.0, F + 1.0, -12.9, M.white);
+  box(15.66, F + 1.2, -19.4, 15.7, F + 2.8, -17.4, M.portrait, { solid: false, shadow: false });
+  box(14.6, F, -23.6, 15.6, F + 1.1, -22.6, M.steel);   // the manager's own safe
+  // the laser grid's emitters on the corridor walls
+  for (const sx of [-1, 1]) box(sx * 1.85 - 0.08, F, -18.25, sx * 1.85 + 0.08, top, -17.75, M.black);
+  // ---- the vault: steel walls and floor, deposit boxes on the side walls, racks of cash, tables of gold ----
+  box(-15.7, F, -25.0, -1.6, top, -24.5, M.steel); box(1.6, F, -25.0, 15.7, top, -24.5, M.steel); box(-1.6, F + 3.0, -25.0, 1.6, top, -24.5, M.steel);
+  box(-1.95, F, -24.52, -1.6, F + 3.3, -24.4, M.dark); box(1.6, F, -24.52, 1.95, F + 3.3, -24.4, M.dark); box(-1.95, F + 3.0, -24.52, 1.95, F + 3.3, -24.4, M.dark);
+  box(-9.3, F, -35.7, -9.0, top, -25.0, M.boxes); box(9.0, F, -35.7, 9.3, top, -25.0, M.boxes);
+  box(-15.7, F, -35.7, -9.3, top, -25.0, M.stone, { shadow: false }); box(9.3, F, -35.7, 15.7, top, -25.0, M.stone, { shadow: false });
+  box(-9, F, -35.7, 9, F + 0.006, -25, M.steel, { solid: false, shadow: false });
+  for (let x = -7.5; x < 8; x += 2.5) { box(x - 1.1, F, -35.7, x + 1.1, F + 2.6, -35.0, M.steel); for (let k = 0; k < 4; k++) for (let i = 0; i < 5; i++) box(x - 1.0 + i * 0.4, F + 0.15 + k * 0.62, -35.2, x - 0.65 + i * 0.4, F + 0.37 + k * 0.62, -34.98, M.cash, { solid: false, shadow: false }); }
+  for (const sx of [-1, 1]) { box(sx * 2.75 - 1.25, F, -31, sx * 2.75 + 1.25, F + 0.85, -28.5, M.steel); for (let i = 0; i < 10; i++) box(sx * 2.75 - 0.9 + (i % 5) * 0.36, F + 0.85, -30.2 + Math.floor(i / 5) * 0.5, sx * 2.75 - 0.6 + (i % 5) * 0.36, F + 0.97, -29.9 + Math.floor(i / 5) * 0.5, M.gold, { solid: false }); }
+  for (const sx of [-1, 1]) { box(sx * 7.6 - 0.8, F, -34.6, sx * 7.6 + 0.8, F + 0.5, -33.0, M.wood); for (let k = 0; k < 3; k++) for (let i = 0; i < 4; i++) box(sx * 7.6 - 0.7 + i * 0.36, F + 0.5 + k * 0.12, -34.3, sx * 7.6 - 0.4 + i * 0.36, F + 0.62 + k * 0.12, -33.3, M.gold, { solid: false }); }
+  // lamps: panels in the ceiling, a row down the corridor, a cage light in the vault
+  const lamp = (x0, z0, x1, z1) => box(x0, top - 0.06, z0, x1, top - 0.02, z1, M.lamp, { solid: false, shadow: false });
+  for (const x of [-11, -3.5, 3.5, 11]) for (const z of [0.5, 5.5, 10]) lamp(x - 0.9, z - 0.4, x + 0.9, z + 0.4);
+  for (const x of [-12, -4, 4, 12]) for (const z of [-4.5, -9.5]) lamp(x - 0.7, z - 0.3, x + 0.7, z + 0.3);
+  for (const z of [-14, -17, -20, -23]) lamp(-0.5, z - 0.3, 0.5, z + 0.3);
+  for (const [x, z] of [[-9, -15], [-9, -21], [9, -15], [9, -21]]) lamp(x - 0.7, z - 0.3, x + 0.7, z + 0.3);
+  for (const x of [-5, 0, 5]) for (const z of [-27.5, -32.5]) lamp(x - 0.8, z - 0.35, x + 0.8, z + 0.35);
+  const lin = (x0, z0, x1, z1, m, y0 = F, y1 = top) => box(x0, y0, z0, x1, y1, z1, m, { solid: false, shadow: false });
+  lin(-15.7, -2, -15.68, 11.7, M.wall); lin(-15.7, -12, -15.68, -2, M.wallG); lin(-15.7, -24.5, -15.68, -12, M.wall);
+  lin(15.68, -24.5, 15.7, 11.7, M.wall); lin(-15.7, 11.68, -2.2, 11.7, M.wall); lin(2.2, 11.68, 15.7, 11.7, M.wall); lin(-2.2, 11.68, 2.2, 11.7, M.wall, F + 2.9, top);
+  lin(-9, -35.7, 9, -35.68, M.steel);
+  B.finish(root);
+  // ---- moving parts, built once and reset by the robbery each time: the staff door, the lasers, the vault door, the panels ----
+  const P = { M };
+  const dm = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.6, 0.08), M.wood); dm.position.set(11.2, F + 1.3, -2); dm.castShadow = true; root.add(dm);
+  const win = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.7, 0.09), M.glass); win.position.set(0, 0.5, 0); dm.add(win);
+  P.door = { m: dm, x0: 11.2, box: [10.4, F, -2.1, 12.0, F + 2.6, -1.9] };
+  const lz = new THREE.Group(); root.add(lz); const lm = new THREE.MeshBasicMaterial({ color: 0xff1a1a, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+  for (let k = 0; k < 8; k++) { const g = new THREE.CylinderGeometry(0.018, 0.018, 3.7, 6); g.rotateZ(Math.PI / 2); const b = new THREE.Mesh(g, lm); b.position.set(0, F + 0.22 + k * 0.4, -18 + (k % 2 ? 0.08 : -0.08)); lz.add(b); }
+  for (let k = 0; k < 2; k++) { const g = new THREE.CylinderGeometry(0.018, 0.018, 4.6, 6); g.rotateZ(Math.PI / 2 + (k ? 0.75 : -0.75)); const b = new THREE.Mesh(g, lm); b.position.set(0, F + 1.6, -18); lz.add(b); }
+  P.lasers = { g: lz, m: lm, box: [-1.85, F, -18.12, 1.85, top, -17.88] };
+  // the vault door: a thick round steel slab with a ring of bolts and a wheel, hinged on its left
+  const hinge = new THREE.Group(); hinge.position.set(-1.85, F + 1.5, -24.45); root.add(hinge);
+  const vdm = new THREE.MeshStandardMaterial({ color: 0xaeb5bc, metalness: 0.85, roughness: 0.28, envMap: GUN_ENV, envMapIntensity: 1.1, map: bkTex(256, 256, (x, w, h) => {
+    const g = x.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w / 2); g.addColorStop(0, '#d8dde2'); g.addColorStop(0.7, '#9aa1a8'); g.addColorStop(1, '#70777e'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.strokeStyle = 'rgba(255,255,255,.18)'; for (let r = 10; r < w / 2; r += 5) { x.beginPath(); x.arc(w / 2, h / 2, r, 0, TAU); x.stroke(); }
+    x.strokeStyle = '#4a5056'; x.lineWidth = 6; x.beginPath(); x.arc(w / 2, h / 2, w * 0.44, 0, TAU); x.stroke(); x.fillStyle = '#5a6168'; for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; x.beginPath(); x.arc(w / 2 + Math.cos(a) * w * 0.38, h / 2 + Math.sin(a) * h * 0.38, 7, 0, TAU); x.fill(); }
+  }) });
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 0.5, 40), [vdm, vdm, vdm]); disc.rotation.x = Math.PI / 2; disc.position.set(1.85, 0, 0.0); disc.castShadow = true; hinge.add(disc);
+  const wheel = new THREE.Group(); wheel.position.set(1.85, 0, 0.32); hinge.add(wheel);
+  const tor = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.06, 8, 28), M.brass); wheel.add(tor);
+  for (let i = 0; i < 3; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.07, 0.07), M.brass); s.rotation.z = i * Math.PI / 3; wheel.add(s); }
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.14, 16), M.brass); hub.rotation.x = Math.PI / 2; wheel.add(hub);
+  P.vault = { hinge, wheel, box: [-1.6, F, -25.0, 1.6, F + 3.0, -24.4], open: [-1.95, F, -24.4, -1.35, F + 3.0, -20.8] };
+  // the three panels you hack: by the staff door, in the security room (it runs the lasers), by the vault door
+  const pm = new THREE.MeshLambertMaterial({ color: 0x2a2d33 });
+  P.panels = [[12.9, F + 1.25, -1.8, 0, [12.9, -1.0]], [-12.4, F + 1.3, -11.8, 0, [-12.4, -10.9]], [1.8, F + 1.3, -23.0, -Math.PI / 2, [1.0, -23.0]]].map(([x, y, z, ry, use]) => {
+    const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; root.add(g);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.82, 0.1), pm); b.position.z = 0.05; g.add(b);
+    const sm = new THREE.MeshBasicMaterial({ color: 0xff3030 }); const s = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.34), sm); s.position.set(0, 0.14, 0.106); g.add(s);
+    const kp = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.26), new THREE.MeshBasicMaterial({ map: bkTex(64, 48, (q, w, h) => { q.fillStyle = '#15171a'; q.fillRect(0, 0, w, h); q.fillStyle = '#8a9099'; for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) q.fillRect(4 + i * 15, 4 + j * 15, 11, 11); }) })); kp.position.set(0, -0.2, 0.106); g.add(kp);
+    return { g, sm, use: new V3(use[0], F, use[1]), pos: new V3(x, y, z) };
+  });
+  // the alarm: red lamps that blink once the vault is open, and a red light over everything that pulses with them
+  const bg = new THREE.Group(); bg.visible = false; root.add(bg); P.beacons = bg;
+  for (const [x, y, z] of [[-8.7, top - 0.35, -25.4], [8.7, top - 0.35, -25.4], [-8.7, top - 0.35, -35.3], [8.7, top - 0.35, -35.3], [-1.6, top - 0.3, -13], [1.6, top - 0.3, -22], [-15.4, top - 0.4, 0], [15.4, top - 0.4, 0], [0, top - 0.3, -2.35]]) {
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), M.redL); b.position.set(x, y, z); bg.add(b);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0xff2020, map: heistRes().glowY.map, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); sp.scale.setScalar(1.6); sp.position.copy(b.position); bg.add(sp);
+  }
+  // sacks of money piled in the vault
+  for (const [x, z, r] of [[-8.3, -26.0, 0.3], [-8.4, -27.0, 1.2], [8.3, -26.2, 2.1], [8.4, -27.1, 0.7], [-6.0, -34.7, 1.9], [6.1, -34.6, 0.4], [-8.4, -31.5, 2.6], [8.4, -31.3, 1.4]]) { const sk = heistSack(false); sk.position.set(x, F, z); sk.rotation.y = r; sk.scale.setScalar(1.25); root.add(sk); }
+  const alarm = new THREE.AmbientLight(0xff2020, 0); root.add(alarm); P.alarm = alarm;
+  root.userData.bank = P;
+  // collision: every solid part, plus the moving parts' boxes added and removed by the robbery
+  const grid = collectTris(root, o => !!o.userData.solid);
+  root.traverse(o => { if (o.isMesh && o.userData.solid !== undefined) o.matrixAutoUpdate = false; });
+  const nav = new Nav(grid); nav.seedXZ = [-21, 24]; nav.build();
+  return { root, grid, nav };
+}
+
 // ---- 11_game.js ----
 // ===== game: match logic, camera, world dressing =====
 const Input = { keys: {}, mdx: 0, mdy: 0, tdx: 0, tdy: 0, fire: false, touchFire: false, aim: false, jump: false, reload: false, wheel: 0, slot: -1, lastWeapon: false, joy: { x: 0, y: 0, on: false }, board: false, crouchT: false, use: false, drop: false, spec: false };
@@ -14092,7 +14453,7 @@ class Game {
     if (!why) Daily.match(this, win && !draw);
     let bonus = COIN_K * (this.zm && !why ? Math.max(0, this.zm.wave - 1) * 30 : this.brs && !why ? (place === 1 ? 300 : place <= 5 ? 150 : place <= 10 ? 100 : place <= 25 ? 60 : 30) : win ? 150 : draw ? 75 : why ? 40 : (!this.teamMode && this.mode !== 'duel' && place <= 3 ? 75 : 40));
     if (rc && !why) bonus = rc.fin ? (RACE_PRIZE[place - 1] || 1500) : 800;
-    if (this.heist && this.heist.objs) { const h = this.heist; bonus = why ? 0 : Math.round(this.earn * HEIST.bonus / 100000) * 100000; this.heistEnd = { bags: h.bags, golds: h.golds, kills: h.kills }; } else this.heistEnd = null;
+    if (this.heist && this.heist.objs) { const h = this.heist; bonus = why ? 0 : Math.round(this.earn * HEIST.bonus / 100000) * 100000; this.heistEnd = { bags: h.bags, golds: h.golds, kills: h.kills, bank: !!h.bank }; } else this.heistEnd = null;
     if (this.gold) { bonus = 0; const g = this.gold; this.goldEnd = { eggs: g.eggs, gems: g.gems, bosses: g.bosses, best: g.best }; this.goldUnboss(); } else this.goldEnd = null;
     this.earn += bonus;
     prof.coins += this.earn; prof.stats.kills += P.kills; prof.stats.deaths += P.deaths; prof.stats.matches++; if (win) prof.stats.wins++;
@@ -14229,6 +14590,7 @@ class HUD {
         else if (G.rounds && P.has('bomb') && G.rd.phase === 'live') hint = 'Бомба у тебя — неси на точку ' + G.siteNames();
       }
     } else if (G.state === 'play' && !P.alive && canBuy && !G.rounds) hint = isTouch ? 'Можно купить оружие, пока ждёшь' : 'B — магазин, пока ждёшь';
+    if (G.bankUse && P.alive) { useL = G.bankUse; hint = (isTouch ? '' : 'E — ') + 'взломать замок'; }
     this.set('hint', R.hint, hint); this.show('hint', R.hint, !!hint);
     if (P.act && isTouch) useL = P.act === 'plant' ? 'Бомба' : P.act === 'chest' ? 'Открыть' : P.act === 'revive' ? 'Поднять' : P.act === 'reboot' ? 'Возродить' : 'Обезвредить';
     this.show('tuse', R.tUse, !!useL && isTouch); if (useL) this.set('tuseL', R.tUseL, useL);
@@ -14380,7 +14742,7 @@ class HUD {
     else if (G.hd) { const st = G.standings(); title = r.draw ? 'НИЧЬЯ' : r.win ? 'ПОБЕДА!' : 'ПОРАЖЕНИЕ'; sub = 'Очки за раунды: ' + st.slice(0, 4).map(a => a.name + ' ' + (a.pts | 0)).join(' · '); }
     else if (G.race) { const rc = P.vehicle && P.vehicle.rc; title = !rc || !rc.fin ? 'НЕ ДОЕХАЛ' : r.place === 1 ? 'ПОБЕДА! 1 МЕСТО' : r.place + ' МЕСТО'; sub = rc && rc.fin ? 'Время ' + raceTime(rc.fin) + ' · лучший круг ' + raceTime(rc.best) : 'Гонка закончилась раньше, чем ты доехал'; }
     else if (G.brs) { const pl = r.place; title = pl === 1 ? 'ПОБЕДА! #1' : '#' + pl + ' МЕСТО'; sub = pl === 1 ? 'Курица не на ужин — вы последние на острове!' : 'Из ' + G.brs.total + ' куриц на острове'; }
-    else if (G.heistEnd) { title = 'ОГРАБЛЕНИЕ'; sub = 'Вынесено мешков: ' + G.heistEnd.bags + (r.bonus ? ' · бонус за ограбление +' + coinsFmt(r.bonus) : ''); }
+    else if (G.heistEnd) { title = 'ОГРАБЛЕНИЕ'; sub = (G.heistEnd.bank ? 'Взято из хранилища: ' : 'Вынесено мешков: ') + G.heistEnd.bags + (r.bonus ? ' · бонус за ограбление +' + coinsFmt(r.bonus) : ''); }
     else if (G.teamMode) { title = r.draw ? 'НИЧЬЯ' : r.win ? 'ПОБЕДА!' : 'ПОРАЖЕНИЕ'; sub = G.rounds ? `Раунды — ${TEAM_NAMES[P.team]} ${G.teamScore[P.team]} : ${G.teamScore[P.team === 'red' ? 'blue' : 'red']} ${TEAM_NAMES[P.team === 'red' ? 'blue' : 'red']}` : `Гребешки ${G.teamScore.red} : ${G.teamScore.blue} Клювы`; }
     else if (G.goldEnd) { const have = G.app.profile.coins || 0; title = 'ЗОЛОТАЯ ЛИХОРАДКА'; sub = have >= 1500000 ? 'Теперь хватает на Кейс Вечности!' : 'До Кейса Вечности — ещё ' + coinsFmt(1500000 - have) + ' монет'; }
     else if (G.mode === 'duel') { const rv = G.rival(); title = r.draw ? 'НИЧЬЯ' : r.win ? 'ПОБЕДА!' : 'ПОРАЖЕНИЕ'; sub = rv ? `Ты ${P.kills} : ${rv.kills} ${rv.name}` : ''; }
@@ -18427,7 +18789,7 @@ Object.assign(HUD.prototype, {
 const HEIST = { min: 20, drill: 8, bagMin: 15000000, bagMax: 35000000, goldBag: 100000000, goldP: 0.06, kill: 1000000, head: 500000, bonus: 0.1 };
 MODE_INFO.heist = { name: 'Ограбление', team: true, limit: 9999, heist: true };
 for (const id of ['dust2', 'sandyards', 'mirage']) if (MAPS[id] && !MAPS[id].modes.includes('heist')) MAPS[id].modes.push('heist');
-NET_MAPS.heist = ['dust2', 'sandyards', 'mirage'];   // with a friend too: each phone runs the robbery for its own chicken and tells the other what changed
+NET_MAPS.heist = ['bank', 'dust2', 'sandyards', 'mirage'];   // with a friend too: each phone runs the robbery for its own chicken and tells the other what changed
 const mlnFmt = v => (Math.round(v / 100000) / 10).toString().replace('.', ',') + ' млн';
 let HEIST_RES = null;
 function heistRes() {
@@ -18460,7 +18822,8 @@ function heistHeli() {
   return g;
 }
 Object.assign(Game.prototype, {
-  heistStart() {
+  heistStart(o) {
+    if (this.world.def.bank) return this.bankStart(o);   // the bank has its own robbery: puzzles, then the vault
     this.timeLimit = HEIST.min * 60; this.scoreLimit = 9999;
     const W = this.world, nav = this.nav, sp = (this.spawnNodes && this.spawnNodes.red) || W.spawnAll || [];
     // the helicopter waits at our spawn; the vault is the bomb site farthest from it
@@ -18486,6 +18849,7 @@ Object.assign(Game.prototype, {
   },
   heistStop() {
     const S = this.heist; if (!S) return;
+    if (S.bank) { this.bankStop(); this.heist = null; $('#goldHud').hidden = true; return; }
     for (const o of S.objs) this.scene.remove(o); for (const d of S.drops) this.scene.remove(d.g);
     if (S.carry) S.carry.parent && S.carry.parent.remove(S.carry);
     for (const a of this.actors) if (a._sack) { a._sack.parent && a._sack.parent.remove(a._sack); a._sack = null; }
@@ -18507,6 +18871,7 @@ Object.assign(Game.prototype, {
     if (bag && P && P.rig) { const g = heistSack(bag.gold); g.scale.setScalar(0.8); g.position.set(0, 0.42, -0.2); P.rig.root.add(g); S.carry = g; }
   },
   heistTick(dt) {
+    if (this.heist.bank) return this.bankTick(dt);
     const S = this.heist, P = this.player, t = this.time;
     if (S.hel) { S.hel.userData.rot.rotation.y += dt * 9; S.hel.userData.tr.rotation.x += dt * 14; S.hel.position.y = S.heli.y + 6.5 + Math.sin(this.time * 1.3) * 0.25; }
     for (const d of S.drops) d.g.rotation.y += dt * 2;
@@ -18537,6 +18902,7 @@ Object.assign(Game.prototype, {
   heistNet(m) {
     const S = this.heist; if (!S || !S.objs) return;
     const x = this.actorById(m.i), who = x ? x.name : 'Друг';
+    if (S.bank) return this.bankNet(m, who);
     if (m.o && !S.open) { S.open = true; S.drill = HEIST.drill; this.hud.banner('ХРАНИЛИЩЕ ВСКРЫТО!', who + ' вскрыл хранилище — хватай мешок и неси к вертолёту!', 'warn'); Sfx.roundGo(); }
     if (m.p !== undefined) { const k = S.drops.findIndex(d => d.id === m.p); if (k >= 0) { this.scene.remove(S.drops[k].g); S.drops.splice(k, 1); } }
     if (m.d && Array.isArray(m.d.p) && m.d.p.length === 3 && m.d.p.every(Number.isFinite) && !S.drops.some(d => d.id === m.d.id)) {
@@ -19197,6 +19563,255 @@ Object.assign(Game.prototype, {
   G.update = function (dt) { _upd.call(this, dt); this.sgFxTick(dt); };
   G.stop = function () { this.sgFxClear(); return _stop.apply(this, arguments); };
 }
+
+// ---- 11s_bankheist.js ----
+// ===== «Ограбление» on the bank map: three locks in a row, each with its own puzzle (a different set every time),
+// then the vault: two minutes while money keeps appearing in it and the police storm the bank =====
+const BANK = { vaultT: 120, puzzleMin: 15, every: [0.4, 0.85], maxItems: 30, first: 12, cash: [1000000, 3000000], gold: [5000000, 9000000], gem: [20000000, 30000000] };
+const BANK_LOCKS = [{ name: 'служебная дверь', where: 'панель справа от касс', t: '🚪 Служебная дверь' }, { name: 'лазеры в коридоре', where: 'пульт в серверной, слева за кассами', t: '🔴 Пульт лазеров' }, { name: 'дверь хранилища', where: 'панель у двери хранилища', t: '🏦 Дверь хранилища' }];
+const BANK_PZ = { code: 'код', wires: 'провода', simon: 'память', numbers: 'числа', pairs: 'пары' };
+const BANK_DECOY = ['Купить зерна', 'Позвонить маме', 'Не забыть обед', 'Пароль от вайфая: 12345678', 'Покормить рыбок', 'Сдать отчёт в пятницу', 'Кофе без сахара!'];
+const bkShuf = (a, R) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+const bkTime = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+// where money may appear in the vault (not on the tables, the pallets or in the door)
+const bankFree = (x, z) => !((Math.abs(x) > 1.2 && Math.abs(x) < 4.3 && z > -31.3 && z < -28.2) || (Math.abs(x) > 6.5 && z < -32.7) || (Math.abs(x) < 2.2 && z > -26.4));
+let BANK_RES = null;
+function bankRes(M) {
+  if (BANK_RES) return BANK_RES;
+  const H = heistRes(), band = new THREE.MeshLambertMaterial({ color: 0xf2efe2 }), gem = new THREE.MeshStandardMaterial({ color: 0x9ff0ff, metalness: 0.2, roughness: 0.05, emissive: 0x2a8aff, emissiveIntensity: 0.55, envMap: GUN_ENV, envMapIntensity: 1.6 });
+  return (BANK_RES = { H, cashG: new THREE.BoxGeometry(0.34, 0.13, 0.17), bandG: new THREE.BoxGeometry(0.05, 0.135, 0.175), barG: new THREE.CylinderGeometry(0.1, 0.15, 0.1, 4, 1).rotateY(Math.PI / 4).scale(1.4, 1, 0.7), gemG: new THREE.OctahedronGeometry(0.17).scale(1, 1.3, 1),
+    noteG: new THREE.BoxGeometry(0.16, 0.012, 0.13), noteM: new THREE.MeshBasicMaterial({ color: 0xffe36a }), cash: M.cash, band, gold: H.gold, gem });
+}
+Object.assign(Game.prototype, {
+  bankStart(o) {
+    const W = this.world, P = W.root.userData.bank, g = W.grid, seed = (o && o.seed) || ((Math.random() * 1e9) | 0), R = mulberry32(seed), F = BANK_F, X = bankRes(P.M);
+    this.timeLimit = BANK.puzzleMin * 60; this.scoreLimit = 9999; this.bankUse = null;
+    // the moving parts start closed every time
+    P.door.m.position.x = P.door.x0; P.lasers.g.visible = true; P.lasers.m.opacity = 0.85; P.vault.hinge.rotation.y = 0; P.vault.wheel.rotation.z = 0; P.alarm.intensity = 0; P.beacons.visible = false;
+    for (const p of P.panels) p.sm.color.set(0xff3030);
+    const dyn = [P.door.box, P.lasers.box, P.vault.box].map(b => g.addDyn(boxTris(...b), null));
+    // three different puzzles in a random order, each with its own random layout
+    const kinds = bkShuf(Object.keys(BANK_PZ), R).slice(0, 3), locks = kinds.map((kind, i) => ({ i, kind, done: false, seed: Math.floor(R() * 1e9) }));
+    const objs = [], notes = [];
+    for (const L of locks) if (L.kind === 'code') {
+      L.code = String(1000 + Math.floor(R() * 9000));
+      const spots = bkShuf(BANK_NOTES[Math.min(1, L.i)], R);
+      spots.slice(0, 3).forEach(([x, dy, z, where, nx, nz], k) => {
+        const m = new THREE.Mesh(X.noteG, X.noteM), tw = (R() - 0.5) * 0.6; m.position.set(x, F + dy, z);
+        if (nx) m.rotation.set(tw, 0, Math.PI / 2); else if (nz) m.rotation.set(Math.PI / 2, 0, tw); else m.rotation.y = tw;
+        this.scene.add(m); objs.push(m);
+        const sp = new THREE.Sprite(X.H.glowY); sp.scale.setScalar(0.3); sp.position.set(x, F + dy + 0.12, z); this.scene.add(sp); objs.push(sp);
+        notes.push({ m, sp, x, y: F + dy, z, where, real: k === 0, lock: L.i, text: k === 0 ? '' : BANK_DECOY[Math.floor(R() * BANK_DECOY.length)], found: false, ph: R() * 6 });
+      });
+    }
+    // a beam over the panel you need next
+    const beam = new THREE.Mesh(X.H.beamGeo, X.H.beamC); beam.scale.set(1.2, 1.4, 1.2); this.scene.add(beam); objs.push(beam);
+    // the police wait for the alarm; the robbers' bots start with you at the van
+    if (!this.isClient) for (const a of this.actors) if (a.team === 'blue') { a.alive = false; a.rig.root.visible = false; a.respawnT = 1e9; }
+    this.heist = { bank: true, objs, P, dyn, dynOpen: null, locks, notes, beam, step: 0, items: [], itemSeq: 0, spawnT: 0, open: false, anim: {}, bags: 0, golds: 0, kills: 0, seed, uPrev: false };
+    $('#goldHud').hidden = false; this.hud.goldShown = null;
+    this.hud.banner('ОГРАБЛЕНИЕ БАНКА!', 'Взломай три замка — каждый раз головоломки другие. Потом 2 минуты в хранилище, пока едет полиция', 'good');
+  },
+  bankStop() {
+    const S = this.heist, g = this.world && this.world.grid; BZ.close();
+    if (g) { for (const d of S.dyn) if (d) g.removeDyn(d); if (S.dynOpen) g.removeDyn(S.dynOpen); }
+    for (const o of S.objs) this.scene.remove(o); for (const it of S.items) this.scene.remove(it.g);
+    S.P.alarm.intensity = 0; S.P.beacons.visible = false; Sfx.siren(false); this.bankUse = null;
+  },
+  // a lock gives way (here or on the friend's phone)
+  bankUnlock(i, who) {
+    const S = this.heist; if (!S || !S.bank) return; const L = S.locks[i]; if (!L || L.done) return;
+    L.done = true; S.step = Math.max(S.step, i + 1); S.P.panels[i].sm.color.set(0x30ff70);
+    if (S.dyn[i]) { this.world.grid.removeDyn(S.dyn[i]); S.dyn[i] = null; }
+    const by = who ? who + ': ' : ''; Sfx.unlock();
+    if (i === 0) { S.anim.door = 0; this.hud.banner('ДВЕРЬ ОТКРЫТА', by + 'дальше лазеры. Пульт от них — в серверной, слева за кассами', 'good'); }
+    else if (i === 1) { S.anim.las = 0; this.hud.banner('ЛАЗЕРЫ ВЫКЛЮЧЕНЫ', by + 'осталась дверь хранилища — в конце коридора', 'good'); }
+    else { S.anim.vault = 0; this.hud.banner('ХРАНИЛИЩЕ ОТКРЫТО!', by + 'ТРЕВОГА! 2 минуты — хватай всё, что появляется. Полиция уже едет!', 'warn'); this.bankAlarm(); }
+    if (BZ.G === this && BZ.i === i) BZ.close();
+  },
+  bankSolve(i) { this.bankUnlock(i, ''); this.heistSend({ bl: i }); },
+  bankAlarm() {
+    const S = this.heist; S.open = true; this.timeLimit = this.matchT + BANK.vaultT; S.spawnT = 1.2;
+    Sfx.siren(true); Sfx.roundGo();
+    if (!this.isClient) { let k = 0; for (const a of this.actors) if (a.team === 'blue' && !a.alive) a.respawnT = 3 + (k++) * 1.3; }
+  },
+  // money appearing in the vault: the host decides where, and tells the friend
+  bankSpawn() {
+    const S = this.heist, R = Math.random; let x = 0, z = -30, n = 0;
+    do { x = -8.2 + R() * 16.4; z = -34.4 + R() * 8.6; } while (++n < 24 && (!bankFree(x, z) || S.items.some(it => Math.hypot(it.x - x, it.z - z) < 0.65)));
+    const r = R(), k = r < 0.05 ? 2 : r < 0.3 ? 1 : 0, rg = [BANK.cash, BANK.gold, BANK.gem][k], v = Math.round((rg[0] + R() * (rg[1] - rg[0])) / 100000) * 100000;
+    const id = ((this.player ? this.player.id : 0) + 1) * 100000 + (++S.itemSeq);
+    this.bankItem(id, x, z, k, v); this.heistSend({ bs: [id, r2(x), r2(z), k, v] });
+  },
+  bankItem(id, x, z, k, v) {
+    const S = this.heist; if (S.items.some(it => it.id === id)) return;
+    const X = bankRes(S.P.M), g = new THREE.Group(); g.position.set(x, BANK_F, z); g.scale.setScalar(0.01);
+    if (k === 0) { for (let i = 0; i < 3; i++) { const c = new THREE.Mesh(X.cashG, X.cash); c.position.set(0, 0.07 + i * 0.13, 0); c.rotation.y = (i - 1) * 0.15; c.castShadow = true; g.add(c); const b = new THREE.Mesh(X.bandG, X.band); b.position.copy(c.position); b.rotation.y = c.rotation.y; g.add(b); } }
+    else if (k === 1) { for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(X.barG, X.gold); b.position.set((i - 1) * 0.12, 0.06 + (i === 1 ? 0.1 : 0), 0); b.castShadow = true; g.add(b); } }
+    else { const m = new THREE.Mesh(X.gemG, X.gem); m.position.y = 0.45; g.add(m); }
+    const sp = new THREE.Sprite(k === 2 ? X.H.glowC : X.H.glowY); sp.scale.setScalar(k === 2 ? 1.1 : 0.7); sp.position.y = 0.35; g.add(sp);
+    this.scene.add(g); S.items.push({ id, x, z, k, v, g, t: 0, ph: Math.random() * 6 });
+  },
+  bankTake(it, who) {
+    const S = this.heist, j = S.items.indexOf(it); if (j < 0) return; S.items.splice(j, 1); this.scene.remove(it.g);
+    this.earn += it.v; S.bags++; if (it.k) S.golds++;
+    Sfx.money(); if (it.k === 2) Sfx.lap && Sfx.lap(true);
+    this.hud.goldPop((who ? who + ': ' : '') + '+' + mlnFmt(it.v) + (it.k === 2 ? ' 💎' : it.k === 1 ? ' золото' : ''), it.k > 0);
+  },
+  bankTick(dt) {
+    const S = this.heist, P = this.player, A = S.P, t = this.time;
+    // the moving parts
+    if (S.anim.door !== undefined && S.anim.door < 1) { S.anim.door = Math.min(1, S.anim.door + dt / 0.7); A.door.m.position.x = A.door.x0 + cutO(S.anim.door) * 1.62; }
+    if (S.anim.las !== undefined && A.lasers.g.visible) { S.anim.las += dt; A.lasers.m.opacity = S.anim.las < 0.5 ? (Math.random() < 0.5 ? 0.9 : 0.1) : 0; if (S.anim.las > 0.55) A.lasers.g.visible = false; }
+    else if (A.lasers.g.visible) A.lasers.m.opacity = 0.7 + 0.25 * Math.sin(t * 12);
+    if (S.anim.vault !== undefined && S.anim.vault < 1) {
+      S.anim.vault = Math.min(1, S.anim.vault + dt / 3.2); const k = S.anim.vault;
+      A.vault.wheel.rotation.z = -cutIO(Math.min(1, k / 0.35)) * Math.PI * 3;
+      A.vault.hinge.rotation.y = -cutIO(clamp((k - 0.35) / 0.65, 0, 1)) * 1.43;
+      if (k >= 1 && !S.dynOpen) S.dynOpen = this.world.grid.addDyn(boxTris(...A.vault.open), null);
+    }
+    if (S.open) { A.alarm.intensity = 0.25 + 0.25 * Math.sin(t * 5); A.beacons.visible = Math.sin(t * 9) > -0.2; }
+    // the beam over the next panel
+    const pan = S.step < 3 ? A.panels[S.step] : null; S.beam.visible = !!pan; if (pan) S.beam.position.copy(pan.use);
+    // notes: walking up to one reads it
+    for (const n of S.notes) {
+      if (n.found) continue; n.sp.material.opacity = 1; n.sp.scale.setScalar(0.22 + 0.1 * Math.sin(t * 4 + n.ph));
+      if (P && P.alive && Math.hypot(P.pos.x - n.x, P.pos.z - n.z) < 1.3 && Math.abs(P.pos.y - n.y) < 1.8) {
+        n.found = true; n.sp.visible = false;
+        if (n.real) { S.locks[n.lock].noteFound = true; this.hud.toast('📝 Записка ' + n.where + ': «Код — ' + S.locks[n.lock].code + '»'); Sfx.pickup(); }
+        else this.hud.toast('📝 Записка ' + n.where + ': «' + n.text + '» — не то');
+      }
+    }
+    // the hack button by the panel
+    const near = pan && P && P.alive && !S.open && Math.hypot(P.pos.x - pan.use.x, P.pos.z - pan.use.z) < 1.6 && Math.abs(P.pos.y - pan.use.y) < 1.6;
+    this.bankUse = near && !BZ.on ? 'Взломать' : null;
+    const u = !!(Input.keys.KeyE || Input.use); if (near && u && !S.uPrev && !BZ.on) BZ.open(this, S.step); S.uPrev = u;
+    if (BZ.on && (!P || !P.alive)) BZ.close();
+    // the vault: money keeps appearing, you walk over it to take it
+    if (S.open) {
+      if (!this.isClient && this.matchT < this.timeLimit - 0.5) {
+        if (S.first === undefined) { S.first = 1; for (let n = 0; n < BANK.first; n++) this.bankSpawn(); }
+        if ((S.spawnT -= dt) <= 0) { S.spawnT = rand(BANK.every[0], BANK.every[1]); if (S.items.length < BANK.maxItems) this.bankSpawn(); if (Math.random() < 0.3 && S.items.length < BANK.maxItems) this.bankSpawn(); }
+      }
+      for (let i = S.items.length - 1; i >= 0; i--) {
+        const it = S.items[i]; it.t += dt; const g = it.g, sc = it.t < 0.3 ? cutO(it.t / 0.3) * 1.15 : 1 + Math.max(0, 0.15 - (it.t - 0.3)) ;
+        g.scale.setScalar(sc); g.rotation.y += dt * (it.k === 2 ? 2.5 : 1.2); if (it.k === 2) g.children[0].position.y = 0.45 + Math.sin(t * 3 + it.ph) * 0.06;
+        if (P && P.alive && Math.hypot(P.pos.x - it.x, P.pos.z - it.z) < 0.95 && Math.abs(P.pos.y - BANK_F) < 1.4) { this.bankTake(it, ''); this.heistSend({ bp: it.id, v: it.v }); }
+      }
+    }
+    this.hud.bankUpdate(this, S);
+  },
+  // the friend's phone: locks, money appearing, money taken
+  bankNet(m, who) {
+    const S = this.heist;
+    if (m.bl !== undefined) this.bankUnlock(clamp(m.bl | 0, 0, 2), who);
+    if (Array.isArray(m.bs) && m.bs.length === 5 && m.bs.every(Number.isFinite)) this.bankItem(m.bs[0], m.bs[1], m.bs[2], clamp(m.bs[3] | 0, 0, 2), clamp(m.bs[4], 0, BANK.gem[1]));
+    if (m.bp !== undefined) { const it = S.items.find(q => q.id === m.bp); if (it) this.bankTake(it, who); }
+  },
+});
+Object.assign(HUD.prototype, {
+  bankUpdate(G, S) {
+    let st, go;
+    if (!S.open) {
+      const i = Math.min(2, S.step), L = S.locks[i], pan = S.P.panels[i], P = G.player, d = P ? Math.round(Math.hypot(P.pos.x - pan.use.x, P.pos.z - pan.use.z)) : 0;
+      st = '🔒 ' + S.step + '/3'; go = 'Замок ' + (i + 1) + ': ' + BANK_LOCKS[i].name + ' — ' + BANK_LOCKS[i].where + ' · ' + d + ' м';
+      if (L.kind === 'code') go += L.noteFound ? ' · код ' + L.code : ' · найди записку с кодом';
+    } else { st = '⏱ ' + bkTime(Math.max(0, G.timeLimit - G.matchT)); go = 'Хватай деньги в хранилище! Взято: ' + S.bags; }
+    const key = G.earn + '|' + st + '|' + go; if (this.goldShown === key) return; this.goldShown = key;
+    $('#goldV').textContent = coinsFmt(G.earn);
+    const x = $('#goldX'); x.textContent = st; x.className = S.open ? 'hot' : '';
+    $('#goldI').textContent = go;
+  },
+});
+// ---- the puzzles: a panel over the game; three of these five, each laid out anew every robbery ----
+const BZ = {
+  on: false, G: null, i: -1, timers: [],
+  after(f, ms) { this.timers.push(setTimeout(f, ms)); },
+  sub(t) { $('#bzS').textContent = t; },
+  open(G, i) {
+    const S = G.heist, L = S && S.locks[i]; if (!L || L.done) return;
+    this.close(); this.on = true; this.G = G; this.i = i; L.tries = (L.tries | 0) + 1;
+    const el = $('#bzPz'), B = $('#bzB'); el.hidden = false; el.classList.remove('ok'); B.onpointerdown = null; B.innerHTML = '';
+    $('#bzT').textContent = BANK_LOCKS[i].t + ' · ' + BANK_PZ[L.kind];
+    G.app.overlay = true; Sfx.ui();
+    if (!this.bound) { this.bound = true; $('#bzX').onclick = () => { Sfx.ui(); this.close(); }; window.addEventListener('keydown', e => { if (this.on && e.code === 'Escape') { e.preventDefault(); this.close(); } }); }
+    this[L.kind](L, B, () => this.win(), S);
+  },
+  win() {
+    const G = this.G, i = this.i; $('#bzPz').classList.add('ok'); $('#bzB').onpointerdown = null;
+    this.after(() => { this.close(); if (G && G.heist && G.heist.bank) G.bankSolve(i); }, 800);
+  },
+  close() {
+    for (const t of this.timers) clearTimeout(t); this.timers = [];
+    const el = $('#bzPz'); if (el) { el.hidden = true; $('#bzB').onpointerdown = null; }
+    if (this.on && this.G && $('#pause').hidden) this.G.app.overlay = false;
+    this.on = false; this.i = -1;
+  },
+  // a keypad: the code is on a note somewhere in the bank (and two more notes are just notes)
+  code(L, B, ok) {
+    this.sub(L.noteFound ? '📝 Код с записки: ' + L.code + ' — набери его' : 'Код записан на записке ' + (L.i === 0 ? 'где-то в зале' : 'где-то в офисах, серверной, архиве или кабинете') + '. Найди её — или угадывай');
+    B.innerHTML = '<div class="bzRow"><div class="bzDsp" id="bzD">____</div><div class="bzKp">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, '✔'].map(k => `<button data-k="${k}">${k}</button>`).join('') + '</div></div>';
+    let v = ''; const D = $('#bzD'), show = () => { D.textContent = (v + '____').slice(0, 4); };
+    const check = () => { if (v === L.code) { show(); ok(); return; } D.classList.remove('bad'); void D.offsetWidth; D.classList.add('bad'); Sfx.buzz(); v = ''; this.after(show, 350); };
+    B.onpointerdown = e => { e.preventDefault(); const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k; Sfx.keypad && Sfx.keypad(null);
+      if (k === '⌫') v = v.slice(0, -1); else if (k === '✔') { if (v.length === 4) return check(); } else if (v.length < 4) { v += k; if (v.length === 4) { show(); this.after(check, 200); return; } } show(); };
+  },
+  // wires: join each one to the socket of the same colour
+  wires(L, B, ok) {
+    const R = mulberry32(L.seed + L.tries), C = ['#ff3b3b', '#3b8bff', '#ffd23b', '#3bff6a', '#c45bff'], lo = bkShuf([0, 1, 2, 3, 4], R), ro = bkShuf([0, 1, 2, 3, 4], R);
+    this.sub('Соедини провода одного цвета: нажми провод слева, потом такой же справа');
+    B.innerHTML = '<div class="bzW"><svg viewBox="0 0 100 100" preserveAspectRatio="none"></svg>' + lo.map((c, k) => `<button data-s="l" data-c="${c}" data-r="${k}" style="left:0;top:${k * 20 + 3}%;background:${C[c]}"></button>`).join('') + ro.map((c, k) => `<button data-s="r" data-c="${c}" data-r="${k}" style="right:0;top:${k * 20 + 3}%;background:${C[c]}"></button>`).join('') + '</div>';
+    let sel = null, n = 0; const svg = B.querySelector('svg');
+    B.onpointerdown = e => { e.preventDefault();
+      const b = e.target.closest('button'); if (!b || b.classList.contains('done')) return;
+      if (b.dataset.s === 'l') { if (sel) sel.classList.remove('sel'); sel = b; b.classList.add('sel'); Sfx.ui(); return; }
+      if (!sel) return;
+      if (sel.dataset.c === b.dataset.c) {
+        const y0 = +sel.dataset.r * 20 + 10, y1 = +b.dataset.r * 20 + 10;
+        svg.insertAdjacentHTML('beforeend', `<path d="M14 ${y0} C 50 ${y0}, 50 ${y1}, 86 ${y1}" stroke="${C[+b.dataset.c]}" stroke-width="7" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round"/>`);
+        sel.classList.add('done'); b.classList.add('done'); sel.classList.remove('sel'); sel = null; Sfx.note(n); if (++n === 5) ok();
+      } else { Sfx.buzz(); b.classList.add('bad'); this.after(() => b.classList.remove('bad'), 320); }
+    };
+  },
+  // memory: the buttons flash in an order, you repeat it — three rounds, each one longer
+  simon(L, B, ok) {
+    const R = mulberry32(L.seed + L.tries), seq = Array.from({ length: 5 }, () => Math.floor(R() * 4)); let round = 3, pos = 0, busy = true;
+    B.innerHTML = '<div class="bzSm">' + [0, 1, 2, 3].map(i => `<button data-p="${i}"></button>`).join('') + '</div>';
+    const pads = [...B.querySelectorAll('[data-p]')];
+    const flash = (i, d) => { pads[i].classList.add('on'); Sfx.note(i); this.after(() => pads[i].classList.remove('on'), d || 360); };
+    const play = () => { busy = true; pos = 0; this.sub('Смотри и запоминай… (' + (round - 2) + '/3)'); seq.slice(0, round).forEach((p, k) => this.after(() => flash(p), 650 + k * 560)); this.after(() => { busy = false; this.sub('Теперь повтори! (' + (round - 2) + '/3)'); }, 650 + round * 560); };
+    B.onpointerdown = e => { e.preventDefault();
+      const b = e.target.closest('[data-p]'); if (!b || busy) return; const i = +b.dataset.p; flash(i, 200);
+      if (i !== seq[pos]) { Sfx.buzz(); this.sub('Не то! Ещё раз…'); busy = true; this.after(play, 1000); return; }
+      if (++pos === round) { busy = true; if (round === 5) this.after(ok, 350); else { round++; this.after(play, 800); } }
+    };
+    play();
+  },
+  // numbers: tap 1 to 16 in order, they are all mixed up
+  numbers(L, B, ok) {
+    const R = mulberry32(L.seed + L.tries), ord = bkShuf(Array.from({ length: 16 }, (_, i) => i + 1), R); let next = 1;
+    this.sub('Нажимай числа по порядку — от 1 до 16');
+    B.innerHTML = '<div class="bzN">' + ord.map(v => `<button data-v="${v}">${v}</button>`).join('') + '</div>';
+    B.onpointerdown = e => { e.preventDefault();
+      const b = e.target.closest('[data-v]'); if (!b || b.classList.contains('done')) return;
+      if (+b.dataset.v === next) { b.classList.add('done'); Sfx.note(next % 5); if (++next > 16) ok(); else this.sub('Дальше: ' + next); }
+      else { Sfx.buzz(); b.classList.add('bad'); this.after(() => b.classList.remove('bad'), 320); }
+    };
+  },
+  // pairs: twelve cards face down, find the six pairs
+  pairs(L, B, ok) {
+    const R = mulberry32(L.seed + L.tries), pick = bkShuf(['💰', '💎', '🔑', '🐔', '🔒', '⭐', '🥚', '💵'], R).slice(0, 6), cards = bkShuf(pick.concat(pick), R);
+    this.sub('Найди все пары одинаковых картинок');
+    B.innerHTML = '<div class="bzP">' + cards.map((c, k) => `<button data-k="${k}"><i>${c}</i></button>`).join('') + '</div>';
+    let up = [], left = 6, lock = false;
+    B.onpointerdown = e => { e.preventDefault();
+      const b = e.target.closest('[data-k]'); if (!b || lock || b.classList.contains('up')) return; b.classList.add('up'); Sfx.ui(); up.push(b);
+      if (up.length < 2) return; const [a, c] = up; up = [];
+      if (cards[+a.dataset.k] === cards[+c.dataset.k]) { a.classList.add('done'); c.classList.add('done'); Sfx.note(6 - left); if (--left === 0) this.after(ok, 300); }
+      else { lock = true; Sfx.buzz(); this.after(() => { a.classList.remove('up'); c.classList.remove('up'); lock = false; }, 700); }
+    };
+  },
+};
 
 // ---- 12_net.js ----
 // ===== online with a friend: WebRTC data channel; rooms are found through public relay servers =====
@@ -19894,6 +20509,7 @@ const MENU_GUN = 'ak', LOAD_MS = 6000;
 const LOAD_TIPS = {
   any: ['Присядь (C или кнопка), чтобы стрелять точнее', 'Тихий шаг (Shift или джойстик чуть-чуть) — боты тебя не слышат', 'С ножом курица бегает быстрее всех', 'В голову — двойной урон, а Desert Eagle убивает с одного', 'Гранату можно перекинуть через стену — она отскакивает', 'Двойной прыжок: прыгни ещё раз в воздухе — курица машет крыльями', 'Дымовая граната закрывает обзор даже ботам'],
   bomb: ['Набор сапёра (только защита) ускоряет разминирование вдвое', 'Пережил раунд — оружие остаётся с тобой', 'Проигрываешь раунды подряд — денег дают больше', 'Бомбу у убитого можно подобрать, если ты в атаке', 'Нажми B на респе в начале раунда, чтобы закупиться'],
+  bank: ['Записка с кодом может лежать где угодно — но рядом всегда есть ещё пара записок «не про то»', 'Пульт от лазеров — в серверной, слева за кассами', 'Бриллиант в хранилище стоит до 30 миллионов', 'В хранилище деньги появляются всё время, пока не кончатся 2 минуты'],
   heist: ['Сначала вскрой хранилище — постой у него 8 секунд', 'Убьют с мешком — он упадёт, вернись за ним', 'Золотой мешок стоит 100 миллионов', 'Выйдешь раньше — вынесенное всё равно твоё'],
   gold: ['Не умирай: каждое убийство подряд поднимает множитель до ×3', 'Алмазное яйцо — 25 000, ищи голубой луч', 'Золотая курица выдерживает втрое больше — бей в голову', 'Выйдешь раньше — банк всё равно сохранится'],
   tdm: ['После возрождения 15 секунд можно закупаться — жми B', 'Купленные пушки остаются после смерти'],
@@ -20006,7 +20622,7 @@ const UI = {
     const go = $('#bGo'), lk = Levels.locked(mode); this._goHTML = this._goHTML || go.innerHTML;
     go.classList.toggle('locked', !!lk); go.innerHTML = lk ? `🔒 С ${lk} уровня (у тебя ${Levels.lv()})` : this._goHTML;
     const duel = mode === 'duel', bomb = mode === 'bomb', bs = $('#bots'), [mn, mx] = map.bots;
-    const n = clamp(L.botsBy[map.id] || mn, mn, mx);
+    const n = clamp(L.botsBy[map.id] || map.botsDef || mn, mn, mx);
     bs.min = mn; bs.max = mx; bs.value = n;
     $('#botsField').hidden = duel;
     $('#botsV').textContent = n;
@@ -20016,6 +20632,7 @@ const UI = {
     if (mode === 'hide') { $('#timeField').hidden = true; $('#botsInfo').textContent = `${n} ботов прячутся и ищут вместе с тобой`; $('#diffInfo').textContent = DIFF_INFO[L.diff]; $('#modeInfo').textContent = `Прятки: одни превращаются в ящики, бочки, шины и тыквы и прячутся, другие ищут с дробовиком. ${HD.rounds} раунда, роли меняются. Промах отнимает здоровье, а спрятавшиеся кудахчут каждые ${HD.taunt} с. Кнопка перезарядки (R) — другой предмет.`; return; }
     if (mode === 'gg') { $('#botsInfo').textContent = `Ты против ${n} куриц, каждый сам за себя`; $('#diffInfo').textContent = DIFF_INFO[L.diff]; $('#modeInfo').textContent = `Каждое убийство — следующее оружие: ${GG_LADDER.map(g => GUNS[g].name).join(' → ')}. Кто первым убьёт ножом — победил. Убийство ножом крадёт уровень у жертвы. Магазина нет.`; return; }
     if (mode === 'allies') { $('#botsField').hidden = true; $('#timeField').hidden = true; $('#roundsField').hidden = true; $('#botsInfo').textContent = 'Ты и бот-напарник против двух ботов — как в Standoff'; $('#diffInfo').textContent = DIFF_INFO[L.diff]; $('#modeInfo').textContent = 'Раунды 2 на 2 с бомбой на одной точке (A — площадь с фонтаном). До 10 побед, после 9-го раунда смена сторон. Боты не лезут сразу: сидят на позициях, кидают дымы и флешки, а потом заходят. Флешки и дымы есть и у тебя в магазине (B).'; return; }
+    if (mode === 'heist' && map.bank) { $('#timeField').hidden = true; $('#botsInfo').textContent = `${Math.floor(n / 3)} бандитов с тобой · ${n - Math.floor(n / 3)} полицейских приедут по тревоге`; $('#diffInfo').textContent = DIFF_INFO[L.diff]; $('#modeInfo').textContent = 'Ограбление банка. Взломай три замка — служебную дверь, лазеры и дверь хранилища. У каждого своя головоломка: код с записки, провода, память, числа или пары — каждый раз другие. Открыл хранилище — включается тревога: 2 минуты там появляются деньги, золото и бриллианты, хватай их, пока отбиваешься от полиции. За полицейского 1 млн, в конце +10% бонус.'; return; }
     if (mode === 'heist') { $('#timeField').hidden = true; $('#botsInfo').textContent = `${Math.floor(n / 3)} бандитов с тобой против ${n - Math.floor(n / 3)} охранников`; $('#diffInfo').textContent = DIFF_INFO[L.diff]; $('#modeInfo').textContent = `${HEIST.min} минут. Вскрой хранилище (жёлтый луч), хватай мешок с золотом (${mlnFmt(HEIST.bagMin)}–${mlnFmt(HEIST.bagMax)}, иногда золотой на ${mlnFmt(HEIST.goldBag)}) и неси к вертолёту (голубой луч). Охрана охотится на тебя: убьют — мешок упадёт, подбери его снова. За охранника ${mlnFmt(HEIST.kill)}, в конце +10% бонус. Хорошо играешь — около 700 млн.`; return; }
     if (mode === 'gold') { $('#timeField').hidden = true; $('#botsInfo').textContent = `Ты против ${n} куриц, каждая сама за себя`; $('#diffInfo').textContent = DIFF_INFO[L.diff] + (L.diff === 'hard' ? '' : ' · на «Сложно» боты опаснее, но фарм тот же'); $('#modeInfo').textContent = `${GOLD.min} минут фарма монет: ${coinsFmt(GOLD.kill)} за убийство (в голову +${coinsFmt(GOLD.head)}), каждое убийство без смерти — множитель до ×${GOLD.max}. По карте лежат золотые яйца (${coinsFmt(GOLD.egg)}) и алмазные (${coinsFmt(GOLD.gem)}). Каждую минуту одна курица становится Золотой — ${coinsFmt(GOLD.boss)}. Хорошо играешь — за 10 минут 1,5 миллиона, как раз на Кейс Вечности. Сразу даём AK и Deagle.`; return; }
     if (mode === 'race') { $('#timeField').hidden = true; $('#botsInfo').textContent = `Ты и ${n} ${n === 1 ? 'соперник' : n < 5 ? 'соперника' : 'соперников'} на трассе`; $('#diffInfo').textContent = L.diff === 'easy' ? 'Боты ездят осторожно и тормозят заранее' : L.diff === 'hard' ? 'Боты идут по идеальной траектории на пределе' : 'Боты едут быстро, но ошибаются'; $('#modeInfo').textContent = `${RACE_LAPS} круга на гоночной трассе. Пробел (или «Дрифт») — ручник: зажми в повороте и уйди в занос, а после долгого дрифта получишь турбо. Первое место — ${coinsFmt(RACE_PRIZE[0])} монет.`; return; }
@@ -20194,7 +20811,7 @@ const UI = {
     if (pic) { const k = Math.max(cv.width / pic.width, cv.height / pic.height); x.imageSmoothingQuality = 'high'; x.drawImage(pic, (cv.width - pic.width * k) / 2, (cv.height - pic.height * k) / 2, pic.width * k, pic.height * k); }
     $('#loadMap').textContent = M.name; $('#loadMode').textContent = MODE_INFO[mode].name;
     $('#loadSub').textContent = sub || M.desc;
-    const tips = LOAD_TIPS[mode] || [], all = tips.concat(LOAD_TIPS.any);
+    const tips = LOAD_TIPS[mode === 'heist' && map === 'bank' ? 'bank' : mode] || [], all = tips.concat(LOAD_TIPS.any);
     $('#loadTip').textContent = pick(tips.length && Math.random() < 0.6 ? tips : all);
     this.loadT0 = performance.now(); this.loadP = this.app.game.worlds[map] ? 1 : 0;
     scr.hidden = false; $('#mapLoad').hidden = true;
@@ -20326,7 +20943,7 @@ const UI = {
       S.mode === 'versus' ? `Ты${rd ? ' и ' + rd + ' бот.' : ''} против ${fr}${n - rd ? ' и ' + (n - rd) + ' бот.' : ''} · ${mapN}` :
       bomb ? (n ? `Ты${rd ? ' и ' + rd + ' бот.' : ''} в атаке против ${fr}${n - rd ? ' и ' + (n - rd) + ' бот.' : ''} · ${mapN} · раунды до ${S.rounds}` : `1 на 1: ты закладываешь бомбу, ${fr} защищает · ${mapN} · раунды до ${S.rounds}, потом смена сторон`) :
       S.mode === 'zombie' ? `Вы с ${fr} вдвоём против волн зомби в тёмном городке. Между волнами — патроны и магазин · ${mapN}` : S.mode === 'hide' ? `Прятки вдвоём: один прячется предметом, другой ищет, каждый раунд роли меняются · ${HD.rounds} раунда · ${mapN}` :
-      heist ? `Ограбление вдвоём: ты, ${fr}${al ? ' и ' + al + ' бот.' : ''} против ${n - al} охранников · вскройте хранилище и несите мешки к вертолёту, деньги общие · ${HEIST.min} минут · ${mapN}` :
+      heist ? (S.map === 'bank' ? `Ограбление банка вдвоём: ты, ${fr}${al ? ' и ' + al + ' бот.' : ''} · взломайте три замка (головоломки у обоих одинаковые), потом 2 минуты в хранилище против ${n - al} полицейских, деньги общие` : `Ограбление вдвоём: ты, ${fr}${al ? ' и ' + al + ' бот.' : ''} против ${n - al} охранников · вскройте хранилище и несите мешки к вертолёту, деньги общие · ${HEIST.min} минут · ${mapN}`) :
       S.mode === 'gg' ? `Каждый сам за себя: ты, ${fr} и ${n} бот. · каждое убийство — новое оружие, кто первым убьёт ножом — победил · ${mapN}` :
       race ? `Гонка: ты, ${fr}${n ? ' и ' + n + ' бот.' : ''} · ${RACE_LAPS} круга · кто первый — получает ${coinsFmt(RACE_PRIZE[0])} монет · ${mapN}` : `Один на один · ${mapN} · до ${MODE_INFO.duel.limit} убийств`;
     $('#netBotsInfo').textContent = bomb && !n ? 'Без ботов — честная дуэль один на один' : 'Боты бегают на телефоне хозяина комнаты';
@@ -20360,9 +20977,9 @@ const UI = {
     try { await this.withLoader(map); }
     catch (e) { this.netBusy = false; this.hideLoad(); this.netRender(); $('#netStatus').textContent = 'Не удалось загрузить карту'; return; }
     const o = { map, mode: S.mode, bots: S.mode === 'duel' ? 0 : S.mode === 'br' ? 98 : S.mode === 'bomb' ? clamp(S.bots, 0, 8) : S.mode === 'race' ? clamp(S.bots, 0, 6) : clamp(S.bots, 2, 12), diff: S.diff, time: S.time, rounds: S.rounds, friend: Net.friend };
-    o.roster = app.game.makeRoster(o);
+    o.roster = app.game.makeRoster(o); o.seed = (Math.random() * 1e9) | 0;
     this.netPending = o;
-    Net.send({ t: 'st', map, mode: o.mode, diff: o.diff, time: o.time, rounds: o.rounds, roster: o.roster, me: 1 });
+    Net.send({ t: 'st', map, mode: o.mode, diff: o.diff, time: o.time, rounds: o.rounds, roster: o.roster, me: 1, seed: o.seed });
     clearTimeout(this.netBusyT);
     this.netBusyT = setTimeout(() => { if (this.netBusy) { this.netBusy = false; this.netPending = null; this.hideLoad(); this.netRender(); $('#netStatus').textContent = 'Друг не ответил. Попробуй ещё раз.'; if (app.game.state === 'end') this.endButtons(app.game); } }, 60000);
   },
@@ -20387,7 +21004,7 @@ const UI = {
     if (Net.status !== 'connected') { this.hideLoad(); return; }
     if (app.mode === 'game' && app.game.state === 'play') app.game.stop();
     if (!MAPS[m.map] || !MODE_INFO[m.mode]) { $('#netStatus').textContent = 'У друга другая версия игры'; return; }
-    app.game.start({ map: m.map, mode: m.mode, diff: m.diff, time: m.time, rounds: m.rounds, roster: m.roster, me: m.me, net: Net });
+    app.game.start({ map: m.map, mode: m.mode, diff: m.diff, time: m.time, rounds: m.rounds, roster: m.roster, me: m.me, net: Net, seed: m.seed });
     this.netStarted = true;
     Net.send({ t: 'rd' });
   },
@@ -21195,8 +21812,8 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 60;
-const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "models/sandstone.glb": "8d0e20086148", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a", "maps/sandstone.jpg": "c45e3510f1f5"};
+const GAME_BUILD = 61;
+const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "models/sandstone.glb": "8d0e20086148", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a", "maps/sandstone.jpg": "c45e3510f1f5", "maps/bank.jpg": "e7721fe78f09"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
   info: null, busy: false,
@@ -23392,10 +24009,14 @@ const App = {
     if (this.mapLoads[id]) return this.mapLoads[id];
     const def = MAPS[id], tell = p => { for (const f of this.mapListeners) f(id, p); };
     const job = (async () => {
-      const buf = await fetchModel(def.file, def.size, p => tell(p * 0.8), def.parts);
-      await nextFrame();
-      const gl = await parseGLB(buf); tell(0.86); await nextFrame();
-      const m = def.prepare(gl, this.renderer); tell(0.9); await nextFrame();
+      let m;
+      if (def.gen) { tell(0.3); await nextFrame(); m = def.prepare(null, this.renderer); tell(0.9); await nextFrame(); }   // a map built in code: nothing to download
+      else {
+        const buf = await fetchModel(def.file, def.size, p => tell(p * 0.8), def.parts);
+        await nextFrame();
+        const gl = await parseGLB(buf); tell(0.86); await nextFrame();
+        m = def.prepare(gl, this.renderer); tell(0.9); await nextFrame();
+      }
       const nav = m.nav || new Nav(m.grid).build(); tell(0.96); await nextFrame();
       const W = this.game.addWorld(id, { root: m.root, grid: m.grid, nav, island: m.island });
       try { this.renderer.compile(W.group, this.game.camera); } catch (e) { }
