@@ -14755,7 +14755,7 @@ class Game {
     this.vm.rotation.set(this.vmKick * 0.08 + rel * 0.5 + actK * 0.35 + M.rx, M.ry, rel * 0.5 + M.rz);
     const gr = g.root; gr.position.set(0, 0, 0); gr.rotation.set(0, Math.PI, 0);
     if (g.blade) g.blade.rotation.set(0, 0, 0); if (g.h1) g.h1.rotation.set(0, 0, 0); if (g.h2) g.h2.rotation.set(0, 0, 0);
-    this.vmShowK = 0;
+    this.vmShowK = 0; this.vmUpK = 0;
     if (def.melee && this.vmSwing > 0) {
       const t = 1 - this.vmSwing, k = Math.sin(t * Math.PI);
       if (kn) { this.vmDraw = null; const A = this.vmHeavy ? KA.stab : (this.vmSlashN | 0) % 3 === 0 ? KA.chop : this.vmSide < 0 ? KA.slashL : KA.slashR; this.knifeAdd(A, t * A.dur, (t - dt / A.dur) * A.dur); }
@@ -14792,6 +14792,9 @@ class Game {
     this.wGrip.position.set(0.004 * shk, -0.045 - 0.008 * shk, 0.03 - 0.034 * shk); this.wGrip.rotation.set(-0.5 - 0.5 * shk, 0.15 + 0.3 * shk, 0.2); this.wGrip.scale.setScalar(1 - 0.42 * shk);
     if (meta.hand) { this.wFore.position.set(-0.16, -0.18, 0.06); this.wFore.rotation.set(0.4, -0.3, -0.6); }
     else { this.wFore.position.set(-fm[0], fm[1] - 0.01, -fm[2]); this.wFore.rotation.set(-0.2, -0.3, -0.4); }
+    // the knife stood up to be shown (the Standoff butterfly): the other wing drops out of sight, the holding one goes round to the right of the handle
+    const upk = this.vmUpK || 0; this.wFore.visible = upk < 0.97;
+    if (upk > 0) { this.wGrip.position.y += 0.085 * upk * (this.vmUpS || 0); _insV.set(0, -1, 0).applyQuaternion(_insQ2.copy(this.vm.quaternion).invert()); this.wFore.position.addScaledVector(_insV, 0.4 * upk); }
     g.flash.visible = P.rig.gun && P.rig.gun.flash.visible;
     if (g.spin) g.spin.rotation.z += dt * P.spin * 40;
     if (g.slide) g.slide.position.z = this.time - P.lastShot < 0.06 ? -0.025 : 0;
@@ -18572,8 +18575,8 @@ function bfClose(A, t, d = 0.12) { A.to(12, t, t + d, 1, 'io5').fx(t, 'w', 0.8).
 function bfOpen(A, t, d = 0.12) { A.to(13, t, t + d, 0, 'io5').fx(t, 'w', 0.8).to(12, t + d + 0.03, t + d * 2 + 0.03, 0, 'io5').fx(t + d * 2 + 0.03, 'c'); return t + d * 2 + 0.03; }
 // set the butterfly's moving parts: the bite handle hangs on its own pin on the blade
 function bfPose(g, cs, cb) {
-  if (g.blade) g.blade.rotation.x = PI_ * clamp(cs, 0, 1);
-  if (g.h2) g.h2.rotation.x = -PI_ * clamp(cb, 0, 1);
+  if (g.blade) g.blade.rotation.x = PI_ * clamp(cs, -3, 3);
+  if (g.h2) g.h2.rotation.x = -PI_ * clamp(cb, -3, 3);
   if (g.h1) g.h1.rotation.x = 0;
 }
 // ---------- the moves ----------
@@ -18789,8 +18792,53 @@ function kaInspectB(m) {
   A.to(8, 2.9, 3.3, 0.4, 'si').hand(2.9, 3.3, sh(-0.012, 0.01, 0.01, 0.08, -0.25, 0.25), 'si').fx(3.0, 'g', 0.6);
   return A.home(3.3, 'si');
 }
+// ★ the butterfly's inspect from Standoff 2, move for move, keyed from the video frame by frame (times below are the video's,
+// the inspect starts at 0.88). U = the wrist turned so the knife stands up with its flat to you, its pins at a spot of the
+// screen (fractions across and down) and s = which side is shown. Per key: the knife's own turn in its plane (+ = counter-clockwise
+// on the screen), how far the blade has swung round the safe handle's pin (1 = shut along it) and the bite handle round the blade.
+function kaInspectSO() {
+  const A = new KAnim(4.67), H = PI_ / 2, Q = PI_ / 4, T0 = 0.88, TN = Math.tan(30 * DEG), ASP = 2.17;
+  const U = (sx, sy, side = 1, oz = -0.04, dp = 0, dy = 0, dr = 0) => {
+    const d = 0.44 - oz;
+    return [(2 * sx - 1) * d * TN * ASP - 0.17, (1 - 2 * sy) * d * TN + 0.12, oz, H + dp, dy, -side * H + dr];
+  };
+  const key = (c, vt, v, e = 'io') => A.to(c, A.last(c).t, vt - T0, v, e);
+  const hand = (vt, p, e = 'io') => p.forEach((v, i) => key(i, vt, v, e));
+  const kn = (vt, s, cs, cb, e = 'io') => { key(6, vt, s, e); key(12, vt, cs, e); key(13, vt, cb, e); };
+  // the wrist turns up, the bite handle folds onto the blade, the two swing down round the safe pin: shut, hanging
+  hand(1.0, U(0.66, 0.75, 1, 0)); hand(1.05, U(0.686, 0.67, 1, 0), 'si');
+  kn(0.95, 0, 0.15, 0.5); kn(1.0, 0, 0.5, 1); kn(1.05, 0, 1, 1); A.fx(0.0, 'w', 0.8).fx(0.17, 'c', 0.9);
+  // rolls open on the way up: the bite handle flies round, the knife whips over and the blade comes up
+  kn(1.1, 0, 1, 1.17); kn(1.15, -0.4, 1, 2.12); kn(1.2, -2.34, 0.1, 1.59); kn(1.25, -H, 0, 1.5); kn(1.3, 0, -0.5, 0.75); kn(1.35, 0, -0.25, 0.75); kn(1.4, 0, 0, 0);
+  hand(1.2, U(0.7, 0.62, 1, -0.02), 'si'); hand(1.3, U(0.74, 0.54), 'si'); hand(1.4, U(0.72, 0.47), 'si');
+  A.fx(0.25, 'w', 0.9).fx(0.52, 'c', 1);
+  // shut again round the left, hangs, then the blade swings back out to the left and up while the bite handle goes round
+  kn(1.45, 0, 0.7, 0.7); kn(1.5, 0, 1, 1); kn(1.65, 0, 1, 1, 'l'); kn(1.7, 0, 0.8, 0.9); kn(1.75, 0, 0.5, 0.5); kn(1.8, 0, 0.25, 0); kn(1.85, 0, 0.35, -0.35); kn(1.92, 0, 0.4, -0.6); kn(2.03, 0, 0.15, -0.3); kn(2.1, 0, 0, 0);
+  hand(1.55, U(0.71, 0.5, 1, -0.04, 0, 0, 0.25), 'si'); hand(1.75, U(0.68, 0.52, 1, -0.04, 0, 0, 0.35), 'si'); hand(1.88, U(0.69, 0.5, 1, -0.04, 0, 0, 0.3), 'si'); hand(2.02, U(0.69, 0.5, -1), 'io');
+  A.fx(0.62, 'c', 0.7).fx(0.84, 'w', 0.8).fx(1.22, 'c', 1);
+  // the bite handle swings out to the right, the knife tips over with it
+  kn(2.22, 0, 0, 0, 'l'); kn(2.38, 0.45, 0, 0.5); kn(2.45, 0.42, 0, 0.65, 'o'); hand(2.2, U(0.69, 0.5, -1), 'l'); hand(2.4, U(0.776, 0.54, -1), 'si');
+  A.fx(1.4, 'w', 0.6);
+  // the wrist turns it round (edge on halfway), the handle comes back
+  kn(2.58, 0.4, 0, 0.3); kn(2.66, 0.15, 0, 0.1); kn(2.8, 0, 0, 0); hand(2.65, U(0.66, 0.56, 1), 'io'); hand(2.8, U(0.635, 0.57), 'si');
+  // out to the left like a pendulum, the knife tipping the other way, and it hangs
+  kn(2.83, 0, 0, 0, 'l'); kn(2.95, -0.7, 0, 0.55, 'o'); kn(3.05, -0.3, 0, 0.18); kn(3.13, -0.06, 0, 0.32); kn(3.22, 0, 0, 0.25); kn(3.32, 0, 0, 0.28, 'si');
+  hand(3.2, U(0.654, 0.51), 'si'); A.fx(1.95, 'w', 0.5);
+  // shown off: the hand breathes, the handle sways
+  for (let k = 0, t = 3.32; k < 4; k++, t += 0.41) key(13, t + 0.41, k % 2 ? 0.28 : 0.31, 'si');
+  hand(4.05, U(0.66, 0.5, 1, -0.04, 0.03, 0.05, 0.03), 'si'); hand(4.9, U(0.65, 0.52, 1, -0.04, -0.02, -0.04, -0.02), 'si');
+  // shuts onto the hand with a little tilt
+  kn(4.97, 0, 0, 0.27, 'l'); kn(5.1, 0.28, 0, 0.05); kn(5.2, 0, 0, 0, 'si'); hand(5.15, U(0.64, 0.56, 1, -0.03), 'si');
+  A.fx(4.22, 'c', 0.6);
+  // and rolls back into the fist: the knife rocks, the blade swings over to the right, the bite handle round it, home
+  kn(5.25, Q, -0.5, 0.25); kn(5.3, -Q, -0.25, 0.5); kn(5.35, -Q, -0.5, 0.5); kn(5.4, 0, -0.5, 1);
+  hand(5.3, U(0.756, 0.53, 1, -0.03), 'si'); hand(5.42, U(0.72, 0.62, 1, -0.02), 'si');
+  A.fx(4.36, 'w', 0.9).fx(4.6, 'c', 0.8);
+  return A.home(5.42 - T0, 'io');
+}
 const KA = { slashR: kaSlash(1), slashL: kaSlash(-1), chop: kaChop(), stab: kaStab(), draw: {}, insp: {}, insp2: {} };
 for (const m of ['knife', ...KNIFE_MODELS]) { KA.draw[m] = kaDraw(m); KA.insp[m] = kaInspect(m); KA.insp2[m] = kaInspectB(m); }
+KA.insp.butterfly = KA.insp2.butterfly = kaInspectSO();   // the butterfly does it the Standoff 2 way, every time
 const _ka = new Float32Array(KA_N), _kaE = new THREE.Euler();
 // how stiff each channel's spring is (and how damped): the hand has some weight and swings through a little, the
 // knife's own turns and the blade follow tightly
@@ -18817,6 +18865,7 @@ Object.assign(Game.prototype, {
     const vm = this.vm, o = X;
     vm.position.x += o[0]; vm.position.y += o[1]; vm.position.z += o[2];
     vm.rotation.x += o[3]; vm.rotation.y += o[4]; vm.rotation.z += o[5]; this.vmShowK = clamp(o[2] / SHOW[2], 0, 1);
+    this.vmUpK = clamp((o[3] - 0.8) / 0.6, 0, 1); this.vmUpS = clamp(-o[5] / (PI_ / 2), 0, 1);   // stood up to be shown (and with which side to you)
     if (Math.abs(o[6]) + Math.abs(o[7]) + Math.abs(o[8]) > 1e-4) { const pv = KA_PIVOT[g.model || 'knife'] || KA_PIVOT.knife; gr_pose(g.root, _insQ.setFromEuler(_kaE.set(o[6], o[7], o[8])), pv[0], pv[1], pv[2]); }
     g.root.position.x += o[9]; g.root.position.y += o[10]; g.root.position.z += o[11];
     if (g.model === 'butterfly') bfPose(g, o[12], o[13]);
@@ -22431,7 +22480,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 62;
+const GAME_BUILD = 63;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "models/sandstone.glb": "8d0e20086148", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a", "maps/sandstone.jpg": "c45e3510f1f5", "maps/bank.jpg": "e7721fe78f09"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
