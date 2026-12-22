@@ -421,6 +421,15 @@ body.cut #c{z-index:60}
 #cutTear{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
 #cutTear.go{animation:tearGo 1.4s ease-out forwards}#cutTear.big{animation-duration:1s}
 @keyframes tearGo{0%{opacity:1;clip-path:inset(0 50% 0 50%);transform:scaleY(.3)}10%{opacity:1;clip-path:inset(0 0 0 0);transform:scaleY(1.15)}18%{opacity:.55}24%{opacity:1;transform:scaleY(1)}34%{opacity:.7}100%{opacity:0;clip-path:inset(0 0 0 0);transform:scaleY(1.4)}}
+#cutFlood{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
+#cutDrip{display:none;position:relative;width:min(70vw,620px);height:0}
+#cutFx.el #cutRar{font-size:clamp(30px,10vh,92px);letter-spacing:.6em;background:linear-gradient(180deg,#fff 0%,var(--c2) 32%,var(--c1) 78%,var(--c1) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:url(#elWob) drop-shadow(0 0 16px var(--c1)) drop-shadow(0 3px 0 rgba(0,0,0,.75));animation:none;transform:translateY(-4vh) scale(1.25)}
+#cutFx.el.r1 #cutRar{letter-spacing:.16em;transform:none}
+#cutFx.el #cutDrip{display:block}
+#cutDrip i{position:absolute;top:-1.8vh;width:clamp(4px,.9vh,9px);height:0;border-radius:0 0 999px 999px;background:linear-gradient(var(--c1),var(--c2));opacity:0;filter:drop-shadow(0 0 6px var(--c1))}
+#cutDrip i::after{content:"";position:absolute;left:50%;bottom:-.5vh;width:190%;aspect-ratio:1;border-radius:50%;background:var(--c2);transform:translateX(-50%)}
+#cutFx.el.r1 #cutDrip i{animation:elDrip 2.6s ease-in infinite}
+@keyframes elDrip{0%{height:0;opacity:0;transform:translateY(0)}10%{opacity:1}55%{height:3.2vh;opacity:1;transform:translateY(0)}100%{height:1vh;opacity:0;transform:translateY(8vh)}}
 #cutFx.out{pointer-events:none}#cutFx.out .cb,#cutFx.out .ct{opacity:0;transition:opacity .4s}#cutFx.out #cutFlash{opacity:0!important;transition:opacity .8s ease-out}
 @keyframes cutShine{to{background-position:300% 0}}
 /* the APK builder's stamp never shows */
@@ -1190,7 +1199,8 @@ body.hmode #money{display:none}
 <div id="lvUp" hidden><b>НОВЫЙ УРОВЕНЬ</b><i class="lvb big" id="lvUpN">2</i><span id="lvUpT"></span></div>
 <div id="devCon" hidden><div class="dcp"><div class="dch"><b>Консоль разработчика</b><span id="dcStat"></span><button id="dcX" aria-label="Закрыть">✕</button></div><div id="dcList"></div></div></div>
 <div id="goldRev" hidden><div id="grFx"></div><div class="grCard"><div class="grIn"><div class="grF"><b>?</b></div><div class="grB"><canvas id="grPic" width="640" height="400"></canvas></div></div></div><div class="grT"><b>ЗОЛОТАЯ КАРТА!</b><span id="grName"></span><em id="grRar" class="rar"></em><small>нажми, чтобы забрать</small></div></div>
-<div id="cutFx" hidden><i class="cb t"></i><i class="cb b"></i><canvas id="cutTear"></canvas><div class="ct"><b id="cutRar"></b><span id="cutName"></span><em id="cutVal"></em></div><i id="cutFlash"></i></div>
+<div id="cutFx" hidden><i class="cb t"></i><i class="cb b"></i><canvas id="cutTear"></canvas><canvas id="cutFlood"></canvas><div class="ct"><b id="cutRar"></b><span id="cutDrip"><i style="left:7%;animation-delay:.1s"></i><i style="left:21%;animation-delay:1.3s"></i><i style="left:36%;animation-delay:.6s"></i><i style="left:50%;animation-delay:1.9s"></i><i style="left:63%;animation-delay:.3s"></i><i style="left:78%;animation-delay:1.1s"></i><i style="left:92%;animation-delay:2.2s"></i></span><span id="cutName"></span><em id="cutVal"></em></div><i id="cutFlash"></i></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="elWob" x="-5%" y="-25%" width="110%" height="150%"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.045" numOctaves="2" seed="4" result="n"><animate attributeName="baseFrequency" values="0.008 0.045;0.012 0.06;0.008 0.045" dur="3s" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 
 <section id="loadScr" class="screen" hidden>
   <canvas id="loadPic" width="960" height="540"></canvas>
@@ -10828,6 +10838,37 @@ const Sfx = (() => {
     // space tearing open: a ripping sweep and crackle at the blast and once more at the end
     for (const k of [4.0, 9.45]) { noise(d, t + k - 0.03, 0.55, { type: 'bandpass', f0: 7500, f1: 250, q: 2.2, gain: 1.0 }); for (let i = 0; i < 7; i++) noise(d, t + k + i * 0.05, 0.04, { type: 'highpass', f0: 3000 + i * 400, gain: 0.5 }); tone(d, t + k, 1.2, { wave: 'sawtooth', f0: 55, f1: 28, gain: 0.5, filt: 180, fq: 1 }); }
   }
+  // ✦ СТИХИЯ: a drop, rings, the sea waking into a twister, the pull into the ball, the burst, the glass filling, the titles
+  function cineEl(kind) {
+    const d = out(null, 0.9); if (!d) return; const t = ctx.currentTime, lava = kind === 'lava', acid = kind === 'acid';
+    tone(d, t + 0.05, 5.2, { wave: 'sine', f0: 44, f1: 52, gain: 0.3, att: 1.2 });
+    noise(d, t + 0.1, 1.6, { type: 'bandpass', f0: 300, f1: 1400, q: 2, gain: 0.12, att: 1.3 });
+    const h = t + 1.6;
+    if (lava) { tone(d, h, 0.5, { wave: 'sine', f0: 170, f1: 55, gain: 0.9 }); noise(d, h + 0.02, 1.1, { type: 'highpass', f0: 2500, f1: 5000, gain: 0.35, att: 0.05 }); }
+    else { tone(d, h, 0.16, { wave: 'sine', f0: 700, f1: 1500, gain: 0.55 }); noise(d, h, 0.25, { type: 'lowpass', f0: 1800, f1: 300, gain: 0.5 }); for (let i = 1; i < 4; i++) tone(d, h + i * 0.2, 0.14, { wave: 'sine', f0: 700, f1: 1500, gain: 0.5 / (i * 2) }); }
+    if (acid) noise(d, h + 0.05, 1.4, { type: 'bandpass', f0: 3500, f1: 6000, q: 1.5, gain: 0.25, att: 0.1 });
+    tone(d, h, 0.6, { wave: 'sine', f0: 90, f1: 40, gain: 0.5 });
+    const w = t + 2.5;
+    noise(d, w, 3.4, { type: 'bandpass', f0: 180, f1: 1600, q: 0.9, gain: 0.75, att: 2.9 });
+    tone(d, w, 3.4, { wave: 'sawtooth', f0: 38, f1: 95, gain: 0.25, att: 2.7, filt: 260, fq: 0.9 });
+    [3.3, 3.95, 4.45, 4.8, 5.05].forEach(k => { tone(d, t + k, 0.22, { wave: 'sine', f0: 72, f1: 38, gain: 1.0 }); tone(d, t + k + 0.14, 0.16, { wave: 'sine', f0: 64, f1: 36, gain: 0.6 }); });
+    const s = t + 5.2;
+    noise(d, s, 0.7, { type: 'bandpass', f0: 6000, f1: 300, q: 1.6, gain: 0.9, att: 0.6 });
+    tone(d, s, 0.7, { wave: 'sine', f0: 120, f1: 900, gain: 0.25, att: 0.6 });
+    const b = t + 5.9;
+    noise(d, b, 2.6, { type: 'lowpass', f0: 5500, f1: 40, gain: 2.0, att: 0.003 });
+    tone(d, b, 1.6, { wave: 'sine', f0: 85, f1: 20, gain: 1.7 });
+    noise(d, b + 0.05, 1.8, { type: 'bandpass', f0: lava ? 700 : 1200, f1: lava ? 2500 : 4000, q: 0.8, gain: 0.8, att: 0.05 });
+    for (let i = 0; i < 26; i++) noise(d, t + 6.3 + Math.random() * 1.6, 0.05, { type: 'bandpass', f0: 1800 + Math.random() * 3500, q: 3, gain: 0.12 + Math.random() * 0.15 });
+    if (lava) for (let i = 0; i < 14; i++) noise(d, t + 6.0 + Math.random() * 2.5, 0.03, { type: 'highpass', f0: 3000, gain: 0.3 });
+    tone(d, t + 7.0, 1.3, { wave: 'sine', f0: 320, f1: 1250, gain: 0.12, att: 0.9, vib: 7, vibD: 12 });
+    for (let i = 0; i < 9; i++) { const f = 180 + i * 55; tone(d, t + 7.4 + i * 0.15, 0.12, { wave: 'sine', f0: f, f1: f * 1.6, gain: 0.35 }); }
+    [[523.25, 659.25, 783.99], [587.33, 739.99, 880], [659.25, 830.61, 987.77]].forEach((ch, i) => { const k = t + [8.6, 9.2, 9.8][i]; ch.forEach(f => tone(d, k, 1.2, { wave: 'triangle', f0: f, gain: 0.16 })); tone(d, k, 0.6, { wave: 'sine', f0: 110, f1: 50, gain: 0.6 }); });
+    noise(d, t + 8.4, 3.2, { type: 'lowpass', f0: lava ? 400 : 700, f1: lava ? 300 : 500, gain: 0.25, att: 1.0 });
+    noise(d, t + 11.4, 1.1, { type: 'bandpass', f0: 400, f1: 2500, q: 1, gain: 0.5, att: 0.8 });
+    tone(d, t + 12.2, 0.9, { wave: 'sine', f0: 70, f1: 30, gain: 0.8 });
+    [1046.5, 1318.5, 1568, 2093].forEach((f, i) => tone(d, t + 12.5 + i * 0.05, 1.4, { wave: 'triangle', f0: f, gain: 0.14 }));
+  }
   // knife tricks: c = the butterfly's handles clack together, w = a whoosh, s = a switchblade snaps open, g = steel rings
   function kfx(s, k = 1) {
     const d = out(null, 0.42 * k); if (!d) return; const t = ctx.currentTime;
@@ -10838,7 +10879,7 @@ const Sfx = (() => {
   }
   function stopWind() { engine(0); skid(0); if (wind) { try { wind.s.stop(); wind.lfo.stop(); } catch (e) { } wind = null; } spin(0); storm(0); }
   return { init, resume, suspend, setVolume, setListener, shot, click, reload, pump, bolt, cluck, squawk, explosion, hit, kill, hurt, pickup, ui, buy, step, land, flap, empty, spin, startWind, stopWind,
-    stab, bounce, smoke, flashbang, ring, money, beep, keypad, plantStart, defuseStart, planted, defused, bigBoom, roundStart, roundGo, roundEnd, chestHum, chestOpen, build, woodBreak, chop, shield, storm, engine, horn, skid, boost, count, lap, cine, cineAbs, kfx, get ready() { return !!ctx && ctx.state === 'running'; } };
+    stab, bounce, smoke, flashbang, ring, money, beep, keypad, plantStart, defuseStart, planted, defused, bigBoom, roundStart, roundGo, roundEnd, chestHum, chestOpen, build, woodBreak, chop, shield, storm, engine, horn, skid, boost, count, lap, cine, cineAbs, cineEl, kfx, get ready() { return !!ctx && ctx.state === 'running'; } };
 })();
 
 // ---- 07a_sounds.js ----
@@ -20432,7 +20473,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 54;
+const GAME_BUILD = 55;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "models/sandstone.glb": "8d0e20086148", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a", "maps/sandstone.jpg": "c45e3510f1f5"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -20730,7 +20771,7 @@ function cutMystery(s) {
   return c;
 }
 function playCut(app, s, done) {
-  try { App.cut = new CutScene(app, s, done); }
+  try { App.cut = s && s.rar === 'stihiya' && s.liq ? new ElemCut(app, s, done) : new CutScene(app, s, done); }
   catch (e) { console.error(e); App.cut = null; done(); }
 }
 class CutScene {
@@ -21124,6 +21165,384 @@ class CutScene {
     for (const ev of this.evs) window.removeEventListener(ev, this.block, { capture: true });
     document.body.classList.remove('cut'); App.cut = null;
     const fx = this.fx; fx.classList.add('out'); setTimeout(() => { fx.hidden = true; fx.className = ''; }, 900);
+    for (const o of this.junk) try { o.dispose(); } catch (e) { }
+    try { this.done(); } catch (e) { console.error(e); }
+  }
+}
+
+// ---- 13fe_elemcut.js ----
+// ===== ✦ СТИХИЯ: a cutscene of its own =====
+// A whole sea of the skin's element — lava, ocean water or acid — under a dark sky. One drop falls and the sea answers:
+// rings, a jet, then a whirlpool and a twister up into the clouds. The twister collapses into a ball of liquid that
+// bursts; out of the splash the weapon is born — first all liquid, then it melts off into glass that fills up.
+// Like the other big cutscenes it can't be skipped.
+const EL_T = { hit: 1.6, wake: 2.5, rise: 2.9, suck: 5.2, boom: 5.9, melt: 7.0, fill: 7.35, ring: 7.5, title: 8.6, name: 9.2, val: 9.8, dive: 11.4, end: 12.7 };
+const EL_KIND = { water: 0, lava: 1, acid: 2 };
+const EL_GL = `float eh3(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+float en3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(eh3(i), eh3(i + vec3(1.0, 0.0, 0.0)), f.x), mix(eh3(i + vec3(0.0, 1.0, 0.0)), eh3(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+             mix(mix(eh3(i + vec3(0.0, 0.0, 1.0)), eh3(i + vec3(1.0, 0.0, 1.0)), f.x), mix(eh3(i + vec3(0.0, 1.0, 1.0)), eh3(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z); }
+float ef3(vec3 p) { return en3(p) * 0.55 + en3(p * 2.03 + 7.1) * 0.3 + en3(p * 4.1 + 3.7) * 0.15; }
+`;
+// the sky: a glow low over the sea (the moon over water, a volcano behind lava, a poison sun over acid) and clouds
+const EL_SKY = `uniform vec3 uHor, uZen, uCld, uSpot, uSpotD; uniform float uT, uSpotP;
+vec3 elAir(vec3 d) { float s = max(dot(d, uSpotD), 0.0); return mix(uHor, uZen, smoothstep(-0.02, 0.55, d.y)) + uSpot * (pow(s, uSpotP) * 2.0 + pow(s, 10.0) * 0.22); }
+vec3 elSky(vec3 d) { float n = en3(d * 3.2 + vec3(uT * 0.03, 0.0, uT * 0.01)) * 0.6 + en3(d * 7.5 - vec3(uT * 0.02)) * 0.4;
+  return elAir(d) + uCld * smoothstep(0.42, 0.85, n) * smoothstep(-0.05, 0.25, d.y) * (1.0 - smoothstep(0.5, 0.95, d.y)); }
+`;
+// the sea moves on the graphics card: a slow swell, rings from every drop, the whirlpool, the shock of the burst
+const EL_SEA_V = `uniform float uT, uVort, uShock, uShockT, uSwell; uniform vec4 uRip[6]; varying vec3 vW, vN; varying float vCr;
+float elH(vec2 p, inout float cr) {
+  float h = (sin(p.x * 0.35 + uT * 0.8) * 0.5 + sin(p.y * 0.42 - uT * 0.65) * 0.5 + sin((p.x + p.y) * 0.9 + uT * 1.3) * 0.25) * uSwell;
+  for (int i = 0; i < 6; i++) { vec4 r = uRip[i]; float ag = uT - r.z;
+    if (ag > 0.0 && r.w > 0.0) { float d = length(p - r.xy), x = d - ag * 3.0, e = exp(-x * x * 1.4) * exp(-ag * 0.8) / (1.0 + d * 0.3); h += r.w * sin(x * 5.5) * e; cr += r.w * e; } }
+  float d0 = length(p); h += uVort * (0.3 * exp(-pow(d0 - 4.0, 2.0) * 0.3) - 2.4 * exp(-d0 * d0 * 0.16));
+  float sa = uT - uShockT; if (sa > 0.0) { float x = d0 - sa * 8.0, e = exp(-x * x * 0.22) * exp(-sa * 0.6); h += uShock * 1.5 * e; cr += uShock * e * 2.0; }
+  return h; }
+void main() { vec2 p = position.xz; float c0 = 0.0, c1 = 0.0, e = 0.12;
+  float h = elH(p, c0), hx = elH(p + vec2(e, 0.0), c1), hz = elH(p + vec2(0.0, e), c1);
+  vN = normalize(vec3(h - hx, e, h - hz)); vCr = c0;
+  vec4 w = modelMatrix * vec4(p.x, h, p.y, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+const EL_SEA_F = `uniform vec3 uC0, uC1, uC2, uC3; uniform float uVort, uFogN, uFogF; varying vec3 vW, vN; varying float vCr;
+void main() {
+  vec3 N = normalize(vN), V = normalize(cameraPosition - vW); float F = 0.02 + 0.98 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
+  vec3 R = reflect(-V, N); R.y = abs(R.y); R = normalize(R); vec3 sky = elAir(R);
+  float d0 = length(vW.xz), sw = uVort * 3.2 / (0.5 + d0 * 0.35) + uT * uVort * 1.6; vec2 q = mat2(cos(sw), sin(sw), -sin(sw), cos(sw)) * vW.xz;
+  float cr = clamp(vCr, 0.0, 1.5), gl = pow(max(dot(R, uSpotD), 0.0), 300.0);
+  vec3 col;
+#if KIND == 1
+  float n1 = ef3(vec3(q * 0.55, uT * 0.08)), n2 = ef3(vec3(q * 1.4 + n1 * 1.5, uT * 0.12)), ck = pow(1.0 - abs(en3(vec3(q * 2.2, uT * 0.05) + 4.0) * 2.0 - 1.0), 10.0);
+  float crust = smoothstep(0.36, 0.5, n2) * (1.0 - clamp(cr * 1.8, 0.0, 1.0)) * (1.0 - exp(-d0 * d0 * 0.3) * uVort);
+  vec3 molten = mix(uC1 * 0.85, uC2 * 1.4, smoothstep(0.3, 0.8, n1)) * (0.85 + 0.15 * sin(uT * 2.0 + n1 * 8.0));
+  col = mix(molten, vec3(0.045, 0.012, 0.006) + uC1 * ck * 1.5, crust) + sky * F * 0.3 + uC2 * cr * 0.5;
+#elif KIND == 2
+  float s1 = ef3(vec3(q * 0.8, uT * 0.15)), s2 = ef3(vec3(q * 1.9 + s1 * 2.0, uT * 0.2));
+  vec2 bc = q * 3.0, bi = floor(bc), bf = fract(bc) - 0.5; float bh = eh3(vec3(bi, floor(uT * 0.8 + eh3(vec3(bi, 1.0)) * 7.0)));
+  float bub = step(0.88, bh) * (smoothstep(0.34, 0.28, length(bf)) - 0.6 * smoothstep(0.22, 0.16, length(bf)));
+  col = mix(uC0 * 2.0, uC1 * 0.62, smoothstep(0.3, 0.85, s2)) + sky * F * 0.7 + uC2 * (bub * 0.7 + smoothstep(0.3, 0.9, cr) * 0.9) + vec3(1.0) * gl * 1.5;
+#else
+  float c1 = en3(vec3(q * 1.3, uT * 0.5)), c2 = en3(vec3(q * 1.3 + 3.1, uT * 0.45 + 4.0)), caus = pow(1.0 - abs(c1 - c2), 10.0);
+  float foam = smoothstep(0.35, 0.9, cr + (c1 - 0.5) * 0.3);
+  col = mix(uC0 * 1.7 + uC1 * 0.05 + uC1 * caus * 0.07, sky, F) + vec3(1.0) * gl * 3.0 + mix(uC2, vec3(1.0), 0.5) * foam * 0.8;
+#endif
+  float fog = smoothstep(uFogN, uFogF, length(vW - cameraPosition));
+  gl_FragColor = vec4(mix(col, elAir(normalize(vec3(-V.x, 0.0, -V.z))), fog), 1.0); }`;
+const EL_FX_V = 'varying vec2 vUv; varying vec3 vNv, vVv; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vNv = normalize(normalMatrix * normal); vVv = -mv.xyz; gl_Position = projectionMatrix * mv; }';
+// the twister: streaks of liquid winding up round it
+const EL_TW_F = `uniform float uT, uK, uSpin; uniform vec3 uA, uB; varying vec2 vUv; varying vec3 vNv, vVv;
+void main(){ float v = vUv.y, a = vUv.x * 6.2831853 + uT * uSpin + v * 7.0;
+  float n = ef3(vec3(cos(a) * 1.7, sin(a) * 1.7, v * 12.0 - uT * 2.4)), st = smoothstep(0.34, 0.78, n);
+  float fr = pow(1.0 - abs(dot(normalize(vNv), normalize(vVv))), 1.4);
+  float al = st * (0.2 + 0.8 * fr) * smoothstep(0.0, 0.05, v) * smoothstep(1.0, 0.72, v) * uK;
+  gl_FragColor = vec4(mix(uA, uB, smoothstep(0.5, 0.9, n)) * al * 1.5, 1.0); }`;
+// the ball of liquid: it boils and wobbles more and more until it bursts
+const EL_ORB_V = `uniform float uT, uWob; varying vec3 vP, vN, vV;
+void main(){ vec3 p = position + normal * (ef3(position * 2.2 + vec3(0.0, uT * 1.5, uT * 0.7)) - 0.5) * uWob; vP = position;
+  vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(p, 1.0); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`;
+const EL_ORB_F = `uniform float uT; uniform vec3 uA, uB; varying vec3 vP, vN, vV;
+void main(){ float n = ef3(vP * 2.4 + vec3(0.0, -uT * 1.4, uT * 0.5)), n2 = ef3(vP * 5.0 + n * 2.2 + uT * 0.7);
+  float fr = pow(1.0 - max(dot(normalize(vN), normalize(vV)), 0.0), 2.0);
+  gl_FragColor = vec4(mix(uA * 0.55, uB * 1.35, smoothstep(0.35, 0.8, n2)) + uB * fr * 1.6 + vec3(1.0) * pow(fr, 5.0) * 0.8, 1.0); }`;
+// the sheet of liquid the burst throws up out of the sea: a ragged rim, holes tearing in it as it flies
+const EL_CR_F = `uniform float uAge, uGlow; uniform vec3 uA, uB; varying vec2 vUv; varying vec3 vNv, vVv;
+void main(){ float a = vUv.x * 6.2831853, v = vUv.y; vec3 q = vec3(cos(a) * 3.0, sin(a) * 3.0, v * 3.0 - uAge * 2.0);
+  float n = ef3(q), top = smoothstep(1.0, 0.55, v + (n - 0.5) * 0.7), holes = smoothstep(uAge * 0.85 - 0.05, uAge * 0.85 + 0.12, ef3(q * 2.3 + 5.0));
+  float fr = pow(1.0 - abs(dot(normalize(vNv), normalize(vVv))), 1.2);
+  gl_FragColor = vec4(mix(uA, uB, n) * (0.6 + 0.8 * uGlow) + vec3(1.0) * pow(fr, 3.0) * 0.5, top * holes * (0.4 + 0.6 * fr) * (1.0 - uAge * uAge)); }`;
+// the weapon made of pure liquid: it runs down the shape, then melts away in patches with glowing edges
+const EL_MOL_V = 'varying vec3 vO, vW, vN, vV; void main(){ vO = position; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vec4 mv = viewMatrix * w; vN = normalize(normalMatrix * normal); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }';
+const EL_MOL_F = `uniform float uT, uDis, uSc, uKind; uniform vec3 uA, uB, uC; varying vec3 vO, vW, vN, vV;
+void main(){ float dn = en3(vO * uSc) * 0.7 + en3(vO * uSc * 2.7 + 3.0) * 0.3; if (dn < uDis) discard;
+  float edge = 1.0 - smoothstep(0.0, 0.07, dn - uDis);
+  float fl = ef3(vec3(vW.x * 2.5, vW.y * 2.5 + uT * 1.6, vW.z * 2.5)), fl2 = ef3(vec3(vW.x * 6.0, vW.y * 6.0 + uT * 2.6, vW.z * 6.0) + fl);
+  float fr = pow(1.0 - max(dot(normalize(vN), normalize(vV)), 0.0), 2.0);
+  vec3 c = mix(uA * 0.6, uB * 1.3, smoothstep(0.35, 0.85, fl2)) + uB * fr * 1.2 + vec3(1.0) * pow(fr, 6.0) * 0.6;
+  if (uKind < 0.5) c = mix(uC * 2.0 + uA * 0.25, uB, smoothstep(0.55, 0.9, fl2)) + mix(uB, vec3(1.0), 0.5) * fr * 1.2;
+  gl_FragColor = vec4(c + mix(uB, vec3(1.0), 0.5) * edge * 2.5, 1.0); }`;
+// a gate of the element behind the weapon: a ring of light, a slow whirl inside
+const EL_POR_F = `uniform float uT, uK; uniform vec3 uA, uB; varying vec2 vUv;
+void main(){ vec2 p = vUv - 0.5; float r = length(p) * 2.0, a = atan(p.y, p.x);
+  float ring = exp(-pow((r - 0.78) * 22.0, 2.0)) * (0.7 + 0.3 * sin(a * 6.0 - uT * 5.0));
+  float ang = uT * 0.7 + (1.0 - r) * 3.0; vec2 q = mat2(cos(ang), sin(ang), -sin(ang), cos(ang)) * p;
+  float sw = ef3(vec3(q * 5.0, uT * 0.25)), flow = ef3(vec3(cos(a) * 2.0, sin(a) * 2.0, r * 4.0 - uT * 1.5));
+  vec3 c = uB * ring * 1.6 + mix(uA, uB, sw) * smoothstep(0.8, 0.5, r) * smoothstep(0.45, 0.85, sw) * 0.35 + uA * exp(-pow((r - 0.78) * 5.0, 2.0)) * 0.25 * flow;
+  gl_FragColor = vec4(c * uK, 1.0); }`;
+// the sea: a disc of rings, dense in the middle where the drops fall, sparse out to the horizon
+function elSeaGeo(R = 75, nr = 120, na = 160) {
+  const P = [0, 0, 0], idx = [];
+  for (let i = 1; i <= nr; i++) { const r = R * Math.pow(i / nr, 2.2); for (let j = 0; j < na; j++) { const a = j / na * TAU; P.push(Math.cos(a) * r, 0, Math.sin(a) * r); } }
+  for (let j = 0; j < na; j++) idx.push(0, 1 + (j + 1) % na, 1 + j);
+  for (let i = 1; i < nr; i++) { const b0 = 1 + (i - 1) * na, b1 = 1 + i * na; for (let j = 0; j < na; j++) { const j1 = (j + 1) % na; idx.push(b0 + j, b0 + j1, b1 + j, b0 + j1, b1 + j1, b1 + j); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(idx); return g;
+}
+const elOut = k => k <= 0 ? 0 : k >= 1 ? 1 : Math.pow(2, -10 * k) * Math.sin((k * 10 - 0.75) * (2 * Math.PI / 3)) + 1;
+const EL_UP = new V3(0, 1, 0), EL_ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
+class ElemCut {
+  constructor(app, s, done) {
+    this.app = app; this.s = s; this.done = done; this.t = 0; this.junk = []; this.pts = []; this.over = false; this.shake = 0; this.camA = 0;
+    const kind = this.kind = EL_KIND[s.liq] !== undefined ? s.liq : 'water', K = EL_KIND[kind], R = RARITY[s.rar];
+    const C = (s.cols || []).map(h => new THREE.Color(h)); while (C.length < 4) C.push(new THREE.Color(R.col));
+    const [c0, c1, c2, c3] = C; this.c0 = c0; this.c1 = c1; this.c2 = c2;
+    const S = this.scene = new THREE.Scene(), J = o => { this.junk.push(o); return o; };
+    this.cam = new THREE.PerspectiveCamera(44, 1, 0.05, 400);
+    // ---- the sky and the sea
+    const v = (x, y, z) => new V3(x, y, z), cv = (c, k) => v(c.r * k, c.g * k, c.b * k);
+    let hor, zen, cld, spot, spotD;
+    if (kind === 'lava') { hor = cv(c1, 0.3).add(v(0.04, 0.01, 0)); zen = v(0.015, 0.003, 0.002); cld = cv(c1, 0.2); spot = cv(c2, 0.55); spotD = v(0.62, 0.05, -0.78); }
+    else if (kind === 'acid') { hor = cv(c1, 0.15).add(v(0, 0.015, 0)); zen = v(0.003, 0.012, 0.002); cld = cv(c1, 0.1); spot = cv(c2, 0.55); spotD = v(-0.4, 0.25, -0.88); }
+    else { hor = cv(c0, 1.5).add(v(0.03, 0.06, 0.12)); zen = v(0, 0.005, 0.022); cld = cv(c1, 0.12); spot = v(0.8, 0.88, 1.0); spotD = v(-0.3, 0.3, -0.9); }
+    spotD.normalize();
+    const SU = this.skyU = { uT: { value: 0 }, uSpotP: { value: kind === 'water' ? 700 : kind === 'lava' ? 24 : 260 }, uHor: { value: hor }, uZen: { value: zen }, uCld: { value: cld }, uSpot: { value: spot }, uSpotD: { value: spotD } };
+    this.dome = new THREE.Mesh(J(new THREE.SphereGeometry(300, 32, 16)), J(new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: SU,
+      vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: EL_GL + EL_SKY + 'varying vec3 vD; void main(){ gl_FragColor = vec4(elSky(normalize(vD)), 1.0); }' })));
+    this.dome.renderOrder = -5; S.add(this.dome);
+    this.rip = Array.from({ length: 6 }, () => new THREE.Vector4(0, 0, -99, 0)); this.ripI = 0; this.lastRip = -9;
+    const U = this.seaU = Object.assign({ uRip: { value: this.rip }, uVort: { value: 0 }, uShock: { value: 0 }, uShockT: { value: -99 }, uSwell: { value: 0.05 },
+      uC0: { value: c0 }, uC1: { value: c1 }, uC2: { value: c2 }, uC3: { value: c3 }, uFogN: { value: 18 }, uFogF: { value: 70 } }, SU);
+    const sea = new THREE.Mesh(J(elSeaGeo()), J(new THREE.ShaderMaterial({ defines: { KIND: K }, uniforms: U, side: THREE.DoubleSide, vertexShader: EL_SEA_V, fragmentShader: EL_GL + EL_SKY + EL_SEA_F })));
+    sea.frustumCulled = false; S.add(sea);
+    // ---- light: the sky, the glow on the horizon, the liquid shining from below
+    S.add(new THREE.HemisphereLight(kind === 'water' ? new THREE.Color(0xa8c8ff) : new THREE.Color(1, 1, 1).lerp(c2, 0.3), c1, kind === 'lava' ? 0.85 : 0.6));
+    const key = new THREE.DirectionalLight(kind === 'water' ? 0xdfe8ff : c2, 0.9); key.position.copy(spotD).multiplyScalar(10); key.position.y = Math.max(3, key.position.y); S.add(key);
+    const rim = new THREE.DirectionalLight(c2, 0.8); rim.position.set(-3, 2.5, 5); S.add(rim);
+    this.pl = new THREE.PointLight(c2, 0, 16); this.pl.position.set(0, 2.4, 0); S.add(this.pl);
+    const under = new THREE.PointLight(c1, kind === 'lava' ? 2.4 : 0.8, 10); under.position.set(0, 0.5, 0); S.add(under);
+    const glow = J(cutTex(128, 128, x => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,0.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }));
+    const spr = (c, o) => { const m = new THREE.Sprite(J(new THREE.SpriteMaterial({ map: glow, color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }))); S.add(m); return m; };
+    this.gDrop = spr(c2, 0); this.gOrb = spr(c2, 0); this.gBoom = spr(kind === 'water' ? new THREE.Color(1, 1, 1) : c2.clone().lerp(new THREE.Color(1, 1, 1), 0.45), 0); this.gHalo = spr(c1, 0);
+    // ---- the drop, the jet it kicks up, and every flying bead of liquid after that
+    const dM = J(new THREE.MeshStandardMaterial({ color: kind === 'water' ? c3 : c1, emissive: c1, emissiveIntensity: kind === 'lava' ? 1.5 : kind === 'acid' ? 0.8 : 0.15, roughness: 0.06, metalness: 0, envMap: GUN_ENV, envMapIntensity: 1.6 }));
+    this.drop = new THREE.Mesh(J(new THREE.SphereGeometry(0.1, 24, 16)), dM); S.add(this.drop);
+    this.jet = new THREE.Mesh(J(new THREE.CylinderGeometry(0.03, 0.15, 1, 20, 1, true).translate(0, 0.5, 0)), dM); this.jet.visible = false; S.add(this.jet);
+    const NB = 300; this.bm = new THREE.InstancedMesh(J(new THREE.IcosahedronGeometry(1, 1)), dM, NB); this.bm.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.bm.frustumCulled = false; S.add(this.bm);
+    for (let i = 0; i < NB; i++) this.bm.setMatrixAt(i, EL_ZERO);
+    this.bs = Array.from({ length: NB }, () => ({ on: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, s: 0.1, r: 0 })); this.bi = 0;
+    this._m = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._s = new V3(); this._p = new V3(); this._d = new V3(); this._bk = new V3();
+    // ---- the twister, the ball, the sheet of the burst, its ring on the sea, the gate behind the weapon
+    const cHi = kind === 'water' ? c2.clone().lerp(new THREE.Color(1, 1, 1), 0.35) : c2;
+    const pr = []; for (let i = 0; i <= 40; i++) { const y = i / 40 * 13; pr.push(new THREE.Vector2(0.22 + 0.05 * y + 0.011 * y * y, y)); }
+    const twG = J(new THREE.LatheGeometry(pr, 72));
+    const twM = sp => J(new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uT: SU.uT, uK: { value: 0 }, uSpin: { value: sp }, uA: { value: c1 }, uB: { value: cHi } }, vertexShader: EL_FX_V, fragmentShader: EL_GL + EL_TW_F }));
+    this.tw = [new THREE.Mesh(twG, twM(3.4)), new THREE.Mesh(twG, twM(-2.2))]; for (const m of this.tw) { m.visible = false; S.add(m); }
+    this.orb = new THREE.Mesh(J(new THREE.SphereGeometry(1, 64, 40)), J(new THREE.ShaderMaterial({ uniforms: { uT: SU.uT, uWob: { value: 0.1 }, uA: { value: c1 }, uB: { value: cHi } }, vertexShader: EL_GL + EL_ORB_V, fragmentShader: EL_GL + EL_ORB_F })));
+    this.orb.visible = false; S.add(this.orb);
+    this.crown = new THREE.Mesh(J(new THREE.CylinderGeometry(1.7, 1.0, 1, 80, 6, true).translate(0, 0.5, 0)), J(new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uAge: { value: 0 }, uA: { value: c1 }, uB: { value: cHi }, uGlow: { value: kind === 'water' ? 0.3 : 1.0 } }, vertexShader: EL_FX_V, fragmentShader: EL_GL + EL_CR_F })));
+    this.crown.visible = false; S.add(this.crown);
+    this.shR = new THREE.Mesh(J(new THREE.RingGeometry(0.86, 1, 96)), J(new THREE.MeshBasicMaterial({ color: cHi, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })));
+    this.shR.rotation.x = -Math.PI / 2; this.shR.position.y = 0.1; this.shR.visible = false; S.add(this.shR);
+    this.portal = new THREE.Mesh(J(new THREE.PlaneGeometry(7.5, 7.5)), J(new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uT: SU.uT, uK: { value: 0 }, uA: { value: c1 }, uB: { value: cHi } }, vertexShader: EL_FX_V, fragmentShader: EL_GL + EL_POR_F })));
+    this.portal.visible = false; S.add(this.portal);
+    // ---- the weapon, and the same shape made of pure liquid around it (a hair bigger) that melts off to show the glass
+    const kG = this.kG = new THREE.Group(), kR = this.kR = new THREE.Group(), kO = new THREE.Group(); S.add(kG); kG.add(kR); kR.add(kO); kR.rotation.order = 'YZX';
+    const gid = s.gun || 'knife', g = this.g = makeGunInstance(gid, s.id); kO.rotation.y = -Math.PI / 2; kO.add(g.root);
+    g.root.traverse(o => { if (o.isMesh) o.castShadow = false; });
+    const bb = new THREE.Box3(), tb = new THREE.Box3(); gunTemplate(gid, s.id).traverse(o => { if (o.isMesh && !o.material.isMeshBasicMaterial) bb.union(tb.setFromObject(o)); });
+    const bs = bb.getSize(new V3()), ctr = bb.getCenter(new V3()), mx = Math.max(0.05, bs.x, bs.y, bs.z);
+    g.root.position.copy(ctr).multiplyScalar(-1); kO.scale.setScalar(2.15 / mx); this.kLen = 2.15;
+    this.molM = J(new THREE.ShaderMaterial({ uniforms: { uT: SU.uT, uDis: { value: -0.2 }, uSc: { value: 14 / mx }, uKind: { value: K }, uA: { value: c1 }, uB: { value: cHi }, uC: { value: c0 } }, vertexShader: EL_MOL_V, fragmentShader: EL_GL + EL_MOL_F }));
+    const lw = this.lw = new THREE.Group(); lw.scale.setScalar(1.03); kO.add(lw);
+    const lc = gunTemplate(gid, s.id).clone(true); lc.position.copy(g.root.position); lw.add(lc);
+    lc.traverse(o => { if (o.isMesh) { o.material = this.molM; o.castShadow = false; } });
+    kG.visible = false;
+    const e = g.root.userData.liq; if (e) { this.fill0 = e.fill; e.fill = -1.4; }
+    // ---- specks: embers over lava, spray over water, fizz over acid; the spiral round the twister; the spray of the burst
+    const mk = n => CutScene.prototype.mkPts.call(this, n);
+    this.amb = mk(360); this.ambS = [];
+    for (let i = 0; i < 360; i++) {
+      this.ambS.push(this.ambNew({}, true)); const c = Math.random() < 0.3 ? new THREE.Color(1, 1, 1) : Math.random() < 0.5 ? c1 : c2;
+      this.amb.C.set([c.r, c.g, c.b], i * 3); this.amb.Sz[i] = kind === 'lava' ? 0.03 + Math.random() * 0.05 : 0.02 + Math.random() * 0.04;
+    }
+    this.sw = mk(520); this.swS = [];
+    for (let i = 0; i < 520; i++) { this.swS.push({ a: Math.random() * TAU, y: Math.random() * 12.5, w: 1.6 + Math.random() * 2.2, rr: 1.05 + Math.random() * 0.8, v: 1.5 + Math.random() * 2.5 }); const c = i % 3 ? cHi : c1; this.sw.C.set([c.r, c.g, c.b], i * 3); this.sw.Sz[i] = 0.03 + Math.random() * 0.06; }
+    this.spray = mk(900); this.sprayS = null;
+    // ---- the overlay: letterbox, titles in liquid letters, flashes; it eats every tap and key
+    const fx = this.fx = $('#cutFx');
+    fx.style.setProperty('--c0', s.cols[0] || '#000'); fx.style.setProperty('--c1', s.cols[1] || R.col); fx.style.setProperty('--c2', s.cols[2] || '#fff');
+    $('#cutRar').textContent = R.name.toUpperCase(); $('#cutName').textContent = skinTitle(s) + ' | ' + s.name; $('#cutVal').textContent = 'Цена ' + coinsFmt(s.val || 0) + ' монет';
+    fx.className = 'el'; fx.hidden = false; this.flash = $('#cutFlash'); this.flash.style.background = '#000'; this.flash.style.opacity = '1'; this.flashW = false;
+    this.flood = $('#cutFlood'); this.fl2d = null;
+    requestAnimationFrame(() => fx.classList.add('on'));
+    document.body.classList.add('cut');
+    this.block = ev => { if (ev.cancelable) ev.preventDefault(); ev.stopPropagation(); };
+    this.evs = ['keydown', 'keyup', 'pointerdown', 'pointerup', 'click', 'touchstart', 'touchend', 'wheel', 'contextmenu'];
+    for (const ev of this.evs) window.addEventListener(ev, this.block, { capture: true, passive: false });
+    Sfx.resume(); Sfx.cineEl && Sfx.cineEl(kind);
+  }
+  // a speck of the element somewhere over the sea
+  ambNew(q, first) {
+    const k = this.kind; q.x = (Math.random() - 0.5) * 26; q.z = (Math.random() - 0.5) * 26 - 2;
+    q.y = first ? Math.random() * (k === 'water' ? 3 : 7) : 0.05; q.vy = k === 'lava' ? 0.5 + Math.random() * 1.0 : k === 'acid' ? 0.3 + Math.random() * 0.6 : 0.05 + Math.random() * 0.15;
+    q.vx = k === 'water' ? 0.4 + Math.random() * 0.6 : (Math.random() - 0.5) * 0.3; q.ph = Math.random() * TAU; return q;
+  }
+  ripple(x, z, a) { this.rip[this.ripI++ % 6].set(x, z, this.t, a); }
+  spawn(x, y, z, vx, vy, vz, s, r) { const q = this.bs[this.bi++ % this.bs.length]; q.on = true; q.x = x; q.y = y; q.z = z; q.vx = vx; q.vy = vy; q.vz = vz; q.s = s; q.r = r; }
+  // the crown of beads round the first drop
+  crownDrops() { for (let i = 0; i < 26; i++) { const a = i / 26 * TAU + Math.random() * 0.2, sp = 1.2 + Math.random() * 1.0; this.spawn(Math.cos(a) * 0.2, 0.05, Math.sin(a) * 0.2, Math.cos(a) * sp, 2.2 + Math.random() * 1.6, Math.sin(a) * sp, 0.025 + Math.random() * 0.03, i % 5 === 0 ? 0.05 : 0); } }
+  burst() {
+    const o = this._p.set(0, 2.4, 0), d = this._d;
+    for (let i = 0; i < 210; i++) { d.randomDirection(); d.y = d.y * 0.8 + 0.35; d.normalize(); const sp = 5 + Math.random() * 12; this.spawn(o.x + d.x * 0.8, o.y + d.y * 0.8, o.z + d.z * 0.8, d.x * sp, d.y * sp, d.z * sp, 0.04 + Math.random() * 0.13, Math.random() < 0.06 ? 0.12 : 0); }
+    const P = this.spray, cols = [this.c1, this.c2, new THREE.Color(1, 1, 1)]; this.sprayS = [];
+    for (let i = 0; i < P.n; i++) {
+      d.randomDirection(); d.y = Math.abs(d.y) * 1.1 + 0.1; d.normalize(); const sp = 4 + Math.random() * 16;
+      this.sprayS.push({ x: 0, y: 2.4, z: 0, vx: d.x * sp, vy: d.y * sp, vz: d.z * sp, age: 0, life: 0.9 + Math.random() * 1.8 });
+      const c = cols[i % 3]; P.C.set([c.r, c.g, c.b], i * 3); P.Sz[i] = 0.03 + Math.random() * 0.07;
+    }
+    this.seaU.uShock.value = 1; this.seaU.uShockT.value = this.t; this.shake = 0.9;
+  }
+  update(dt) {
+    if (this.over) return;
+    const t = (this.t += dt), T = EL_T, U = this.seaU, kG = this.kG, kR = this.kR;
+    this.skyU.uT.value = t;
+    // 1. a drop falls in slow motion
+    const df = cutSeg(t, 0.15, T.hit), dy = 5.2 * (1 - df * df);
+    this.drop.visible = t < T.hit; this.drop.position.set(0, dy + 0.06, 0); this.drop.scale.set(1, 1 + df * 0.6, 1);
+    this.gDrop.position.copy(this.drop.position); this.gDrop.scale.setScalar(0.7); this.gDrop.material.opacity = t < T.hit ? (this.kind === 'water' ? 0.25 : 0.6) * cutSeg(t, 0.15, 0.5) : 0;
+    // 2. it hits: a ring, a crown of beads, a jet that throws one bead up
+    if (!this.hitDone && t >= T.hit) { this.hitDone = true; this.ripple(0, 0, 0.28); this.crownDrops(); this.shake = 0.12; }
+    const jk = cutSeg(t, T.hit + 0.04, T.hit + 0.95); this.jet.visible = jk > 0 && jk < 1;
+    if (this.jet.visible) { const h = Math.sin(jk * Math.PI) * 1.5; this.jet.scale.set(1 - jk * 0.5, Math.max(0.01, h), 1 - jk * 0.5); }
+    if (!this.beadDone && t >= T.hit + 0.42) { this.beadDone = true; this.spawn(0, 1.4, 0, 0, 2.6, 0, 0.07, 0.14); }
+    // 3. the sea wakes: a whirlpool, a twister out of it, spray winding up
+    const wk = cutSeg(t, T.wake, T.wake + 1.4), suck = cutSeg(t, T.suck, T.boom), sk = cutIO(suck), rk = cutSeg(t, T.rise, T.rise + 1.5);
+    U.uVort.value = t < T.boom ? cutIO(wk) * (1 - sk * 0.6) : Math.max(0, 0.4 - (t - T.boom) * 1.2);
+    U.uSwell.value = 0.05 + wk * 0.12 * (t < T.boom ? 1 : 0) + (t > T.boom ? 0.14 * Math.exp(-(t - T.boom) * 0.6) : 0);
+    if (t > T.wake && t < T.boom) { this.wr = (this.wr || 0) - dt; if (this.wr <= 0) { this.wr = 0.3; const a = Math.random() * TAU, r = 2.5 + Math.random() * 5; this.ripple(Math.cos(a) * r, Math.sin(a) * r, 0.05 + Math.random() * 0.05); } }
+    const twOn = t > T.rise && t < T.boom;
+    this.tw.forEach((m, i) => {
+      m.visible = twOn; if (!twOn) return;
+      const w = (i ? 1.4 : 1) * (1 - sk * 0.92); m.scale.set(w, Math.max(0.02, cutO(rk) * (1 - sk * 0.85)), w); m.position.y = -0.3 + sk * 2.4;
+      m.material.uniforms.uK.value = cutSeg(t, T.rise, T.rise + 0.6) * (1 - sk * 0.5) * (i ? 0.6 : 1.25);
+    });
+    // 4. everything is pulled into a ball that trembles harder and harder
+    const ok = cutSeg(t, T.suck - 0.25, T.boom); this.orb.visible = ok > 0 && t < T.boom;
+    const orR = 0.25 + cutIO(ok) * 0.95 + Math.sin(t * 40) * 0.035 * ok;
+    if (this.orb.visible) { this.orb.scale.setScalar(orR); this.orb.position.set((Math.random() - 0.5) * 0.06 * ok, 2.4, (Math.random() - 0.5) * 0.06 * ok); this.orb.material.uniforms.uWob.value = 0.08 + ok * 0.4; }
+    this.gOrb.position.set(0, 2.4, 0); this.gOrb.scale.setScalar(orR * 5); this.gOrb.material.opacity = this.orb.visible ? ok * 0.75 : 0;
+    // 5. it bursts: a flash, a sheet of liquid thrown up out of the sea, beads raining, a ring running over the sea
+    if (!this.boomDone && t >= T.boom) { this.boomDone = true; this.burst(); }
+    const be = t - T.boom;
+    this.pl.intensity = t < T.boom ? ok * 3 : 9 * Math.exp(-be * 1.5) + 0.6;
+    const ck = cutSeg(t, T.boom, T.boom + 1.7); this.crown.visible = ck > 0 && ck < 1;
+    if (this.crown.visible) { const rr = 1 + cutO(ck) * 7.5, hh = Math.sin(Math.min(1, ck * 1.4) * Math.PI * 0.5) * 4.2 * (1 - ck * 0.6); this.crown.scale.set(rr, Math.max(0.05, hh), rr); this.crown.material.uniforms.uAge.value = ck; }
+    const shk = cutSeg(t, T.boom, T.boom + 1.4); this.shR.visible = shk > 0 && shk < 1;
+    if (this.shR.visible) { this.shR.scale.setScalar(1 + cutO(shk) * 24); this.shR.material.opacity = (1 - shk) * 0.9; }
+    const bk = cutSeg(t, T.boom, T.boom + 0.8); this.gBoom.position.set(0, 2.4, 0); this.gBoom.scale.setScalar(1 + cutO(bk) * 18); this.gBoom.material.opacity = t >= T.boom ? (1 - bk) * 0.8 : 0;
+    // 6. the weapon is born out of the splash — all liquid, spinning; the liquid melts off into glass that fills up
+    const born = cutSeg(t, T.boom + 0.05, T.boom + 1.1), camA = this.camA;
+    kG.visible = t > T.boom + 0.04;
+    const kY = 2.2 + (be > 1.2 ? Math.sin((be - 1.2) * 1.3) * 0.07 : 0);
+    kG.position.set(0, kY, 0); kG.scale.setScalar(Math.max(0.01, 0.12 + 0.88 * elOut(born)));
+    const spinIn = 5 * Math.PI * (cutO(cutSeg(t, T.boom, T.boom + 1.7)) - 1), sw = Math.max(0, be);
+    kR.rotation.set(Math.sin(sw * 0.9) * 0.3, camA + Math.sin(sw * 0.6) * 0.35, Math.PI + 0.48 + spinIn);
+    const mk2 = cutSeg(t, T.melt, T.melt + 1.25); this.molM.uniforms.uDis.value = -0.15 + mk2 * 1.3; this.lw.visible = mk2 < 1;
+    const e = this.g.root.userData.liq;
+    if (e && this.fill0 !== undefined) { const fk = cutSeg(t, T.fill, T.fill + 1.4); e.fill = fk <= 0 ? -1.4 : lerp(-1.4, this.fill0, cutO(fk)) + Math.sin(fk * 14) * 0.08 * (1 - fk); }
+    // drops run off the liquid weapon into the sea
+    if (t > T.boom + 0.6 && t < T.melt + 1.3) {
+      this.dripT = (this.dripT || 0) - dt;
+      if (this.dripT <= 0) { this.dripT = 0.04 + Math.random() * 0.05; const a = Math.random() * TAU, r = Math.random() * this.kLen * 0.32; this.spawn(Math.cos(a) * r, kY - 0.2 - Math.random() * 0.15, Math.sin(a) * r * 0.5, 0, -0.4, 0, 0.022 + Math.random() * 0.03, Math.random() < 0.25 ? 0.045 : 0); }
+    }
+    // 7. a gate of the element opens behind it
+    const back = this._bk.subVectors(kG.position, this.cam.position).normalize();
+    this.portal.visible = t > T.ring;
+    if (this.portal.visible) { const pk = cutO(cutSeg(t, T.ring, T.ring + 1.0)); this.portal.position.copy(kG.position).addScaledVector(back, 2.4); this.portal.lookAt(this.cam.position); this.portal.scale.setScalar(0.2 + 0.8 * pk); this.portal.material.uniforms.uK.value = pk * (1 - cutSeg(t, T.dive, T.dive + 0.7)); }
+    this.gHalo.position.copy(kG.position).addScaledVector(back, 1.2); this.gHalo.scale.setScalar(5 + Math.sin(t * 2.2) * 0.4); this.gHalo.material.opacity = cutSeg(t, T.melt, T.melt + 1.2) * 0.3;
+    // the beads of liquid: fly, fall, and leave rings where they drop in
+    const bm = this.bm, M = this._m, P = this._p, Q = this._q, Sc = this._s, D = this._d;
+    for (let i = 0; i < this.bs.length; i++) {
+      const q = this.bs[i]; if (!q.on) continue;
+      q.vy -= 13 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt;
+      if (q.y < 0) { q.on = false; if (q.r && t - this.lastRip > 0.18) { this.ripple(q.x, q.z, q.r); this.lastRip = t; } bm.setMatrixAt(i, EL_ZERO); continue; }
+      const sp = Math.hypot(q.vx, q.vy, q.vz), st = 1 + Math.min(1.5, sp * 0.05);
+      if (sp > 1e-3) Q.setFromUnitVectors(EL_UP, D.set(q.vx / sp, q.vy / sp, q.vz / sp)); else Q.identity();
+      Sc.set(q.s / Math.sqrt(st), q.s * st, q.s / Math.sqrt(st)); M.compose(P.set(q.x, q.y, q.z), Q, Sc); bm.setMatrixAt(i, M);
+    }
+    bm.instanceMatrix.needsUpdate = true;
+    // specks over the sea
+    const A = this.amb, aK = Math.min(1, t / 1.5) * (this.kind === 'water' ? 0.55 : 1) * (1 + (t > T.wake && t < T.boom + 1 ? 0.8 : 0));
+    for (let i = 0; i < A.n; i++) {
+      const q = this.ambS[i]; q.y += q.vy * dt * (1 + wk); q.x += q.vx * dt;
+      if (q.y > (this.kind === 'water' ? 3.2 : 8) || q.x > 14) this.ambNew(q, false);
+      A.P[i * 3] = q.x + Math.sin(t * 0.8 + q.ph) * 0.2; A.P[i * 3 + 1] = q.y; A.P[i * 3 + 2] = q.z;
+      A.A[i] = aK * (0.45 + 0.55 * Math.sin(t * (this.kind === 'lava' ? 9 : 3) + q.ph * 7)) * Math.min(1, q.y * 3);
+    }
+    A.dirty();
+    const W = this.sw, swK = cutSeg(t, T.rise, T.rise + 0.8) * (t < T.boom ? 1 : 0);
+    for (let i = 0; i < W.n; i++) {
+      const q = this.swS[i]; q.a += dt * q.w * (1 + sk * 3); q.y += dt * q.v; if (q.y > 12.5) q.y = 0.2;
+      const yy = q.y * cutO(rk), r = (0.22 + 0.05 * yy + 0.011 * yy * yy) * q.rr * 1.15;
+      W.P[i * 3] = Math.cos(q.a) * r * (1 - sk); W.P[i * 3 + 1] = lerp(yy - 0.2, 2.4, sk); W.P[i * 3 + 2] = Math.sin(q.a) * r * (1 - sk);
+      W.A[i] = swK * (0.45 + 0.55 * Math.sin(q.a * 3 + i));
+    }
+    W.dirty();
+    if (this.sprayS) {
+      const S2 = this.spray, k = Math.pow(0.2, dt);
+      for (let i = 0; i < S2.n; i++) {
+        const q = this.sprayS[i]; q.vy -= 9 * dt; q.vx *= k; q.vz *= k; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.age += dt;
+        S2.P[i * 3] = q.x; S2.P[i * 3 + 1] = Math.max(0.02, q.y); S2.P[i * 3 + 2] = q.z; S2.A[i] = q.y > 0 ? Math.max(0, 1 - q.age / q.life) : 0;
+      }
+      S2.dirty();
+    }
+    // the camera: low over the sea for the drop; back and up round the twister; in to the ball; thrown back by the
+    // burst; then circling in on the weapon; at the end a dive into the sea
+    const fit = this.fit || 1; let cp, look;
+    if (t < T.wake) {
+      const k = cutIO(cutSeg(t, 0, T.wake)); cp = this._cp || (this._cp = new V3()); cp.set(0.25 * k, lerp(0.62, 0.5, k), lerp(5.6, 4.0, k));
+      look = new V3(0, t < T.hit ? clamp(this.drop.position.y * 0.55, 0.35, 1.6) : lerp(0.35, 0.6, cutSeg(t, T.hit, T.wake)), 0);
+    } else if (t < T.boom) {
+      const k = cutIO(cutSeg(t, T.wake, T.suck)), a = 0.06 + k * 1.25, rad = lerp(4.0, 12.5, k) - sk * 3.5, hy = lerp(0.5, 4.2, k) - sk * 1.2;
+      cp = new V3(Math.sin(a) * rad, hy, Math.cos(a) * rad); look = new V3(0, lerp(0.5, 3.2, k) - sk * 0.8, 0); this.camA = a;
+    } else {
+      const a = this.camA + 0.0 * be, kick = Math.exp(-be * 3) * 1.3, push = cutIO(cutSeg(t, T.boom + 0.3, T.title)), rad = lerp(9.0, 3.8, push) + kick, hy = lerp(3.0, 2.35, push);
+      const aa = a + be * 0.15; cp = new V3(Math.sin(aa) * rad, hy, Math.cos(aa) * rad); look = new V3(0, 2.15 - cutIO(cutSeg(t, T.title - 0.6, T.title + 0.9)) * 0.38, 0); this.camB = aa;
+      const dv = cutIO(cutSeg(t, T.dive, T.end - 0.1));
+      if (dv > 0) { cp.lerp(new V3(Math.sin(aa) * 2.6, 0.18, Math.cos(aa) * 2.6), dv); look.y = lerp(look.y, 1.2, dv); }
+    }
+    if (t >= T.boom) kR.rotation.y = this.camB + Math.sin(sw * 0.6) * 0.35;
+    cp.x *= fit; cp.z *= fit;
+    this.shake = Math.max(0, this.shake - dt * 1.5);
+    const sh = this.shake + (t > T.wake && t < T.boom ? cutSeg(t, T.wake, T.suck) * 0.04 + sk * 0.12 : 0);
+    cp.x += (Math.random() - 0.5) * sh; cp.y += (Math.random() - 0.5) * sh;
+    this.cam.position.copy(cp); this.cam.lookAt(look); this.dome.position.copy(cp);
+    // titles, the flood of liquid over the screen at the end, flashes
+    const fx = this.fx;
+    if (t > T.title) fx.classList.add('r1'); if (t > T.name) fx.classList.add('r2'); if (t > T.val) fx.classList.add('r3');
+    const fk = cutSeg(t, T.dive + 0.25, T.end - 0.05); if (fk > 0) this.drawFlood(fk, t);
+    let fl = Math.max(0, 1 - t / 0.9), white = false;
+    if (t >= T.boom) { white = true; fl = Math.max(fl, (1 - be / 0.38) * 0.85); }
+    if (t > T.end - 0.4) { white = true; fl = Math.max(fl, cutSeg(t, T.end - 0.35, T.end - 0.02)); }
+    if (white !== this.flashW) { this.flashW = white; this.flash.style.background = white ? '#fff' : '#000'; }
+    this.flash.style.opacity = Math.max(0, fl).toFixed(3);
+    if (t >= T.end) this.finish();
+  }
+  // the screen fills with the liquid from below, a wavy bright edge on top, bubbles rising in it
+  drawFlood(k, t) {
+    const cv = this.flood; if (!cv) return;
+    if (!this.fl2d) { cv.width = Math.min(1280, Math.round(innerWidth * Math.min(1.5, devicePixelRatio || 1))); cv.height = Math.max(1, Math.round(cv.width * innerHeight / innerWidth)); this.fl2d = cv.getContext('2d'); cv.style.opacity = '1'; }
+    const x = this.fl2d, W = cv.width, H = cv.height, lvl = H * (1.06 - cutIO(k) * 1.2), s = this.s.cols;
+    const edge = i => lvl + Math.sin(i * 0.011 + t * 5.5) * H * 0.025 + Math.sin(i * 0.027 - t * 3.7) * H * 0.012;
+    x.clearRect(0, 0, W, H);
+    x.beginPath(); x.moveTo(0, H); for (let i = 0; i <= W + 12; i += 12) x.lineTo(i, edge(i)); x.lineTo(W, H); x.closePath();
+    const g = x.createLinearGradient(0, lvl - H * 0.05, 0, H); g.addColorStop(0, s[2] + 'f0'); g.addColorStop(0.12, s[1] + 'f4'); g.addColorStop(1, s[0] + 'ff'); x.fillStyle = g; x.fill();
+    x.strokeStyle = 'rgba(255,255,255,0.85)'; x.lineWidth = Math.max(2, H * 0.006); x.beginPath(); for (let i = 0; i <= W + 12; i += 12) i ? x.lineTo(i, edge(i)) : x.moveTo(i, edge(i)); x.stroke();
+    x.fillStyle = 'rgba(255,255,255,0.35)';
+    for (let i = 0; i < 46; i++) { const bx = ((i * 0.618034) % 1) * W, by = H - ((t * (0.25 + (i % 7) * 0.06) + i * 0.137) % 1) * (H - lvl), r = (2 + (i % 5) * 1.6) * H / 600; if (by > edge(bx) + r * 2) { x.beginPath(); x.arc(bx, by, r, 0, TAU); x.fill(); } }
+  }
+  render() {
+    if (this.over) return;
+    const r = this.app.renderer, el = r.domElement, W = el.clientWidth || innerWidth, H = el.clientHeight || innerHeight, asp = W / H;
+    this.fit = asp < 1.1 ? Math.min(2.2, 1.25 / asp) : 1;
+    this.cam.aspect = asp; this.cam.clearViewOffset(); this.cam.updateProjectionMatrix();
+    const px = r.getPixelRatio() * H / (2 * Math.tan(this.cam.fov * Math.PI / 360)); for (const m of this.pts) m.uniforms.uPx.value = px;
+    r.setClearColor(0x000000, 1); r.render(this.scene, this.cam);
+  }
+  finish() {
+    if (this.over) return; this.over = true;
+    for (const ev of this.evs) window.removeEventListener(ev, this.block, { capture: true });
+    document.body.classList.remove('cut'); App.cut = null;
+    const fx = this.fx; fx.classList.add('out');
+    setTimeout(() => { fx.hidden = true; fx.className = ''; this.flash.style.background = ''; if (this.flood) { this.flood.style.opacity = '0'; if (this.fl2d) this.fl2d.clearRect(0, 0, this.flood.width, this.flood.height); } }, 900);
     for (const o of this.junk) try { o.dispose(); } catch (e) { }
     try { this.done(); } catch (e) { console.error(e); }
   }
