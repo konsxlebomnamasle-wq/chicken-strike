@@ -485,6 +485,7 @@ html::before,html::after,body::before,body::after{content:none!important;display
 .dcb select{flex:1;min-width:160px;max-width:100%;background:#0d1117;color:#c9f7d0;border:1px solid #2ea043;border-radius:7px;padding:4px;font:inherit;font-size:12px}
 .dcEmpty{opacity:.75;font-size:13px}
 #dcNet{font-size:11px;opacity:.75;padding:6px 14px 0;line-height:1.5}
+#flashFx{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:40}
 .dcr.off{opacity:.55}.dcs{font-size:12px;margin-top:6px}.dcs:empty{display:none}.dcs.ok{color:#56d364}.dcs.bad{color:#ff7b72}.dcs.wait{color:#e3b341}
 #setVer,.credits .ver{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 /* the golden card of the upgrader */
@@ -999,6 +1000,7 @@ body.hmode #money{display:none}
       <button class="mapc" data-v="dust2"><canvas width="480" height="270"></canvas><span class="mt"><b>Dust II</b><small>Бомба · команды · все против всех</small></span></button>
       <button class="mapc" data-v="sandyards"><canvas width="480" height="270"></canvas><span class="mt"><b>Sandyards</b><small>Бомба · команды · дуэль</small></span></button>
       <button class="mapc" data-v="mirage"><canvas width="480" height="270"></canvas><span class="mt"><b>Mirage 2x2</b><small>Бомба · дуэль · команды</small></span></button>
+      <button class="mapc" data-v="sandstone"><canvas width="480" height="270"></canvas><span class="mt"><b>Sandstone</b><small>Союзники 2 на 2 · бомба · команды</small></span></button>
       <button class="mapc" data-v="arena"><canvas width="480" height="270"></canvas><span class="mt"><b>Арена</b><small>Дуэль · все против всех</small></span></button>
       <button class="mapc zm" data-v="chalo"><canvas width="480" height="270"></canvas><span class="mt"><b>Город зомби</b><small>Зомби · прятки · все против всех</small></span></button>
       <button class="mapc br" data-v="island"><canvas width="480" height="270"></canvas><span class="mt"><b>Остров</b><small>100 куриц · королевская битва</small></span></button>
@@ -7321,6 +7323,87 @@ function prepareSandyards(gltf, renderer) {
   root.traverse(o => { if (o.isMesh) o.matrixAutoUpdate = false; });
   return { root, grid };
 }
+// Sandstone (Standoff 2, 0.9.0 — model by frostychaos144, CC BY 4.0): metres, shrunk like Sandyards. Played the way
+// «Союзники» plays it in Standoff: only the south-west part of the town (T yard, the square with the fountain, the
+// streets between them and the CT yard), every other street closed off — solid invisible walls along the border, and a
+// real-looking wall wherever the border cuts across a street.
+const SANDSTONE_K = 0.8;
+const SANDSTONE_AREA = [[-34.5, -1.0], [20.5, -1.0], [20.5, -3.5], [37.5, -3.5], [37.5, 12.9], [14.6, 12.9], [14.6, 32.2], [-12, 32.2], [-12, 34.5], [-34.5, 34.5]];
+// an upright box along a segment (any direction), as triangles
+function segWallTris(x0, z0, x1, z1, y0, y1, th) {
+  const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz) || 1, nx = -dz / L * th / 2, nz = dx / L * th / 2;
+  const c = [[x0 - nx, z0 - nz], [x1 - nx, z1 - nz], [x1 + nx, z1 + nz], [x0 + nx, z0 + nz]], P = [];
+  for (const y of [y0, y1]) for (const [x, z] of c) P.push([x, y, z]);
+  const F = [[0, 1, 2], [0, 2, 3], [4, 6, 5], [4, 7, 6], [0, 4, 5], [0, 5, 1], [1, 5, 6], [1, 6, 2], [2, 6, 7], [2, 7, 3], [3, 7, 4], [3, 4, 0]];
+  const out = []; for (const f of F) for (const i of f) out.push(...P[i]); return out;
+}
+function prepareSandstone(gltf, renderer) {
+  const root = gltf.scene;
+  root.scale.setScalar(SANDSTONE_K); root.updateMatrixWorld(true);
+  const aniso = renderer ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 1;
+  let wallMat = null;
+  root.traverse(o => {
+    if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = true;
+    const m = o.material; if (!m) return;
+    if (m.map) m.map.anisotropy = aniso;
+    m.metalness = 0; m.roughness = 0.9; m.side = THREE.DoubleSide; m.shadowSide = THREE.DoubleSide;
+    if (m.name === 'wall1' && m.map && !wallMat) wallMat = m;
+  });
+  const base = collectTris(root, () => true);
+  // where does the border cross open ground? (a floor under it with room for a chicken — like a nav cell)
+  // the lowest such floor (an awning or a ledge over a street must not lift the wall off the ground)
+  const floorAt = (x, z) => {
+    let top = 3.6, best = null;
+    for (let k = 0; k < 6; k++) {
+      const t = base.raycast(x, top, z, 0, -1, 0, top + 3); if (t === Infinity) break;
+      const y = top - t;
+      if (base.hitN.y > 0.72 && base.raycast(x, y + 0.05, z, 0, 1, 0, 1.15) === Infinity && base.sphereFree(x, y + 0.78, z, 0.3)) best = y;
+      top = y - 0.08;
+    }
+    return best;
+  };
+  const W = [], group = new THREE.Group(), A = SANDSTONE_AREA;
+  for (let i = 0; i < A.length; i++) {
+    const [x0, z0] = A[i], [x1, z1] = A[(i + 1) % A.length];
+    W.push(...segWallTris(x0, z0, x1, z1, -3, 9, 0.5));
+    // visible walls over the stretches that cross a street
+    const L = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(L / 0.35); let run = null;
+    const close = () => {
+      if (run && run.b - run.a > 0.5) {
+        const a = Math.max(0, run.a - 0.35), b = Math.min(L, run.b + 0.35), ux = (x1 - x0) / L, uz = (z1 - z0) / L, len = b - a, h = run.top - run.y + 3.1;
+        const g = new THREE.BoxGeometry(len, h, 0.42), uv = g.attributes.uv;
+        for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * len / 2.4, uv.getY(k) * h / 2.4);
+        const m = new THREE.Mesh(g, run.mat); m.position.set(x0 + ux * (a + b) / 2, run.y + h / 2 - 0.05, z0 + uz * (a + b) / 2); m.rotation.y = -Math.atan2(uz, ux);
+        m.castShadow = m.receiveShadow = true; group.add(m); (root.userData.walls || (root.userData.walls = [])).push([x0 + ux * a, z0 + uz * a, x0 + ux * b, z0 + uz * b, +run.y.toFixed(2)]);
+      }
+      run = null;
+    };
+    // (short gaps are bridged, so the wall runs on in front of a doorway instead of leaving stubs)
+    let gap = 0;
+    for (let k = 0; k <= n; k++) {
+      const d = L * k / n, x = x0 + (x1 - x0) * d / L, z = z0 + (z1 - z0) * d / L, y = floorAt(x, z);
+      if (y !== null && y < 1.9) { if (!run) run = { a: d, b: d, y, top: y, mat: null }; run.b = d; run.y = Math.min(run.y, y); run.top = Math.max(run.top, y); gap = 0; }
+      else if (run && (gap += L / n) > 2.0) close();
+    }
+    close();
+  }
+  if (group.children.length) {
+    let mat;
+    if (wallMat) { const t = wallMat.map.clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true; mat = new THREE.MeshStandardMaterial({ map: t, roughness: 0.92, metalness: 0, color: 0xf2e2c8 }); }
+    else mat = new THREE.MeshStandardMaterial({ color: 0xd9b98a, roughness: 0.92 });
+    group.traverse(o => { if (o.isMesh) o.material = mat; });
+    root.add(group); group.updateMatrixWorld(true);
+    // the scene graph is scaled: the walls were made in world metres, so undo the scale on their group
+    group.scale.setScalar(1 / SANDSTONE_K); group.updateMatrixWorld(true);
+  }
+  const T = new Float32Array(base.T.length + W.length); T.set(base.T); T.set(W, base.T.length);
+  const M = new Uint8Array(base.M.length + W.length / 9); M.set(base.M); M.fill(255, base.M.length);
+  const grid = new TriGrid(T, M); grid.meshNames = base.meshNames;
+  root.traverse(o => { if (o.isMesh) o.matrixAutoUpdate = false; });
+  // the play area's floor is the main part of the map (the closed-off streets are bigger, but nobody goes there)
+  const nav = new Nav(grid); nav.seedXZ = [-27, 4]; nav.step = 0.56; nav.build();
+  return { root, grid, nav };
+}
 // «Chicken gun chalohousez» (Chicken Gun zombie town, by amogusstrikesback2): Synty-style metre scale, shrunk for chickens.
 // The file also holds the game's secret rooms hundreds of metres away — only the town is kept. Its street level is y = 77.42.
 const CHALO_K = 0.75, CHALO_Y = 77.42, CHALO_BOX = [-62, -70, 54, 65];
@@ -7439,6 +7522,7 @@ const NAV_S = 0.7, NAV_STEP = 0.45, NAV_JUMP = 1.08, NAV_DROP = 3.6, NAV_CLEAR =
 class Nav {
   constructor(grid) { this.g = grid; }
   build() {
+    const NAV_STEP_ = this.step || NAV_STEP;   // a map with steep stairs can allow a slightly higher step
     const g = this.g, S = NAV_S;
     const minX = this.minX = g.minX, minZ = this.minZ = g.minZ;
     const nx = this.nx = Math.ceil((g.maxX - minX) / S), nz = this.nz = Math.ceil((g.maxZ - minZ) / S);
@@ -7486,12 +7570,12 @@ class Nav {
           let stepFound = false;
           for (let b = colStart[c2]; b < colStart[c2 + 1]; b++) {
             const dy = py[b] - ay, len = Math.hypot(px[b] - ax, dy, pz[b] - az);
-            if (dist === 1 && Math.abs(dy) <= NAV_STEP) {
-              if (diag && (nodeNear(i + di, j, ay, NAV_STEP) < 0 || nodeNear(i, j + dj, ay, NAV_STEP) < 0)) continue;
+            if (dist === 1 && Math.abs(dy) <= NAV_STEP_) {
+              if (diag && (nodeNear(i + di, j, ay, NAV_STEP_) < 0 || nodeNear(i, j + dj, ay, NAV_STEP_) < 0)) continue;
               adj[a].push(b, 0, len); stepFound = true;
-            } else if (!diag && !special && dy > NAV_STEP && dy <= NAV_JUMP) {
+            } else if (!diag && !special && dy > NAV_STEP_ && dy <= NAV_JUMP) {
               if (g.raycast(ax, ay + 0.1, az, 0, 1, 0, dy + 1.2) === Infinity && g.los(ax, py[b] + 0.7, az, px[b], py[b] + 0.7, pz[b])) { adj[a].push(b, 1, len * 2 + 1.5); special = true; }
-            } else if (!diag && !special && dy < -NAV_STEP && dy >= -NAV_DROP) {
+            } else if (!diag && !special && dy < -NAV_STEP_ && dy >= -NAV_DROP) {
               const tt = g.raycast(px[b], ay + 0.7, pz[b], 0, -1, 0, ay + 0.7 - py[b] + 0.3);
               if (g.los(ax, ay + 0.7, az, px[b], ay + 0.7, pz[b]) && Math.abs((ay + 0.7 - tt) - py[b]) < 0.15) { adj[a].push(b, 2, len * 1.3 + 0.5); special = true; }
             }
@@ -7520,6 +7604,8 @@ class Nav {
       if (size > bestSize) { bestSize = size; bestC = cid; } cid++;
     }
     let seed = 0; for (let a = 0; a < n; a++) if (comp[a] === bestC) { seed = a; break; }
+    // a map can say where its play area is (when the closed-off part of the model is bigger than the part you play on)
+    if (this.seedXZ) { let bd = 1e9; for (let a = 0; a < n; a++) { const d = (this.px[a] - this.seedXZ[0]) ** 2 + (this.pz[a] - this.seedXZ[1]) ** 2 + (this.py[a] > 4 ? 1e6 : 0); if (d < bd) { bd = d; seed = a; } } }
     const fwd = new Uint8Array(n), rev = new Uint8Array(n);
     // reverse adjacency
     const rcnt = new Int32Array(n + 1); for (let e = 0; e < E; e++) rcnt[an[e] + 1]++;
@@ -7837,6 +7923,14 @@ const GUNS = {
     snd: 'throw', tp: { s: 1.6 }, fp: [0.15, -0.16, -0.36], noise: 10,
     desc: 'Плотное облако на 15 секунд. Сквозь него никто не видит.'
   },
+  flash: {
+    id: 'flash', name: 'Флешка', kind: 'Граната', cat: 'grenade', slot: 4, cost: 200, reward: 300, pen: 0.6, throwable: true,
+    dmg: 0, interval: 0.9, auto: false, mag: 1, reserve: 0, reload: 0, fuse: 1.5, radius: 24,
+    spread: 0, moveSpread: 0, bloomShot: 0, bloomMax: 0, bloomRec: 1, recoil: 0,
+    range: 30, falloff: 30, minFrac: 1, head: 1, speedMul: 1.05, pellets: 1,
+    snd: 'throw', tp: { s: 1.6 }, fp: [0.15, -0.16, -0.36], noise: 10,
+    desc: 'Яркая вспышка через 1.5 секунды: кто на неё смотрит — ничего не видит пару секунд. Отвернись!'
+  },
   bomb: {
     id: 'bomb', name: 'Бомба', kind: 'Бомба', cat: 'bomb', slot: 5, cost: 0, reward: 0, pen: 1, isBomb: true,
     dmg: 0, interval: 1, auto: true, mag: 0, reserve: 0, reload: 0,
@@ -7847,7 +7941,7 @@ const GUNS = {
   },
 };
 // everything a chicken can hold (index is used on the network)
-const GUN_ORDER = ['pistol', 'smg', 'shotgun', 'ak', 'sniper', 'egg', 'minigun', 'deagle', 'tec', 'mac', 'p90', 'auto12', 'galil', 'm4', 'scout', 'knife', 'he', 'smoke', 'bomb', 'axe'];
+const GUN_ORDER = ['pistol', 'smg', 'shotgun', 'ak', 'sniper', 'egg', 'minigun', 'deagle', 'tec', 'mac', 'p90', 'auto12', 'galil', 'm4', 'scout', 'knife', 'he', 'smoke', 'bomb', 'axe', 'flash'];
 // shown in the buy menu, by section
 const BUY_CATS = [
   { id: 'pistol', name: 'Пистолеты', items: ['pistol', 'tec', 'deagle'] },
@@ -7856,7 +7950,7 @@ const BUY_CATS = [
   { id: 'rifle', name: 'Автоматы', items: ['galil', 'ak', 'm4'] },
   { id: 'sniper', name: 'Снайперки', items: ['scout', 'sniper'] },
   { id: 'heavy', name: 'Тяжёлое', items: ['egg', 'minigun'] },
-  { id: 'gear', name: 'Снаряжение', items: ['vest', 'vesthelm', 'kit', 'he', 'smoke'] },
+  { id: 'gear', name: 'Снаряжение', items: ['vest', 'vesthelm', 'kit', 'he', 'smoke', 'flash'] },
 ];
 const GEAR = {
   vest: { id: 'vest', name: 'Бронежилет', kind: 'Броня', cost: 650, desc: 'Тело получает меньше урона.' },
@@ -8451,6 +8545,14 @@ Object.assign(GUN_BUILD, {
     b.add(bx(0.012, 0.062, 0.004), 'steel', [0, 0.03, 0.029], [0.12, 0, 0]);
     b.add(new THREE.TorusGeometry(0.011, 0.0018, 6, 16), 'steel', [0.02, 0.064, 0], [0, Math.PI / 2, 0]);
   },
+  flash(b) {
+    b.add(cz(0.022, 0.022, 0.085), 'lgrey', [0, 0, 0], [Math.PI / 2, 0, 0]);
+    for (const y of [0.03, 0, -0.03]) b.add(cz(0.0228, 0.0228, 0.007), 'white', [0, y, 0], [Math.PI / 2, 0, 0]);
+    b.add(cz(0.0232, 0.0232, 0.01), 'dark', [0, -0.042, 0], [Math.PI / 2, 0, 0]);
+    b.add(cz(0.01, 0.011, 0.02), 'metal', [0, 0.052, 0], [Math.PI / 2, 0, 0]);
+    b.add(bx(0.012, 0.058, 0.004), 'steel', [0, 0.027, 0.025], [0.12, 0, 0]);
+    b.add(new THREE.TorusGeometry(0.011, 0.0018, 6, 16), 'steel', [0.02, 0.06, 0], [0, Math.PI / 2, 0]);
+  },
   // C4: two grey sticks with light caps, black tape, green board with LCD + keypad, red wires
   bomb(b) {
     for (const sx of [-1, 1]) {
@@ -8492,6 +8594,7 @@ const GUN_META = {
   axe: { muzzle: [0, 0, 0.32], fore: [0.02, -0.12, 0.0], hand: true },
   he: { muzzle: [0, 0.06, 0], fore: [0.02, -0.12, 0.0], hand: true },
   smoke: { muzzle: [0, 0.06, 0], fore: [0.02, -0.12, 0.0], hand: true },
+  flash: { muzzle: [0, 0.06, 0], fore: [0.02, -0.12, 0.0], hand: true },
   bomb: { muzzle: [0, 0.07, 0.15], fore: [0.0, 0.0, 0.1] },
 };
 // ---------- case knives (★): they replace the knife model; parts named blade / h1 / h2 move in the inspect ----------
@@ -9431,57 +9534,104 @@ const LIQ_PARTS = {
   deagle: { vessel: ['steel', 'dark'], core: ['steel'], frame: ['black', 'chrome', 'orange'], fill: 0.2 },
 };
 const LIQ_LIVE = new Set(), LIQ_TIME = { value: 0 };
-const LIQ_HEAD = `uniform vec3 uLqC, uLqN, uLqC0, uLqC1, uLqC2, uLqC3; uniform float uLqK, uLqR, uLqA, uLqL, uLqT, uLqH; varying vec3 vLqW, vLqO;
+const LIQ_HEAD = `uniform vec3 uLqC, uLqN, uLqE, uLqC0, uLqC1, uLqC2, uLqC3; uniform mat3 uLqM; uniform float uLqK, uLqR, uLqA, uLqL, uLqT, uLqH; varying vec3 vLqW, vLqO;
 float lqH(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float lqN(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(lqH(i), lqH(i + vec3(1.0, 0.0, 0.0)), f.x), mix(lqH(i + vec3(0.0, 1.0, 0.0)), lqH(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
              mix(mix(lqH(i + vec3(0.0, 0.0, 1.0)), lqH(i + vec3(1.0, 0.0, 1.0)), f.x), mix(lqH(i + vec3(0.0, 1.0, 1.0)), lqH(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z); }
 float lqF(vec3 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 3; i++) { s += a * lqN(p); p = p * 2.02 + vec3(1.7, 9.2, 3.1); a *= 0.5; } return s; }
-// bubbles: a field of little spheres rising along the up direction; seen where they cross the glass
+// bubbles: a field of little spheres rising along the up direction
 float lqBub(vec3 q, vec3 N, float sc, float sp, float dens, float t) {
   vec3 bp = q * sc - N * t * sp, ci = floor(bp), cf = fract(bp) - 0.5; float hh = lqH(ci + 7.7);
   vec3 o = (vec3(lqH(ci + 1.3), lqH(ci + 2.9), lqH(ci + 5.1)) - 0.5) * 0.45; float r = length(cf - o), rr = 0.07 + 0.1 * lqH(ci + 3.7);
   return step(dens, hh) * (smoothstep(rr + 0.03, rr, r) - 0.65 * smoothstep(rr - 0.02, rr - 0.06, r)); }
+// the surface: a slow swell plus the waves from moving (A); p = the spot across the surface
+float lqWv(vec2 p, float t, float A, float hs) {
+  return (A * (sin(p.x * 9.0 + t * 7.0) * 0.6 + sin(p.y * 11.0 - t * 8.3) * 0.4 + sin((p.x - p.y) * 23.0 + t * 13.0) * 0.12) * 0.075
+    + 0.008 * sin(p.x * 15.0 + t * 2.3) + 0.006 * sin(p.y * 13.0 - t * 1.9)) * hs; }
 `;
+// every liquid: 'under' = the liquid itself at the point the eye looks into (lc colour, lg glow, sg thickness),
+// 'top' = its surface seen from above through the glass, 'above' = the empty glass over it
 const LIQ_PAT = {
   lava: { under: `
-    vec3 p3 = qp * 3.2; float n1 = lqF(p3 + N * t * 0.12 + vec3(t * 0.05, 0.0, -t * 0.04)), n2 = lqF(p3 * 2.1 + n1 * 1.8 - N * t * 0.2);
+    vec3 p3 = qs * 3.2; float n1 = lqF(p3 + N * t * 0.12 + vec3(t * 0.05, 0.0, -t * 0.04)), n2 = lqF(p3 * 2.1 + n1 * 1.8 - N * t * 0.2);
     float heat = smoothstep(0.32, 0.78, n2), crk = pow(1.0 - abs(lqF(p3 * 2.7 + 4.0 + N * t * 0.05) * 2.0 - 1.0), 10.0);
     float crust = smoothstep(0.52, 0.66, lqF(p3 * 1.3 + 11.0 + T * t * 0.08)) * smoothstep(0.35, 0.0, d);
     vec3 molten = mix(uLqC1 * 0.45, uLqC2, heat) + vec3(1.0, 0.85, 0.6) * pow(heat, 6.0) * 0.5;
     lc = mix(molten, vec3(0.05, 0.012, 0.004), crust * (1.0 - crk));
-    lg = mix(molten * 1.6, uLqC1 * crk * 3.0, crust) * (0.88 + 0.12 * sin(t * 2.7 + n1 * 9.0)); lr = mix(0.55, 0.85, crust); lm = 0.0;`,
-    above: `gg += uLqC1 * exp(-max(h, 0.0) * 14.0 / hs) * 0.22 * (0.6 + 0.4 * lqN(q * 6.0 - N * t * 1.2));` },
+    lg = mix(molten * 1.6, uLqC1 * crk * 3.0, crust) * (0.88 + 0.12 * sin(t * 2.7 + n1 * 9.0)); sg = 9.0; mI = 0.9;`,
+    top: `
+    float pl = smoothstep(0.46, 0.6, lqF(vec3(sp * 4.5, t * 0.05) + 11.0)), ck = pow(1.0 - abs(lqF(vec3(sp * 7.0, t * 0.03) + 4.0) * 2.0 - 1.0), 12.0);
+    lc = mix(lc, mix(vec3(0.06, 0.015, 0.005), lc, ck), seeTop * pl); lg = mix(lg, mix(lg * 0.1, uLqC1 * 3.0, ck), seeTop * pl) + uLqC2 * glint * seeTop * 0.5;
+    aL = mix(aL, 1.0, seeTop);`,
+    above: `gg += uLqC1 * exp(-max(h, 0.0) * 14.0 / hs) * 0.22 * (0.6 + 0.4 * lqN(q * 6.0 - N * t * 1.2));
+    vec3 eq = (q + rd * tl * 0.5) * 22.0 - N * t * 2.4; gg += mix(uLqC1, uLqC2, 0.4) * step(0.972, lqH(floor(eq))) * smoothstep(0.3, 0.0, length(fract(eq) - 0.5)) * exp(-max(h, 0.0) * 5.0 / hs) * 1.6;` },
   water: { under: `
-    vec3 p3 = qp * 4.0; float c1 = lqN(p3 * 1.7 + vec3(t * 0.55, t * 0.31, -t * 0.2)), c2 = lqN(p3 * 1.7 - vec3(t * 0.4, -t * 0.27, t * 0.45) + 5.0);
-    float caus = pow(1.0 - abs(c1 - c2), 10.0) * smoothstep(1.2, 0.0, d);
-    float b = lqBub(qp, N, 9.0, 2.2, 0.86, t) + lqBub(qp + 3.3, N, 15.0, 3.1, 0.9, t) * 0.7;
-    float dk = smoothstep(0.0, 1.0, d); vec3 deep = mix(uLqC1 * 0.9, uLqC0 * 2.0 + uLqC1 * 0.08, dk);
-    lc = deep + uLqC2 * caus * 0.35 + uLqC2 * b * 0.6;
-    lg = uLqC1 * 0.22 * (1.0 - dk * 0.6) + uLqC2 * caus * 0.55 + uLqC2 * b * 0.6; lr = 0.04; lm = 0.15;`,
-    above: `vec3 dq = q * 26.0; gg += uLqC2 * step(0.96, lqH(floor(dq))) * smoothstep(0.34, 0.2, length(fract(dq) - 0.5)) * 0.2;` },
+    float ab = 1.0 - exp(-d * 5.5 / hs);
+    vec3 body = mix(mix(uLqC3, uLqC1, 0.35) * 0.32, uLqC0 * 1.2 + uLqC1 * 0.03, ab);
+    float c1 = lqN(vec3(u * 7.0, v * 7.0, t * 0.6)), c2 = lqN(vec3(u * 7.0 + 3.1, v * 7.0 - 1.7, t * 0.45 + 4.0));
+    float caus = pow(1.0 - abs(c1 - c2), 12.0) * exp(-d * 4.0 / hs);
+    float shaft = smoothstep(0.58, 0.95, lqN(vec3(u * 5.0 + t * 0.08, v * 5.0, t * 0.15))) * exp(-d * 2.5 / hs);
+    float b = lqBub(qs, N, 9.0, 2.2, 0.88 - 0.12 * uLqA, t) + lqBub(qs + 3.3, N, 16.0, 3.3, 0.92 - 0.1 * uLqA, t) * 0.7;
+    vec3 pc = qs * 48.0 + vec3(sin(t * 0.37), cos(t * 0.29), sin(t * 0.21)) * 0.8; float spk = step(0.965, lqH(floor(pc))) * smoothstep(0.22, 0.0, length(fract(pc) - 0.5));
+    lc = body * 0.6 + uLqC2 * (caus * 0.35 + shaft * 0.06);
+    lg = body * 0.3 + uLqC2 * (caus * 0.7 + shaft * 0.12 + b * 0.6 + spk * 0.3) + uLqC3 * (1.0 - ab) * 0.04;
+    sg = 0.75 + ab * 1.0 + b * 2.0; rip = 0.035 * (0.5 + uLqA); mI = 0.55;`,
+    top: `
+    lg += (sky * fS * 0.55 + vec3(glint) * 2.0) * seeTop; aL = mix(aL, max(aL, 0.3 + 0.4 * fS), seeTop);`,
+    above: `vec3 dq = q * 26.0; gg += uLqC2 * step(0.955, lqH(floor(dq))) * smoothstep(0.34, 0.18, length(fract(dq) - 0.5)) * 0.25;` },
   acid: { under: `
-    vec3 p3 = qp * 3.4; float s1 = lqF(p3 + vec3(sin(t * 0.6), t * 0.22, cos(t * 0.45)) * 0.7), s2 = lqF(p3 * 2.0 + s1 * 2.6 - N * t * 0.25);
-    vec3 tox = mix(uLqC0 * 3.0, uLqC1, smoothstep(0.28, 0.8, s2)) + uLqC2 * pow(smoothstep(0.62, 0.95, s2), 2.0) * 0.7;
-    float b = lqBub(qp, N, 10.0, 3.4, 0.78, t) + lqBub(qp + 1.9, N, 17.0, 4.6, 0.84, t) * 0.8 + lqBub(qp + 4.1, N, 26.0, 6.0, 0.9, t) * 0.5;
-    lc = tox + uLqC2 * b * 0.7; lg = tox * 1.5 + uLqC2 * b * 1.4; lr = 0.18; lm = 0.0;`,
+    vec3 p3 = qs * 3.4; float s1 = lqF(p3 + vec3(sin(t * 0.6), t * 0.22, cos(t * 0.45)) * 0.7), s2 = lqF(p3 * 2.0 + s1 * 2.6 - N * t * 0.25);
+    vec3 tox = mix(uLqC0 * 2.0 + uLqC1 * 0.18, uLqC1, smoothstep(0.28, 0.8, s2)) + uLqC2 * pow(smoothstep(0.62, 0.95, s2), 2.0) * 0.7;
+    float b = lqBub(qs, N, 10.0, 3.4, 0.78, t) + lqBub(qs + 1.9, N, 17.0, 4.6, 0.84, t) * 0.8 + lqBub(qs + 4.1, N, 26.0, 6.0, 0.9 - 0.12 * uLqA, t) * 0.5;
+    lc = tox * 0.8 + uLqC2 * b * 0.7; lg = tox * 1.3 + uLqC2 * b * 1.4; sg = 1.3 + b * 2.0; rip = 0.02 * (0.5 + uLqA); mI = 0.8;`,
+    top: `
+    float fo = smoothstep(0.52, 0.78, lqF(vec3(sp * 9.0, t * 0.7))) * (0.35 + 0.8 * uLqA);
+    lc = mix(lc, mix(uLqC2, vec3(1.0), 0.3) * 0.8, seeTop * clamp(fo, 0.0, 1.0)); lg += (uLqC1 * 0.5 * fo + sky * fS * 0.6 + vec3(glint) * 1.6) * seeTop;
+    aL = mix(aL, max(aL, 0.55 + 0.4 * fo), seeTop);`,
     above: `gg += uLqC1 * pow(lqF(q * 4.0 - N * t * 0.6), 2.0) * exp(-max(h, 0.0) * 10.0 / hs) * 0.4;` },
 };
+// the vessel parts are glass: almost clear where empty; the eye looks through it into the liquid. How deep it looks is
+// worked out along the view ray (out through the box of the vessel parts), so the level, the far side and the surface
+// seen from above all move with the camera like a real glass of water
 const liqVessel = k => `{
   vec3 lqRel = (vLqW - uLqC) / uLqK, N = normalize(uLqN);
   vec3 T = normalize(abs(N.z) < 0.9 ? cross(N, vec3(0.0, 0.0, 1.0)) : cross(N, vec3(1.0, 0.0, 0.0))), B = cross(N, T);
-  vec3 q = lqRel / uLqR, Vw = normalize(cameraPosition - vLqW), qp = q - Vw * 0.08; float u = dot(q, T), v = dot(q, B), t = uLqT;
-  float hs = uLqH * 3.0, wav = (uLqA * (sin(u * 9.0 + t * 7.0) * 0.6 + sin(v * 11.0 - t * 8.3) * 0.4 + sin((u - v) * 23.0 + t * 13.0) * 0.12) * 0.075 + 0.008 * sin(u * 15.0 + t * 2.3) + 0.006 * sin(v * 13.0 - t * 1.9)) * hs;
-  float h = dot(q, N) - uLqL - wav, d = max(0.0, -h);
+  vec3 q = lqRel / uLqR, rd = normalize(vLqW - cameraPosition); float t = uLqT, hs = uLqH * 3.0;
+  vec3 ol = uLqM * lqRel, dl = uLqM * rd, sd = step(0.0, dl) * 2.0 - 1.0; dl = sd * max(abs(dl), vec3(1e-4));
+  vec3 te = (sd * uLqE - ol) / dl; float thk = max(2.0 * min(min(uLqE.x, uLqE.y), uLqE.z) / uLqR, 0.01);
+  float inBox = step(max(max(abs(ol.x) - uLqE.x, abs(ol.y) - uLqE.y), abs(ol.z) - uLqE.z), 0.01 * uLqR);
+  float tl = mix(thk * 1.5, clamp(min(min(te.x, te.y), te.z) / uLqR, 0.0, thk * 6.0), inBox);
+  float hN = dot(rd, N), h = dot(q, N) - uLqL - lqWv(vec2(dot(q, T), dot(q, B)), t, uLqA, hs);
+  float tIn = h <= 0.0 ? 0.0 : (hN < -1e-3 ? h / -hN : 1e3);
+  vec3 qS = q + rd * min(tIn, 4.0);
+  if (h > 0.0 && hN < -1e-3) { tIn += (dot(qS, N) - uLqL - lqWv(vec2(dot(qS, T), dot(qS, B)), t, uLqA, hs)) / -hN; qS = q + rd * min(tIn, 4.0); }
+  float tOut = h <= 0.0 && hN > 1e-3 ? min(tl, -h / hN) : tl, lp = max(0.0, tOut - tIn), lpN = lp / thk;
+  float seeTop = h > 0.0 ? smoothstep(tl, tl * 0.75, tIn) : 0.0;
+  vec3 qs = q + rd * (min(tIn, tl) + lp * 0.35); float u = dot(qs, T), v = dot(qs, B), d = max(0.0, uLqL + lqWv(vec2(u, v), t, uLqA, hs) - dot(qs, N));
   vec3 V = normalize(vViewPosition); float fr = pow(1.0 - abs(dot(normalize(normal), V)), 3.0);
-  vec3 lc = vec3(0.0), lg = vec3(0.0); float lr = 0.3, lm = 0.0;
+  vec3 lc = vec3(0.0), lg = vec3(0.0); float sg = 1.0, rip = 0.0, mI = 0.8;
   ${LIQ_PAT[k].under}
-  float mw = max(0.004, 0.016 * hs), under = smoothstep(mw * 0.4, -mw * 0.4, h), men = exp(-pow(h / mw, 2.0));
-  vec3 gc = vec3(0.012, 0.014, 0.018) + uLqC1 * 0.008 + vec3(0.06) * pow(fr, 1.5), gg = uLqC1 * (fr * 0.3 + exp(-max(h, 0.0) * 25.0 / hs) * 0.22);
+  float aL = (1.0 - exp(-sg * lpN)) * step(1e-4, lp);
+  vec2 sp = vec2(dot(qS, T), dot(qS, B)); float w0 = lqWv(sp, t, uLqA, hs), ee = 0.012;
+  vec3 nS = normalize(N - (T * (lqWv(sp + vec2(ee, 0.0), t, uLqA, hs) - w0) + B * (lqWv(sp + vec2(0.0, ee), t, uLqA, hs) - w0)) / ee
+    + (T * sin(sp.x * 70.0 + t * 6.0) + B * sin(sp.y * 63.0 - t * 5.3)) * rip);
+  vec3 rs = reflect(rd, nS); float fS = 0.02 + 0.98 * pow(1.0 - abs(dot(rd, nS)), 5.0);
+  vec3 sky = mix(uLqC0 + vec3(0.04), vec3(0.75, 0.85, 1.0), smoothstep(-0.2, 0.9, dot(rs, N)));
+  float glint = pow(max(dot(rs, normalize(N * 1.4 + T * 0.6 - B * 0.5)), 0.0), 160.0);
+  ${LIQ_PAT[k].top}
+  // the glass: a light tint, brighter at the edges, and the glare of a window sliding over it
+  vec3 rv = reflect(-V, normalize(normal)); float glare = pow(max(dot(rv, normalize(vec3(-0.35, 0.8, 0.5))), 0.0), 18.0) * 0.5 + pow(max(dot(rv, normalize(vec3(0.6, 0.3, 0.75))), 0.0), 40.0) * 0.3;
+  float mw = max(0.004, 0.016 * hs), men = exp(-pow(h / mw, 2.0)), aG = 0.15 + 0.55 * fr;
+  lqAl = 1.0 - (1.0 - aG) * (1.0 - aL); float wl = aL * (1.0 - aG) / max(lqAl, 1e-3);
+  vec3 gc = vec3(0.08, 0.09, 0.1) + uLqC1 * 0.01, gg = uLqC1 * (fr * 0.15 + 0.015);
   ${LIQ_PAT[k].above}
-  diffuseColor.rgb = mix(gc, lc, under); roughnessFactor = mix(0.05, lr, under); metalnessFactor = mix(0.12, lm, under);
-  totalEmissiveRadiance += mix(gg, lg, under) + mix(uLqC2, vec3(1.0), 0.35) * men * (0.9 + 0.6 * uLqA);
+  diffuseColor.rgb = mix(gc, lc, wl); roughnessFactor = 0.06; metalnessFactor = 0.0;
+  totalEmissiveRadiance += gg * (1.0 - wl) + lg * aL * (1.0 - aG) + mix(uLqC2, vec3(1.0), 0.35) * men * mI * (0.6 + 0.6 * uLqA) + vec3(glare);
 }`;
+// glass keeps its reflections and the liquid its glow at full strength; only the rest is see-through
+const LIQ_OUT = `{ vec3 lqS = totalSpecular + totalEmissiveRadiance; float aO = clamp(lqAl + dot(lqS, vec3(0.3, 0.59, 0.11)), lqAl, 1.0);
+  gl_FragColor = vec4((totalDiffuse * lqAl + lqS) / max(aO, 1e-3), aO); }`;
 const LIQ_FRAME = `{
   vec3 o = vLqO / uLqR; float t = uLqT, n = lqF(o * 5.0 + 3.0), vein = pow(1.0 - abs(n * 2.0 - 1.0), 22.0), pulse = 0.65 + 0.35 * sin(t * 2.2 + n * 12.0);
   vec3 V = normalize(vViewPosition); float fr = pow(1.0 - abs(dot(normalize(normal), V)), 3.0);
@@ -9489,27 +9639,33 @@ const LIQ_FRAME = `{
   totalEmissiveRadiance += uLqC1 * vein * 1.6 * pulse + uLqC1 * fr * 0.05;
 }`;
 function liquidMaterial(S, role, U) {
-  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1, metalness: 0.2, envMap: GUN_ENV, envMapIntensity: 1.2 });
+  const glass = role === 'vessel';
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1, metalness: glass ? 0 : 0.2, envMap: GUN_ENV, envMapIntensity: 1.2, transparent: glass });
   m.userData.liq = true;
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = 'varying vec3 vLqW, vLqO;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvLqW = (modelMatrix * vec4(transformed, 1.0)).xyz; vLqO = transformed;');
-    sh.fragmentShader = LIQ_HEAD + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (role === 'vessel' ? liqVessel(S.liq) : LIQ_FRAME));
+    let f = LIQ_HEAD + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (glass ? 'float lqAl = 1.0;\n' + liqVessel(S.liq) : LIQ_FRAME));
+    if (glass) f = f.replace('#include <output_fragment>', '#include <output_fragment>\n' + LIQ_OUT);
+    sh.fragmentShader = f;
   };
-  m.customProgramCacheKey = () => 'liq|' + S.liq + '|' + role;
+  m.customProgramCacheKey = () => 'liq2|' + S.liq + '|' + role;
   return m;
 }
+// the glass is drawn after a depth-only copy of itself, so only its outer skin shows (not the parts stuck inside each other)
+const LIQ_PRE = new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+LIQ_PRE.userData.liq = true;
 const _lqM = new THREE.Matrix4(), _lqP = new V3(), _lqV = new V3(), _lqA = new V3(), _lqT = new V3(), _lqS = new V3(), _lqQ = new THREE.Quaternion(), _lqQc = new THREE.Quaternion();
 // paint a gun copy with liquid: its own materials and its own liquid (so two guns never slosh together)
 function applyLiquid(root, S, gun) {
   const P = LIQ_PARTS[gun] || { vessel: [...SKIN_BODY], frame: ['black', 'steel'], fill: 0.1 };
   const col = c => new THREE.Color(c).convertSRGBToLinear();
-  const U = { uLqC: { value: new V3() }, uLqN: { value: new V3(0, 1, 0) }, uLqK: { value: 1 }, uLqR: { value: 0.1 }, uLqA: { value: 0 }, uLqL: { value: 0 }, uLqH: { value: 0.2 }, uLqT: LIQ_TIME,
+  const U = { uLqC: { value: new V3() }, uLqN: { value: new V3(0, 1, 0) }, uLqE: { value: new V3(0.1, 0.1, 0.1) }, uLqM: { value: new THREE.Matrix3() }, uLqK: { value: 1 }, uLqR: { value: 0.1 }, uLqA: { value: 0 }, uLqL: { value: 0 }, uLqH: { value: 0.2 }, uLqT: LIQ_TIME,
     uLqC0: { value: col(S.cols[0]) }, uLqC1: { value: col(S.cols[1]) }, uLqC2: { value: col(S.cols[2]) }, uLqC3: { value: col(S.cols[3]) } };
-  const vm = liquidMaterial(S, 'vessel', U), fm = liquidMaterial(S, 'frame', U), vessels = [], all = [];
+  const vm = liquidMaterial(S, 'vessel', U), fm = liquidMaterial(S, 'frame', U), vessels = [], all = [], glass = [];
   root.traverse(o => {
     if (!o.isMesh) return; const key = GUN_MAT_KEY.get(o.material); if (!key) return;
-    if (P.vessel.includes(key)) { o.material = vm; if (!P.core || P.core.includes(key)) vessels.push(o); all.push(o); } else if (P.frame.includes(key)) { o.material = fm; all.push(o); }
+    if (P.vessel.includes(key)) { o.material = vm; if (!P.core || P.core.includes(key)) vessels.push(o); all.push(o); glass.push(o); } else if (P.frame.includes(key)) { o.material = fm; all.push(o); }
   });
   if (!vessels.length) return;
   // the liquid's middle: the centre of the vessel parts, carried by their parent (the butterfly's blade swings on its own)
@@ -9518,8 +9674,9 @@ function applyLiquid(root, S, gun) {
   const inv = new THREE.Matrix4().copy(par.matrixWorld).invert(), box = new THREE.Box3(), tb = new THREE.Box3();
   for (const o of vessels) { o.geometry.computeBoundingBox(); box.union(tb.copy(o.geometry.boundingBox).applyMatrix4(_lqM.multiplyMatrices(inv, o.matrixWorld))); }
   const anchor = new THREE.Object3D(); box.getCenter(anchor.position); par.add(anchor);
-  box.getSize(_lqS); U.uLqR.value = Math.max(0.01, _lqS.length() / 2); const hh = U.uLqH.value = _lqS.y / 2 / U.uLqR.value; U.uLqL.value = P.fill * hh;
-  const obr = () => { U.uLqC.value.setFromMatrixPosition(anchor.matrixWorld); U.uLqK.value = _lqS.setFromMatrixScale(anchor.matrixWorld).x || 1; };
+  box.getSize(_lqS); U.uLqE.value.copy(_lqS).multiplyScalar(0.5); U.uLqR.value = Math.max(0.01, _lqS.length() / 2); const hh = U.uLqH.value = _lqS.y / 2 / U.uLqR.value; U.uLqL.value = P.fill * hh;
+  const obr = () => { const mw = anchor.matrixWorld, k = _lqS.setFromMatrixScale(mw).x || 1; U.uLqC.value.setFromMatrixPosition(mw); U.uLqK.value = k; U.uLqM.value.setFromMatrix4(mw).multiplyScalar(1 / k).transpose(); };
+  for (const o of glass) { const dp = new THREE.Mesh(o.geometry, LIQ_PRE); dp.renderOrder = -1; dp.raycast = () => {}; dp.userData.liqPre = true; o.add(dp); }
   for (const o of all) o.onBeforeRender = obr;
   const e = { root, anchor, U, fill: P.fill, hh, cam: null, idle: 0, st: { init: false, p: new V3(), v: new V3(), a: new V3(), n: new V3(0, 1, 0), nv: new V3(), q: new THREE.Quaternion(), amp: 0, lv: 0, lvv: 0 } };
   root.userData.liq = e; LIQ_LIVE.add(e);
@@ -10545,6 +10702,9 @@ const Sfx = (() => {
   function stab(pos) { const d = out(pos, 0.7, 30); if (!d) return; const t = ctx.currentTime; noise(d, t, 0.09, { type: 'lowpass', f0: 1400, f1: 300, gain: 1 }); tone(d, t, 0.07, { wave: 'sine', f0: 220, f1: 90, gain: 0.5 }); }
   function bounce(pos) { const d = out(pos, 0.35, 30); if (!d) return; const t = ctx.currentTime; tone(d, t, 0.05, { wave: 'triangle', f0: 1100, f1: 700, gain: 0.35 }); noise(d, t, 0.03, { type: 'bandpass', f0: 2500, q: 2, gain: 0.4 }); }
   function smoke(pos) { const d = out(pos, 0.6, 50); if (!d) return; const t = ctx.currentTime; noise(d, t, 2.2, { type: 'bandpass', f0: 2600, f1: 900, q: 0.7, gain: 0.7, att: 0.08 }); }
+  // flashbang: a sharp crack where it pops, and for the one who saw it a high ringing that fades
+  function flashbang(pos) { const d = out(pos, 0.9, 70); if (!d) return; const t = ctx.currentTime; noise(d, t, 0.25, { type: 'highpass', f0: 1800, f1: 600, gain: 1.1 }); noise(d, t, 0.5, { type: 'lowpass', f0: 500, f1: 90, gain: 0.8 }); }
+  function ring(k) { const d = out(null, 0.32 * k); if (!d) return; const t = ctx.currentTime; tone(d, t, 2.2 * k + 0.4, { wave: 'sine', f0: 3550, f1: 3400, gain: 0.5, att: 0.01 }); }
   function money() { const d = out(null, 0.22); if (!d) return; const t = ctx.currentTime; tone(d, t, 0.06, { wave: 'triangle', f0: 1568, gain: 0.4 }); tone(d, t + 0.06, 0.12, { wave: 'triangle', f0: 2093, gain: 0.4 }); }
   // the C4
   function beep(pos, p = 1) { const d = out(pos, 0.5, 60); if (!d) return; const t = ctx.currentTime; tone(d, t, 0.09, { wave: 'square', f0: 1760 * p, gain: 0.32, filt: 1900 * p, fq: 3 }); }
@@ -10678,7 +10838,7 @@ const Sfx = (() => {
   }
   function stopWind() { engine(0); skid(0); if (wind) { try { wind.s.stop(); wind.lfo.stop(); } catch (e) { } wind = null; } spin(0); storm(0); }
   return { init, resume, suspend, setVolume, setListener, shot, click, reload, pump, bolt, cluck, squawk, explosion, hit, kill, hurt, pickup, ui, buy, step, land, flap, empty, spin, startWind, stopWind,
-    stab, bounce, smoke, money, beep, keypad, plantStart, defuseStart, planted, defused, bigBoom, roundStart, roundGo, roundEnd, chestHum, chestOpen, build, woodBreak, chop, shield, storm, engine, horn, skid, boost, count, lap, cine, cineAbs, kfx, get ready() { return !!ctx && ctx.state === 'running'; } };
+    stab, bounce, smoke, flashbang, ring, money, beep, keypad, plantStart, defuseStart, planted, defused, bigBoom, roundStart, roundGo, roundEnd, chestHum, chestOpen, build, woodBreak, chop, shield, storm, engine, horn, skid, boost, count, lap, cine, cineAbs, kfx, get ready() { return !!ctx && ctx.state === 'running'; } };
 })();
 
 // ---- 07a_sounds.js ----
@@ -12142,6 +12302,27 @@ MAPS.chalo = {
   zsp: [[0.28, -55.8], [18.48, -52.4], [-40.02, -43.8], [-44.52, -18.1], [-35.92, -4.5], [-52.62, 7.4], [-40.92, 28.4], [-43.82, 50.3], [-4.52, 46.7], [7.58, 58.6], [24.98, 39.8], [42.38, 31], [34.48, 12.4], [39.68, -14.8], [33.28, -22.9], [40.68, -42], [27.38, -52.5], [-33.62, 57.3]],
   kindOf: (i, name) => /wood|Wooden|planks|Crate/i.test(name) ? 'wood' : /grass|Nature/i.test(name) ? 'grass' : 'dust',
 };
+MAPS.sandstone = {
+  id: 'sandstone', name: 'Sandstone', file: 'models/sandstone.txt', parts: 2, size: 29850000, loading: 'Строим Sandstone…',
+  desc: 'Песчаный город из Standoff 2, как в «Союзниках»: площадь с фонтаном, кишка, двор и мид. Лишние улицы закрыты.',
+  modes: ['allies', 'bomb', 'tdm', 'ffa'], bots: [1, 7],
+  prepare: (gl, r) => prepareSandstone(gl, r),
+  sites: [{ n: 'A', p: [1.5, 25.5], r: 4.8 }],
+  zones: [
+    { n: 'респе Т', p: [-27, 4], side: 't' }, { n: 'воротах', p: [-31, 8], side: 't' }, { n: 'переулке', p: [-16, 8], side: 't' },
+    { n: 'дворе', p: [-21, 21], side: 'mid' }, { n: 'рынке', p: [-20, 29], side: 'mid' }, { n: 'кишке', p: [-8, 15], side: 'mid' },
+    { n: 'миде', p: [0, 6], side: 'mid' }, { n: 'арке', p: [11, 9], side: 'ct' }, { n: 'улице', p: [10, 19], side: 'ct' },
+    { n: 'площади', p: [1.5, 25.5], side: 'ct' }, { n: 'фонтане', p: [-3, 20], side: 'ct' }, { n: 'респе КТ', p: [28, 5], side: 'ct' },
+  ],
+  spawns: { red: [-27, 4, 4.5], blue: [28, 5, 4.5] },
+  face: { red: [-12, 9], blue: [12, 9], any: [0, 15] },
+  // where each side waits before going for the square (Союзники: the two attackers take different routes)
+  stages: [[-21, 20], [-11, 12.5]],
+  pickups: { n: 4, gap: 9, seed: 41, degree: 8, avoid: [[-27, 4, 7], [28, 5, 7]] },
+  radar: { y0: -0.8, y1: 2.6, lo: 0xa77a45, hi: 0xf6e2b6, edge: '#201a0e' },
+  env: { sky: [0x4f93d6, 0x9cc6ea, 0xf2dcb2], fog: [0xe9d3a8, 55, 200], hemi: [0xdfeaff, 0xc49a62, 0.74], sun: [0xfff1d8, 1.05], clear: 0x9cc6ea, deco: 'desert' },
+  kindOf: () => 'dust',
+};
 const MODE_INFO = {
   tdm: { name: 'Командный бой', team: true, limit: 50 },
   ffa: { name: 'Каждый за себя', team: false, limit: 20 },
@@ -12824,7 +13005,9 @@ class Game {
   // ---------- match ----------
   // o: { map, mode, bots, diff, time, roster?, me?, net? }
   start(o) {
-    this.stop();
+    // Союзники: the bomb rounds 2 на 2, to 10 wins (sides swap after round 9)
+    const allies = o.mode === 'allies'; if (allies) o = Object.assign({}, o, { mode: 'bomb', bots: 3, rounds: 10, friend: null });
+    this.stop(); this.allies = allies;
     this.setWorld(o.map);
     const MI = MODE_INFO[o.mode];
     this.mode = o.mode; this.teamMode = MI.team; this.diff = o.diff; this.rounds = !!MI.rounds; this.regen = !this.rounds; this.frozen = false;
@@ -12907,7 +13090,7 @@ class Game {
   }
   stop() {
     this.modeStop(); if (this.gold) this.goldStop(); if (this.heist) this.heistStop();
-    this.stepClear();
+    this.stepClear(); this.utilClear && this.utilClear();
     for (const a of this.actors) {
       this.scene.remove(a.rig.root); a.rig.dispose();
       if (a.tag) { this.scene.remove(a.tag); a.tag.material.map.dispose(); a.tag.material.dispose(); }
@@ -12993,7 +13176,7 @@ class Game {
       if (this.brs) this.brTick(dt);
       if (this.zm || this.hd) this.modeTick(dt);
       if (this.race) this.raceTick(dt);
-      this.stepTick(dt);
+      this.stepTick(dt); this.utilTick(dt);
       if (this.gold) this.goldTick(dt);
       if (this.heist && this.heist.objs) this.heistTick(dt);
       this.playerInput(dt);
@@ -14247,9 +14430,11 @@ Object.assign(Game.prototype, {
       const pc = this.player ? this.camera.position.distanceTo(p) : 99;
       if (pc < 18) this.shake = Math.min(1.5, this.shake + (18 - pc) / 12);
     }
+    if (def.id === 'flash') this.flashLocal(p, n.owner);   // every phone blinds its own player
     if (n.visual) return;   // client: the host decides damage and where the smoke goes
     if (this.net) this.net.send({ t: 'gx', i: n.id, o: n.owner ? n.owner.id : -1, g: GUN_ORDER.indexOf(def.id), p: [r2(p.x), r2(p.y), r2(p.z)] });
     if (def.id === 'smoke') { this.startSmoke(p); return; }
+    if (def.id === 'flash') { this.flashBots(p, n.owner); this.noise(p, 40, n.owner); return; }
     this.noise(p, 60, n.owner);
     for (const a of this.actors) {
       if (!a.alive) continue;
@@ -18043,6 +18228,220 @@ Game.prototype.vmTrailShift = function (dt) {
   return ang / Math.max(dt, 0.001);
 };
 
+// ---- 11p_allies.js ----
+// ===== «Союзники» (2 на 2, как в Standoff): the bomb rounds on a small map, to 10 wins, sides swap after round 9.
+// The bots play like people: they wait and hold their angles crouched, throw smokes and flashes ("раскидки") over the
+// walls, and only then go in. Also here: the flashbang (blinds whoever looks at it) and bots throwing grenades with aim.
+MODE_INFO.allies = { name: 'Союзники', team: true, limit: 10, rounds: true };
+const UT_LINES = { smoke: ['Кидаю дым!', 'Дым пошёл!', 'Закрываю дымом!'], flash: ['Флешка, отвернись!', 'Слепим!', 'Кидаю флешку!'], he: ['Граната!', 'Лови гранату!'] };
+const _ul1 = new V3(), _ul2 = new V3(), _ul3 = new V3();
+// a lob from p that lands on q: tries a few flight times, keeps the first arc that clears the walls (and is a throw a
+// chicken can make). For a flash the time is about its fuse, so it pops in the air over the spot.
+function solveLob(G, p, q, times) {
+  const dx = q.x - p.x, dz = q.z - p.z, X = Math.hypot(dx, dz), dy = q.y - p.y, g = NADE_GRAV;
+  for (const T of times || [0.75 + X / 16, 0.95 + X / 13, 1.25 + X / 11, 0.55 + X / 22]) {
+    const vx = dx / T, vz = dz / T, vy = (dy + 0.5 * g * T * T) / T;
+    if (Math.hypot(vx, vy, vz) > 19) continue;
+    let ok = true, px = p.x, py = p.y, pz = p.z;
+    for (let i = 1; i <= 12 && ok; i++) {
+      const t = T * i / 12 * 0.94, x = p.x + vx * t, y = p.y + vy * t - 0.5 * g * t * t, z = p.z + vz * t;
+      if (!G.grid.los(px, py, pz, x, y, z)) ok = false; px = x; py = y; pz = z;
+    }
+    if (ok) return new V3(vx, vy, vz);
+  }
+  return null;
+}
+Object.assign(Actor.prototype, {
+  // throw the grenade in hand with this exact velocity (bots: a lineup)
+  throwNadeV(v) {
+    const G = this.g, id = this.w.id; if (!GUNS[id].throwable) return;
+    const p = this.eye(_ul1).clone();
+    this.cool = 0.4; this.rig.fire();
+    G.throwNade(this, id, p, v);
+    Sfx.shot('throw', this.isPlayer ? null : this.pos, 0.7);
+    this.take(id);
+  },
+});
+Object.assign(Game.prototype, {
+  // a point `dist` metres from the site along the way to `to` ('ct' = the defenders' spawn, or a point)
+  utilSpot(site, to, dist) {
+    const nav = this.nav, sp = this.world.spawnPts[1], tx = to === 'ct' ? sp[0] : to.x, tz = to === 'ct' ? sp[1] : to.z;
+    const s = nav.nearestXZ(site.x, site.z), g = nav.nearestXZ(tx, tz); if (s < 0 || g < 0) return null;
+    const path = nav.findPath(s, g, 9000); if (!path || path.length < 2) return null;
+    let acc = 0;
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1], b = path[i], L = Math.hypot(nav.px[b] - nav.px[a], nav.pz[b] - nav.pz[a]);
+      if (acc + L >= dist) { const k = (dist - acc) / (L || 1); return new V3(nav.px[a] + (nav.px[b] - nav.px[a]) * k, nav.py[a] + (nav.py[b] - nav.py[a]) * k + 0.25, nav.pz[a] + (nav.pz[b] - nav.pz[a]) * k); }
+      acc += L;
+    }
+    const e = path[path.length - 1]; return new V3(nav.px[e], nav.py[e] + 0.25, nav.pz[e]);
+  },
+  // ---- flashbang ----
+  flashFx(p) {
+    if (!this.flashPool) this.flashPool = [];
+    if (!FLASH_SPR_TEX) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,250,235,.85)'); g.addColorStop(1, 'rgba(255,240,210,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); FLASH_SPR_TEX = new THREE.CanvasTexture(c); }
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: FLASH_SPR_TEX, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false }));
+    s.position.copy(p); s.scale.setScalar(5); this.scene.add(s); this.flashPool.push({ s, t: 0 });
+    Sfx.flashbang(p);
+  },
+  // how blinded a chicken is by a flash at p: looking at it, close, nothing in between → up to ~3.5 s
+  flashAmount(a, p, owner) {
+    if (!a.alive) return 0;
+    const e = a.eye(_ul2), d = e.distanceTo(p); if (d > GUNS.flash.radius) return 0;
+    if (!this.grid.los(p.x, p.y + 0.15, p.z, e.x, e.y, e.z)) return 0;
+    if (this.smokeBlocks && this.smokeBlocks(p.x, p.y, p.z, e.x, e.y, e.z)) return 0;
+    _ul3.copy(p).sub(e).normalize(); dirFromYawPitch(a.yaw, a.pitch, _ul1);
+    const dot = _ul3.dot(_ul1), face = dot > 0.5 ? 1 : dot > -0.1 ? 0.35 + (dot + 0.1) / 0.6 * 0.65 : 0.12;
+    let k = face * Math.min(1, 1.25 - d / GUNS.flash.radius);
+    if (owner && owner !== a && !this.isEnemy(owner, a)) k *= 0.35;   // your own team's flashes: only a little
+    return clamp(k, 0, 1);
+  },
+  // the local player (every phone does this for itself)
+  flashLocal(p, owner) {
+    this.flashFx(p);
+    const P = this.player; if (!P || !P.alive) return;
+    const k = this.flashAmount(P, p, owner); if (k < 0.08) return;
+    const dur = 0.5 + 3.3 * k; this.blindT = Math.max(this.blindT || 0, dur); this.blindDur = Math.max(this.blindT, this.blindDur || 0);
+    Sfx.ring(k);
+  },
+  // the bots (on the host)
+  flashBots(p, owner) {
+    for (const a of this.actors) if (a.brain && a.alive) { const k = this.flashAmount(a, p, owner); if (k > 0.1) a.brain.blindT = Math.max(a.brain.blindT || 0, 0.4 + 3.4 * k); }
+  },
+  utilTick(dt) {
+    if (this.flashPool) for (let i = this.flashPool.length - 1; i >= 0; i--) {
+      const f = this.flashPool[i]; f.t += dt; const k = f.t / 0.35;
+      f.s.material.opacity = Math.max(0, 1 - k); f.s.scale.setScalar(5 + k * 6);
+      if (k >= 1) { this.scene.remove(f.s); f.s.material.dispose(); this.flashPool.splice(i, 1); }
+    }
+    let el = this.flashEl;
+    if (this.blindT > 0 || (el && el.style.opacity !== '0')) {
+      if (!el) { el = this.flashEl = document.createElement('div'); el.id = 'flashFx'; document.body.appendChild(el); }
+      this.blindT = Math.max(0, (this.blindT || 0) - dt);
+      el.style.opacity = this.blindT > 0 ? String(Math.min(1, this.blindT / 0.9)) : '0';
+    }
+  },
+  utilClear() { this.blindT = 0; if (this.flashEl) this.flashEl.style.opacity = '0'; for (const f of this.flashPool || []) this.scene.remove(f.s); this.flashPool = []; },
+});
+let FLASH_SPR_TEX = null;
+// bots buy grenades for the rounds: smokes and flashes (attackers more often)
+{
+  const _botBuy = Game.prototype.botBuy;
+  Game.prototype.botBuy = function (a) {
+    _botBuy.call(this, a);
+    if (this.mode !== 'bomb' || !a.isBot || !a.alive) return;
+    const t = a.team === 'red', buy = id => this.tryBuy(a, id) === '';
+    if (a.money >= 300 && Math.random() < (t ? 0.85 : 0.6)) buy('smoke');
+    if (a.money >= 200 && Math.random() < (t ? 0.8 : 0.5)) buy('flash');
+    if (this.allies && a.money >= 300 && !a.has('he') && Math.random() < 0.5) buy('he');
+    a.select(null, true);
+  };
+}
+// ---- the bots: blinded by flashes, throwing lineups, waiting crouched before they go ----
+{
+  const B = BotBrain.prototype, _sense = B.sense, _think = B.think, _steer = B.steer, _aim = B.aimAndShoot, _update = B.update, _rs = B.roundStart;
+  B.update = function (dt) {
+    if (this.blindT > 0) this.blindT -= dt;
+    if (this.lob && (this.g.time - this.lob.t > 3 || !this.a.alive || !this.a.has(this.lob.type))) this.lob = null;
+    return _update.call(this, dt);
+  };
+  B.sense = function () {
+    if (this.blindT > 0) { this.targetVis = false; return; }
+    _sense.call(this);
+    if (this.lob && this.targetVis) this.lob = null;   // someone in sight: fight, throw later
+  };
+  B.think = function () {
+    if (this.lob) return;
+    if (this.blindT > 0) { this.state = this.target ? 'fight' : this.state; return; }
+    if (this.utilPlan()) return;
+    return _think.call(this);
+  };
+  B.steer = function (dt) {
+    if (this.lob || this.blindT > 0) {
+      // blinded: back off a little from where the danger was; lobbing: stand still for the throw
+      const a = this.a; a.wish.set(0, 0, 0);
+      if (this.blindT > 0 && this.target) { const dx = a.pos.x - this.target.pos.x, dz = a.pos.z - this.target.pos.z, d = Math.hypot(dx, dz) || 1; if (this.canMove(dx, dz)) a.wish.set(dx / d * 0.6, 0, dz / d * 0.6); }
+      return;
+    }
+    return _steer.call(this, dt);
+  };
+  B.aimAndShoot = function (dt) {
+    const a = this.a, G = this.g;
+    if (this.blindT > 0) {
+      // can't see: sprays at where the enemy last was, shaking
+      a.yaw = wrapAng(a.yaw + rand(-1, 1) * dt * 2.5); a.pitch += rand(-1, 1) * dt; dirFromYawPitch(a.yaw, a.pitch, a.aimDir);
+      a.fire = !!(this.target && a.w.def.mag > 0 && Math.random() < 0.4); a.aim = false; a.scoped = false; return;
+    }
+    if (this.lob) {
+      const L = this.lob, e = a.eye(_ul1), des = Math.atan2(L.q.x - e.x, L.q.z - e.z), dyaw = angDiff(a.yaw, des);
+      a.yaw = wrapAng(a.yaw + clamp(dyaw * Math.min(1, dt * 8), -this.k.turn * dt, this.k.turn * dt)); a.pitch += (0.55 - a.pitch) * Math.min(1, dt * 6);
+      dirFromYawPitch(a.yaw, a.pitch, a.aimDir); a.fire = false; a.crouch = false;
+      if (a.w.id !== L.type) { if (a.has(L.type)) a.switchId(L.type); return; }
+      if (a.switchT > 0 || Math.abs(dyaw) > 0.12 || G.time - L.t < 0.45) return;
+      const v = solveLob(G, e, L.q, L.times);   // from where it stands now
+      this.lob = null; this.lobT = G.time;
+      if (v) a.throwNadeV(v);
+      return;
+    }
+    _aim.call(this, dt);
+    // holding an angle: crouched, like a player waiting for them to come
+    if (G.mode === 'bomb' && !this.targetVis && this.anchored && !this.path && this.sitPref && a.grounded) a.crouch = true;
+  };
+  B.startLob = function (type, q, line) {
+    const a = this.a, G = this.g; if (!a.has(type) || this.lob) return false;
+    const times = type === 'flash' ? [1.3, 1.42, 1.18] : null, v = solveLob(G, a.eye(_ul1), q, times); if (!v) return false;
+    this.lob = { type, q: q.clone(), t: G.time, times }; a.switchId(type); this.path = null; this.goalPos = null;
+    if (line && G.teamMode && G.time - (G.lastRadio[a.team] || -99) > 2.5) { G.lastRadio[a.team] = G.time; G.radio(a, line); }
+    return true;
+  };
+  // the grenades of a round: attackers smoke off the defenders' way in and flash the site before going in;
+  // defenders smoke and flash the way the attackers are coming, and flash the bomb before a retake
+  B.utilPlan = function () {
+    const G = this.g, a = this.a, R = G.rd;
+    if (G.mode !== 'bomb' || !R || R.phase === 'freeze' || R.phase === 'over' || this.targetVis || a.act || this.state === 'defuse' || this.state === 'plant') return false;
+    if (G.time - (this.lobT || -99) < 1.4) return false;
+    const site = G.siteByName(this.plan && this.plan.site) || (G.world.sites || [])[0]; if (!site) return false;
+    if (!this.util || this.util.no !== R.no) this.util = { no: R.no, done: {} };
+    const done = this.util.done, dSite = Math.hypot(a.pos.x - site.x, a.pos.z - site.z);
+    if (a.team === 'red' && R.phase === 'live' && R.t <= (R.tExec || 0) + 1) {
+      if (!done.smoke && a.has('smoke') && dSite < 30) {
+        const q = G.utilSpot(site, 'ct', 7);
+        if (q && this.startLob('smoke', q, pick(UT_LINES.smoke))) { done.smoke = 1; return true; }
+        if (dSite < 12) done.smoke = 1;
+      }
+      if (!done.flash && a.has('flash') && dSite < 17 && dSite > 6) {
+        if (this.startLob('flash', new V3(site.x, site.y + 1.8, site.z), pick(UT_LINES.flash))) { done.flash = 1; return true; }
+      }
+    }
+    if (a.team === 'blue') {
+      const m = this.freshest(3);
+      if (R.phase === 'live' && m && dSite < 15) {
+        const dm = Math.hypot(m.x - site.x, m.z - site.z), dme = Math.hypot(m.x - a.pos.x, m.z - a.pos.z);
+        if (!done.smoke && a.has('smoke') && dm < 30 && dm > 8) { const q = G.utilSpot(site, m, 9); if (q && this.startLob('smoke', q, pick(UT_LINES.smoke))) { done.smoke = 1; return true; } }
+        if (!done.flash && a.has('flash') && dme < 16 && dme > 6 && Math.random() < 0.5) { if (this.startLob('flash', new V3(m.x, m.y + 1.6, m.z), pick(UT_LINES.flash))) { done.flash = 1; return true; } }
+      }
+      if (R.phase === 'planted' && !done.retake && a.has('flash')) {
+        const Bm = G.bomb, db = Math.hypot(a.pos.x - Bm.pos.x, a.pos.z - Bm.pos.z);
+        if (db < 16 && db > 6 && this.startLob('flash', new V3(Bm.pos.x, Bm.pos.y + 1.8, Bm.pos.z), pick(UT_LINES.flash))) { done.retake = 1; return true; }
+      }
+    }
+    return false;
+  };
+  B.roundStart = function () {
+    _rs.call(this);
+    const a = this.a, G = this.g, R = G.rd;
+    this.lob = null; this.blindT = 0; this.sitPref = Math.random() < 0.7;
+    if (G.mode !== 'bomb' || !R || !this.plan) return;
+    // Союзники: a longer wait before going in (time for the grenades), and the map's own routes for the attackers
+    if (G.allies && R.tExecNo !== R.no) { R.tExecNo = R.no; R.tExec = R.len - rand(26, 46); }
+    const st = G.world.def.stages;
+    if (a.team === 'red' && st && st.length) {
+      const reds = G.actors.filter(o => o.team === 'red' && o.brain), i = reds.indexOf(a), s = st[(Math.max(0, i) + R.no) % st.length], n = G.nav.nearestXZ(s[0], s[1]);
+      this.plan.stage = { x: s[0] + rand(-1.2, 1.2), y: G.nav.py[n], z: s[1] + rand(-1.2, 1.2) }; this.plan.via = null;
+    }
+  };
+}
+
 // ---- 12_net.js ----
 // ===== online with a friend: WebRTC data channel; rooms are found through public relay servers =====
 // Several free relays are tried at once (different hosting companies), so one blocked service doesn't break the game.
@@ -18860,6 +19259,7 @@ const UI = {
     if (mode === 'zombie') { $('#botsField').hidden = true; $('#timeField').hidden = true; $('#diffInfo').textContent = 'Зомби с каждой волной быстрее и злее'; $('#modeInfo').textContent = 'Волны зелёных куриц-зомби в тёмном туманном городке. Между волнами — передышка, патроны и магазин (B). Зомби бьют вблизи — не давай себя окружить. Вдвоём с другом — через кнопку «С другом».'; return; }
     if (mode === 'hide') { $('#timeField').hidden = true; $('#botsInfo').textContent = `${n} ботов прячутся и ищут вместе с тобой`; $('#diffInfo').textContent = DIFF_INFO[L.diff]; $('#modeInfo').textContent = `Прятки: одни превращаются в ящики, бочки, шины и тыквы и прячутся, другие ищут с дробовиком. ${HD.rounds} раунда, роли меняются. Промах отнимает здоровье, а спрятавшиеся кудахчут каждые ${HD.taunt} с. Кнопка перезарядки (R) — другой предмет.`; return; }
     if (mode === 'gg') { $('#botsInfo').textContent = `Ты против ${n} куриц, каждый сам за себя`; $('#diffInfo').textContent = DIFF_INFO[L.diff]; $('#modeInfo').textContent = `Каждое убийство — следующее оружие: ${GG_LADDER.map(g => GUNS[g].name).join(' → ')}. Кто первым убьёт ножом — победил. Убийство ножом крадёт уровень у жертвы. Магазина нет.`; return; }
+    if (mode === 'allies') { $('#botsField').hidden = true; $('#timeField').hidden = true; $('#roundsField').hidden = true; $('#botsInfo').textContent = 'Ты и бот-напарник против двух ботов — как в Standoff'; $('#diffInfo').textContent = DIFF_INFO[L.diff]; $('#modeInfo').textContent = 'Раунды 2 на 2 с бомбой на одной точке (A — площадь с фонтаном). До 10 побед, после 9-го раунда смена сторон. Боты не лезут сразу: сидят на позициях, кидают дымы и флешки, а потом заходят. Флешки и дымы есть и у тебя в магазине (B).'; return; }
     if (mode === 'heist') { $('#timeField').hidden = true; $('#botsInfo').textContent = `${Math.floor(n / 3)} бандитов с тобой против ${n - Math.floor(n / 3)} охранников`; $('#diffInfo').textContent = DIFF_INFO[L.diff]; $('#modeInfo').textContent = `${HEIST.min} минут. Вскрой хранилище (жёлтый луч), хватай мешок с золотом (${mlnFmt(HEIST.bagMin)}–${mlnFmt(HEIST.bagMax)}, иногда золотой на ${mlnFmt(HEIST.goldBag)}) и неси к вертолёту (голубой луч). Охрана охотится на тебя: убьют — мешок упадёт, подбери его снова. За охранника ${mlnFmt(HEIST.kill)}, в конце +10% бонус. Хорошо играешь — около 700 млн.`; return; }
     if (mode === 'gold') { $('#timeField').hidden = true; $('#botsInfo').textContent = `Ты против ${n} куриц, каждая сама за себя`; $('#diffInfo').textContent = DIFF_INFO[L.diff] + (L.diff === 'hard' ? '' : ' · на «Сложно» боты опаснее, но фарм тот же'); $('#modeInfo').textContent = `${GOLD.min} минут фарма монет: ${coinsFmt(GOLD.kill)} за убийство (в голову +${coinsFmt(GOLD.head)}), каждое убийство без смерти — множитель до ×${GOLD.max}. По карте лежат золотые яйца (${coinsFmt(GOLD.egg)}) и алмазные (${coinsFmt(GOLD.gem)}). Каждую минуту одна курица становится Золотой — ${coinsFmt(GOLD.boss)}. Хорошо играешь — за 10 минут 1,5 миллиона, как раз на Кейс Вечности. Сразу даём AK и Deagle.`; return; }
     if (mode === 'race') { $('#timeField').hidden = true; $('#botsInfo').textContent = `Ты и ${n} ${n === 1 ? 'соперник' : n < 5 ? 'соперника' : 'соперников'} на трассе`; $('#diffInfo').textContent = L.diff === 'easy' ? 'Боты ездят осторожно и тормозят заранее' : L.diff === 'hard' ? 'Боты идут по идеальной траектории на пределе' : 'Боты едут быстро, но ошибаются'; $('#modeInfo').textContent = `${RACE_LAPS} круга на гоночной трассе. Пробел (или «Дрифт») — ручник: зажми в повороте и уйди в занос, а после долгого дрифта получишь турбо. Первое место — ${coinsFmt(RACE_PRIZE[0])} монет.`; return; }
@@ -20032,8 +20432,8 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 53;
-const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a"};
+const GAME_BUILD = 54;
+const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "models/sandstone.glb": "8d0e20086148", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a", "maps/sandstone.jpg": "c45e3510f1f5"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
   info: null, busy: false,
@@ -20914,7 +21314,7 @@ const Cloud = {
   },
   where() {
     const G = this.app.game;
-    if (this.app.mode === 'game' && G && G.state) { const mi = MODE_INFO[G.mode], mp = MAPS[G.worldId]; return (mi ? mi.name : G.mode) + (mp ? ' · ' + mp.name : ''); }
+    if (this.app.mode === 'game' && G && G.state) { const mi = MODE_INFO[G.allies ? 'allies' : G.mode], mp = MAPS[G.worldId]; return (mi ? mi.name : G.mode) + (mp ? ' · ' + mp.name : ''); }
     return 'в меню';
   },
   // "I'm here": name, account, where, coins — every 5 seconds while the game is on screen ("off" when it leaves the screen)
@@ -21378,7 +21778,7 @@ async function boot(hot) {
   const away = () => { try { Sfx.suspend(); if (App.mode === 'game' && App.game && !App.game.net && App.game.state === 'play' && UI.pause) UI.pause(); } catch (e) { } };
   document.addEventListener('visibilitychange', () => { if (document.hidden) away(); else Sfx.resume(); });
   window.addEventListener('pagehide', away); window.addEventListener('blur', () => { if (document.hidden) away(); });
-  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { GUN_MAT_KEY, makeGunInstance, liqTick, Levels, lvXPFor, HEIST, Cloud, Account, Dev, sha256, ka: { KA, SHOW, kaInspect, kaDraw }, cut: (id, cb) => playCut(App, SKINS[id], cb || (() => { })), cutWants, KnifeTrail, GOLD, SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null };
+  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { GUN_MAT_KEY, makeGunInstance, liqTick, MAPS, Levels, lvXPFor, HEIST, Cloud, Account, Dev, sha256, ka: { KA, SHOW, kaInspect, kaDraw }, cut: (id, cb) => playCut(App, SKINS[id], cb || (() => { })), cutWants, KnifeTrail, GOLD, SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null };
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 
