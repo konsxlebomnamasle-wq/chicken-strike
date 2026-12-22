@@ -450,6 +450,15 @@ html::before,html::after,body::before,body::after{content:none!important;display
 .lootRar.rr-omega i,.odd.rr-omega i{background:var(--g)!important}.odd.rr-omega{font-weight:900}
 .ci.rr-omega{border-bottom-width:8px;background:linear-gradient(180deg,#04102a,#1a0030);box-shadow:inset 0 0 24px rgba(61,255,242,.75)}
 #caseFx.u-omega::before{background:repeating-conic-gradient(from 0deg,rgba(61,255,242,.28) 0 4deg,rgba(255,61,240,.24) 4deg 8deg,rgba(255,255,255,.2) 8deg 11deg,transparent 11deg 18deg);animation-duration:2s}
+/* СТИХИЯ */
+.cres.r-stihiya,.rar.rr-stihiya,.lootRar.rr-stihiya,.odd.rr-stihiya{--g:linear-gradient(90deg,#ff4a00,#ffd36b,#1a8cff,#bff6ff,#6dff1a,#eaff7a,#ff4a00)}
+.cres.r-stihiya b{font-size:40px;animation:relicShine .9s linear infinite,stPulse 1.2s ease-in-out infinite}
+@keyframes stPulse{0%,100%{filter:drop-shadow(0 0 22px #ff4a00) drop-shadow(0 0 40px #ff8a1a)}33%{filter:drop-shadow(0 0 22px #1a8cff) drop-shadow(0 0 44px #bff6ff)}66%{filter:drop-shadow(0 0 22px #6dff1a) drop-shadow(0 0 44px #eaff7a)}}
+.cres.r-stihiya canvas{animation:uxGlow .8s linear infinite}
+.rar.rr-stihiya{background:var(--g)!important;background-size:300% 100%!important;animation:relicShine 1.6s linear infinite;color:#0a0300!important;text-shadow:none}
+.lootRar.rr-stihiya i,.odd.rr-stihiya i{background:var(--g)!important}.odd.rr-stihiya{font-weight:900}
+.ci.rr-stihiya{border-bottom-width:8px;background:linear-gradient(180deg,#2a0800,#001a33 55%,#062a00);box-shadow:inset 0 0 26px rgba(255,106,26,.8)}
+#caseFx.u-stihiya::before{background:repeating-conic-gradient(from 0deg,rgba(255,74,0,.3) 0 4deg,rgba(26,140,255,.26) 4deg 8deg,rgba(109,255,26,.24) 8deg 12deg,transparent 12deg 18deg);animation-duration:2s}
 /* АБСОЛЮТ */
 .cres.r-absolute,.rar.rr-absolute,.lootRar.rr-absolute,.odd.rr-absolute{--g:linear-gradient(90deg,#ffffff,#fff2a6,#ffd36a,#ff7ad9,#7dfff0,#b28bff,#ffffff)}
 .cres.r-absolute b{font-size:36px;animation:relicShine 1s linear infinite,absPulse 1.2s ease-in-out infinite}
@@ -8665,11 +8674,11 @@ const RARITY = {
   common: { name: 'Обычный', col: '#b0c3d9' }, uncommon: { name: 'Необычный', col: '#5e98d9' }, rare: { name: 'Редкий', col: '#4b69ff' },
   epic: { name: 'Эпический', col: '#8847ff' }, legend: { name: 'Легендарный', col: '#d32ce6' }, gold: { name: 'Золотой', col: '#ffc61a' },
   mythic: { name: 'Мифический', col: '#ff4646' }, relic: { name: 'Реликвия', col: '#22e8ff' }, divine: { name: 'Божественный', col: '#ff6bf2' },
-  stellar: { name: 'Звёздный', col: '#5ad1ff' }, ethereal: { name: 'Неземной', col: '#c084ff' }, eternal: { name: 'Вечный', col: '#ffd86b' }, infinity: { name: 'Бесконечность', col: '#ff2d75' }, absolute: { name: 'АБСОЛЮТ', col: '#fff2a6' }, omega: { name: 'ОМЕГА', col: '#3dfff2' },
+  stellar: { name: 'Звёздный', col: '#5ad1ff' }, ethereal: { name: 'Неземной', col: '#c084ff' }, eternal: { name: 'Вечный', col: '#ffd86b' }, infinity: { name: 'Бесконечность', col: '#ff2d75' }, absolute: { name: 'АБСОЛЮТ', col: '#fff2a6' }, omega: { name: 'ОМЕГА', col: '#3dfff2' }, stihiya: { name: 'СТИХИЯ', col: '#ff6a1a' },
 };
-const RAR_ORDER = ['common', 'uncommon', 'rare', 'epic', 'legend', 'gold', 'mythic', 'relic', 'divine', 'stellar', 'ethereal', 'eternal', 'infinity', 'absolute', 'omega'];
+const RAR_ORDER = ['common', 'uncommon', 'rare', 'epic', 'legend', 'gold', 'mythic', 'relic', 'divine', 'stellar', 'ethereal', 'eternal', 'infinity', 'absolute', 'omega', 'stihiya'];
 // the four top tiers: living shaders with an extra glow at the edges and a shine that runs over the gun
-const RAR_ULTRA = ['stellar', 'ethereal', 'eternal', 'infinity', 'absolute', 'omega'];
+const RAR_ULTRA = ['stellar', 'ethereal', 'eternal', 'infinity', 'absolute', 'omega', 'stihiya'];
 // skin themes: pattern + palette; every gun gets a few of them
 const SKIN_THEMES = {
   sand: { name: 'Песчаная буря', rar: 'common', pat: 'camo', cols: ['#c9a66b', '#8b6b3d', '#e3cfa0', '#6f5530'] },
@@ -8815,6 +8824,18 @@ const SKINS = {};
     const id = (model ? 'knife_' + model : gun) + '_' + th;
     SKINS[id] = { id, gun, model: model || undefined, title: model ? '★ ' + KT[model] : undefined, theme: th, name, rar: 'omega', pat, cols, val, hi: true, div: true, ultra: true, set: 'O', aura: true, trail: true };
   }
+  // ✦ СТИХИЯ: real liquid inside — lava, ocean water, acid — that sloshes when you walk, jump and shoot (1% in the Стихия case)
+  for (const [gun, model, th, name, liq, cols, val] of [
+    ['knife', 'butterfly', 'lava', 'Лава', 'lava', ['#1a0500', '#ff4a00', '#ffd36b', '#ffb02a'], 5000000000],
+    ['knife', 'karambit', 'ocean', 'Океан', 'water', ['#000c1c', '#1a8cff', '#bff6ff', '#5fd8ff'], 4500000000],
+    ['knife', 'm9', 'acid', 'Кислота', 'acid', ['#031000', '#6dff1a', '#eaff7a', '#b6ff3a'], 4000000000],
+    ['ak', 0, 'magma', 'Магма', 'lava', ['#1a0400', '#ff3d00', '#ffc04a', '#ff9a1a'], 3000000000],
+    ['sniper', 0, 'abyss', 'Бездна океана', 'water', ['#000a18', '#0a6cff', '#9ff0ff', '#4fc8ff'], 3500000000],
+    ['deagle', 0, 'toxin', 'Токсин', 'acid', ['#041200', '#8dff2a', '#f4ff8a', '#c4ff4a'], 2500000000],
+  ]) {
+    const id = (model ? 'knife_' + model : gun) + '_' + th;
+    SKINS[id] = { id, gun, model: model || undefined, title: model ? '★ ' + KT[model] : undefined, theme: th, name, rar: 'stihiya', pat: 'liquid', liq, cols, val, ultra: true, set: 'L', aura: true, trail: true };
+  }
 })();
 const CASES = [
   { id: 'farm', name: 'Фермерский кейс', price: 150, col: '#7ed957', guns: ['pistol', 'tec', 'mac', 'smg', 'shotgun', 'galil', 'egg'], odds: { common: 52, uncommon: 27, rare: 13.5, epic: 5.6, legend: 1.6, gold: 0.3 }, desc: 'Пистолеты, ПП, дробовик, Galil AR и гранатомёт M79.' },
@@ -8825,12 +8846,15 @@ const CASES = [
   { id: 'royal', tag: 'реликвии до 1 000 000', name: 'Императорский кейс', price: 60000, col: '#c39bff', col2: '#1a0b33', emblem: 'crown', guns: SKIN_GUNS, odds: { common: 0, uncommon: 0, rare: 0, epic: 0, legend: 0, gold: 51.2, mythic: 45, relic: 3.8 }, desc: 'Только золото и выше. 3,8% на реликвию: Изумрудная бабочка, Рубиновый керамбит, AK «Император», Огненный дракон…' },
   { id: 'shine', tag: 'божественные скины', name: 'Кейс Сияния', price: 500000, col: '#ff6bf2', col2: '#2a0b4a', emblem: 'star', guns: SKIN_GUNS, sets: ['A'], odds: { mythic: 40, relic: 52, divine: 8 }, desc: 'Новая редкость — Божественный: живые скины, которые двигаются и переливаются. Северное сияние, Плазма, Хамелеон, Магма.' },
   { id: 'cosmos', tag: 'божественные до 2 000 000', name: 'Космический кейс', price: 1000000, col: '#5ab8ff', col2: '#0a0a3a', emblem: 'planet', guns: SKIN_GUNS, sets: ['A', 'B'], odds: { relic: 75, divine: 25 }, desc: 'Реликвии и божественные. Четверть шанса на живой скин: Туманность на AWP, Плазменный керамбит, Магма на AK, Молния на миниган…' },
+  { id: 'stihiya', tag: 'новая редкость СТИХИЯ · 1%', name: 'Кейс Стихия', price: 1000000000, col: '#ff6a1a', col2: '#001424', emblem: 'stihiya', guns: SKIN_GUNS, sets: ['X', 'O', 'L'], odds: { absolute: 50, omega: 49, stihiya: 1 }, desc: 'Кейс за 1 миллиард. В скинах СТИХИИ внутри настоящая жидкость — лава, вода океана и кислота: она плещется, когда ходишь, прыгаешь и стреляешь. 49% — ОМЕГА, 50% — АБСОЛЮТ, 1% — СТИХИЯ.' },
   { id: 'omega', tag: 'новая редкость ОМЕГА · 1%', name: 'Кейс Омега', price: 250000000, col: '#3dfff2', col2: '#05001a', emblem: 'omega', guns: SKIN_GUNS, sets: ['U', 'X', 'O'], odds: { infinity: 39, absolute: 60, omega: 1 }, desc: 'Кейс за 250 миллионов, без Вечных. 60% — АБСОЛЮТ, 39% — Бесконечность, и 1% — новая редкость ОМЕГА: Портал, Ртуть, Буря, Нейросеть, Кристальная бездна и Чёрное зеркало. Внутри металла видна глубина, а где ты идёшь — остаётся след из света.' },
   { id: 'absolute', tag: 'новая редкость АБСОЛЮТ · 0,47%', name: 'Кейс Абсолюта', price: 50000000, col: '#fff2a6', col2: '#0a0018', emblem: 'abs', guns: SKIN_GUNS, sets: ['U', 'X'], odds: { eternal: 45, infinity: 54.53, absolute: 0.47 }, desc: 'Самый дорогой кейс в игре. Больше половины — Бесконечность, а 0,47% — новая редкость АБСОЛЮТ: Сверхновая бабочка, Душа дракона, Код вселенной, Чёрная дыра на AWP, Абсолютный ноль на AK и Корона богов на Deagle. Вокруг них летают искры, а выпадение показывают в катсцене.' },
   { id: 'eternal', tag: '4 новые редкости · 0,67% на лучшую', name: 'Кейс Вечности', price: 1500000, col: '#ffe27a', col2: '#14002a', emblem: 'eye', guns: SKIN_GUNS, sets: ['B', 'C', 'U'], odds: { relic: 40, divine: 35, stellar: 14, ethereal: 7, eternal: 3.33, infinity: 0.67 }, desc: 'Самый лучший кейс. Четыре новые редкости выше Божественной: Звёздный, Неземной, Вечный и Бесконечность — 0,67%. Керамбит «Бесконечность» за 50 000 000, AWP «Сингулярность», AK «Феникс», Солнце, Руны вечности…' },
 ];
 function caseSkins(c, rar) { return Object.values(SKINS).filter(s => s.rar === rar && (s.set ? (c.sets || []).includes(s.set) : rar === 'gold' || rar === 'mythic' || rar === 'relic' || c.guns.includes(s.gun))); }
 const coinsFmt = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009');
+// big sums in short form: 1,25 млрд, 350 млн (smaller ones in full)
+const coinsShort = c => c >= 1e9 ? (c / 1e9).toFixed(c >= 1e10 ? 1 : 2).replace(/\.?0+$/, '').replace('.', ',') + ' млрд' : c >= 1e6 ? (c / 1e6).toFixed(c >= 1e8 ? 0 : 1).replace(/\.0$/, '').replace('.', ',') + ' млн' : coinsFmt(c);
 // roll a skin from a case (CS-style: first the rarity, then a skin of that rarity)
 function rollCase(c, rnd = Math.random) {
   let tot = 0; for (const r of RAR_ORDER) if (caseSkins(c, r).length) tot += c.odds[r] || 0;
@@ -9349,7 +9373,7 @@ function knifeFxMat(m, key, S) {
   k.customProgramCacheKey = () => 'kfx|' + ck;
   KNIFE_FX.set(id, k); return k;
 }
-function knifeFx(root, S) { root.traverse(o => { if (o.isMesh && o.userData.mk && !o.material.isMeshBasicMaterial) o.material = knifeFxMat(o.material, o.userData.mk, S); }); }
+function knifeFx(root, S) { root.traverse(o => { if (o.isMesh && o.userData.mk && !o.material.isMeshBasicMaterial && !o.material.userData.liq) o.material = knifeFxMat(o.material, o.userData.mk, S); }); }
 const GUN_MAT_KEY = new Map();
 // box-projected UVs on every gun mesh (one tile ≈ 14 cm), stored as `uvb`
 function addSkinUVs(root) {
@@ -9372,6 +9396,7 @@ function addSkinUVs(root) {
 }
 function applySkin(root, skinId, gun) {
   const S = SKINS[skinId]; if (!S || S.gun !== gun) return;
+  if (S.liq) return applyLiquid(root, S, gun);
   const all = S.pat === 'gold' || S.pat === 'chrome' || !!S.hi, melee = GUNS[gun] && GUNS[gun].melee;
   root.traverse(o => {
     if (!o.isMesh) return; const key = GUN_MAT_KEY.get(o.material); if (!key) return;
@@ -9391,6 +9416,142 @@ function botSkins(rng = Math.random) {
 }
 const skinTitle = s => s.title || GUNS[s.gun].name;   // «★ Керамбит» for case knives, the gun name otherwise
 const cleanSkins = sk => { const o = {}; if (sk && typeof sk === 'object') for (const g in sk) if (SKINS[sk[g]] && SKINS[sk[g]].gun === g) o[g] = sk[g]; return o; };
+
+// ---- 04c_liquid.js ----
+// ===== СТИХИЯ: real liquid inside the gun — lava, ocean water, acid. The parts of the gun are glass vessels; the
+// liquid's surface stays level with the world and sloshes: it leans when you speed up or stop, waves run when you
+// turn, jump, land or shoot, and it bounces in the vessel. Every gun in hand has its own liquid.
+// which parts are the glass vessel (filled; the level is measured on the core parts — the magazine just stays full),
+// which are the dark frame with glowing veins; fill = how far over the middle
+// the level stands (in halves of the vessel's height: 0.25 → about 62% full when the gun is held level)
+const LIQ_PARTS = {
+  knife: { vessel: ['edge'], frame: ['steel', 'black', 'tape'], fill: 0.2 },
+  ak: { vessel: ['wood', 'orange'], core: ['wood'], frame: ['metal', 'dark', 'black', 'steel'], fill: 0.25 },
+  sniper: { vessel: ['green'], frame: ['black', 'dark', 'steel', 'metal'], fill: 0.25 },
+  deagle: { vessel: ['steel', 'dark'], core: ['steel'], frame: ['black', 'chrome', 'orange'], fill: 0.2 },
+};
+const LIQ_LIVE = new Set(), LIQ_TIME = { value: 0 };
+const LIQ_HEAD = `uniform vec3 uLqC, uLqN, uLqC0, uLqC1, uLqC2, uLqC3; uniform float uLqK, uLqR, uLqA, uLqL, uLqT, uLqH; varying vec3 vLqW, vLqO;
+float lqH(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float lqN(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(lqH(i), lqH(i + vec3(1.0, 0.0, 0.0)), f.x), mix(lqH(i + vec3(0.0, 1.0, 0.0)), lqH(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+             mix(mix(lqH(i + vec3(0.0, 0.0, 1.0)), lqH(i + vec3(1.0, 0.0, 1.0)), f.x), mix(lqH(i + vec3(0.0, 1.0, 1.0)), lqH(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z); }
+float lqF(vec3 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 3; i++) { s += a * lqN(p); p = p * 2.02 + vec3(1.7, 9.2, 3.1); a *= 0.5; } return s; }
+// bubbles: a field of little spheres rising along the up direction; seen where they cross the glass
+float lqBub(vec3 q, vec3 N, float sc, float sp, float dens, float t) {
+  vec3 bp = q * sc - N * t * sp, ci = floor(bp), cf = fract(bp) - 0.5; float hh = lqH(ci + 7.7);
+  vec3 o = (vec3(lqH(ci + 1.3), lqH(ci + 2.9), lqH(ci + 5.1)) - 0.5) * 0.45; float r = length(cf - o), rr = 0.07 + 0.1 * lqH(ci + 3.7);
+  return step(dens, hh) * (smoothstep(rr + 0.03, rr, r) - 0.65 * smoothstep(rr - 0.02, rr - 0.06, r)); }
+`;
+const LIQ_PAT = {
+  lava: { under: `
+    vec3 p3 = qp * 3.2; float n1 = lqF(p3 + N * t * 0.12 + vec3(t * 0.05, 0.0, -t * 0.04)), n2 = lqF(p3 * 2.1 + n1 * 1.8 - N * t * 0.2);
+    float heat = smoothstep(0.32, 0.78, n2), crk = pow(1.0 - abs(lqF(p3 * 2.7 + 4.0 + N * t * 0.05) * 2.0 - 1.0), 10.0);
+    float crust = smoothstep(0.52, 0.66, lqF(p3 * 1.3 + 11.0 + T * t * 0.08)) * smoothstep(0.35, 0.0, d);
+    vec3 molten = mix(uLqC1 * 0.45, uLqC2, heat) + vec3(1.0, 0.85, 0.6) * pow(heat, 6.0) * 0.5;
+    lc = mix(molten, vec3(0.05, 0.012, 0.004), crust * (1.0 - crk));
+    lg = mix(molten * 1.6, uLqC1 * crk * 3.0, crust) * (0.88 + 0.12 * sin(t * 2.7 + n1 * 9.0)); lr = mix(0.55, 0.85, crust); lm = 0.0;`,
+    above: `gg += uLqC1 * exp(-max(h, 0.0) * 14.0 / hs) * 0.22 * (0.6 + 0.4 * lqN(q * 6.0 - N * t * 1.2));` },
+  water: { under: `
+    vec3 p3 = qp * 4.0; float c1 = lqN(p3 * 1.7 + vec3(t * 0.55, t * 0.31, -t * 0.2)), c2 = lqN(p3 * 1.7 - vec3(t * 0.4, -t * 0.27, t * 0.45) + 5.0);
+    float caus = pow(1.0 - abs(c1 - c2), 10.0) * smoothstep(1.2, 0.0, d);
+    float b = lqBub(qp, N, 9.0, 2.2, 0.86, t) + lqBub(qp + 3.3, N, 15.0, 3.1, 0.9, t) * 0.7;
+    float dk = smoothstep(0.0, 1.0, d); vec3 deep = mix(uLqC1 * 0.9, uLqC0 * 2.0 + uLqC1 * 0.08, dk);
+    lc = deep + uLqC2 * caus * 0.35 + uLqC2 * b * 0.6;
+    lg = uLqC1 * 0.22 * (1.0 - dk * 0.6) + uLqC2 * caus * 0.55 + uLqC2 * b * 0.6; lr = 0.04; lm = 0.15;`,
+    above: `vec3 dq = q * 26.0; gg += uLqC2 * step(0.96, lqH(floor(dq))) * smoothstep(0.34, 0.2, length(fract(dq) - 0.5)) * 0.2;` },
+  acid: { under: `
+    vec3 p3 = qp * 3.4; float s1 = lqF(p3 + vec3(sin(t * 0.6), t * 0.22, cos(t * 0.45)) * 0.7), s2 = lqF(p3 * 2.0 + s1 * 2.6 - N * t * 0.25);
+    vec3 tox = mix(uLqC0 * 3.0, uLqC1, smoothstep(0.28, 0.8, s2)) + uLqC2 * pow(smoothstep(0.62, 0.95, s2), 2.0) * 0.7;
+    float b = lqBub(qp, N, 10.0, 3.4, 0.78, t) + lqBub(qp + 1.9, N, 17.0, 4.6, 0.84, t) * 0.8 + lqBub(qp + 4.1, N, 26.0, 6.0, 0.9, t) * 0.5;
+    lc = tox + uLqC2 * b * 0.7; lg = tox * 1.5 + uLqC2 * b * 1.4; lr = 0.18; lm = 0.0;`,
+    above: `gg += uLqC1 * pow(lqF(q * 4.0 - N * t * 0.6), 2.0) * exp(-max(h, 0.0) * 10.0 / hs) * 0.4;` },
+};
+const liqVessel = k => `{
+  vec3 lqRel = (vLqW - uLqC) / uLqK, N = normalize(uLqN);
+  vec3 T = normalize(abs(N.z) < 0.9 ? cross(N, vec3(0.0, 0.0, 1.0)) : cross(N, vec3(1.0, 0.0, 0.0))), B = cross(N, T);
+  vec3 q = lqRel / uLqR, Vw = normalize(cameraPosition - vLqW), qp = q - Vw * 0.08; float u = dot(q, T), v = dot(q, B), t = uLqT;
+  float hs = uLqH * 3.0, wav = (uLqA * (sin(u * 9.0 + t * 7.0) * 0.6 + sin(v * 11.0 - t * 8.3) * 0.4 + sin((u - v) * 23.0 + t * 13.0) * 0.12) * 0.075 + 0.008 * sin(u * 15.0 + t * 2.3) + 0.006 * sin(v * 13.0 - t * 1.9)) * hs;
+  float h = dot(q, N) - uLqL - wav, d = max(0.0, -h);
+  vec3 V = normalize(vViewPosition); float fr = pow(1.0 - abs(dot(normalize(normal), V)), 3.0);
+  vec3 lc = vec3(0.0), lg = vec3(0.0); float lr = 0.3, lm = 0.0;
+  ${LIQ_PAT[k].under}
+  float mw = max(0.004, 0.016 * hs), under = smoothstep(mw * 0.4, -mw * 0.4, h), men = exp(-pow(h / mw, 2.0));
+  vec3 gc = vec3(0.012, 0.014, 0.018) + uLqC1 * 0.008 + vec3(0.06) * pow(fr, 1.5), gg = uLqC1 * (fr * 0.3 + exp(-max(h, 0.0) * 25.0 / hs) * 0.22);
+  ${LIQ_PAT[k].above}
+  diffuseColor.rgb = mix(gc, lc, under); roughnessFactor = mix(0.05, lr, under); metalnessFactor = mix(0.12, lm, under);
+  totalEmissiveRadiance += mix(gg, lg, under) + mix(uLqC2, vec3(1.0), 0.35) * men * (0.9 + 0.6 * uLqA);
+}`;
+const LIQ_FRAME = `{
+  vec3 o = vLqO / uLqR; float t = uLqT, n = lqF(o * 5.0 + 3.0), vein = pow(1.0 - abs(n * 2.0 - 1.0), 22.0), pulse = 0.65 + 0.35 * sin(t * 2.2 + n * 12.0);
+  vec3 V = normalize(vViewPosition); float fr = pow(1.0 - abs(dot(normalize(normal), V)), 3.0);
+  diffuseColor.rgb = vec3(0.03, 0.03, 0.035) + uLqC1 * vein * 0.3; roughnessFactor = 0.22 + 0.2 * lqN(o * 30.0); metalnessFactor = 0.85;
+  totalEmissiveRadiance += uLqC1 * vein * 1.6 * pulse + uLqC1 * fr * 0.05;
+}`;
+function liquidMaterial(S, role, U) {
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1, metalness: 0.2, envMap: GUN_ENV, envMapIntensity: 1.2 });
+  m.userData.liq = true;
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = 'varying vec3 vLqW, vLqO;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvLqW = (modelMatrix * vec4(transformed, 1.0)).xyz; vLqO = transformed;');
+    sh.fragmentShader = LIQ_HEAD + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (role === 'vessel' ? liqVessel(S.liq) : LIQ_FRAME));
+  };
+  m.customProgramCacheKey = () => 'liq|' + S.liq + '|' + role;
+  return m;
+}
+const _lqM = new THREE.Matrix4(), _lqP = new V3(), _lqV = new V3(), _lqA = new V3(), _lqT = new V3(), _lqS = new V3(), _lqQ = new THREE.Quaternion(), _lqQc = new THREE.Quaternion();
+// paint a gun copy with liquid: its own materials and its own liquid (so two guns never slosh together)
+function applyLiquid(root, S, gun) {
+  const P = LIQ_PARTS[gun] || { vessel: [...SKIN_BODY], frame: ['black', 'steel'], fill: 0.1 };
+  const col = c => new THREE.Color(c).convertSRGBToLinear();
+  const U = { uLqC: { value: new V3() }, uLqN: { value: new V3(0, 1, 0) }, uLqK: { value: 1 }, uLqR: { value: 0.1 }, uLqA: { value: 0 }, uLqL: { value: 0 }, uLqH: { value: 0.2 }, uLqT: LIQ_TIME,
+    uLqC0: { value: col(S.cols[0]) }, uLqC1: { value: col(S.cols[1]) }, uLqC2: { value: col(S.cols[2]) }, uLqC3: { value: col(S.cols[3]) } };
+  const vm = liquidMaterial(S, 'vessel', U), fm = liquidMaterial(S, 'frame', U), vessels = [], all = [];
+  root.traverse(o => {
+    if (!o.isMesh) return; const key = GUN_MAT_KEY.get(o.material); if (!key) return;
+    if (P.vessel.includes(key)) { o.material = vm; if (!P.core || P.core.includes(key)) vessels.push(o); all.push(o); } else if (P.frame.includes(key)) { o.material = fm; all.push(o); }
+  });
+  if (!vessels.length) return;
+  // the liquid's middle: the centre of the vessel parts, carried by their parent (the butterfly's blade swings on its own)
+  const par = vessels.every(o => o.parent === vessels[0].parent) ? vessels[0].parent : root;
+  root.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(par.matrixWorld).invert(), box = new THREE.Box3(), tb = new THREE.Box3();
+  for (const o of vessels) { o.geometry.computeBoundingBox(); box.union(tb.copy(o.geometry.boundingBox).applyMatrix4(_lqM.multiplyMatrices(inv, o.matrixWorld))); }
+  const anchor = new THREE.Object3D(); box.getCenter(anchor.position); par.add(anchor);
+  box.getSize(_lqS); U.uLqR.value = Math.max(0.01, _lqS.length() / 2); const hh = U.uLqH.value = _lqS.y / 2 / U.uLqR.value; U.uLqL.value = P.fill * hh;
+  const obr = () => { U.uLqC.value.setFromMatrixPosition(anchor.matrixWorld); U.uLqK.value = _lqS.setFromMatrixScale(anchor.matrixWorld).x || 1; };
+  for (const o of all) o.onBeforeRender = obr;
+  const e = { root, anchor, U, fill: P.fill, hh, cam: null, idle: 0, st: { init: false, p: new V3(), v: new V3(), a: new V3(), n: new V3(0, 1, 0), nv: new V3(), q: new THREE.Quaternion(), amp: 0, lv: 0, lvv: 0 } };
+  root.userData.liq = e; LIQ_LIVE.add(e);
+}
+// every frame: move each live liquid (guns that are not on any screen are let go after a few seconds)
+function liqTick(dt) {
+  if (!LIQ_LIVE.size) return; LIQ_TIME.value += dt; dt = Math.min(Math.max(dt, 0.001), 0.05);
+  for (const e of LIQ_LIVE) {
+    let top = e.root; while (top.parent) top = top.parent;
+    if (!top.isScene) { if ((e.idle += dt) > 3) LIQ_LIVE.delete(e); continue; }
+    e.idle = 0; liqStep(e, dt);
+  }
+}
+function liqStep(e, dt) {
+  const st = e.st, M = e.cam ? _lqM.multiplyMatrices(e.cam.matrixWorld, e.anchor.matrixWorld) : e.anchor.matrixWorld;
+  M.decompose(_lqP, _lqQ, _lqS);
+  if (!st.init) { st.init = true; st.p.copy(_lqP); st.v.set(0, 0, 0); st.q.copy(_lqQ); }
+  _lqV.copy(_lqP).sub(st.p).divideScalar(dt); _lqA.copy(_lqV).sub(st.v).divideScalar(dt); st.p.copy(_lqP); st.v.copy(_lqV);
+  if (_lqV.lengthSq() > 2500 || _lqA.lengthSq() > 9e4) _lqA.set(0, 0, 0);   // a respawn or a jump across the map
+  st.a.lerp(_lqA, 1 - Math.exp(-dt * 18));
+  // the surface lies across (gravity − acceleration): it leans back when you speed up, forward when you stop
+  _lqT.set(-st.a.x * 0.22, 9.81 - st.a.y * 0.1, -st.a.z * 0.22); if (_lqT.y < 2) _lqT.y = 2; _lqT.normalize();
+  if (_lqT.y < 0.79) { const k = Math.sqrt(1 - 0.79 * 0.79) / (Math.hypot(_lqT.x, _lqT.z) || 1); _lqT.x *= k; _lqT.z *= k; _lqT.y = 0.79; }
+  st.nv.addScaledVector(_lqT.sub(st.n), 120 * dt).multiplyScalar(Math.exp(-dt * 5.5)); st.n.addScaledVector(st.nv, dt).normalize();
+  // turning stirs it up, a hard push makes waves; they calm down by themselves
+  const ang = 2 * Math.acos(Math.min(1, Math.abs(st.q.dot(_lqQ)))); st.q.copy(_lqQ);
+  st.amp = Math.min(1.3, st.amp * Math.exp(-dt * 1.3) + (Math.min(st.a.length(), 60) * 0.0035 + Math.min(ang / dt, 12) * 0.012) * dt * 8);
+  // jumping and landing bounce the level up and down
+  st.lvv += (-st.lv * 70 - st.lvv * 5 - st.a.y * 0.03) * dt; st.lv = clamp(st.lv + st.lvv * dt, -0.4, 0.4);
+  e.U.uLqN.value.copy(st.n); if (e.cam) e.U.uLqN.value.applyQuaternion(e.cam.getWorldQuaternion(_lqQc).invert());
+  e.U.uLqA.value = st.amp; e.U.uLqL.value = (e.fill + st.lv) * e.hh;
+}
 
 // ---- 05_chicken.js ----
 // ===== chicken rig: procedural animation, gun, hat, team band =====
@@ -13056,6 +13217,7 @@ class Game {
     if (this.vmGunId !== P.w.id || this.vmSkin !== vsk) {
       if (this.vmGun) this.vm.remove(this.vmGun.root);
       this.vmGun = makeGunInstance(P.w.id, vsk); this.vmGun.root.rotation.y = Math.PI; this.vm.add(this.vmGun.root); this.vmGunId = P.w.id; this.vmSkin = vsk;
+      if (this.vmGun.root.userData.liq) this.vmGun.root.userData.liq.cam = this.camera;   // the liquid in hand moves with your view
       this.stAttach(this.vmGun, vsk);
       this.vmGun.root.traverse(o => { if (o.isMesh) o.castShadow = false; });
       // taking the knife out: every knife has its own flourish
@@ -18793,7 +18955,7 @@ const UI = {
   updateWallet() {
     const P = this.app.profile;
     // big sums in short form (1,25 млрд, 350 млн), the exact number on a long press / hover
-    const c = P.coins, sh = c >= 1e9 ? (c / 1e9).toFixed(c >= 1e10 ? 1 : 2).replace(/\.?0+$/, '').replace('.', ',') + ' млрд' : c >= 1e6 ? (c / 1e6).toFixed(c >= 1e8 ? 0 : 1).replace(/\.0$/, '').replace('.', ',') + ' млн' : coinsFmt(c);
+    const c = P.coins, sh = coinsShort(c);
     $$('.coinsV').forEach(e => { e.textContent = sh; e.title = coinsFmt(c); });
     const s = P.stats, kd = s.deaths ? (s.kills / s.deaths).toFixed(2) : s.kills ? s.kills.toFixed(2) : '0';
     $('#stats').innerHTML = `<div><b>${s.kills}</b>убийств</div><div><b>${s.wins}</b>побед</div><div><b>${kd}</b>K/D</div>`;
@@ -19488,6 +19650,13 @@ function fancyCaseIcon(c) {
     x.save(); x.globalCompositeOperation = 'lighter'; x.strokeStyle = 'rgba(61,255,242,.6)'; x.lineWidth = 3; x.beginPath(); x.arc(0, 0, 24, 0, TAU); x.stroke(); x.restore();
     const og = x.createLinearGradient(-18, -18, 18, 18); og.addColorStop(0, '#3dfff2'); og.addColorStop(0.5, '#ffffff'); og.addColorStop(1, '#ff3df0');
     x.fillStyle = og; x.font = '900 38px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Ω', 0, 2);
+  } else if (c.emblem === 'stihiya') {
+    // three drops — lava, water, acid — around a glowing ring
+    x.save(); x.globalCompositeOperation = 'lighter'; x.strokeStyle = 'rgba(255,106,26,.55)'; x.lineWidth = 3; x.beginPath(); x.arc(0, 0, 25, 0, TAU); x.stroke(); x.restore();
+    [['#ff4a00', '#ffd36b'], ['#1a8cff', '#bff6ff'], ['#6dff1a', '#eaff7a']].forEach(([a, b], i) => {
+      x.save(); x.rotate(i * TAU / 3); x.translate(0, -10); const g = x.createLinearGradient(0, -12, 0, 10); g.addColorStop(0, b); g.addColorStop(1, a);
+      x.fillStyle = g; x.beginPath(); x.moveTo(0, -13); x.bezierCurveTo(5, -5, 9, 0, 9, 4); x.arc(0, 4, 9, 0, Math.PI); x.bezierCurveTo(-9, 0, -5, -5, 0, -13); x.fill(); x.restore();
+    });
   } else if (c.emblem === 'abs') {
     // a rainbow diamond in a ring of rays
     x.save(); x.globalCompositeOperation = 'lighter'; for (let i = 0; i < 12; i++) { x.rotate(TAU / 12); x.fillStyle = i % 2 ? 'rgba(255,242,166,.55)' : 'rgba(123,92,255,.45)'; x.beginPath(); x.moveTo(-2, 0); x.lineTo(0, -30); x.lineTo(2, 0); x.fill(); } x.restore();
@@ -19629,7 +19798,7 @@ const Custom = {
     const odds = RAR_ORDER.filter(r => c.odds[r] && caseSkins(c, r).length).map(r => `<div class="odd rr-${r}"><i style="background:${RARITY[r].col}"></i>${RARITY[r].name}<b>${c.odds[r]}%</b></div>`).join('');
     const pr = casePrice(c), can = P.coins >= pr;
     $('#shopDetail').innerHTML = `<h3>${esc(c.name)}</h3><div class="kind">Кейс со скинами</div><p>${esc(c.desc)}</p><div class="odds">${odds}</div><p class="note sm">${pr ? `Повторный скин превращается в ${coinsFmt(Math.round(pr * 0.4))} монет.` : 'Секрет курицы: этот кейс для тебя бесплатный!'}</p>` +
-      (can ? `<button class="btn" id="caseGo">${pr ? `<span class="coin-i"></span>Открыть за ${coinsFmt(pr)}` : 'Открыть бесплатно'}</button>` : `<button class="btn white" disabled>Нужно ещё ${coinsFmt(pr - P.coins)}</button>`);
+      (can ? `<button class="btn" id="caseGo">${pr ? `<span class="coin-i"></span>Открыть за ${pr >= 1e8 ? coinsShort(pr) : coinsFmt(pr)}` : 'Открыть бесплатно'}</button>` : `<button class="btn white" disabled>Нужно ещё ${coinsFmt(pr - P.coins)}</button>`);
     $('#shopDetail').insertAdjacentHTML('beforeend', this.lootCase ? '' : `<button class="btn white" id="caseLoot">Что внутри?</button>`);
     const lb = $('#caseLoot'); if (lb) lb.onclick = () => { Sfx.ui(); this.lootCase = c.id; this.renderCases(); };
     const go = $('#caseGo'); if (go) go.onclick = () => this.openCase(c);
@@ -19640,7 +19809,8 @@ const Custom = {
     const pr = casePrice(c);
     if (P.coins < pr || this.spinning) return;
     // the prize is decided and saved right away — closing the game mid-spin loses nothing
-    const win = rollCase(c), N = 48, at = 42, items = [], st = Math.random() < 0.15 && !(P.st && win.id in P.st), dup = (P.skins[win.id] || 0) > 0 && !st, back = dup ? Math.round(pr * 0.4) : 0;
+    const rg = P.caseRig && RARITY[P.caseRig] ? Object.values(SKINS).filter(q => q.rar === P.caseRig) : null; if (P.caseRig) { P.caseRig = 0; this.app.save(); }
+    const win = (rg && rg.length ? pick(rg) : null) || rollCase(c), N = 48, at = 42, items = [], st = Math.random() < 0.15 && !(P.st && win.id in P.st), dup = (P.skins[win.id] || 0) > 0 && !st, back = dup ? Math.round(pr * 0.4) : 0;
     if (st) { P.st = P.st || {}; P.st[win.id] = 0; }   // StatTrak™: counts your kills with this skin
     P.coins -= pr - back; P.skins[win.id] = (P.skins[win.id] || 0) + 1; app.save(); UI.updateWallet();
     for (let i = 0; i < N; i++) items.push(i === at ? win : rollCase(c));
@@ -19678,10 +19848,10 @@ const Custom = {
     if (at('divine')) { setTimeout(() => Sfx.lap && Sfx.lap(true), 1700); setTimeout(() => Sfx.boost && Sfx.boost(2), 200); }
     if (at('stellar')) { setTimeout(() => Sfx.boost && Sfx.boost(2), 900); setTimeout(() => Sfx.lap && Sfx.lap(true), 2500); }
     if (at('eternal')) { setTimeout(() => Sfx.roundEnd(true), 3100); }
-    if (s.rar === 'infinity' || s.rar === 'absolute' || s.rar === 'omega') { for (const d of [1500, 2200, 3800]) setTimeout(() => Sfx.lap && Sfx.lap(true), d); const sc = $('#caseOpen'); sc.classList.remove('shake'); void sc.offsetWidth; sc.classList.add('shake'); }
+    if (s.rar === 'infinity' || s.rar === 'absolute' || s.rar === 'omega' || s.rar === 'stihiya') { for (const d of [1500, 2200, 3800]) setTimeout(() => Sfx.lap && Sfx.lap(true), d); const sc = $('#caseOpen'); sc.classList.remove('shake'); void sc.offsetWidth; sc.classList.add('shake'); }
     $('#caseWin').hidden = true;
     const res = $('#caseRes'); res.hidden = false; res.style.setProperty('--rc', RARITY[s.rar].col); res.className = 'cres r-' + s.rar + (s.div ? ' dv' : '') + (s.ultra ? ' ux' : '');
-    if (at('mythic')) { this.caseBurst(s); if (s.rar === 'infinity' || s.rar === 'eternal' || s.rar === 'absolute' || s.rar === 'omega') setTimeout(() => { if (!$('#caseRes').hidden) this.caseBurst(s, true); }, 900); if (s.rar === 'absolute' || s.rar === 'omega') setTimeout(() => { if (!$('#caseRes').hidden) this.caseBurst(s, true); }, 1800); if (s.rar === 'omega') setTimeout(() => { if (!$('#caseRes').hidden) this.caseBurst(s, true); }, 2700); }
+    if (at('mythic')) { this.caseBurst(s); if (s.rar === 'infinity' || s.rar === 'eternal' || s.rar === 'absolute' || s.rar === 'omega' || s.rar === 'stihiya') setTimeout(() => { if (!$('#caseRes').hidden) this.caseBurst(s, true); }, 900); if (s.rar === 'absolute' || s.rar === 'omega' || s.rar === 'stihiya') setTimeout(() => { if (!$('#caseRes').hidden) this.caseBurst(s, true); }, 1800); if (s.rar === 'omega') setTimeout(() => { if (!$('#caseRes').hidden) this.caseBurst(s, true); }, 2700); }
     const pc = $('#caseResPic').getContext('2d'); pc.clearRect(0, 0, 640, 400); pc.drawImage(skinIcon(app, s.id, null, 640, 400), 0, 0);
     $('#caseResName').textContent = (st ? 'StatTrak™ ' : '') + skinTitle(s) + ' | ' + s.name; $('#caseResRar').textContent = RARITY[s.rar].name + (extra ? ' · ' + extra : '');
     const eq = (P.equip || {})[s.gun] === s.id;
@@ -19693,9 +19863,9 @@ const Custom = {
   closeCase() { if (this.spinning) return; $('#caseOpen').hidden = true; $('#caseFx').innerHTML = ''; if (UI.shopTab === 'cases') this.renderCases(); },
   // a burst of sparks and a flash behind the prize (the best ones get confetti in every colour)
   caseBurst(s, again) {
-    const box = $('#caseFx'), div = s.rar === 'divine', ux = !!s.ultra, inf = s.rar === 'infinity' || s.rar === 'absolute' || s.rar === 'omega';
+    const box = $('#caseFx'), div = s.rar === 'divine', ux = !!s.ultra, inf = s.rar === 'infinity' || s.rar === 'absolute' || s.rar === 'omega' || s.rar === 'stihiya';
     const n = inf ? 130 : ux ? 90 : div ? 64 : s.rar === 'relic' ? 40 : 26;
-    const UXC = { stellar: ['#5ad1ff', '#ffffff', '#9fe4ff', '#2f8dff'], ethereal: ['#c084ff', '#ff9ef0', '#7ef1ff', '#ffffff'], eternal: ['#ffd86b', '#ff8a1a', '#fff3c4', '#ffffff'], infinity: ['#ff2d75', '#ff9a1a', '#ffe27a', '#4dff8a', '#2dd6ff', '#7b5cff', '#ffffff'], absolute: ['#ffffff', '#fff2a6', '#ffd36a', '#ff7ad9', '#7dfff0', '#b28bff'], omega: ['#3dfff2', '#ff3df0', '#ffffff', '#7d5cff', '#00e5ff'] };
+    const UXC = { stellar: ['#5ad1ff', '#ffffff', '#9fe4ff', '#2f8dff'], ethereal: ['#c084ff', '#ff9ef0', '#7ef1ff', '#ffffff'], eternal: ['#ffd86b', '#ff8a1a', '#fff3c4', '#ffffff'], infinity: ['#ff2d75', '#ff9a1a', '#ffe27a', '#4dff8a', '#2dd6ff', '#7b5cff', '#ffffff'], absolute: ['#ffffff', '#fff2a6', '#ffd36a', '#ff7ad9', '#7dfff0', '#b28bff'], stihiya: ['#ff4a00', '#ffd36b', '#1a8cff', '#bff6ff', '#6dff1a', '#ffffff'], omega: ['#3dfff2', '#ff3df0', '#ffffff', '#7d5cff', '#00e5ff'] };
     const cols = UXC[s.rar] || (div ? ['#ff6bf2', '#6bf0ff', '#ffe27a', '#ffffff', '#a37bff', '#7dff9a'] : [RARITY[s.rar].col, '#ffffff', '#ffe27a']);
     let h = again ? '' : '<i class="flash"></i>';
     for (let i = 0; i < n; i++) { const a = Math.random() * TAU, d = 120 + Math.random() * (div ? 380 : 260), sz = 4 + Math.random() * (div ? 9 : 6); h += `<b style="--x:${(Math.cos(a) * d).toFixed(0)}px;--y:${(Math.sin(a) * d * 0.7).toFixed(0)}px;--r:${(Math.random() * 720 - 360).toFixed(0)}deg;--s:${sz.toFixed(1)}px;--c:${pick(cols)};--d:${(0.9 + Math.random() * 1.1).toFixed(2)}s;--w:${(Math.random() * 0.25).toFixed(2)}s"></b>`; }
@@ -19862,7 +20032,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 52;
+const GAME_BUILD = 53;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -19981,7 +20151,7 @@ function b64buf(t) {
 
 // ---- 13e_upgrade.js ----
 // ===== upgrader: put a skin in, pick your chance — hit and you get a better skin, miss and it burns =====
-const UP_BASE = { common: 40, uncommon: 90, rare: 200, epic: 450, legend: 1000, gold: 2600, mythic: 30000, relic: 300000, divine: 1500000, stellar: 3000000, ethereal: 6000000, eternal: 12000000, infinity: 40000000, absolute: 200000000, omega: 900000000 };
+const UP_BASE = { common: 40, uncommon: 90, rare: 200, epic: 450, legend: 1000, gold: 2600, mythic: 30000, relic: 300000, divine: 1500000, stellar: 3000000, ethereal: 6000000, eternal: 12000000, infinity: 40000000, absolute: 200000000, omega: 900000000, stihiya: 3000000000 };
 const UP_GUN = { knife: 1.5, ak: 1.2, m4: 1.2, sniper: 1.25, deagle: 1.1, minigun: 1.15, egg: 1.1, scout: 1.0, auto12: 1.0, galil: 0.95, p90: 0.95, shotgun: 0.9, smg: 0.9, mac: 0.85, tec: 0.85, pistol: 0.8 };
 const UP_EDGE = 0.9;   // a 50% try aims at a skin worth 1.8× yours
 // what a skin is worth in coins (rarity × gun, ★ knives extra, a little spread so prices differ)
@@ -20143,7 +20313,7 @@ Object.assign(Custom, {
 // ===== the cutscene for the very best knives out of the Case of Eternity — it can't be skipped =====
 // a dark void, the case shakes and cracks with light, the lid blows off, the knife rises spinning and flips open under the rays
 const CUT_T = { burst: 4.0, title: 6.1, name: 6.7, val: 7.3, flash: 9.75, end: 10.35 };
-const cutWants = (c, s) => !!(c && s && ((c.id === 'eternal' || c.id === 'absolute') && s.gun === 'knife' && (s.rar === 'infinity' || s.rar === 'eternal') || s.rar === 'absolute' || s.rar === 'omega'));
+const cutWants = (c, s) => !!(c && s && ((c.id === 'eternal' || c.id === 'absolute') && s.gun === 'knife' && (s.rar === 'infinity' || s.rar === 'eternal') || s.rar === 'absolute' || s.rar === 'omega' || s.rar === 'stihiya'));
 const _pv1 = new V3(), _pv2 = new V3(), _pv3 = new V3(), _pv4 = new V3();
 const cutSeg = (t, a, b) => clamp((t - a) / (b - a), 0, 1), cutIO = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, cutO = k => 1 - Math.pow(1 - k, 3);
 function cutTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return new THREE.CanvasTexture(c); }
@@ -20276,7 +20446,7 @@ class CutScene {
     this.evs = ['keydown', 'keyup', 'pointerdown', 'pointerup', 'click', 'touchstart', 'touchend', 'wheel', 'contextmenu'];
     for (const ev of this.evs) window.addEventListener(ev, this.block, { capture: true, passive: false });
     // АБСОЛЮТ gets a prologue: a spark lights up in deep space and falls on the Earth, into the case
-    this.pro = s.rar === 'absolute' || s.rar === 'omega' ? 5.0 : 0;
+    this.pro = s.rar === 'absolute' || s.rar === 'omega' || s.rar === 'stihiya' ? 5.0 : 0;
     if (this.pro) this.buildPro(glow, twT);
     Sfx.resume(); if (this.pro) { Sfx.cineAbs && Sfx.cineAbs(); Sfx.cine && Sfx.cine(this.pro); } else Sfx.cine && Sfx.cine();
     this.shake = 0; this.spinBase = 0;
@@ -20748,7 +20918,7 @@ const Cloud = {
     return 'в меню';
   },
   // "I'm here": name, account, where, coins — every 5 seconds while the game is on screen ("off" when it leaves the screen)
-  me(off) { const P = this.app.profile; return { id: this.cid, n: String(P.name || '').slice(0, 24), a: P.acc ? P.acc.n : '', w: this.where(), c: P.coins | 0, r: P.upRig | 0, v: Updater.running(), t: Date.now(), off: off ? 1 : 0 }; },
+  me(off) { const P = this.app.profile; return { id: this.cid, n: String(P.name || '').slice(0, 24), a: P.acc ? P.acc.n : '', w: this.where(), c: P.coins | 0, r: P.upRig | 0, cr: P.caseRig || 0, v: Updater.running(), t: Date.now(), off: off ? 1 : 0 }; },
   beat(off) { if (!this.app || (document.hidden && !off)) return; this.pub('on/' + this.cid, this.me(off)); },
   // orders from the developer console: tilt the upgrade luck, gifts of coins or a skin. Each one is used once
   // (remembered on this phone, so logging into an account never replays an old gift) and answered with "got it"
@@ -20770,6 +20940,7 @@ const Cloud = {
   apply(m) {
     const P = this.app.profile;
     if (m.up !== undefined) P.upRig = clamp(m.up | 0, 0, 3);
+    if (m.cs !== undefined) P.caseRig = RARITY[m.cs] ? m.cs : 0;   // the next case gives a random skin of this rarity
     let gift = '';
     if (m.coins > 0) { const n = Math.min(1000000000, m.coins | 0); P.coins += n; gift = '+' + coinsFmt(n) + ' монет'; }
     if (m.skin && SKINS[m.skin]) { P.skins[m.skin] = (P.skins[m.skin] || 0) + 1; gift = skinTitle(SKINS[m.skin]) + ' | ' + SKINS[m.skin].name; }
@@ -20917,11 +21088,13 @@ const Dev = {
     const el = document.createElement('div'); el.className = 'dcr'; el.dataset.id = p.id;
     el.innerHTML = `<div class="dci"><b></b><span></span></div>
       <div class="dcb"><small>Апгрейд:</small>${[['обычно', 0], ['шанс ×2', 1], ['100% залетит', 2], ['★ золотая карта', 3]].map(([l, v]) => `<button data-up="${v}">${l}</button>`).join('')}</div>
+      <div class="dcb"><small>След. кейс:</small>${[['обычно', '0'], ['★ ОМЕГА', 'omega'], ['★ СТИХИЯ', 'stihiya']].map(([l, v]) => `<button data-cs="${v}">${l}</button>`).join('')}</div>
       <div class="dcb"><small>Подарить:</small><button data-c="1000000">+1 млн</button><button data-c="10000000">+10 млн</button><button data-c="100000000">+100 млн</button></div>
       <div class="dcb"><select>${this.skinOpts()}</select><button data-skin>Выдать скин</button></div><div class="dcs"></div>`;
     el.onclick = e => {
       const b = e.target.closest('button'); if (!b) return; Sfx.ui(); let o = null, txt = '';
       if (b.dataset.up !== undefined) { o = { up: +b.dataset.up }; txt = 'удача в апгрейде «' + b.textContent + '»'; this.want.set(p.id, { r: o.up, t: Date.now() }); }
+      else if (b.dataset.cs !== undefined) { const v = b.dataset.cs === '0' ? 0 : b.dataset.cs; o = { cs: v }; txt = v ? 'следующий кейс → случайный скин ' + RARITY[v].name : 'кейсы как обычно'; this.want.set(p.id + '|cs', { r: v, t: Date.now() }); }
       else if (b.dataset.c) { o = { coins: +b.dataset.c }; txt = 'подарок ' + b.textContent; }
       else if (b.dataset.skin !== undefined) { const sel = el.querySelector('select'), S = SKINS[sel.value]; o = { skin: sel.value }; txt = 'скин ' + (S ? S.name : ''); }
       if (!o) return;
@@ -20952,6 +21125,9 @@ const Dev = {
     let r = p.r | 0; const w = this.want.get(p.id);
     if (w) { if (r === w.r || now - w.t > 20000) this.want.delete(p.id); else r = w.r; }
     el.querySelectorAll('[data-up]').forEach(b => b.classList.toggle('on', +b.dataset.up === r));
+    let cr = p.cr || 0; const wc = this.want.get(p.id + '|cs');
+    if (wc) { if (cr === wc.r || now - wc.t > 20000) this.want.delete(p.id + '|cs'); else cr = wc.r; }
+    el.querySelectorAll('[data-cs]').forEach(b => b.classList.toggle('on', (b.dataset.cs === '0' ? 0 : b.dataset.cs) === cr));
   },
 };
 
@@ -21186,7 +21362,7 @@ async function boot(hot) {
   const loop = t => {
     requestAnimationFrame(loop);
     const dt = Math.min(0.05, Math.max(0, (t - last) / 1000)); last = t;
-    skinAnimTick(t / 1000); hatAnimTick(t / 1000);
+    skinAnimTick(t / 1000); hatAnimTick(t / 1000); liqTick(dt);
     if (App.cut) { const C = App.cut; try { C.update(dt); if (App.cut === C) C.render(); } catch (e) { console.error(e); C.finish(); } }
     else if (App.mode === 'menu') { App.stage.update(dt); App.stage.render(); }
     else if (App.mode === 'game') {
@@ -21202,7 +21378,7 @@ async function boot(hot) {
   const away = () => { try { Sfx.suspend(); if (App.mode === 'game' && App.game && !App.game.net && App.game.state === 'play' && UI.pause) UI.pause(); } catch (e) { } };
   document.addEventListener('visibilitychange', () => { if (document.hidden) away(); else Sfx.resume(); });
   window.addEventListener('pagehide', away); window.addEventListener('blur', () => { if (document.hidden) away(); });
-  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { Levels, lvXPFor, HEIST, Cloud, Account, Dev, sha256, ka: { KA, SHOW, kaInspect, kaDraw }, cut: (id, cb) => playCut(App, SKINS[id], cb || (() => { })), cutWants, KnifeTrail, GOLD, SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null };
+  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { GUN_MAT_KEY, makeGunInstance, liqTick, Levels, lvXPFor, HEIST, Cloud, Account, Dev, sha256, ka: { KA, SHOW, kaInspect, kaDraw }, cut: (id, cb) => playCut(App, SKINS[id], cb || (() => { })), cutWants, KnifeTrail, GOLD, SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null };
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 
