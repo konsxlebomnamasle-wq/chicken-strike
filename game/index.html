@@ -515,6 +515,19 @@ html::before,html::after,body::before,body::after{content:none!important;display
 .lootRar.rr-stihiya i,.odd.rr-stihiya i{background:var(--g)!important}.odd.rr-stihiya{font-weight:900}
 .ci.rr-stihiya{border-bottom-width:8px;background:linear-gradient(180deg,#2a0800,#001a33 55%,#062a00);box-shadow:inset 0 0 26px rgba(255,106,26,.8)}
 #caseFx.u-stihiya::before{background:repeating-conic-gradient(from 0deg,rgba(255,74,0,.3) 0 4deg,rgba(26,140,255,.26) 4deg 8deg,rgba(109,255,26,.24) 8deg 12deg,transparent 12deg 18deg);animation-duration:2s}
+/* СИНГУЛЯРНОСТЬ */
+.cres.r-sing,.rar.rr-sing,.lootRar.rr-sing,.odd.rr-sing{--g:linear-gradient(90deg,#000,#b266ff,#ff7a1a,#fff2c8,#00e5ff,#ff2df0,#000)}
+.cres.r-sing b{font-size:42px;animation:relicShine .8s linear infinite,sgPulse 1.1s steps(1) infinite}
+@keyframes sgPulse{0%{filter:drop-shadow(0 0 24px #b266ff) drop-shadow(0 0 48px #ff7a1a)}25%{filter:drop-shadow(-4px 0 0 #ff2df0) drop-shadow(4px 0 0 #00e5ff) drop-shadow(0 0 40px #b266ff)}30%{filter:drop-shadow(0 0 24px #b266ff) drop-shadow(0 0 48px #ff7a1a)}70%{filter:drop-shadow(0 0 30px #fff2c8) drop-shadow(0 0 60px #b266ff)}}
+.cres.r-sing canvas{animation:uxGlow .7s linear infinite}
+.rar.rr-sing{background:var(--g)!important;background-size:300% 100%!important;animation:relicShine 1.3s linear infinite;color:#fff!important;text-shadow:0 0 3px #000,0 0 6px #000}
+.lootRar.rr-sing i,.odd.rr-sing i{background:var(--g)!important}.odd.rr-sing{font-weight:900}
+.ci.rr-sing{border-bottom-width:8px;background:radial-gradient(circle at 50% 45%,#000 0 26%,#2a0a3a 34%,#3a1400 46%,#05000a 70%);box-shadow:inset 0 0 28px rgba(178,102,255,.85),inset 0 0 8px rgba(255,122,26,.6)}
+#caseFx.u-sing::before{background:repeating-conic-gradient(from 0deg,rgba(178,102,255,.32) 0 3deg,rgba(255,122,26,.26) 3deg 6deg,rgba(0,229,255,.2) 6deg 9deg,transparent 9deg 15deg);animation-duration:1.4s}
+#cutFx.sg #cutRar{font-size:clamp(26px,8.6vh,82px);letter-spacing:1em;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;text-shadow:-3px 0 rgba(255,45,240,.9),3px 0 rgba(0,229,255,.9),0 0 22px var(--c1);filter:none;animation:sgGl 1.7s steps(1) infinite;transform:scale(1.5)}
+#cutFx.sg.r1 #cutRar{letter-spacing:.12em;transform:none}
+#cutFx.sg #cutName{text-shadow:-2px 0 rgba(255,45,240,.7),2px 0 rgba(0,229,255,.7),0 2px 0 #000}
+@keyframes sgGl{0%{clip-path:inset(0 0 0 0);translate:0 0}7%{clip-path:inset(10% 0 58% 0);translate:-9px 0}9%{clip-path:inset(62% 0 6% 0);translate:10px 0}11%{clip-path:inset(0 0 0 0);translate:0 0}46%{text-shadow:-3px 0 rgba(255,45,240,.9),3px 0 rgba(0,229,255,.9),0 0 22px var(--c1)}47%{text-shadow:-10px 0 rgba(255,45,240,.95),10px 0 rgba(0,229,255,.95),0 0 30px #fff;translate:3px -2px}49%{text-shadow:-3px 0 rgba(255,45,240,.9),3px 0 rgba(0,229,255,.9),0 0 22px var(--c1);translate:0 0}72%{clip-path:inset(38% 0 33% 0);translate:7px 0}74%{clip-path:inset(0 0 0 0);translate:0 0}}
 /* АБСОЛЮТ */
 .cres.r-absolute,.rar.rr-absolute,.lootRar.rr-absolute,.odd.rr-absolute{--g:linear-gradient(90deg,#ffffff,#fff2a6,#ffd36a,#ff7ad9,#7dfff0,#b28bff,#ffffff)}
 .cres.r-absolute b{font-size:36px;animation:relicShine 1s linear infinite,absPulse 1.2s ease-in-out infinite}
@@ -8845,11 +8858,11 @@ const RARITY = {
   common: { name: 'Обычный', col: '#b0c3d9' }, uncommon: { name: 'Необычный', col: '#5e98d9' }, rare: { name: 'Редкий', col: '#4b69ff' },
   epic: { name: 'Эпический', col: '#8847ff' }, legend: { name: 'Легендарный', col: '#d32ce6' }, gold: { name: 'Золотой', col: '#ffc61a' },
   mythic: { name: 'Мифический', col: '#ff4646' }, relic: { name: 'Реликвия', col: '#22e8ff' }, divine: { name: 'Божественный', col: '#ff6bf2' },
-  stellar: { name: 'Звёздный', col: '#5ad1ff' }, ethereal: { name: 'Неземной', col: '#c084ff' }, eternal: { name: 'Вечный', col: '#ffd86b' }, infinity: { name: 'Бесконечность', col: '#ff2d75' }, absolute: { name: 'АБСОЛЮТ', col: '#fff2a6' }, omega: { name: 'ОМЕГА', col: '#3dfff2' }, stihiya: { name: 'СТИХИЯ', col: '#ff6a1a' },
+  stellar: { name: 'Звёздный', col: '#5ad1ff' }, ethereal: { name: 'Неземной', col: '#c084ff' }, eternal: { name: 'Вечный', col: '#ffd86b' }, infinity: { name: 'Бесконечность', col: '#ff2d75' }, absolute: { name: 'АБСОЛЮТ', col: '#fff2a6' }, omega: { name: 'ОМЕГА', col: '#3dfff2' }, stihiya: { name: 'СТИХИЯ', col: '#ff6a1a' }, sing: { name: 'СИНГУЛЯРНОСТЬ', col: '#b266ff' },
 };
-const RAR_ORDER = ['common', 'uncommon', 'rare', 'epic', 'legend', 'gold', 'mythic', 'relic', 'divine', 'stellar', 'ethereal', 'eternal', 'infinity', 'absolute', 'omega', 'stihiya'];
+const RAR_ORDER = ['common', 'uncommon', 'rare', 'epic', 'legend', 'gold', 'mythic', 'relic', 'divine', 'stellar', 'ethereal', 'eternal', 'infinity', 'absolute', 'omega', 'stihiya', 'sing'];
 // the four top tiers: living shaders with an extra glow at the edges and a shine that runs over the gun
-const RAR_ULTRA = ['stellar', 'ethereal', 'eternal', 'infinity', 'absolute', 'omega', 'stihiya'];
+const RAR_ULTRA = ['stellar', 'ethereal', 'eternal', 'infinity', 'absolute', 'omega', 'stihiya', 'sing'];
 // skin themes: pattern + palette; every gun gets a few of them
 const SKIN_THEMES = {
   sand: { name: 'Песчаная буря', rar: 'common', pat: 'camo', cols: ['#c9a66b', '#8b6b3d', '#e3cfa0', '#6f5530'] },
@@ -9007,6 +9020,18 @@ const SKINS = {};
     const id = (model ? 'knife_' + model : gun) + '_' + th;
     SKINS[id] = { id, gun, model: model || undefined, title: model ? '★ ' + KT[model] : undefined, theme: th, name, rar: 'stihiya', pat: 'liquid', liq, cols, val, ultra: true, set: 'L', aura: true, trail: true };
   }
+  // ✦ СИНГУЛЯРНОСТЬ: skins that break physics — they grow with kills, kill in their own way and bend space round them (0,5%)
+  for (const [gun, model, th, name, sing, cols, val] of [
+    ['knife', 'butterfly', 'horizon', 'Горизонт событий', 'hole', ['#000000', '#ff7a1a', '#fff2c8', '#8a4dff'], 25000000000],
+    ['knife', 'karambit', 'cryo', 'Криостаз', 'ice', ['#00101f', '#5fd8ff', '#ffffff', '#b8f4ff'], 22000000000],
+    ['knife', 'm9', 'glitch', 'Глитч', 'glitch', ['#000008', '#00e5ff', '#ff2df0', '#ffffff'], 20000000000],
+    ['sniper', 0, 'thunder', 'Гроза', 'storm', ['#02040c', '#3d7dff', '#e8f4ff', '#9d7bff'], 18000000000],
+    ['ak', 0, 'quasar', 'Квазар', 'nova', ['#0a0010', '#ff6a1a', '#fff6d0', '#ff2d75'], 16000000000],
+    ['deagle', 0, 'midas', 'Мидас', 'midas', ['#2a1800', '#ffcc33', '#fff6c8', '#ff9a1a'], 14000000000],
+  ]) {
+    const id = (model ? 'knife_' + model : gun) + '_' + th;
+    SKINS[id] = { id, gun, model: model || undefined, title: model ? '★ ' + KT[model] : undefined, theme: th, name, rar: 'sing', pat: 'sing', sing, cols, val, ultra: true, set: 'S', aura: true, trail: true };
+  }
 })();
 const CASES = [
   { id: 'farm', name: 'Фермерский кейс', price: 150, col: '#7ed957', guns: ['pistol', 'tec', 'mac', 'smg', 'shotgun', 'galil', 'egg'], odds: { common: 52, uncommon: 27, rare: 13.5, epic: 5.6, legend: 1.6, gold: 0.3 }, desc: 'Пистолеты, ПП, дробовик, Galil AR и гранатомёт M79.' },
@@ -9017,6 +9042,7 @@ const CASES = [
   { id: 'royal', tag: 'реликвии до 1 000 000', name: 'Императорский кейс', price: 60000, col: '#c39bff', col2: '#1a0b33', emblem: 'crown', guns: SKIN_GUNS, odds: { common: 0, uncommon: 0, rare: 0, epic: 0, legend: 0, gold: 51.2, mythic: 45, relic: 3.8 }, desc: 'Только золото и выше. 3,8% на реликвию: Изумрудная бабочка, Рубиновый керамбит, AK «Император», Огненный дракон…' },
   { id: 'shine', tag: 'божественные скины', name: 'Кейс Сияния', price: 500000, col: '#ff6bf2', col2: '#2a0b4a', emblem: 'star', guns: SKIN_GUNS, sets: ['A'], odds: { mythic: 40, relic: 52, divine: 8 }, desc: 'Новая редкость — Божественный: живые скины, которые двигаются и переливаются. Северное сияние, Плазма, Хамелеон, Магма.' },
   { id: 'cosmos', tag: 'божественные до 2 000 000', name: 'Космический кейс', price: 1000000, col: '#5ab8ff', col2: '#0a0a3a', emblem: 'planet', guns: SKIN_GUNS, sets: ['A', 'B'], odds: { relic: 75, divine: 25 }, desc: 'Реликвии и божественные. Четверть шанса на живой скин: Туманность на AWP, Плазменный керамбит, Магма на AK, Молния на миниган…' },
+  { id: 'sing', tag: 'новая редкость СИНГУЛЯРНОСТЬ · 0,5%', name: 'Кейс Сингулярности', price: 5000000000, col: '#b266ff', col2: '#000000', emblem: 'sing', guns: SKIN_GUNS, sets: ['O', 'L', 'S'], odds: { omega: 39.5, stihiya: 60, sing: 0.5 }, desc: 'Кейс за 5 миллиардов. 0,5% — СИНГУЛЯРНОСТЬ: скины, которые ломают физику. Они растут с каждым убийством (5 стадий), убивают по-своему — затягивают в чёрную дыру, замораживают и разбивают, сжигают молнией, превращают в золото, — а вокруг них искажается пространство. 60% — СТИХИЯ, 39,5% — ОМЕГА.' },
   { id: 'stihiya', tag: 'новая редкость СТИХИЯ · 1%', name: 'Кейс Стихия', price: 1000000000, col: '#ff6a1a', col2: '#001424', emblem: 'stihiya', guns: SKIN_GUNS, sets: ['X', 'O', 'L'], odds: { absolute: 50, omega: 49, stihiya: 1 }, desc: 'Кейс за 1 миллиард. В скинах СТИХИИ внутри настоящая жидкость — лава, вода океана и кислота: она плещется, когда ходишь, прыгаешь и стреляешь. 49% — ОМЕГА, 50% — АБСОЛЮТ, 1% — СТИХИЯ.' },
   { id: 'omega', tag: 'новая редкость ОМЕГА · 1%', name: 'Кейс Омега', price: 250000000, col: '#3dfff2', col2: '#05001a', emblem: 'omega', guns: SKIN_GUNS, sets: ['U', 'X', 'O'], odds: { infinity: 39, absolute: 60, omega: 1 }, desc: 'Кейс за 250 миллионов, без Вечных. 60% — АБСОЛЮТ, 39% — Бесконечность, и 1% — новая редкость ОМЕГА: Портал, Ртуть, Буря, Нейросеть, Кристальная бездна и Чёрное зеркало. Внутри металла видна глубина, а где ты идёшь — остаётся след из света.' },
   { id: 'absolute', tag: 'новая редкость АБСОЛЮТ · 0,47%', name: 'Кейс Абсолюта', price: 50000000, col: '#fff2a6', col2: '#0a0018', emblem: 'abs', guns: SKIN_GUNS, sets: ['U', 'X'], odds: { eternal: 45, infinity: 54.53, absolute: 0.47 }, desc: 'Самый дорогой кейс в игре. Больше половины — Бесконечность, а 0,47% — новая редкость АБСОЛЮТ: Сверхновая бабочка, Душа дракона, Код вселенной, Чёрная дыра на AWP, Абсолютный ноль на AK и Корона богов на Deagle. Вокруг них летают искры, а выпадение показывают в катсцене.' },
@@ -9409,7 +9435,7 @@ const DIV_PAT = {
     glow = uC1 * gl * b * 1.4 + uC2 * gl * hd * 1.5 + uC3 * 0.04; rough = 0.25; metal = 0.5;`,
   blackhole: `vec2 q = (p - vec2(0.35, 0.12)) * 2.2; float r = length(q), a = atan(q.y, q.x);
     float hole = smoothstep(0.18, 0.12, r);
-    float disk = exp(-pow((r - 0.45) * 3.2, 2.0)) * (0.6 + 0.4 * skN(vec2(a * 4.0 - t * 2.5 + 1.0 / (r + 0.1), r * 6.0)));
+    float disk = exp(-(((r - 0.45) * 3.2) * ((r - 0.45) * 3.2))) * (0.6 + 0.4 * skN(vec2(a * 4.0 - t * 2.5 + 1.0 / (r + 0.1), r * 6.0)));
     float sw = pow(0.5 + 0.5 * sin(a * 3.0 - t * 2.0 + 6.0 / (r + 0.2)), 4.0) * exp(-r * 1.2);
     vec2 lp = q * (1.0 + 0.15 / (r * r + 0.05));
     float st = skStars(lp * 0.6 + 5.0, 70.0, t) + skStars(p * 1.5, 90.0, t * 1.2) * 0.5;
@@ -9514,7 +9540,7 @@ const KNIFE_FX_GLSL = `{
   vec3 kV = normalize(vViewPosition), kN = normalize(normal);
   float kF = 1.0 - abs(dot(kN, kV)); kF = kF * kF * kF;
   float kU = vKnP.z * 6.0 + vKnP.y * 3.0, kPh = fract(uKT * 0.31);
-  float kB = exp(-pow((kU - kPh * 3.4 + 1.3) * 6.5, 2.0));
+  float kB = exp(-(((kU - kPh * 3.4 + 1.3) * 6.5) * ((kU - kPh * 3.4 + 1.3) * 6.5)));
   vec2 kq = vec2(vKnP.z, vKnP.y + vKnP.x * 0.7) * 240.0, kc = floor(kq); float kh = fract(sin(dot(kc, vec2(12.9898, 78.233))) * 43758.5453);
   float ks = step(0.9, kh) * pow(max(0.0, sin(uKT * (2.5 + kh * 5.0) + kh * 50.0)), 18.0) * smoothstep(0.45, 0.0, length(fract(kq) - 0.5));
   vec3 kIr = 0.5 + 0.5 * cos(6.28318 * (kF * 1.3 + uKT * 0.07 + vec3(0.0, 0.33, 0.67)));
@@ -9567,6 +9593,7 @@ function addSkinUVs(root) {
 }
 function applySkin(root, skinId, gun) {
   const S = SKINS[skinId]; if (!S || S.gun !== gun) return;
+  if (S.sing) return applySing(root, S, gun);
   if (S.liq) return applyLiquid(root, S, gun);
   const all = S.pat === 'gold' || S.pat === 'chrome' || !!S.hi, melee = GUNS[gun] && GUNS[gun].melee;
   root.traverse(o => {
@@ -9650,7 +9677,7 @@ const LIQ_PAT = {
     above: `vec3 dq = q * 26.0; gg += uLqC2 * step(0.955, lqH(floor(dq))) * smoothstep(0.34, 0.18, length(fract(dq) - 0.5)) * 0.25;` },
   acid: { under: `
     vec3 p3 = qs * 3.4; float s1 = lqF(p3 + vec3(sin(t * 0.6), t * 0.22, cos(t * 0.45)) * 0.7), s2 = lqF(p3 * 2.0 + s1 * 2.6 - N * t * 0.25);
-    vec3 tox = mix(uLqC0 * 2.0 + uLqC1 * 0.18, uLqC1, smoothstep(0.28, 0.8, s2)) + uLqC2 * pow(smoothstep(0.62, 0.95, s2), 2.0) * 0.7;
+    vec3 tox = mix(uLqC0 * 2.0 + uLqC1 * 0.18, uLqC1, smoothstep(0.28, 0.8, s2)) + uLqC2 * ((smoothstep(0.62, 0.95, s2)) * (smoothstep(0.62, 0.95, s2))) * 0.7;
     float b = lqBub(qs, N, 10.0, 3.4, 0.78, t) + lqBub(qs + 1.9, N, 17.0, 4.6, 0.84, t) * 0.8 + lqBub(qs + 4.1, N, 26.0, 6.0, 0.9 - 0.12 * uLqA, t) * 0.5;
     lc = tox * 0.8 + uLqC2 * b * 0.7; lg = tox * 1.3 + uLqC2 * b * 1.4; sg = 1.3 + b * 2.0; rip = 0.02 * (0.5 + uLqA); mI = 0.8;`,
     top: `
@@ -9690,7 +9717,7 @@ const liqVessel = k => `{
   ${LIQ_PAT[k].top}
   // the glass: a light tint, brighter at the edges, and the glare of a window sliding over it
   vec3 rv = reflect(-V, normalize(normal)); float glare = pow(max(dot(rv, normalize(vec3(-0.35, 0.8, 0.5))), 0.0), 18.0) * 0.5 + pow(max(dot(rv, normalize(vec3(0.6, 0.3, 0.75))), 0.0), 40.0) * 0.3;
-  float mw = max(0.004, 0.016 * hs), men = exp(-pow(h / mw, 2.0)), aG = 0.15 + 0.55 * fr;
+  float mw = max(0.004, 0.016 * hs), men = exp(-((h / mw) * (h / mw))), aG = 0.15 + 0.55 * fr;
   lqAl = 1.0 - (1.0 - aG) * (1.0 - aL); float wl = aL * (1.0 - aG) / max(lqAl, 1e-3);
   vec3 gc = vec3(0.08, 0.09, 0.1) + uLqC1 * 0.01, gg = uLqC1 * (fr * 0.15 + 0.015);
   ${LIQ_PAT[k].above}
@@ -9777,6 +9804,171 @@ function liqStep(e, dt) {
   e.U.uLqN.value.copy(st.n); if (e.cam) e.U.uLqN.value.applyQuaternion(e.cam.getWorldQuaternion(_lqQc).invert());
   e.U.uLqA.value = st.amp; e.U.uLqL.value = (e.fill + st.lv) * e.hh;
 }
+
+// ---- 04d_sing.js ----
+// ===== ✦ СИНГУЛЯРНОСТЬ: skins that break physics. Each has its own living material, grows with kills through five
+// stages, pulses with your heartbeat when you are low and burns brighter on a streak — and in your hands space bends
+// around it (a real lens: the picture behind the weapon is pulled and twisted). =====
+const SING_STAGES = [0, 25, 100, 300, 1000];
+const SING_STAGE_NAME = ['Пробуждение', 'Руны', 'Искры', 'Аура', 'Полная форма'];
+const SING_LIVE = new Set(), SING_T = { value: 0 };
+const SingState = { shot: 0, pulse: 0, heat: 0 };   // the player's own: a shot flash, low health, a kill streak
+const singKills = id => ((App.profile && App.profile.sing) || {})[id] | 0;
+const singStage = id => { const k = singKills(id); let s = 0; for (let i = 0; i < SING_STAGES.length; i++) if (k >= SING_STAGES[i]) s = i; return s; };
+// how hard each one bends space around it: [swirl, pull, ring]
+const SING_LENS = { hole: [1.0, 0.45, 1.0], ice: [0.25, 0.12, 0.35], nova: [0.35, -0.18, 0.6], storm: [0.3, 0.1, 0.45], midas: [0.2, 0.15, 0.3], glitch: [0.15, 0.05, 0.25] };
+const SG_HEAD = `uniform float uSgT, uSgEvo, uSgPulse, uSgHeat, uSgShot, uSgL; uniform vec3 uSgC0, uSgC1, uSgC2, uSgC3, uSgCtr, uSgAx; varying vec3 vSgO, vSgW;
+float sgH(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float sgN(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(sgH(i), sgH(i + vec3(1.0, 0.0, 0.0)), f.x), mix(sgH(i + vec3(0.0, 1.0, 0.0)), sgH(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+             mix(mix(sgH(i + vec3(0.0, 0.0, 1.0)), sgH(i + vec3(1.0, 0.0, 1.0)), f.x), mix(sgH(i + vec3(0.0, 1.0, 1.0)), sgH(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z); }
+float sgF(vec3 p) { return sgN(p) * 0.55 + sgN(p * 2.03 + 7.1) * 0.3 + sgN(p * 4.1 + 3.7) * 0.15; }
+vec2 sgCell(vec3 p) { vec3 i = floor(p), f = fract(p); float d1 = 8.0, d2 = 8.0;
+  for (int z = -1; z <= 1; z++) for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+    vec3 g = vec3(float(x), float(y), float(z)), o = vec3(sgH(i + g), sgH(i + g + 17.3), sgH(i + g + 31.7)); float d = length(g + o - f);
+    if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d; }
+  return vec2(d1, d2); }
+`;
+// the shared opening of every pattern: q = where on the weapon (about -1..1), e = the stage (0..1), the heartbeat, the rim
+const SG_PRE = `vec3 q = (vSgO - uSgCtr) / uSgL; float al = dot(q, uSgAx); vec3 qc = q - uSgAx * al; float ac = length(qc), t = uSgT, e = uSgEvo / 4.0, beat = uSgPulse * pow(max(0.0, sin(t * 7.5)), 8.0), glow = 1.0 + uSgHeat * 0.9 + beat * 1.6;
+  vec3 V = normalize(vViewPosition); float fr = pow(1.0 - abs(dot(normalize(normal), V)), 2.5);`;
+const SG_PAT = {
+  // Чёрная дыра: a disk of hot matter winding into a black core, a thin ring of bent light, stars falling in
+  hole: `{ ${SG_PRE}
+    vec2 p = vec2(q.z * 0.55, q.y * 1.6); float r = length(p), a = atan(p.y, p.x + 1e-5), sw = a + t * (1.2 + e) + 2.5 / (r + 0.15);
+    float disk = exp(-(((r - 0.42) / (0.16 + 0.1 * e)) * ((r - 0.42) / (0.16 + 0.1 * e)))) * (0.35 + 0.65 * sgN(vec3(cos(sw) * 3.0, sin(sw) * 3.0, r * 6.0 - t * 2.0))) * smoothstep(0.0, 1.0, e * 1.6 + 0.3);
+    float hor = smoothstep(0.2, 0.13, r), ring = exp(-(((r - 0.2) / 0.022) * ((r - 0.2) / 0.022))) * (0.3 + 0.7 * smoothstep(0.1, 0.5, e));
+    vec2 cp = vec2(sw * 2.5, log(r + 0.05) * 6.0 + t * 1.5); float st = step(0.9, sgH(vec3(floor(cp), 3.0))) * smoothstep(0.4, 0.1, length(fract(cp) - 0.5));
+    vec3 hot = mix(uSgC1, uSgC2, smoothstep(0.3, 0.9, disk));
+    diffuseColor.rgb = vec3(0.008) + hot * disk * 0.15; roughnessFactor = 0.16; metalnessFactor = 0.65;
+    totalEmissiveRadiance += (hot * disk * (1.2 + 1.6 * e) + uSgC2 * ring * 2.6 + vec3(1.0) * st * (0.4 + e)) * (1.0 - hor) * glow + uSgC3 * fr * (0.3 + 0.5 * e) + uSgC2 * uSgShot * 0.8; }`,
+  // Абсолютный ноль: ice with glowing cracks, frost creeping over it, sparkles
+  ice: `{ ${SG_PRE}
+    vec2 c = sgCell(q * (5.0 + 2.0 * e)); float crack = 1.0 - smoothstep(0.0, 0.06, c.y - c.x);
+    float frost = smoothstep(0.55 - 0.35 * e, 0.8, sgF(q * 6.0 + vec3(0.0, t * 0.05, 0.0))), gl = step(0.982 - 0.012 * e, sgH(floor(q * 60.0 + floor(t * 3.0))));
+    diffuseColor.rgb = mix(uSgC0 * 2.0 + uSgC1 * 0.25, vec3(0.85, 0.95, 1.0), frost * 0.85); roughnessFactor = mix(0.05, 0.5, frost); metalnessFactor = 0.1;
+    totalEmissiveRadiance += uSgC1 * (crack * (0.6 + 1.3 * e) + fr * 0.6) * glow + vec3(1.0) * gl * 1.6 + uSgC3 * (0.06 + 0.12 * e) + uSgC2 * uSgShot * 0.5; }`,
+  // Сверхновая: a star boiling in the middle of the gun, flares, and every shot sends a flash out along it
+  nova: `{ ${SG_PRE}
+    float core = exp(-al * al * 22.0 - ac * ac * 30.0) * (0.85 + 0.15 * sin(t * 6.0)), d = length(vec2(al, ac * 1.5)), sr = (1.0 - uSgShot) * 1.6, wv = (d - sr) * 6.0, wave = exp(-wv * wv) * uSgShot;
+    float jf = sgN(vec3(al * 7.0 - t * 5.0, qc.x * 9.0, qc.y * 9.0)), jet = exp(-ac * ac * 300.0) * (0.25 + 0.75 * jf * jf) * smoothstep(0.05, 0.3, abs(al));
+    float gran = sgF(q * 13.0 + vec3(0.0, 0.0, t * 0.8)), gg = smoothstep(0.45, 0.72, gran), g4 = gg * gg * 1.8;
+    vec3 sc = floor(q * 40.0); float sh = sgH(sc), st = step(0.985, sh) * (0.5 + 0.5 * sin(t * 3.0 + sh * 30.0));
+    vec3 plasma = mix(uSgC3, uSgC1, smoothstep(0.3, 0.8, gran));
+    diffuseColor.rgb = uSgC0 * 2.0 + plasma * g4 * 0.06; roughnessFactor = 0.3; metalnessFactor = 0.5;
+    totalEmissiveRadiance += (plasma * g4 * (0.7 + 1.2 * e) + mix(uSgC1, uSgC2, core) * core * (3.0 + 2.0 * e) + mix(uSgC3, uSgC2, jf) * jet * (0.7 + 1.3 * e) + vec3(1.0) * st * 0.9) * glow + uSgC2 * wave * 3.0 + uSgC1 * fr * 0.1; }`,
+  // Гроза: dark clouds under glass and lightning that strikes through them; a shot lights it all up
+  storm: `{ ${SG_PRE}
+    float cl = sgF(q * vec3(2.0, 3.5, 3.5) + vec3(t * 0.15, 0.0, -t * 0.1)), k1 = floor(t * 10.0), k2 = floor(t * 14.0 + 0.5);
+    float n1 = abs(sgN(vec3(al * 2.2 + k1 * 3.1, qc.x * 7.0, qc.y * 7.0)) * 2.0 - 1.0), n2 = abs(sgN(vec3(al * 4.5, qc.x * 13.0 + k2 * 1.7, qc.y * 13.0)) * 2.0 - 1.0);
+    float on1 = step(0.55 - 0.2 * e, sgH(vec3(k1, 1.0, 2.0))), on2 = step(0.65 - 0.2 * e, sgH(vec3(k2, 4.0, 5.0)));
+    float bolt = smoothstep(0.1 + 0.04 * e, 0.0, n1) * on1, br = smoothstep(0.06, 0.0, n2) * on2, dk = smoothstep(0.4, 0.8, cl);
+    diffuseColor.rgb = uSgC0 * 2.0 + uSgC3 * dk * 0.035; roughnessFactor = 0.2; metalnessFactor = 0.6;
+    totalEmissiveRadiance += (uSgC2 * bolt * 4.0 + uSgC1 * br * 2.6 + uSgC3 * dk * 0.04 * (0.5 + e) + uSgC1 * on1 * 0.04) * glow + uSgC2 * uSgShot * 1.5 * (0.3 + dk) + uSgC1 * fr * 0.1; }`,
+  // Мидас: molten gold running over the gun, glints flashing on it
+  midas: `{ ${SG_PRE}
+    float flow = sgF(q * 4.0 + vec3(0.0, -t * 0.25, t * 0.1)), rip = sin(q.z * 18.0 - t * 3.0 + flow * 6.0) * 0.5 + 0.5, gl = step(0.975 - 0.012 * e, sgH(floor(q * 50.0 + floor(t * 4.0))));
+    diffuseColor.rgb = mix(uSgC1, uSgC2, rip * 0.35 + flow * 0.2); roughnessFactor = 0.08 + flow * 0.08; metalnessFactor = 1.0;
+    totalEmissiveRadiance += uSgC3 * (0.05 + 0.16 * e) * (0.6 + 0.4 * rip) * glow + vec3(1.0, 0.95, 0.8) * gl * 2.0 + uSgC2 * uSgShot * 0.6 + uSgC2 * fr * 0.25 * e; }`,
+  // Глитч: made of pixels that blink, rows that jump sideways, scanlines, and now and then the whole thing glitches
+  glitch: `{ ${SG_PRE}
+    float row = floor(q.y * 14.0), k = floor(t * 8.0), jump = step(0.86 - 0.12 * e, sgH(vec3(row, k, 7.0)));
+    vec3 qq = q + vec3(0.0, 0.0, (sgH(vec3(row, k, 3.0)) - 0.5) * 0.3 * jump);
+    vec2 g = qq.zy * vec2(28.0, 16.0), px = floor(g), fp = fract(g); float on = step(0.6, sgH(vec3(px, floor(t * 6.0 + sgH(vec3(px, 9.0)) * 4.0))));
+    float scan = 0.5 + 0.5 * sin(q.y * 90.0 - t * 12.0), edge = step(0.85, max(fp.x, fp.y)), flick = step(0.97 - 0.05 * e, sgH(vec3(floor(t * 20.0), 1.0, 1.0)));
+    vec3 neon = mix(uSgC1, uSgC2, step(0.5, sgH(vec3(px, 2.0))));
+    diffuseColor.rgb = uSgC0 + neon * on * 0.12; roughnessFactor = 0.4; metalnessFactor = 0.2;
+    totalEmissiveRadiance += (neon * on * (0.5 + 0.9 * e) * (0.7 + 0.3 * scan) + uSgC3 * edge * on * 0.4) * glow * (1.0 - flick * 0.8) + uSgC2 * flick * 0.6 + uSgC1 * fr * 0.3 + uSgC3 * uSgShot * 0.6; }`,
+};
+// the handle and the other parts: dark metal with glowing seams in the skin's colour
+const SG_FRAME = `{ ${SG_PRE}
+  float n = sgF(q * 6.0 + vec3(0.0, t * 0.1, 0.0)), vein = smoothstep(0.04, 0.0, abs(n - 0.5)) * (0.3 + e * 0.7);
+  diffuseColor.rgb = uSgC0 * 1.5 + vec3(0.02); roughnessFactor = 0.3; metalnessFactor = 0.85;
+  totalEmissiveRadiance += uSgC1 * vein * 0.6 * glow + uSgC1 * fr * 0.12 * e; }`;
+function singMaterial(S, role, U) {
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0.5, envMap: GUN_ENV, envMapIntensity: 1.25 });
+  m.userData.liq = true; m.userData.sing = true;
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = 'attribute vec3 sgo; varying vec3 vSgO, vSgW;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvSgO = sgo; vSgW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = SG_HEAD + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (role === 'main' ? SG_PAT[S.sing] : SG_FRAME));
+  };
+  m.customProgramCacheKey = () => 'sing|' + S.sing + '|' + role;
+  return m;
+}
+// every part of the weapon gets its place in the whole weapon (as it rests) baked in, so the pattern runs across the
+// parts without seams and stays on a part when it moves (the butterfly's handles); one copy per part, shared
+const SG_GEO = new Map(), _sgM = new THREE.Matrix4(), _sgP = new V3();
+function sgGeo(geo, M) {
+  const key = geo.uuid + '|' + M.elements.map(v => v.toFixed(4)).join(','); let g = SG_GEO.get(key); if (g) return g;
+  g = geo.clone(); const pa = geo.attributes.position, a = new Float32Array(pa.count * 3);
+  for (let i = 0; i < pa.count; i++) { _sgP.fromBufferAttribute(pa, i).applyMatrix4(M); a[i * 3] = _sgP.x; a[i * 3 + 1] = _sgP.y; a[i * 3 + 2] = _sgP.z; }
+  g.setAttribute('sgo', new THREE.BufferAttribute(a, 3)); SG_GEO.set(key, g); return g;
+}
+function applySing(root, S, gun) {
+  const col = c => new THREE.Color(c).convertSRGBToLinear(), melee = GUNS[gun] && GUNS[gun].melee;
+  const U = { uSgT: SING_T, uSgEvo: { value: singStage(S.id) }, uSgPulse: { value: 0 }, uSgHeat: { value: 0 }, uSgShot: { value: 0 }, uSgL: { value: 0.2 }, uSgCtr: { value: new V3() }, uSgAx: { value: new V3(0, 0, 1) },
+    uSgC0: { value: col(S.cols[0]) }, uSgC1: { value: col(S.cols[1]) }, uSgC2: { value: col(S.cols[2]) }, uSgC3: { value: col(S.cols[3]) } };
+  const mm = singMaterial(S, 'main', U), fm = singMaterial(S, 'frame', U), box = new THREE.Box3(), tb = new THREE.Box3(), main = [];
+  root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  root.traverse(o => {
+    if (!o.isMesh) return; const key = GUN_MAT_KEY.get(o.material); if (!key) return;
+    if (['lens', 'glow', 'c4face', 'clear', 'wire', 'brass'].includes(key)) return;
+    const isMain = SKIN_BODY.has(key) || (SKIN_EXTRA[gun] && SKIN_EXTRA[gun].includes(key)) || (melee ? key === 'edge' : ['black', 'steel', 'chrome'].includes(key));
+    o.material = isMain ? mm : fm; o.geometry = sgGeo(o.geometry, _sgM.multiplyMatrices(inv, o.matrixWorld));
+    if (isMain) { main.push(o); box.union(tb.setFromObject(o)); }
+  });
+  if (!box.isEmpty()) { box.applyMatrix4(inv); box.getCenter(U.uSgCtr.value); const s = box.getSize(new V3()), m = Math.max(s.x, s.y, s.z); U.uSgL.value = Math.max(0.02, m * 0.5); U.uSgAx.value.set(m === s.x ? 1 : 0, m === s.x ? 0 : m === s.y ? 1 : 0, m === s.z && m !== s.x && m !== s.y ? 1 : 0); }
+  const e = { root, U, S, idle: 0 }; root.userData.sing = e; SING_LIVE.add(e);
+}
+// every frame: time, the stage from your kills, and for your own weapon the heartbeat, the streak and the shot flash
+function singTick(dt) {
+  SING_T.value += dt; SingState.shot = Math.max(0, SingState.shot - dt * 3);
+  const G = App.game, P = G && G.state === 'play' ? G.player : null;
+  if (P) { SingState.pulse = damp(SingState.pulse, P.alive && P.hp < 40 ? 1 - P.hp / 40 : 0, 4, dt); SingState.heat = damp(SingState.heat, clamp((P.streak | 0) / 5, 0, 1), 3, dt); }
+  else { SingState.pulse = 0; SingState.heat = 0; }
+  const vmR = G && G.vmGun && G.vmGun.root, rgR = P && P.rig.gun && P.rig.gun.root;
+  for (const e of SING_LIVE) {
+    let top = e.root; while (top.parent) top = top.parent;
+    if (!top.isScene) { e.idle += dt; if (e.idle > 3) SING_LIVE.delete(e); continue; }
+    e.idle = 0; const own = e.root === vmR || e.root === rgR;
+    e.U.uSgEvo.value = singStage(e.S.id); e.U.uSgPulse.value = own ? SingState.pulse : 0; e.U.uSgHeat.value = own ? SingState.heat : 0; e.U.uSgShot.value = own ? SingState.shot : 0;
+  }
+}
+// ---- the lens: a quad round the weapon that shows the picture already drawn behind it, pulled and twisted ----
+const SG_LENS_F = `uniform sampler2D uTex; uniform vec2 uRes; uniform float uK, uSw, uPull, uT, uRing, uSafe; uniform vec3 uC; varying vec2 vUv;
+void main() {
+  vec2 d = vUv - 0.5; float r = length(d) * 2.0; if (r > 1.0) discard;
+  vec2 sc = gl_FragCoord.xy / uRes - 0.5; sc.x *= uRes.x / uRes.y;
+  float k = smoothstep(1.0, 0.0, r) * uK * mix(1.0, smoothstep(0.07, 0.24, length(sc)), uSafe), k2 = k * k, ang = uSw * k2 * 2.2 + sin(uT * 1.3) * 0.05 * k;
+  vec2 dd = mat2(cos(ang), sin(ang), -sin(ang), cos(ang)) * d * (1.0 - uPull * k2);
+  dd += vec2(sin(vUv.y * 40.0 + uT * 6.0), cos(vUv.x * 36.0 - uT * 5.0)) * 0.006 * k;
+  vec2 pxu = vec2(1.0 / max(abs(dFdx(vUv.x)), 1e-6), 1.0 / max(abs(dFdy(vUv.y)), 1e-6));
+  vec2 uv = (gl_FragCoord.xy + (dd - d) * pxu) / uRes;
+  vec3 c = texture2D(uTex, clamp(uv, vec2(0.001), vec2(0.999))).rgb + uC * exp(-(((r - 0.42) * 14.0) * ((r - 0.42) * 14.0))) * uRing;
+  gl_FragColor = vec4(c, 1.0); }`;
+const SingLens = {
+  tex: null, sz: new THREE.Vector2(), _v0: new THREE.Vector2(0, 0),
+  quad() {
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: true, extensions: { derivatives: true },
+      uniforms: { uTex: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uSafe: { value: 1 }, uK: { value: 1 }, uSw: { value: 1 }, uPull: { value: 0.3 }, uRing: { value: 0.5 }, uT: SING_T, uC: { value: new THREE.Color(1, 1, 1) } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: SG_LENS_F });
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); q.renderOrder = -3; q.frustumCulled = false; q.visible = false; return q;
+  },
+  // copy what is on screen now into the texture the lenses read
+  grab(r) {
+    r.getDrawingBufferSize(this.sz);
+    if (!this.tex || this.tex.image.width !== this.sz.x || this.tex.image.height !== this.sz.y) { if (this.tex) this.tex.dispose(); this.tex = new THREE.FramebufferTexture(this.sz.x, this.sz.y, THREE.RGBAFormat); this.tex.minFilter = this.tex.magFilter = THREE.LinearFilter; }
+    r.copyFramebufferToTexture(this._v0, this.tex); return this.tex;
+  },
+  // aim a lens quad at a weapon: centred on it, facing the camera, as big as the weapon (and a bit more as it grows)
+  aim(q, S, center, size, cam) {
+    const L = SING_LENS[S.sing] || SING_LENS.hole, st = singStage(S.id), k = 0.45 + st * 0.14 + SingState.heat * 0.2;
+    q.position.copy(center); q.quaternion.copy(cam.quaternion); q.scale.setScalar(size * (1.6 + st * 0.12));
+    const u = q.material.uniforms; u.uK.value = Math.min(1.1, k); u.uSw.value = L[0]; u.uPull.value = L[1]; u.uRing.value = L[2] * (0.12 + st * 0.07); u.uC.value.set(S.cols[2]);
+    u.uTex.value = this.tex; u.uRes.value.copy(this.sz); q.visible = true;
+  },
+};
 
 // ---- 05_chicken.js ----
 // ===== chicken rig: procedural animation, gun, hat, team band =====
@@ -10930,6 +11122,54 @@ const Sfx = (() => {
     tone(d, t + 12.2, 0.9, { wave: 'sine', f0: 70, f1: 30, gain: 0.8 });
     [1046.5, 1318.5, 1568, 2093].forEach((f, i) => tone(d, t + 12.5 + i * 0.05, 1.4, { wave: 'triangle', f0: f, gain: 0.14 }));
   }
+  // ✦ СИНГУЛЯРНОСТЬ: space humming, time stopping (a tick, the hum cut dead, a heartbeat), the crack, the tear, the rush
+  // through the wormhole, the way out, the weapon coming out of the black hole, glitchy titles, the fall and the light
+  function cineSing() {
+    const d = out(null, 0.9); if (!d) return; const t = ctx.currentTime;
+    tone(d, t + 0.05, 0.85, { wave: 'sine', f0: 46, f1: 50, gain: 0.3, att: 0.5 }); noise(d, t + 0.1, 0.8, { type: 'bandpass', f0: 5000, f1: 7000, q: 3, gain: 0.05, att: 0.4 });
+    const f = t + 0.9; tone(d, f, 0.05, { wave: 'square', f0: 2400, gain: 0.18, filt: 2400, fq: 6 }); noise(d, f - 0.35, 0.36, { type: 'bandpass', f0: 300, f1: 4000, q: 1.5, gain: 0.35, att: 0.33 });
+    tone(d, f, 0.9, { wave: 'sine', f0: 900, f1: 60, gain: 0.25 });
+    for (const k of [1.25, 1.52]) { tone(d, t + k, 0.22, { wave: 'sine', f0: 62, f1: 34, gain: 1.0 }); tone(d, t + k + 0.13, 0.16, { wave: 'sine', f0: 55, f1: 32, gain: 0.6 }); }
+    const c = t + 1.7; noise(d, c, 0.08, { type: 'highpass', f0: 4500, gain: 0.9 }); tone(d, c, 0.6, { wave: 'sine', f0: 3100, f1: 2900, gain: 0.12, att: 0.005 });
+    for (let i = 0; i < 9; i++) noise(d, c + 0.04 + Math.random() * 0.55, 0.03, { type: 'bandpass', f0: 2500 + Math.random() * 4000, q: 4, gain: 0.35 });
+    const o = t + 2.35; noise(d, o - 0.02, 0.7, { type: 'bandpass', f0: 7500, f1: 220, q: 2.2, gain: 1.1 }); tone(d, o, 1.3, { wave: 'sawtooth', f0: 55, f1: 26, gain: 0.55, filt: 200, fq: 1 }); tone(d, o, 0.9, { wave: 'sine', f0: 120, f1: 35, gain: 1.0 });
+    const w = t + 2.6; noise(d, w, 3.3, { type: 'bandpass', f0: 200, f1: 2600, q: 0.9, gain: 0.8, att: 2.9 }); tone(d, w, 3.3, { wave: 'sawtooth', f0: 40, f1: 130, gain: 0.22, att: 3.0, filt: 300, fq: 0.8 });
+    noise(d, w + 0.5, 2.8, { type: 'highpass', f0: 3000, f1: 8000, gain: 0.15, att: 2.6 });
+    let k = 3.1, g = 0.36; while (k < 5.85) { noise(d, t + k, 0.18, { type: 'bandpass', f0: 600, f1: 2400, q: 1.4, gain: 0.35, att: 0.08 }); tone(d, t + k, 0.14, { wave: 'sine', f0: 140, f1: 70, gain: 0.35 }); k += g; g = Math.max(0.1, g * 0.88); }
+    const x = t + 5.9; noise(d, x, 2.4, { type: 'lowpass', f0: 6000, f1: 40, gain: 2.0, att: 0.003 }); tone(d, x, 1.6, { wave: 'sine', f0: 90, f1: 20, gain: 1.7 }); noise(d, x, 0.12, { type: 'highpass', f0: 3000, gain: 1.0 });
+    [130.81, 155.56, 196, 233.08].forEach((fq, i) => tone(d, x + 0.15 + i * 0.06, 3.6, { wave: 'sine', f0: fq, gain: 0.12, att: 0.8, vib: 4, vibD: fq * 0.008 }));
+    tone(d, x + 0.2, 5.5, { wave: 'sine', f0: 36, f1: 42, gain: 0.35, att: 1.2 });
+    const e = t + 6.5; tone(d, e, 1.8, { wave: 'sine', f0: 260, f1: 1400, gain: 0.16, att: 1.5, vib: 6, vibD: 18 }); noise(d, e, 1.8, { type: 'bandpass', f0: 400, f1: 5000, q: 1.6, gain: 0.35, att: 1.6 });
+    for (let i = 0; i < 6; i++) tone(d, t + 8.1 + i * 0.03, 0.9, { wave: 'triangle', f0: [1046.5, 1244.5, 1568, 2093, 2489, 3136][i], gain: 0.08 });
+    [[220, 261.63, 329.63], [196, 246.94, 311.13], [233.08, 293.66, 369.99]].forEach((ch, i) => { const q = t + [8.6, 9.2, 9.8][i]; ch.forEach(fq => tone(d, q, 1.3, { wave: 'triangle', f0: fq, gain: 0.15 })); tone(d, q, 0.6, { wave: 'sine', f0: 110, f1: 50, gain: 0.6 });
+      for (let j = 0; j < 5; j++) tone(d, q + j * 0.035, 0.03, { wave: 'square', f0: 600 + Math.random() * 3000, gain: 0.07 }); });
+    for (let i = 0; i < 4; i++) { const q = t + 9.0 + i * 0.45; tone(d, q, 0.25, { wave: 'sine', f0: 400 * Math.pow(1.26, i), f1: 800 * Math.pow(1.26, i), gain: 0.18 }); noise(d, q, 0.05, { type: 'highpass', f0: 5000, gain: 0.3 }); }
+    const fl = t + 11.0; tone(d, fl, 1.5, { wave: 'sine', f0: 70, f1: 24, gain: 0.9, att: 1.2 }); noise(d, fl, 1.5, { type: 'bandpass', f0: 200, f1: 6000, q: 1.2, gain: 0.6, att: 1.4 }); tone(d, fl + 0.2, 1.3, { wave: 'sawtooth', f0: 30, f1: 60, gain: 0.25, att: 1.1, filt: 160, fq: 1 });
+    for (let i = 0; i < 6; i++) tone(d, t + 11.1 + i * (0.22 - i * 0.025), 0.18, { wave: 'sine', f0: 64, f1: 34, gain: 0.8 });
+    const z = t + 12.3; noise(d, z, 0.9, { type: 'highpass', f0: 2000, f1: 9000, gain: 0.8, att: 0.01 }); [523.25, 659.25, 783.99, 1046.5].forEach((fq, i) => tone(d, z + i * 0.04, 1.5, { wave: 'triangle', f0: fq, gain: 0.13 }));
+  }
+  // its weapons in a match: every shot has its own little sound, every kill its own, and a chime when it grows a stage
+  function singShot(kind) {
+    const d = out(null, 0.32); if (!d) return; const t = ctx.currentTime;
+    if (kind === 'nova') { noise(d, t, 0.12, { type: 'bandpass', f0: 1500, f1: 5000, q: 1.2, gain: 0.5 }); tone(d, t, 0.1, { wave: 'sine', f0: 700, f1: 1800, gain: 0.18 }); }
+    else if (kind === 'storm') { noise(d, t, 0.06, { type: 'highpass', f0: 3500, gain: 1.0 }); noise(d, t + 0.02, 0.6, { type: 'lowpass', f0: 700, f1: 70, gain: 0.8, att: 0.02 }); tone(d, t, 0.03, { wave: 'square', f0: 2600, f1: 900, gain: 0.12 }); }
+    else if (kind === 'midas') { tone(d, t, 0.45, { wave: 'triangle', f0: 1400, gain: 0.16 }); tone(d, t, 0.35, { wave: 'sine', f0: 2810, gain: 0.08 }); tone(d, t + 0.01, 0.25, { wave: 'sine', f0: 4230, gain: 0.04 }); }
+    else if (kind === 'ice') { tone(d, t, 0.25, { wave: 'sine', f0: 3200, gain: 0.09 }); tone(d, t, 0.2, { wave: 'sine', f0: 4800, gain: 0.05 }); noise(d, t, 0.08, { type: 'highpass', f0: 6000, gain: 0.3 }); }
+    else if (kind === 'glitch') { for (let i = 0; i < 3; i++) tone(d, t + i * 0.03, 0.025, { wave: 'square', f0: 800 + Math.random() * 2500, gain: 0.08 }); }
+    else { tone(d, t, 0.25, { wave: 'sine', f0: 90, f1: 40, gain: 0.5 }); noise(d, t, 0.2, { type: 'bandpass', f0: 3000, f1: 300, q: 1.5, gain: 0.3 }); }
+  }
+  function singKill(kind, pos) {
+    const d = out(pos || null, 1.1, 120); if (!d) return; const t = ctx.currentTime;
+    if (kind === 'hole') { noise(d, t, 1.0, { type: 'bandpass', f0: 3500, f1: 180, q: 1.6, gain: 0.9, att: 0.6 }); tone(d, t, 1.0, { wave: 'sine', f0: 240, f1: 38, gain: 0.7, att: 0.5 }); noise(d, t + 1.0, 0.25, { type: 'lowpass', f0: 3000, f1: 200, gain: 1.0 }); tone(d, t + 1.0, 0.3, { wave: 'sine', f0: 70, f1: 30, gain: 1.0 }); }
+    else if (kind === 'ice') { noise(d, t, 0.45, { type: 'highpass', f0: 3000, f1: 7000, gain: 0.35, att: 0.3 }); tone(d, t, 0.45, { wave: 'sine', f0: 1800, f1: 3600, gain: 0.08, att: 0.4 });
+      for (let i = 0; i < 14; i++) noise(d, t + 0.45 + Math.random() * 0.4, 0.04, { type: 'bandpass', f0: 2000 + Math.random() * 5000, q: 5, gain: 0.5 });
+      [3136, 3729, 4699].forEach((fq, i) => tone(d, t + 0.46 + i * 0.05, 0.5, { wave: 'sine', f0: fq, gain: 0.09 })); }
+    else if (kind === 'nova') { noise(d, t + 0.12, 1.4, { type: 'lowpass', f0: 5000, f1: 60, gain: 1.4, att: 0.004 }); tone(d, t + 0.12, 0.9, { wave: 'sine', f0: 110, f1: 28, gain: 1.1 }); tone(d, t, 0.14, { wave: 'sine', f0: 600, f1: 2400, gain: 0.2 }); }
+    else if (kind === 'storm') { noise(d, t, 0.08, { type: 'highpass', f0: 3000, gain: 1.4 }); for (let i = 0; i < 5; i++) noise(d, t + 0.05 + i * 0.07, 0.04, { type: 'highpass', f0: 4000, gain: 0.7 }); noise(d, t + 0.1, 1.8, { type: 'lowpass', f0: 600, f1: 50, gain: 1.1, att: 0.15 }); }
+    else if (kind === 'midas') { [1046.5, 1318.5, 1568, 2093, 2637].forEach((fq, i) => tone(d, t + i * 0.07, 1.0, { wave: 'triangle', f0: fq, gain: 0.13 })); noise(d, t, 0.6, { type: 'bandpass', f0: 6000, f1: 9000, q: 2, gain: 0.2, att: 0.1 }); }
+    else { for (let i = 0; i < 12; i++) tone(d, t + i * 0.045, 0.035, { wave: 'square', f0: 200 + Math.random() * 3500, gain: 0.12 }); noise(d, t + 0.55, 0.3, { type: 'bandpass', f0: 1000, f1: 6000, q: 2, gain: 0.4 }); }
+  }
+  function singStage() { const d = out(null, 0.7); if (!d) return; const t = ctx.currentTime; [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((fq, i) => tone(d, t + i * 0.08, 0.7, { wave: 'triangle', f0: fq, gain: 0.2 })); tone(d, t, 0.8, { wave: 'sine', f0: 110, f1: 55, gain: 0.6 }); }
   // knife tricks: c = the butterfly's handles clack together, w = a whoosh, s = a switchblade snaps open, g = steel rings
   function kfx(s, k = 1) {
     const d = out(null, 0.42 * k); if (!d) return; const t = ctx.currentTime;
@@ -10940,7 +11180,7 @@ const Sfx = (() => {
   }
   function stopWind() { engine(0); skid(0); if (wind) { try { wind.s.stop(); wind.lfo.stop(); } catch (e) { } wind = null; } spin(0); storm(0); }
   return { init, resume, suspend, setVolume, setListener, shot, click, reload, pump, bolt, cluck, squawk, explosion, hit, kill, hurt, pickup, ui, buy, step, land, flap, empty, spin, startWind, stopWind,
-    stab, bounce, smoke, flashbang, ring, money, beep, keypad, plantStart, defuseStart, planted, defused, bigBoom, roundStart, roundGo, roundEnd, chestHum, chestOpen, build, woodBreak, chop, shield, storm, engine, horn, skid, boost, count, lap, cine, cineAbs, cineEl, kfx, get ready() { return !!ctx && ctx.state === 'running'; } };
+    stab, bounce, smoke, flashbang, ring, money, beep, keypad, plantStart, defuseStart, planted, defused, bigBoom, roundStart, roundGo, roundEnd, chestHum, chestOpen, build, woodBreak, chop, shield, storm, engine, horn, skid, boost, count, lap, cine, cineAbs, cineEl, cineSing, singShot, singKill, singStage, kfx, get ready() { return !!ctx && ctx.state === 'running'; } };
 })();
 
 // ---- 07a_sounds.js ----
@@ -18333,7 +18573,7 @@ class StepTrail {
           vC = tc; vec4 mv = modelViewMatrix * vec4(p, 1.0);
           gl_PointSize = vA > 0.0 ? clamp(td.y * (1.0 - age / life * 0.4) * uPx / max(0.2, -mv.z), 1.0, 40.0) : 0.0; gl_Position = projectionMatrix * mv; }`,
       fragmentShader: `varying vec3 vC; varying float vA, vK;
-        void main(){ vec2 d = gl_PointCoord - 0.5; float r = length(d), a = pow(smoothstep(0.5, 0.0, r), 2.0);
+        void main(){ vec2 d = gl_PointCoord - 0.5; float r = length(d), a = ((smoothstep(0.5, 0.0, r)) * (smoothstep(0.5, 0.0, r)));
           if (vK > 0.72) a = max(a * 0.6, (max(0.0, 1.0 - abs(d.x) * 16.0) * max(0.0, 1.0 - abs(d.y) * 2.2) + max(0.0, 1.0 - abs(d.y) * 16.0) * max(0.0, 1.0 - abs(d.x) * 2.2)));
           a *= vA; gl_FragColor = vec4(mix(vC, vec3(1.0), smoothstep(0.12, 0.0, r) * 0.7) * a * 1.5, a * 0.32); }`,
     });
@@ -18761,6 +19001,195 @@ Object.assign(Game.prototype, {
     return o;
   },
 });
+
+// ---- 11r_singfx.js ----
+// ===== ✦ СИНГУЛЯРНОСТЬ in the match: kills grow the skin through its five stages, and whoever it kills goes out its
+// own way — pulled into a black hole, frozen and shattered, burnt up by a supernova, struck by lightning, turned into
+// a golden statue, or broken into pixels. Plus the lens that bends space round the weapon in your hands. =====
+const SGP_V = 'attribute float aS; attribute vec3 aC; attribute float aA; varying vec3 vC; varying float vA; uniform float uPx; void main(){ vC = aC; vA = aA; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = aS * uPx / max(0.05, -mv.z); gl_Position = projectionMatrix * mv; }';
+const SGP_F = 'varying vec3 vC; varying float vA; void main(){ vec2 d = gl_PointCoord - 0.5; float r = length(d); if (r > 0.5) discard; gl_FragColor = vec4(vC * vA * smoothstep(0.5, 0.0, r), 1.0); }';
+// points on the surface of a chicken (world space), to throw around as its stardust, shards or pixels
+function sgRigPoints(root, n) {
+  root.updateMatrixWorld(true); const out = [], v = new V3(), ms = [];
+  root.traverse(o => { if (o.isMesh && o.visible && o.geometry && o.geometry.attributes.position) ms.push(o); });
+  let total = 0; for (const m of ms) total += m.geometry.attributes.position.count;
+  const step = Math.max(1, Math.floor(total / n));
+  for (const m of ms) { const pa = m.geometry.attributes.position; for (let i = Math.floor(Math.random() * step); i < pa.count; i += step) { v.fromBufferAttribute(pa, i).applyMatrix4(m.matrixWorld); out.push(v.x, v.y, v.z); } }
+  // shuffled, so the first few are spread over the whole chicken
+  for (let i = out.length / 3 - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); for (let k = 0; k < 3; k++) { const q = out[i * 3 + k]; out[i * 3 + k] = out[j * 3 + k]; out[j * 3 + k] = q; } }
+  return out;
+}
+// charcoal: black, with embers glowing in specks (the specks follow the body)
+function sgCharMat() {
+  const m = new THREE.MeshStandardMaterial({ color: 0x0b0b0b, roughness: 1, metalness: 0, emissive: 0xff3a00, emissiveIntensity: 0 });
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = 'varying vec3 vChP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvChP = position;');
+    sh.fragmentShader = 'varying vec3 vChP;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nvec3 chC = floor(vChP * 22.0); float chN = fract(sin(dot(chC, vec3(12.9898, 78.233, 37.719))) * 43758.5453); totalEmissiveRadiance *= step(0.9, chN) * (0.4 + chN * 0.6);');
+  };
+  m.customProgramCacheKey = () => 'sgchar'; return m;
+}
+function sgDrop(scene, o) { scene.remove(o); if (o.userData.sgMat) { o.userData.sgMat.dispose(); return; } if (o.isLight) return; if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); if (o.dispose && o.isInstancedMesh) o.dispose(); }
+const _sgv = new V3(), _sgm = new THREE.Matrix4(), _sgq = new THREE.Quaternion(), _sgs = new V3(), _sgE = new THREE.Euler();
+Object.assign(Game.prototype, {
+  // a cloud of points that the effect moves every frame
+  sgPoints(pts, cols, size) {
+    const n = pts.length / 3, g = new THREE.BufferGeometry(), C = new Float32Array(n * 3), S = new Float32Array(n), A = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const c = cols[i % cols.length]; C[i * 3] = c.r; C[i * 3 + 1] = c.g; C[i * 3 + 2] = c.b; S[i] = size * (0.5 + Math.random()); A[i] = 1; }
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pts.slice(), 3)); g.setAttribute('aC', new THREE.BufferAttribute(C, 3)); g.setAttribute('aS', new THREE.BufferAttribute(S, 1)); g.setAttribute('aA', new THREE.BufferAttribute(A, 1));
+    const m = new THREE.ShaderMaterial({ uniforms: { uPx: { value: 600 } }, vertexShader: SGP_V, fragmentShader: SGP_F, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    const o = new THREE.Points(g, m); o.frustumCulled = false; this.scene.add(o); return o;
+  },
+  // a copy of the chicken as it stood, in another material (ice, gold, ash...)
+  sgClone(victim, mat) { const c = victim.rig.root.clone(true); c.visible = true; c.userData.sgMat = mat; c.traverse(o => { if (o.isMesh) { o.material = mat; o.castShadow = false; } else if (o.isSprite) o.visible = false; }); this.scene.add(c); return c; },
+  singKill(victim, S) {
+    if (!victim.rig || !victim.rig.root.visible) return;
+    const kind = S.sing, cols = S.cols.map(c => new THREE.Color(c)), pts = sgRigPoints(victim.rig.root, kind === 'hole' ? 900 : 420), ctr = victim.body(new V3()).add(_sgv.set(0, 0.1, 0));
+    const fx = { kind, t: 0, ctr, base: Float32Array.from(pts), vel: null, pts: null, clone: null, junk: [], dur: 1.6 };
+    const J = o => { fx.junk.push(o); return o; };
+    victim.rig.root.visible = false;
+    if (kind === 'hole') {
+      fx.pts = J(this.sgPoints(pts, [cols[1], cols[2], cols[3], new THREE.Color(1, 1, 1)], 0.075)); fx.dur = 1.35;
+      fx.core = J(new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 14), new THREE.MeshBasicMaterial({ color: 0x000000 }))); fx.core.position.copy(ctr); fx.core.scale.setScalar(0.01); this.scene.add(fx.core);
+      fx.ring = J(new THREE.Mesh(new THREE.RingGeometry(0.25, 0.32, 48), new THREE.MeshBasicMaterial({ color: cols[1], transparent: true, opacity: 0, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false }))); fx.ring.position.copy(ctr); this.scene.add(fx.ring);
+      fx.halo = J(new THREE.Mesh(new THREE.RingGeometry(0.2, 0.24, 48), new THREE.MeshBasicMaterial({ color: cols[1].clone().lerp(cols[2], 0.5), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false }))); fx.halo.position.copy(ctr); this.scene.add(fx.halo);
+    } else if (kind === 'ice') {
+      fx.clone = J(this.sgClone(victim, new THREE.MeshStandardMaterial({ color: 0xcdefff, roughness: 0.08, metalness: 0.1, envMap: GUN_ENV, envMapIntensity: 1.6, emissive: 0x2a6aff, emissiveIntensity: 0.35, transparent: true, opacity: 0.92 }))); fx.dur = 1.9;
+      fx.pts = J(this.sgPoints(pts, [cols[1], cols[2], cols[3]], 0.05)); fx.pts.visible = false;
+      fx.vel = new Float32Array(pts.length); for (let i = 0; i < pts.length; i += 3) { const d = _sgv.set(pts[i] - ctr.x, pts[i + 1] - ctr.y + 0.2, pts[i + 2] - ctr.z).normalize().multiplyScalar(rand(1.5, 4.5)); fx.vel[i] = d.x; fx.vel[i + 1] = d.y + rand(0.5, 2.5); fx.vel[i + 2] = d.z; }
+      const N = 46, sh = J(new THREE.InstancedMesh(new THREE.TetrahedronGeometry(0.06, 0), new THREE.MeshStandardMaterial({ color: 0xdff6ff, roughness: 0.05, metalness: 0.2, envMap: GUN_ENV, envMapIntensity: 2, emissive: 0x2a6aff, emissiveIntensity: 0.3 }), N));
+      sh.frustumCulled = false; sh.visible = false; this.scene.add(sh); fx.sh = sh; fx.shS = [];
+      for (let i = 0; i < N; i++) { const j = Math.floor(Math.random() * (pts.length / 3)) * 3; fx.shS.push({ p: new V3(pts[j], pts[j + 1], pts[j + 2]), v: new V3(rand(-3, 3), rand(1.5, 4.5), rand(-3, 3)), r: new V3(rand(0, 6), rand(0, 6), rand(0, 6)), w: new V3(rand(-12, 12), rand(-12, 12), rand(-12, 12)), s: rand(0.6, 1.6) }); }
+    } else if (kind === 'nova') {
+      fx.clone = J(this.sgClone(victim, new THREE.MeshBasicMaterial({ color: 0xffffff }))); fx.dur = 1.5;
+      fx.pts = J(this.sgPoints(pts, [new THREE.Color(1, 1, 1), cols[1], cols[2], cols[3]], 0.09)); fx.pts.visible = false;
+      fx.vel = new Float32Array(pts.length); for (let i = 0; i < pts.length; i += 3) { const d = _sgv.set(pts[i] - ctr.x, pts[i + 1] - ctr.y, pts[i + 2] - ctr.z).normalize().multiplyScalar(rand(3, 11)); fx.vel[i] = d.x; fx.vel[i + 1] = d.y; fx.vel[i + 2] = d.z; }
+      fx.light = J(new THREE.PointLight(cols[1], 0, 6)); fx.light.position.copy(ctr); this.scene.add(fx.light);
+    } else if (kind === 'storm') {
+      fx.clone = J(this.sgClone(victim, sgCharMat())); fx.dur = 2.2;
+      const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(6 * 10 * 6), 3));
+      fx.bolts = J(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: cols[2], transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }))); fx.bolts.frustumCulled = false; this.scene.add(fx.bolts); fx.bt = 0;
+      fx.pts = J(this.sgPoints(pts.slice(0, 240), [new THREE.Color(0.35, 0.35, 0.38), new THREE.Color(0.22, 0.22, 0.24)], 0.16)); fx.pts.visible = false;
+    } else if (kind === 'midas') {
+      fx.clone = J(this.sgClone(victim, new THREE.MeshStandardMaterial({ color: 0xffcc33, roughness: 0.3, metalness: 0.85, envMap: GUN_ENV, envMapIntensity: 0.9, emissive: 0x6a4000, emissiveIntensity: 0.45 }))); fx.dur = 3.8;
+      fx.pts = J(this.sgPoints(pts.slice(0, 180), [new THREE.Color(1, 0.95, 0.75), cols[2]], 0.05));
+      fx.y0 = fx.clone.position.y;
+    } else {   // glitch
+      fx.dur = 1.9; fx.ghosts = [cols[1], cols[2]].map(c => J(this.sgClone(victim, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }))));
+      fx.p0 = fx.ghosts.map(g => g.position.clone());
+      const N = 90, bx = J(new THREE.InstancedMesh(new THREE.BoxGeometry(0.055, 0.055, 0.055), new THREE.MeshBasicMaterial({ color: 0xffffff }), N));
+      bx.frustumCulled = false; bx.visible = false; this.scene.add(bx); fx.bx = bx; fx.bxS = [];
+      for (let i = 0; i < N; i++) { const j = Math.floor(Math.random() * (pts.length / 3)) * 3; fx.bxS.push({ p: new V3(pts[j], pts[j + 1], pts[j + 2]), v: new V3(rand(-0.6, 0.6), rand(0.2, 1.4), rand(-0.6, 0.6)), die: rand(0.25, 1.2) }); bx.setColorAt(i, cols[1 + (i % 3)] || cols[1]); }
+      if (bx.instanceColor) bx.instanceColor.needsUpdate = true;
+    }
+    (this.sgFx || (this.sgFx = [])).push(fx);
+    Sfx.singKill && Sfx.singKill(kind, ctr);
+  },
+  sgFxTick(dt) {
+    const L = this.sgFx; if (!L || !L.length) return;
+    const px = this.renderer.getPixelRatio() * (this.renderer.domElement.clientHeight || innerHeight) / (2 * Math.tan(this.camera.fov * Math.PI / 360));
+    for (let n = L.length - 1; n >= 0; n--) {
+      const f = L[n]; f.t += dt; const t = f.t, k = t / f.dur, c = f.ctr;
+      if (f.pts) f.pts.material.uniforms.uPx.value = px;
+      const P = f.pts && f.pts.geometry.attributes.position, A = f.pts && f.pts.geometry.attributes.aA, B = f.base;
+      if (f.kind === 'hole') {
+        // everything spirals into a point that swells black, then is gone with a flash
+        const s = cutIO(Math.min(1, t / 1.0));
+        for (let i = 0; i < B.length; i += 3) {
+          const dx = B[i] - c.x, dy = B[i + 1] - c.y, dz = B[i + 2] - c.z, a = s * (6 + (i % 7)), r = 1 - s, ca = Math.cos(a), sa = Math.sin(a);
+          P.array[i] = c.x + (dx * ca - dz * sa) * r; P.array[i + 1] = c.y + dy * r * r; P.array[i + 2] = c.z + (dx * sa + dz * ca) * r; A.array[i / 3] = 1 - Math.pow(s, 4) * 0.6;
+        }
+        P.needsUpdate = A.needsUpdate = true;
+        const cs = Math.max(0.01, Math.sin(Math.min(1, t / 1.05) * Math.PI) * 1.2); f.core.scale.setScalar(cs);
+        f.halo.lookAt(this.camera.position); f.halo.scale.setScalar(cs * (1 + 0.06 * Math.sin(t * 40))); f.halo.material.opacity = t < 1.05 ? 0.9 : 0;
+        const rk = cutSeg(t, 0.95, 1.35); f.ring.lookAt(this.camera.position); f.ring.scale.setScalar(1 + rk * 2.6); f.ring.material.opacity = rk > 0 ? (1 - rk) * 0.9 : 0;
+        if (t > 1.0) f.pts.visible = false;
+      } else if (f.kind === 'ice') {
+        // frozen solid for a moment, then it shatters
+        if (t > 0.45 && f.clone.visible) { f.clone.visible = false; f.pts.visible = true; f.sh.visible = true; }
+        if (t > 0.45) {
+          const e = t - 0.45;
+          for (let i = 0; i < B.length; i += 3) { P.array[i] = B[i] + f.vel[i] * e; P.array[i + 1] = B[i + 1] + f.vel[i + 1] * e - 4.9 * e * e; P.array[i + 2] = B[i + 2] + f.vel[i + 2] * e; A.array[i / 3] = Math.max(0, 1 - e / 1.3); }
+          P.needsUpdate = A.needsUpdate = true;
+          f.shS.forEach((s, i) => { s.v.y -= 9.8 * dt; s.p.addScaledVector(s.v, dt); if (s.p.y < c.y - 0.6) { s.p.y = c.y - 0.6; s.v.multiplyScalar(0.3); } s.r.addScaledVector(s.w, dt);
+            _sgm.compose(s.p, _sgq.setFromEuler(_sgE.set(s.r.x, s.r.y, s.r.z)), _sgs.setScalar(s.s * Math.max(0, 1 - Math.max(0, e - 0.9) / 0.5))); f.sh.setMatrixAt(i, _sgm); });
+          f.sh.instanceMatrix.needsUpdate = true;
+        } else f.clone.userData.sgMat.emissiveIntensity = 0.35 + t * 1.2;
+      } else if (f.kind === 'nova') {
+        // a white-hot flash of the body, then it bursts into light
+        if (t > 0.14 && f.clone.visible) { f.clone.visible = false; f.pts.visible = true; }
+        f.light.intensity = t < 0.14 ? 1.2 : 3 * Math.exp(-(t - 0.14) * 5);
+        if (t > 0.14) {
+          const e = t - 0.14, dr = (1 - Math.exp(-e * 2.6)) / 2.6;
+          for (let i = 0; i < B.length; i += 3) { P.array[i] = B[i] + f.vel[i] * dr; P.array[i + 1] = B[i + 1] + f.vel[i + 1] * dr; P.array[i + 2] = B[i + 2] + f.vel[i + 2] * dr; A.array[i / 3] = Math.max(0, 1 - e / 1.2); }
+          P.needsUpdate = A.needsUpdate = true;
+        } else f.clone.scale.setScalar(1 + t * 0.6);
+      } else if (f.kind === 'storm') {
+        // lightning crawls over it, it burns black with glowing cracks, smoke rises, it crumbles
+        const on = t < 0.8; f.bolts.visible = on && Math.random() < 0.8;
+        if (on) { f.bt -= dt; if (f.bt <= 0) { f.bt = 0.045; const a = f.bolts.geometry.attributes.position, n = B.length / 3; let o = 0;
+          for (let b = 0; b < 6; b++) { let j = Math.floor(Math.random() * n) * 3, x = B[j], y = B[j + 1], z = B[j + 2]; const jj = Math.floor(Math.random() * n) * 3, tx = B[jj], ty = B[jj + 1], tz = B[jj + 2];
+            for (let s = 0; s < 10; s++) { const u = (s + 1) / 10, nx = x + (tx - x) / (10 - s) + rand(-0.06, 0.06), ny = y + (ty - y) / (10 - s) + rand(-0.06, 0.06), nz = z + (tz - z) / (10 - s) + rand(-0.06, 0.06);
+              a.array[o++] = x; a.array[o++] = y; a.array[o++] = z; a.array[o++] = nx; a.array[o++] = ny; a.array[o++] = nz; x = nx; y = ny; z = nz; } }
+          a.needsUpdate = true; } }
+        f.clone.userData.sgMat.emissiveIntensity = Math.max(0, Math.sin(Math.min(1, t / 1.6) * Math.PI)) * 2.2 * (0.6 + 0.4 * Math.sin(t * 30));
+        if (t > 0.5) { f.pts.visible = true; const e = t - 0.5; for (let i = 0; i < P.array.length; i += 3) { P.array[i] = B[i] + Math.sin(i + t) * 0.1 * e; P.array[i + 1] = B[i + 1] + e * (0.6 + (i % 5) * 0.15); P.array[i + 2] = B[i + 2] + Math.cos(i + t) * 0.1 * e; A.array[i / 3] = Math.max(0, 0.35 * (1 - e / 1.6)); } P.needsUpdate = A.needsUpdate = true; }
+        if (t > 1.5) f.clone.scale.y = Math.max(0.01, 1 - (t - 1.5) / 0.6);
+      } else if (f.kind === 'midas') {
+        // a golden statue: glints on it, then it sinks into the ground
+        for (let i = 0; i < A.array.length; i++) A.array[i] = Math.pow(Math.max(0, Math.sin(t * 5 + i * 5.1)), 12);
+        A.needsUpdate = true;
+        if (t > 3.0) { const e = (t - 3.0) / 0.8; f.clone.position.y = f.y0 - e * 1.1; f.pts.visible = false; }
+      } else {
+        // glitch: coloured ghosts jitter about, then it breaks into pixels that blink out
+        const on = t < 0.6;
+        f.ghosts.forEach((g, i) => { g.visible = on && Math.random() < 0.8; g.position.copy(f.p0[i]).add(_sgv.set((i - 0.5) * 0.14 + rand(-0.07, 0.07), rand(-0.04, 0.04), (i - 0.5) * 0.1 + rand(-0.07, 0.07))); });
+        if (t > 0.55) { f.bx.visible = true; const e = t - 0.55;
+          f.bxS.forEach((s, i) => { s.p.addScaledVector(s.v, dt); const alive = e < s.die && Math.random() < 0.95; _sgm.compose(s.p, _sgq.identity(), _sgs.setScalar(alive ? 1 : 0)); f.bx.setMatrixAt(i, _sgm); });
+          f.bx.instanceMatrix.needsUpdate = true; }
+      }
+      if (t >= f.dur) { for (const o of f.junk) sgDrop(this.scene, o); L.splice(n, 1); }
+    }
+  },
+  sgFxClear() { for (const f of this.sgFx || []) for (const o of f.junk) sgDrop(this.scene, o); this.sgFx = []; },
+  // which lenses show this frame (first person: round the weapon in hand; third person: round your chicken's weapon)
+  singLensPrep() {
+    const P = this.player; let any = false;
+    if (!this.lensVM) { this.lensVMScene = new THREE.Scene(); this.lensVM = SingLens.quad(); this.lensVM.material.depthTest = false; this.lensVMScene.add(this.lensVM); this.lensScene = new THREE.Scene(); this.lensTP = SingLens.quad(); this.lensScene.add(this.lensTP); }
+    const g = this.vmGun, e = this.vm.visible && g && g.root.userData.sing;
+    if (e) { const c = g.root.localToWorld(_sgv.copy(e.U.uSgCtr.value)), sc = _sgs.setFromMatrixScale(g.root.matrixWorld).x; SingLens.aim(this.lensVM, e.S, c, e.U.uSgL.value * 2 * sc * (GUNS[e.S.gun].melee ? 1 : 0.55), this.vmCam); if (!GUNS[e.S.gun].melee) this.lensVM.material.uniforms.uK.value *= 0.7; any = true; }
+    else this.lensVM.visible = false;
+    const rg = !this.vm.visible && P && P.alive && P.rig.root.visible && P.rig.gun && P.rig.gun.root.userData.sing;
+    if (rg) { const gr = P.rig.gun.root, c = gr.localToWorld(_sgv.copy(rg.U.uSgCtr.value)), sc = _sgs.setFromMatrixScale(gr.matrixWorld).x; SingLens.aim(this.lensTP, rg.S, c, rg.U.uSgL.value * 2 * sc, this.camera); this.lensTP.material.uniforms.uK.value *= 0.6; any = true; }
+    else this.lensTP.visible = false;
+    return any;
+  },
+  // after the world is drawn: copy it, and draw the lenses (before the weapon in hand goes on top)
+  singLensDraw() {
+    const r = this.renderer; if (!this.singLensPrep()) return;
+    const tex = SingLens.grab(r); r.autoClear = false;
+    for (const q of [this.lensTP, this.lensVM]) if (q.visible) { q.material.uniforms.uTex.value = tex; q.material.uniforms.uRes.value.copy(SingLens.sz); }
+    if (this.lensTP.visible) r.render(this.lensScene, this.camera);
+    if (this.lensVM.visible) { this.vmCam.aspect = this.camera.aspect; this.vmCam.fov = 62; this.vmCam.updateProjectionMatrix(); r.render(this.lensVMScene, this.vmCam); }
+    r.autoClear = true;
+  },
+});
+// kills count up the skin's stages; the kill effect; shots flash the skin and make its own sound
+{
+  const G = Game.prototype, _kill = G.onKill, _shot = G.onPlayerShot, _upd = G.update, _stop = G.stop;
+  G.onKill = function (victim, killer, gunId, head, side) {
+    _kill.call(this, victim, killer, gunId, head, side);
+    if (!killer || victim === killer || !this.isEnemy(killer, victim)) return;
+    const sk = killer.skins && killer.skins[gunId], S = SKINS[sk]; if (!S || !S.sing) return;
+    if (killer === this.player) {   // only your own kills grow your skin; a friend's kills still look like theirs
+      const Pf = this.app.profile, st0 = singStage(sk); Pf.sing = Pf.sing || {}; Pf.sing[sk] = (Pf.sing[sk] | 0) + 1; const st = singStage(sk);
+      if (st > st0) { this.hud.toast('✦ ' + S.name + ': стадия ' + (st + 1) + ' — «' + SING_STAGE_NAME[st] + '»'); Sfx.singStage && Sfx.singStage(); }
+    }
+    try { this.singKill(victim, S); } catch (e) { console.error(e); }
+  };
+  G.onPlayerShot = function (def, crouched) { _shot.call(this, def, crouched); const P = this.player, S = SKINS[P.skins && P.skins[P.w.id]]; if (S && S.sing) { SingState.shot = 1; Sfx.singShot && Sfx.singShot(S.sing); } };
+  G.update = function (dt) { _upd.call(this, dt); this.sgFxTick(dt); };
+  G.stop = function () { this.sgFxClear(); return _stop.apply(this, arguments); };
+}
 
 // ---- 12_net.js ----
 // ===== online with a friend: WebRTC data channel; rooms are found through public relay servers =====
@@ -20370,6 +20799,13 @@ function fancyCaseIcon(c) {
     x.save(); x.globalCompositeOperation = 'lighter'; x.strokeStyle = 'rgba(61,255,242,.6)'; x.lineWidth = 3; x.beginPath(); x.arc(0, 0, 24, 0, TAU); x.stroke(); x.restore();
     const og = x.createLinearGradient(-18, -18, 18, 18); og.addColorStop(0, '#3dfff2'); og.addColorStop(0.5, '#ffffff'); og.addColorStop(1, '#ff3df0');
     x.fillStyle = og; x.font = '900 38px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Ω', 0, 2);
+  } else if (c.emblem === 'sing') {
+    // a black hole: a tilted disk of hot matter, a black core, a thin ring of bent light round it
+    x.save(); x.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) { x.strokeStyle = ['rgba(255,122,26,.75)', 'rgba(255,242,200,.55)', 'rgba(178,102,255,.5)'][i]; x.lineWidth = [7, 3, 2][i]; x.beginPath(); x.ellipse(0, 0, 27 - i * 2, 7 + i, -0.3, 0, TAU); x.stroke(); }
+    x.strokeStyle = 'rgba(255,242,200,.9)'; x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 12.5, 0, TAU); x.stroke(); x.restore();
+    x.shadowBlur = 0; x.fillStyle = '#000'; x.beginPath(); x.arc(0, 0, 11, 0, TAU); x.fill();
+    x.save(); x.globalCompositeOperation = 'lighter'; x.strokeStyle = 'rgba(255,170,80,.9)'; x.lineWidth = 3; x.beginPath(); x.ellipse(0, 0, 27, 7, -0.3, Math.PI * 0.94, Math.PI * 2.06); x.stroke(); x.restore();
   } else if (c.emblem === 'stihiya') {
     // three drops — lava, water, acid — around a glowing ring
     x.save(); x.globalCompositeOperation = 'lighter'; x.strokeStyle = 'rgba(255,106,26,.55)'; x.lineWidth = 3; x.beginPath(); x.arc(0, 0, 25, 0, TAU); x.stroke(); x.restore();
@@ -20568,10 +21004,10 @@ const Custom = {
     if (at('divine')) { setTimeout(() => Sfx.lap && Sfx.lap(true), 1700); setTimeout(() => Sfx.boost && Sfx.boost(2), 200); }
     if (at('stellar')) { setTimeout(() => Sfx.boost && Sfx.boost(2), 900); setTimeout(() => Sfx.lap && Sfx.lap(true), 2500); }
     if (at('eternal')) { setTimeout(() => Sfx.roundEnd(true), 3100); }
-    if (s.rar === 'infinity' || s.rar === 'absolute' || s.rar === 'omega' || s.rar === 'stihiya') { for (const d of [1500, 2200, 3800]) setTimeout(() => Sfx.lap && Sfx.lap(true), d); const sc = $('#caseOpen'); sc.classList.remove('shake'); void sc.offsetWidth; sc.classList.add('shake'); }
+    if (s.rar === 'infinity' || s.rar === 'absolute' || s.rar === 'omega' || s.rar === 'stihiya' || s.rar === 'sing') { for (const d of [1500, 2200, 3800]) setTimeout(() => Sfx.lap && Sfx.lap(true), d); const sc = $('#caseOpen'); sc.classList.remove('shake'); void sc.offsetWidth; sc.classList.add('shake'); }
     $('#caseWin').hidden = true;
     const res = $('#caseRes'); res.hidden = false; res.style.setProperty('--rc', RARITY[s.rar].col); res.className = 'cres r-' + s.rar + (s.div ? ' dv' : '') + (s.ultra ? ' ux' : '');
-    if (at('mythic')) { this.caseBurst(s); if (s.rar === 'infinity' || s.rar === 'eternal' || s.rar === 'absolute' || s.rar === 'omega' || s.rar === 'stihiya') setTimeout(() => { if (!$('#caseRes').hidden) this.caseBurst(s, true); }, 900); if (s.rar === 'absolute' || s.rar === 'omega' || s.rar === 'stihiya') setTimeout(() => { if (!$('#caseRes').hidden) this.caseBurst(s, true); }, 1800); if (s.rar === 'omega') setTimeout(() => { if (!$('#caseRes').hidden) this.caseBurst(s, true); }, 2700); }
+    if (at('mythic')) { this.caseBurst(s); if (s.rar === 'infinity' || s.rar === 'eternal' || s.rar === 'absolute' || s.rar === 'omega' || s.rar === 'stihiya' || s.rar === 'sing') setTimeout(() => { if (!$('#caseRes').hidden) this.caseBurst(s, true); }, 900); if (s.rar === 'absolute' || s.rar === 'omega' || s.rar === 'stihiya' || s.rar === 'sing') setTimeout(() => { if (!$('#caseRes').hidden) this.caseBurst(s, true); }, 1800); if (s.rar === 'omega' || s.rar === 'sing') setTimeout(() => { if (!$('#caseRes').hidden) this.caseBurst(s, true); }, 2700); }
     const pc = $('#caseResPic').getContext('2d'); pc.clearRect(0, 0, 640, 400); pc.drawImage(skinIcon(app, s.id, null, 640, 400), 0, 0);
     $('#caseResName').textContent = (st ? 'StatTrak™ ' : '') + skinTitle(s) + ' | ' + s.name; $('#caseResRar').textContent = RARITY[s.rar].name + (extra ? ' · ' + extra : '');
     const eq = (P.equip || {})[s.gun] === s.id;
@@ -20583,9 +21019,9 @@ const Custom = {
   closeCase() { if (this.spinning) return; $('#caseOpen').hidden = true; $('#caseFx').innerHTML = ''; if (UI.shopTab === 'cases') this.renderCases(); },
   // a burst of sparks and a flash behind the prize (the best ones get confetti in every colour)
   caseBurst(s, again) {
-    const box = $('#caseFx'), div = s.rar === 'divine', ux = !!s.ultra, inf = s.rar === 'infinity' || s.rar === 'absolute' || s.rar === 'omega' || s.rar === 'stihiya';
+    const box = $('#caseFx'), div = s.rar === 'divine', ux = !!s.ultra, inf = s.rar === 'infinity' || s.rar === 'absolute' || s.rar === 'omega' || s.rar === 'stihiya' || s.rar === 'sing';
     const n = inf ? 130 : ux ? 90 : div ? 64 : s.rar === 'relic' ? 40 : 26;
-    const UXC = { stellar: ['#5ad1ff', '#ffffff', '#9fe4ff', '#2f8dff'], ethereal: ['#c084ff', '#ff9ef0', '#7ef1ff', '#ffffff'], eternal: ['#ffd86b', '#ff8a1a', '#fff3c4', '#ffffff'], infinity: ['#ff2d75', '#ff9a1a', '#ffe27a', '#4dff8a', '#2dd6ff', '#7b5cff', '#ffffff'], absolute: ['#ffffff', '#fff2a6', '#ffd36a', '#ff7ad9', '#7dfff0', '#b28bff'], stihiya: ['#ff4a00', '#ffd36b', '#1a8cff', '#bff6ff', '#6dff1a', '#ffffff'], omega: ['#3dfff2', '#ff3df0', '#ffffff', '#7d5cff', '#00e5ff'] };
+    const UXC = { stellar: ['#5ad1ff', '#ffffff', '#9fe4ff', '#2f8dff'], ethereal: ['#c084ff', '#ff9ef0', '#7ef1ff', '#ffffff'], eternal: ['#ffd86b', '#ff8a1a', '#fff3c4', '#ffffff'], infinity: ['#ff2d75', '#ff9a1a', '#ffe27a', '#4dff8a', '#2dd6ff', '#7b5cff', '#ffffff'], absolute: ['#ffffff', '#fff2a6', '#ffd36a', '#ff7ad9', '#7dfff0', '#b28bff'], stihiya: ['#ff4a00', '#ffd36b', '#1a8cff', '#bff6ff', '#6dff1a', '#ffffff'], sing: ['#b266ff', '#ff7a1a', '#fff2c8', '#00e5ff', '#ff2df0', '#ffffff'], omega: ['#3dfff2', '#ff3df0', '#ffffff', '#7d5cff', '#00e5ff'] };
     const cols = UXC[s.rar] || (div ? ['#ff6bf2', '#6bf0ff', '#ffe27a', '#ffffff', '#a37bff', '#7dff9a'] : [RARITY[s.rar].col, '#ffffff', '#ffe27a']);
     let h = again ? '' : '<i class="flash"></i>';
     for (let i = 0; i < n; i++) { const a = Math.random() * TAU, d = 120 + Math.random() * (div ? 380 : 260), sz = 4 + Math.random() * (div ? 9 : 6); h += `<b style="--x:${(Math.cos(a) * d).toFixed(0)}px;--y:${(Math.sin(a) * d * 0.7).toFixed(0)}px;--r:${(Math.random() * 720 - 360).toFixed(0)}deg;--s:${sz.toFixed(1)}px;--c:${pick(cols)};--d:${(0.9 + Math.random() * 1.1).toFixed(2)}s;--w:${(Math.random() * 0.25).toFixed(2)}s"></b>`; }
@@ -20629,7 +21065,7 @@ const Custom = {
     const g = this.selGun, list = [null].concat(owned.filter(id => SKINS[id].gun === g).sort((a, b) => RAR_ORDER.indexOf(SKINS[b].rar) - RAR_ORDER.indexOf(SKINS[a].rar)));
     const eq = P.equip[g] || null;
     const gunTabs = `<div class="gtabs">${guns.map(x => `<button data-g="${x}" class="${x === g ? 'on' : ''}">${esc(GUNS[x].name)}</button>`).join('')}</div>`;
-    $('#shopGrid').innerHTML = gunTabs + list.map(id => { const s = id && SKINS[id]; return `<button class="item sk" data-s="${id || ''}" style="--rc:${s ? RARITY[s.rar].col : '#9aa7a0'}"><canvas class="ic" width="320" height="200" data-i="${id || ''}"></canvas><b>${s ? esc(s.title ? s.title.slice(2) + ' · ' + s.name : s.name) : 'Стандарт'}</b><small>${s ? RARITY[s.rar].name + (P.skins[id] > 1 ? ' · ×' + P.skins[id] : '') + (P.st && id in P.st ? ' · <span class="stt">ST ' + P.st[id] + '</span>' : '') : 'Без скина'}</small>${eq === id ? '<span class="own eq">Надет</span>' : ''}</button>`; }).join('');
+    $('#shopGrid').innerHTML = gunTabs + list.map(id => { const s = id && SKINS[id]; return `<button class="item sk" data-s="${id || ''}" style="--rc:${s ? RARITY[s.rar].col : '#9aa7a0'}"><canvas class="ic" width="320" height="200" data-i="${id || ''}"></canvas><b>${s ? esc(s.title ? s.title.slice(2) + ' · ' + s.name : s.name) : 'Стандарт'}</b><small>${s ? RARITY[s.rar].name + (P.skins[id] > 1 ? ' · ×' + P.skins[id] : '') + (P.st && id in P.st ? ' · <span class="stt">ST ' + P.st[id] + '</span>' : '') + (s.sing ? ' · ✦ ' + (singStage(id) + 1) + '/5' : '') : 'Без скина'}</small>${eq === id ? '<span class="own eq">Надет</span>' : ''}</button>`; }).join('');
     $$('#shopGrid canvas.ic').forEach(cv => { cv.getContext('2d').drawImage(skinIcon(app, cv.dataset.i || null, g), 0, 0); if (SKINS[cv.dataset.i] && SKINS[cv.dataset.i].div) cv.classList.add('dv'); });
     $$('#shopGrid .gtabs button').forEach(b => b.onclick = () => { Sfx.ui(); this.selGun = b.dataset.g; this.renderSkins(); });
     $$('#shopGrid .item.sk').forEach(b => b.onclick = () => { Sfx.ui(); const id = b.dataset.s || null; if (id) P.equip[g] = id; else delete P.equip[g]; app.save(); this.renderSkins(); if (Net.status === 'connected') Net.send(Net.hello()); });
@@ -20752,7 +21188,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 57;
+const GAME_BUILD = 58;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "models/sandstone.glb": "8d0e20086148", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a", "maps/sandstone.jpg": "c45e3510f1f5"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -20871,7 +21307,7 @@ function b64buf(t) {
 
 // ---- 13e_upgrade.js ----
 // ===== upgrader: put a skin in, pick your chance — hit and you get a better skin, miss and it burns =====
-const UP_BASE = { common: 40, uncommon: 90, rare: 200, epic: 450, legend: 1000, gold: 2600, mythic: 30000, relic: 300000, divine: 1500000, stellar: 3000000, ethereal: 6000000, eternal: 12000000, infinity: 40000000, absolute: 200000000, omega: 900000000, stihiya: 3000000000 };
+const UP_BASE = { common: 40, uncommon: 90, rare: 200, epic: 450, legend: 1000, gold: 2600, mythic: 30000, relic: 300000, divine: 1500000, stellar: 3000000, ethereal: 6000000, eternal: 12000000, infinity: 40000000, absolute: 200000000, omega: 900000000, stihiya: 3000000000, sing: 15000000000 };
 const UP_GUN = { knife: 1.5, ak: 1.2, m4: 1.2, sniper: 1.25, deagle: 1.1, minigun: 1.15, egg: 1.1, scout: 1.0, auto12: 1.0, galil: 0.95, p90: 0.95, shotgun: 0.9, smg: 0.9, mac: 0.85, tec: 0.85, pistol: 0.8 };
 const UP_EDGE = 0.9;   // a 50% try aims at a skin worth 1.8× yours
 // what a skin is worth in coins (rarity × gun, ★ knives extra, a little spread so prices differ)
@@ -21033,7 +21469,7 @@ Object.assign(Custom, {
 // ===== the cutscene for the very best knives out of the Case of Eternity — it can't be skipped =====
 // a dark void, the case shakes and cracks with light, the lid blows off, the knife rises spinning and flips open under the rays
 const CUT_T = { burst: 4.0, title: 6.1, name: 6.7, val: 7.3, flash: 9.75, end: 10.35 };
-const cutWants = (c, s) => !!(c && s && ((c.id === 'eternal' || c.id === 'absolute') && s.gun === 'knife' && (s.rar === 'infinity' || s.rar === 'eternal') || s.rar === 'absolute' || s.rar === 'omega' || s.rar === 'stihiya'));
+const cutWants = (c, s) => !!(c && s && ((c.id === 'eternal' || c.id === 'absolute') && s.gun === 'knife' && (s.rar === 'infinity' || s.rar === 'eternal') || s.rar === 'omega' || s.rar === 'stihiya' || s.rar === 'sing'));
 const _pv1 = new V3(), _pv2 = new V3(), _pv3 = new V3(), _pv4 = new V3();
 const cutSeg = (t, a, b) => clamp((t - a) / (b - a), 0, 1), cutIO = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, cutO = k => 1 - Math.pow(1 - k, 3);
 function cutTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return new THREE.CanvasTexture(c); }
@@ -21050,7 +21486,7 @@ function cutMystery(s) {
   return c;
 }
 function playCut(app, s, done) {
-  try { App.cut = s && s.rar === 'stihiya' && s.liq ? new ElemCut(app, s, done) : new CutScene(app, s, done); }
+  try { App.cut = s && s.rar === 'sing' && s.sing ? new SingCut(app, s, done) : s && s.rar === 'stihiya' && s.liq ? new ElemCut(app, s, done) : new CutScene(app, s, done); }
   catch (e) { console.error(e); App.cut = null; done(); }
 }
 class CutScene {
@@ -21475,7 +21911,7 @@ float elH(vec2 p, inout float cr) {
   float h = (sin(p.x * 0.35 + uT * 0.8) * 0.5 + sin(p.y * 0.42 - uT * 0.65) * 0.5 + sin((p.x + p.y) * 0.9 + uT * 1.3) * 0.25) * uSwell;
   for (int i = 0; i < 6; i++) { vec4 r = uRip[i]; float ag = uT - r.z;
     if (ag > 0.0 && r.w > 0.0) { float d = length(p - r.xy), x = d - ag * 3.0, e = exp(-x * x * 1.4) * exp(-ag * 0.8) / (1.0 + d * 0.3); h += r.w * sin(x * 5.5) * e; cr += r.w * e; } }
-  float d0 = length(p); h += uVort * (0.3 * exp(-pow(d0 - 4.0, 2.0) * 0.3) - 2.4 * exp(-d0 * d0 * 0.16));
+  float d0 = length(p); h += uVort * (0.3 * exp(-((d0 - 4.0) * (d0 - 4.0)) * 0.3) - 2.4 * exp(-d0 * d0 * 0.16));
   float sa = uT - uShockT; if (sa > 0.0) { float x = d0 - sa * 8.0, e = exp(-x * x * 0.22) * exp(-sa * 0.6); h += uShock * 1.5 * e; cr += uShock * e * 2.0; }
   return h; }
 void main() { vec2 p = position.xz; float c0 = 0.0, c1 = 0.0, e = 0.12;
@@ -21520,7 +21956,7 @@ void main(){ vec3 p = position + normal * (ef3(position * 2.2 + vec3(0.0, uT * 1
   vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(p, 1.0); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`;
 const EL_ORB_F = `uniform float uT; uniform vec3 uA, uB; varying vec3 vP, vN, vV;
 void main(){ float n = ef3(vP * 2.4 + vec3(0.0, -uT * 1.4, uT * 0.5)), n2 = ef3(vP * 5.0 + n * 2.2 + uT * 0.7);
-  float fr = pow(1.0 - max(dot(normalize(vN), normalize(vV)), 0.0), 2.0);
+  float fr = ((1.0 - max(dot(normalize(vN), normalize(vV)), 0.0)) * (1.0 - max(dot(normalize(vN), normalize(vV)), 0.0)));
   gl_FragColor = vec4(mix(uA * 0.55, uB * 1.35, smoothstep(0.35, 0.8, n2)) + uB * fr * 1.6 + vec3(1.0) * pow(fr, 5.0) * 0.8, 1.0); }`;
 // the sheet of liquid the burst throws up out of the sea: a ragged rim, holes tearing in it as it flies
 const EL_CR_F = `uniform float uAge, uGlow; uniform vec3 uA, uB; varying vec2 vUv; varying vec3 vNv, vVv;
@@ -21534,17 +21970,17 @@ const EL_MOL_F = `uniform float uT, uDis, uSc, uKind; uniform vec3 uA, uB, uC; v
 void main(){ float dn = en3(vO * uSc) * 0.7 + en3(vO * uSc * 2.7 + 3.0) * 0.3; if (dn < uDis) discard;
   float edge = 1.0 - smoothstep(0.0, 0.07, dn - uDis);
   float fl = ef3(vec3(vW.x * 2.5, vW.y * 2.5 + uT * 1.6, vW.z * 2.5)), fl2 = ef3(vec3(vW.x * 6.0, vW.y * 6.0 + uT * 2.6, vW.z * 6.0) + fl);
-  float fr = pow(1.0 - max(dot(normalize(vN), normalize(vV)), 0.0), 2.0);
+  float fr = ((1.0 - max(dot(normalize(vN), normalize(vV)), 0.0)) * (1.0 - max(dot(normalize(vN), normalize(vV)), 0.0)));
   vec3 c = mix(uA * 0.6, uB * 1.3, smoothstep(0.35, 0.85, fl2)) + uB * fr * 1.2 + vec3(1.0) * pow(fr, 6.0) * 0.6;
   if (uKind < 0.5) c = mix(uC * 2.0 + uA * 0.25, uB, smoothstep(0.55, 0.9, fl2)) + mix(uB, vec3(1.0), 0.5) * fr * 1.2;
   gl_FragColor = vec4(c + mix(uB, vec3(1.0), 0.5) * edge * 2.5, 1.0); }`;
 // a gate of the element behind the weapon: a ring of light, a slow whirl inside
 const EL_POR_F = `uniform float uT, uK; uniform vec3 uA, uB; varying vec2 vUv;
 void main(){ vec2 p = vUv - 0.5; float r = length(p) * 2.0, a = atan(p.y, p.x);
-  float ring = exp(-pow((r - 0.78) * 22.0, 2.0)) * (0.7 + 0.3 * sin(a * 6.0 - uT * 5.0));
+  float ring = exp(-(((r - 0.78) * 22.0) * ((r - 0.78) * 22.0))) * (0.7 + 0.3 * sin(a * 6.0 - uT * 5.0));
   float ang = uT * 0.7 + (1.0 - r) * 3.0; vec2 q = mat2(cos(ang), sin(ang), -sin(ang), cos(ang)) * p;
   float sw = ef3(vec3(q * 5.0, uT * 0.25)), flow = ef3(vec3(cos(a) * 2.0, sin(a) * 2.0, r * 4.0 - uT * 1.5));
-  vec3 c = uB * ring * 1.6 + mix(uA, uB, sw) * smoothstep(0.8, 0.5, r) * smoothstep(0.45, 0.85, sw) * 0.35 + uA * exp(-pow((r - 0.78) * 5.0, 2.0)) * 0.25 * flow;
+  vec3 c = uB * ring * 1.6 + mix(uA, uB, sw) * smoothstep(0.8, 0.5, r) * smoothstep(0.45, 0.85, sw) * 0.35 + uA * exp(-(((r - 0.78) * 5.0) * ((r - 0.78) * 5.0))) * 0.25 * flow;
   gl_FragColor = vec4(c * uK, 1.0); }`;
 // the sea: a disc of rings, dense in the middle where the drops fall, sparse out to the horizon
 function elSeaGeo(R = 75, nr = 120, na = 160) {
@@ -21822,6 +22258,266 @@ class ElemCut {
     document.body.classList.remove('cut'); App.cut = null;
     const fx = this.fx; fx.classList.add('out');
     setTimeout(() => { fx.hidden = true; fx.className = ''; this.flash.style.background = ''; if (this.flood) { this.flood.style.opacity = '0'; if (this.fl2d) this.fl2d.clearRect(0, 0, this.flood.width, this.flood.height); } }, 900);
+    for (const o of this.junk) try { o.dispose(); } catch (e) { }
+    try { this.done(); } catch (e) { console.error(e); }
+  }
+}
+
+// ---- 13fs_singcut.js ----
+// ===== ✦ СИНГУЛЯРНОСТЬ: a cutscene of its own =====
+// Time stops: the stars freeze and the colour drains out of space. A crack runs across the sky and tears open into a
+// wormhole; the camera falls through it faster and faster, out into the light — next to a black hole whose disk of
+// hot matter is bent round it by its gravity (traced ray by ray). The weapon comes out of the dark and grows through
+// its five stages, the title glitches in, and at the end the camera falls into the black hole with it.
+// Like the other big cutscenes it can't be skipped.
+const SC_T = { frz: 0.9, crack: 1.7, open: 2.35, dive: 3.0, fast: 4.4, exit: 5.9, emerge: 6.45, settle: 8.3, title: 8.6, evo: 9.0, name: 9.2, val: 9.8, fall: 11.0, end: 12.6 };
+const SC_GL = `float sh3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float sn3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(sh3(i), sh3(i + vec3(1.0, 0.0, 0.0)), f.x), mix(sh3(i + vec3(0.0, 1.0, 0.0)), sh3(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+             mix(mix(sh3(i + vec3(0.0, 0.0, 1.0)), sh3(i + vec3(1.0, 0.0, 1.0)), f.x), mix(sh3(i + vec3(0.0, 1.0, 1.0)), sh3(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z); }
+float sf3(vec3 p) { return sn3(p) * 0.55 + sn3(p * 2.03 + 7.1) * 0.3 + sn3(p * 4.1 + 3.7) * 0.15; }
+`;
+const SC_SKY_F = `uniform float uT, uPh, uFrz, uFrzR, uFrzA, uTear, uZ, uTw, uEnd, uBH, uBHs, uDin, uDout;
+uniform vec3 uBHP, uFwd, uC0, uC1, uC2, uC3; uniform mat3 uBHM; varying vec3 vDir;
+// stars in two layers and a faint nebula in the skin's colours; frozen time drains the colour out
+vec3 scStars(vec3 d) { vec3 c = vec3(0.0);
+  for (int l = 0; l < 2; l++) { float sc = l == 0 ? 70.0 : 150.0, th = l == 0 ? 0.95 : 0.975;
+    vec3 p = d * sc, i = floor(p), f = fract(p); float h = sh3(i + float(l) * 37.0);
+    if (h > th) { vec3 o = vec3(sh3(i + 3.1), sh3(i + 7.7), sh3(i + 11.3)) * 0.6 + 0.2; float b = (h - th) / (1.0 - th), r = length(f - o);
+      float tw = 0.75 + 0.25 * sin(uT * (2.0 + h * 5.0) + h * 60.0);
+      c += mix(vec3(0.65, 0.78, 1.0), vec3(1.0, 0.86, 0.66), sh3(i + 5.0)) * smoothstep(0.12 + b * 0.08, 0.0, r) * (0.7 + b * 2.6) * tw * (l == 0 ? 1.0 : 0.7); } }
+  return c; }
+vec3 scSpace(vec3 d) { float n = sf3(d * 2.3 + 1.7), m = sf3(d * 4.7 + vec3(n * 1.5)), band = exp(-((dot(d, normalize(vec3(0.25, 1.0, 0.1))) * 3.2) * (dot(d, normalize(vec3(0.25, 1.0, 0.1))) * 3.2)));
+  vec3 c = scStars(d) * (1.0 + band) + uC3 * pow(n, 3.0) * (0.45 + band * 0.9) + uC1 * ((max(0.0, m - 0.38)) * (max(0.0, m - 0.38))) * (0.5 + band * 1.6) + mix(uC3, uC1, m) * (0.015 + band * 0.05);
+  float g = dot(c, vec3(0.3, 0.59, 0.11)); return mix(c, vec3(g) * vec3(0.72, 0.86, 1.15), uFrz); }
+// the wormhole: we look down a tube of light (radius 1) along -Z; uZ is how far we have flown
+vec3 scTunnel(vec3 d) {
+  float fw = max(-d.z, 0.0005), rad = length(d.xy) / fw, z = 1.0 / max(rad, 0.001), a = atan(d.y, d.x + 1e-6), zz = z + uZ, ca = cos(a), sa = sin(a);
+  float n = sf3(vec3(ca * 1.6, sa * 1.6, zz * 0.22)), st = pow(sn3(vec3(ca * 7.0, sa * 7.0, zz * 0.05)), 5.0) * 3.0;
+  float fz = exp(-z * 0.2), rg = pow(max(0.0, sin(zz * 0.7)), 24.0) * fz, sp = pow(max(0.0, sin(a * 6.0 + zz * 0.06 * uTw + n * 3.0)), 8.0) * fz; st *= exp(-z * 0.05);
+  vec3 c = mix(uC3 * 0.6, uC1, smoothstep(0.25, 0.75, n)) * (0.16 + 0.9 * n * n) + uC2 * st * 0.8 + mix(uC2, vec3(1.0), 0.4) * rg * 1.6 + uC1 * sp * 0.35;
+  float end = exp(-rad * rad * (90.0 - 85.0 * uEnd)) * (0.6 + 5.0 * uEnd) + exp(-rad * (10.0 - 8.0 * uEnd)) * 0.25 * (1.0 + uEnd * 4.0);
+  return c * exp(-z * 0.07) + mix(uC2, vec3(1.0), 0.6) * (end + exp(-rad * 9.0) * 0.6); }
+// the crack in the sky, opening up into the wormhole
+float scTear(vec3 d, out float rim) {
+  float fw = -d.z; rim = 0.0; if (fw <= 0.02) return 0.0;
+  vec2 g = d.xy / fw; float L = 0.06 + uTear * 2.6, W = 0.003 + uTear * uTear * 2.4;
+  float jag = (sn3(vec3(g * 11.0, 1.0)) - 0.5) * 0.5 + (sn3(vec3(g * 31.0, 2.0)) - 0.5) * 0.25;
+  vec2 e = vec2(g.x / L, (g.y + sin(g.x * 9.0 + 1.0) * 0.025 * (1.0 - uTear)) / W);
+  float k = length(e) - 1.0 - jag * (1.0 - 0.6 * min(uTear * 3.0, 1.0));
+  rim = exp(-abs(k) * (4.0 + 10.0 * uTear)) * (1.0 - uTear * 0.7) + exp(-abs(g.y) * 40.0) * smoothstep(L * 1.15, 0.0, abs(g.x)) * 0.6 * (1.0 - min(1.0, uTear * 4.0));
+  return smoothstep(0.03, -0.03, k); }
+// the disk of hot matter round the black hole: hotter inside, spinning faster inside (so it winds up), and the side
+// coming at us brighter and whiter, the side going away dimmer and redder
+vec3 scDisk(vec3 q, vec3 v, out float al) {
+  float r = length(q.xz), a = atan(q.z, q.x) - uPh * 2.2 * pow(r, -1.5); vec2 cs = vec2(cos(a), sin(a)) * r;
+  float n = sf3(vec3(cs * 0.9, r * 0.6)), s = sn3(vec3(cs * 3.0, r * 2.2));
+  float T = pow(uDin / r, 1.2), I = T * (0.3 + 0.85 * n + 0.6 * s * s) * smoothstep(uDin, uDin + 0.6, r) * smoothstep(uDout, uDout - 4.0, r);
+  vec3 u = normalize(vec3(-q.z, 0.0, q.x)); float b = 0.6 * sqrt(uDin / r), D = sqrt(1.0 - b * b) / (1.0 - b * dot(u, -v));
+  vec3 c = mix(uC1, uC2, clamp(T * 0.7 + (D - 1.0) * 0.9, 0.0, 1.0)); c = mix(c, uC3, clamp((1.0 - D) * 1.2, 0.0, 0.7));
+  al = clamp(I * 1.6, 0.0, 0.97); return c * I * min(D * D * D, 3.5) * 1.35; }
+// a light ray from the camera bent by the black hole (rs = 1): stops where it falls in, picks up the disk each time it
+// crosses it, and whatever gets away shows the stars it ends up pointing at — so the sky round the hole is bent too
+vec3 scBH(vec3 ro, vec3 rd) {
+  vec3 p = uBHM * (ro - uBHP) / uBHs, v = normalize(uBHM * rd), col = vec3(0.0); float A = 0.0, glow = 0.0; bool cap = false, stop = false;
+  vec3 hh = cross(p, v); float h2 = dot(hh, hh);
+  for (int i = 0; i < 110; i++) {
+    if (stop) break;
+    float r = length(p);
+    if (r < 1.0) { cap = true; stop = true; }
+    else if (r > 32.0 && dot(p, v) > 0.0) stop = true;
+    else {
+      float dt = clamp(0.1 * r, 0.025, 3.0), r2 = r * r; vec3 pp = p;
+      v -= 1.5 * h2 * p / (r2 * r2 * r) * dt; p += v * dt; float gq = (r - 1.55) * 2.6; glow += exp(-gq * gq) * dt;
+      if (pp.y * p.y < 0.0) { vec3 q = mix(pp, p, pp.y / (pp.y - p.y)); float rq = length(q.xz);
+        if (rq > uDin * 0.95 && rq < uDout) { float al; vec3 c = scDisk(q, normalize(v), al); col += (1.0 - A) * c * al; A += (1.0 - A) * al; if (A > 0.97) stop = true; } }
+      if (i == 109) cap = true;
+    }
+  }
+  vec3 bg = cap ? vec3(0.0) : scSpace(normalize(v * uBHM));
+  return col + (1.0 - A) * (bg + mix(uC2, uC1, 0.4) * glow * (cap ? 0.012 : 0.05)); }
+void main() {
+  vec3 d = normalize(vDir), col;
+  if (uBH > 0.5) col = scBH(cameraPosition, d);
+  else {
+    col = scSpace(d);
+    float an = acos(clamp(dot(d, uFwd), -1.0, 1.0)); col += mix(uC2, vec3(0.6, 0.85, 1.0), 0.5) * exp(-(((an - uFrzR) * 14.0) * ((an - uFrzR) * 14.0))) * uFrzA;
+    if (uTear > 0.0) { float rim, m = scTear(d, rim); col = mix(col, scTunnel(d), m) + mix(uC2, vec3(1.0), 0.55) * rim * 2.5; }
+  }
+  gl_FragColor = vec4(1.0 - exp(-col * 1.15), 1.0); }`;
+class SingCut {
+  constructor(app, s, done) {
+    this.app = app; this.s = s; this.done = done; this.t = 0; this.ts = 0; this.junk = []; this.pts = []; this.over = false; this.glT = 0; this.shake = 0; this.evoN = 0;
+    const R = RARITY[s.rar], col = c => new THREE.Color(c), c0 = col(s.cols[0]), c1 = col(s.cols[1]), c2 = col(s.cols[2]), c3 = col(s.cols[3]), white = new THREE.Color(1, 1, 1);
+    const S = this.scene = new THREE.Scene(), J = o => { this.junk.push(o); return o; };
+    this.cam = new THREE.PerspectiveCamera(44, 1, 0.05, 400); this.cam.rotation.order = 'YXZ';
+    // the sky: space, the crack, the wormhole and the black hole are all drawn in it, ray by ray
+    const tilt = new THREE.Matrix4().makeRotationZ(0.14);
+    const U = this.U = { uT: { value: 0 }, uPh: { value: 0 }, uFrz: { value: 0 }, uFrzR: { value: 0 }, uFrzA: { value: 0 }, uTear: { value: 0 }, uZ: { value: 0 }, uTw: { value: 0 }, uEnd: { value: 0 },
+      uBH: { value: 0 }, uBHP: { value: new V3() }, uBHs: { value: 1 }, uBHM: { value: new THREE.Matrix3().setFromMatrix4(tilt.clone().invert()) }, uDin: { value: 2.6 }, uDout: { value: 11.5 },
+      uFwd: { value: new V3(0, 0, -1) }, uC0: { value: c0 }, uC1: { value: c1 }, uC2: { value: c2 }, uC3: { value: c3 } };
+    // one quad over the whole screen; each pixel works out the direction it looks in (no sphere, so no seams)
+    U.uInvP = { value: new THREE.Matrix4() }; U.uCamW = { value: new THREE.Matrix4() };
+    this.sky = new THREE.Mesh(J(new THREE.PlaneGeometry(2, 2)), J(new THREE.ShaderMaterial({ uniforms: U, depthWrite: false, depthTest: false,
+      vertexShader: 'uniform mat4 uInvP, uCamW; varying vec3 vDir; void main(){ vec4 v = uInvP * vec4(position.xy, 1.0, 1.0); vDir = mat3(uCamW) * (v.xyz / v.w); gl_Position = vec4(position.xy, 0.9999, 1.0); }', fragmentShader: SC_GL + SC_SKY_F })));
+    this.sky.renderOrder = -10; this.sky.frustumCulled = false; S.add(this.sky);
+    const mk = n => CutScene.prototype.mkPts.call(this, n);
+    // stardust drifting in front of us, which stops dead when time does and is then sucked into the crack
+    this.dust = mk(320); this.dustS = [];
+    for (let i = 0; i < 320; i++) { const z = 3 + Math.random() * 26, h = z * 0.42; this.dustS.push({ x: (Math.random() * 2 - 1) * h * 2.1, y: (Math.random() * 2 - 1) * h, z: 60 - z, vx: 0.25 + Math.random() * 0.5, vy: (Math.random() - 0.5) * 0.2, ph: Math.random() * TAU });
+      const c = Math.random() < 0.35 ? white : Math.random() < 0.5 ? c1 : c3; this.dust.C.set([c.r, c.g, c.b], i * 3); this.dust.Sz[i] = 0.035 + Math.random() * 0.08; }
+    // the wormhole's own sparks rushing past
+    this.warp = mk(520); this.warpS = [];
+    for (let i = 0; i < 520; i++) { this.warpS.push({ a: Math.random() * TAU, r: 0.35 + Math.random() * 0.6, z: 60 - Math.random() * 70 }); const c = i % 3 ? c2 : Math.random() < 0.5 ? c1 : white; this.warp.C.set([c.r, c.g, c.b], i * 3); this.warp.Sz[i] = 0.008 + Math.random() * 0.02; }
+    // debris round the black hole, winding in on the disk
+    const accG = this.accG = new THREE.Group(); accG.matrixAutoUpdate = false; accG.matrix.copy(tilt); S.add(accG);
+    this.acc = mk(760); S.remove(this.acc.o); accG.add(this.acc.o); this.accS = [];
+    for (let i = 0; i < 760; i++) { this.accS.push(this.accNew({}, true)); const c = Math.random() < 0.3 ? white : Math.random() < 0.6 ? c1 : c2; this.acc.C.set([c.r, c.g, c.b], i * 3); this.acc.Sz[i] = 0.03 + Math.random() * 0.07; }
+    // sparks that come out of the dark with the weapon and wind round it
+    this.spk = mk(240); this.spkS = Array.from({ length: 240 }, () => ({ a: Math.random() * TAU, r: 0.6 + Math.random() * 1.6, y: (Math.random() - 0.5) * 1.4, w: (Math.random() < 0.5 ? -1 : 1) * (1 + Math.random() * 2), ph: Math.random() * TAU }));
+    for (let i = 0; i < 240; i++) { const c = Math.random() < 0.4 ? white : Math.random() < 0.5 ? c2 : c1; this.spk.C.set([c.r, c.g, c.b], i * 3); this.spk.Sz[i] = 0.015 + Math.random() * 0.035; }
+    for (const p of [this.dust, this.warp, this.acc, this.spk]) p.o.visible = false;
+    // ---- the weapon, in a scene of its own drawn last (so the lens round it bends only the space behind it)
+    const W = this.wS = new THREE.Scene(); W.add(new THREE.HemisphereLight(0xbfd0ff, 0x201008, 0.55));
+    const dl = new THREE.DirectionalLight(c1, 1.4); dl.position.set(0, 0.5, -1); W.add(dl); const dl2 = new THREE.DirectionalLight(0xffffff, 0.9); dl2.position.set(0.6, 1, 1); W.add(dl2);
+    this.wL = new THREE.PointLight(c2, 0, 6); W.add(this.wL);
+    const kG = this.kG = new THREE.Group(), kR = this.kR = new THREE.Group(), kO = new THREE.Group(); W.add(kG); kG.add(kR); kR.add(kO); kR.rotation.order = 'YZX';
+    const gid = s.gun || 'knife', g = this.g = makeGunInstance(gid, s.id); kO.rotation.y = -Math.PI / 2; kO.add(g.root);
+    g.root.traverse(o => { if (o.isMesh) o.castShadow = false; });
+    const bb = new THREE.Box3(), tb = new THREE.Box3(); gunTemplate(gid, s.id).traverse(o => { if (o.isMesh && !o.material.isMeshBasicMaterial) bb.union(tb.setFromObject(o)); });
+    const bs = bb.getSize(new V3()), ctr = bb.getCenter(new V3()), mx = Math.max(0.05, bs.x, bs.y, bs.z);
+    g.root.position.copy(ctr).multiplyScalar(-1); kO.scale.setScalar(2.15 / mx); kG.visible = false;
+    this.e = g.root.userData.sing || null;
+    this.lS = new THREE.Scene(); this.lens = SingLens.quad(); this.lens.material.depthTest = false; this.lens.material.uniforms.uSafe.value = 0; this.lS.add(this.lens); this.junk.push(this.lens.geometry, this.lens.material);
+    // ---- the overlay: letterbox, glitchy titles, flashes; it eats every tap and key
+    const fx = this.fx = $('#cutFx');
+    fx.style.setProperty('--c0', s.cols[0] || '#000'); fx.style.setProperty('--c1', s.cols[1] || R.col); fx.style.setProperty('--c2', s.cols[2] || '#fff');
+    $('#cutRar').textContent = '✦ ' + R.name.toUpperCase() + ' ✦'; $('#cutName').textContent = skinTitle(s) + ' | ' + s.name; $('#cutVal').textContent = 'Цена ' + coinsFmt(s.val || 0) + ' монет · растёт с убийствами';
+    fx.className = 'sg'; fx.hidden = false; this.flash = $('#cutFlash'); this.flash.style.background = '#000'; this.flash.style.opacity = '1'; this.flashW = false;
+    requestAnimationFrame(() => fx.classList.add('on'));
+    document.body.classList.add('cut');
+    this.block = ev => { if (ev.cancelable) ev.preventDefault(); ev.stopPropagation(); };
+    this.evs = ['keydown', 'keyup', 'pointerdown', 'pointerup', 'click', 'touchstart', 'touchend', 'wheel', 'contextmenu'];
+    for (const ev of this.evs) window.addEventListener(ev, this.block, { capture: true, passive: false });
+    Sfx.resume(); Sfx.cineSing && Sfx.cineSing(s.sing);
+  }
+  // a speck of debris somewhere on the disk (first: anywhere; later: back at the outer edge)
+  accNew(q, first) { q.r = first ? 2.9 + Math.pow(Math.random(), 0.7) * 13 : 13 + Math.random() * 3; q.a = Math.random() * TAU; q.h = (Math.random() - 0.5) * 0.12 * q.r * (Math.random() < 0.15 ? 4 : 1); q.v = 0.6 + Math.random() * 0.8; return q; }
+  glitch(d) { this.glT = Math.max(this.glT, d); }
+  update(dt) {
+    if (this.over) return;
+    const t = (this.t += dt), T = SC_T, U = this.U, cam = this.cam;
+    // time itself: it runs, slows to nothing when time stops, and comes back when the sky tears
+    const tsK = t < T.frz ? 1 : t < T.open ? Math.max(0, 1 - (t - T.frz) / 0.25) : Math.min(1, (t - T.open) / 0.4);
+    this.ts += dt * tsK; U.uT.value = this.ts;
+    const bh = t >= T.exit; U.uBH.value = bh ? 1 : 0;
+    // 1. time stops: a ring of stillness sweeps out from the middle and drains the colour
+    U.uFrzR.value = cutO(cutSeg(t, T.frz, T.frz + 0.7)) * 1.0; U.uFrzA.value = t > T.frz ? (1 - cutSeg(t, T.frz, T.frz + 0.75)) * 1.4 : 0;
+    U.uFrz.value = cutSeg(t, T.frz, T.frz + 0.45) * 0.88 * (1 - cutSeg(t, T.open, T.open + 0.5));
+    // 2. the crack, then the tear, then the wormhole (faster and faster, twisting, towards the light at its end)
+    U.uTear.value = t < T.crack ? 0 : t < T.open ? 0.02 + 0.05 * cutO(cutSeg(t, T.crack, T.open)) : 0.07 + 0.95 * cutIO(cutSeg(t, T.open, T.dive));
+    if (t >= T.crack && !this.crk) { this.crk = 1; this.shake = 0.06; this.glitch(0.22); }
+    if (t >= T.open && !this.opn) { this.opn = 1; this.shake = 0.14; this.glitch(0.16); }
+    const sp = t < T.open ? 0 : lerp(5, 75, Math.pow(cutSeg(t, T.open, T.exit), 1.6)); U.uZ.value += sp * dt;
+    U.uTw.value = cutSeg(t, T.fast, T.exit) * 4; U.uEnd.value = cutSeg(t, T.exit - 0.9, T.exit);
+    // the specks: drifting dust (frozen, then pulled into the crack), the wormhole's sparks
+    const D = this.dust; D.o.visible = t < T.dive + 0.2;
+    if (D.o.visible) {
+      const pull = cutSeg(t, T.open - 0.1, T.dive + 0.2);
+      for (let i = 0; i < D.n; i++) { const q = this.dustS[i]; q.x += q.vx * dt * tsK; q.y += (q.vy + Math.sin(this.ts * 1.3 + q.ph) * 0.05) * dt * tsK;
+        const k = pull * pull; D.P[i * 3] = q.x * (1 - k); D.P[i * 3 + 1] = q.y * (1 - k); D.P[i * 3 + 2] = lerp(q.z, 20, k); D.A[i] = Math.min(1, t * 1.5) * (1 - k * 0.8) * (0.6 + 0.4 * Math.sin(this.ts * 3 + q.ph)); }
+      D.dirty();
+    }
+    const Wp = this.warp; Wp.o.visible = t > T.open + 0.2 && !bh;
+    if (Wp.o.visible) {
+      for (let i = 0; i < Wp.n; i++) { const q = this.warpS[i]; q.z += sp * dt * 0.9; q.a += dt * (0.4 + U.uTw.value * 0.5); if (q.z > 60.5) { q.z -= 70; q.a = Math.random() * TAU; }
+        Wp.P[i * 3] = Math.cos(q.a) * q.r; Wp.P[i * 3 + 1] = Math.sin(q.a) * q.r; Wp.P[i * 3 + 2] = q.z; Wp.A[i] = cutSeg(t, T.open + 0.2, T.dive) * Math.min(1, (60.5 - q.z) * 0.5) * clamp((q.z + 10) / 30, 0, 1) * (0.5 + Math.min(1, sp / 40)); }
+      Wp.dirty();
+    }
+    // the camera in the wormhole: wider and wider, wobbling, rolling more as it speeds up
+    if (!bh) {
+      const wk = cutIO(cutSeg(t, T.open, T.dive)), rk = Math.max(0, t - T.dive);
+      cam.fov = lerp(44, 74, wk); cam.position.set(0, 0, 60);
+      cam.rotation.set(Math.sin(t * 1.3) * 0.02 * wk, Math.cos(t * 1.1) * 0.02 * wk, rk * rk * 0.12 + Math.sin(t * 2.0) * 0.06 * wk);
+    }
+    // 3. out by the black hole: the camera drifts back and round it; the disk spins (faster as we fall)
+    if (bh) {
+      if (!this.ext) { this.ext = 1; this.shake = 0.2; this.glitch(0.3); }
+      const fk = cutSeg(t, T.fall, T.end - 0.25), fall = Math.pow(fk, 1.8);
+      U.uPh.value += dt * (1 + fall * 6);
+      const k1 = cutO(cutSeg(t, T.exit, T.settle + 1.2)), a = lerp(-0.6, 0.12, cutSeg(t, T.exit, T.fall)) + fall * 0.5, el = lerp(0.28, 0.085, k1);
+      const rad = lerp(lerp(8.5, 17, k1), 0.93, fall), fit = this.fit || 1;
+      cam.fov = lerp(48, 44, k1) + fall * 16; cam.position.set(Math.sin(a) * Math.cos(el) * rad * fit, Math.sin(el) * rad * (1 - fall * 0.85), Math.cos(a) * Math.cos(el) * rad * fit);
+      cam.lookAt(0, 0, 0); cam.rotation.z += Math.sin(t * 0.5) * 0.03 + fall * 0.4;
+      this.camA = a;
+      // debris on the disk
+      const A = this.acc, cl = this.camL || (this.camL = new V3()); A.o.visible = true; cl.copy(cam.position).applyMatrix4(this.tiltI || (this.tiltI = this.accG.matrix.clone().invert()));
+      for (let i = 0; i < A.n; i++) { const q = this.accS[i]; q.a += dt * 2.2 * Math.pow(q.r, -1.5) * (1 + fall * 6) * 1.6; q.r -= dt * q.v * (0.25 + fall * 3) * (3 / q.r + 0.15); if (q.r < 2.75) this.accNew(q, false);
+        A.P[i * 3] = Math.cos(q.a) * q.r; A.P[i * 3 + 1] = q.h * (q.r / 8); A.P[i * 3 + 2] = Math.sin(q.a) * q.r; A.A[i] = cutSeg(t, T.exit, T.exit + 0.6) * Math.min(1, (q.r - 2.75) * 0.8) * Math.min(1, (16 - q.r) * 0.5);
+        const dx = A.P[i * 3] - cl.x, dy = A.P[i * 3 + 1] - cl.y, dz = A.P[i * 3 + 2] - cl.z, tt = -(cl.x * dx + cl.y * dy + cl.z * dz) / (dx * dx + dy * dy + dz * dz);
+        if (tt > 0 && tt < 1) A.A[i] *= clamp((Math.hypot(cl.x + dx * tt, cl.y + dy * tt, cl.z + dz * tt) - 2.4) / 0.8, 0, 1); }
+      A.dirty();
+    }
+    // 4. the weapon comes out of the dark, spinning, and settles just below the black hole; then grows through its stages
+    const kG = this.kG, kR = this.kR, show = t >= T.emerge;
+    kG.visible = show;
+    if (show) {
+      const ek = cutO(cutSeg(t, T.emerge, T.settle)), fw = _pv1.copy(cam.position).negate().normalize(), up = _pv2.set(0, 1, 0).applyQuaternion(cam.quaternion);
+      const dst = (this.fit || 1) * 3.3, hold = _pv3.copy(cam.position).addScaledVector(fw, dst).addScaledVector(up, -0.3);
+      kG.position.set(0, 0, 0).lerp(hold, ek); kG.scale.setScalar(lerp(0.03, 1, ek));
+      kR.rotation.y = this.camA + (1 - ek) * 10 + Math.sin(t * 0.7) * 0.3; kR.rotation.z = Math.sin(t * 0.9) * 0.08; kR.rotation.x = (1 - ek) * 1.2;
+      this.wL.position.copy(kG.position).addScaledVector(fw, -1.2); this.wL.intensity = 1.5 * ek;
+      // the skin growing: one stage after another, each with a glitch
+      const ev = 4 * cutSeg(t, T.evo, T.evo + 1.8), n = Math.floor(ev + 1e-4);
+      if (n > this.evoN) { this.evoN = n; this.glitch(0.09); }
+      if (this.e) { this.e.U.uSgEvo.value = ev; this.e.U.uSgHeat.value = cutSeg(t, T.evo, T.evo + 1.8) * 0.6; this.e.U.uSgPulse.value = 0; }
+      SingLens.aim(this.lens, this.s, kG.position, 1.5 * kG.scale.x, cam);
+      const lu = this.lens.material.uniforms; lu.uK.value = (0.55 + ev * 0.1) * ek; lu.uRing.value *= ek * 0.4;
+      // sparks that come out with it and wind round it
+      const P = this.spk; P.o.visible = true; const sk = cutSeg(t, T.emerge, T.settle + 0.6);
+      for (let i = 0; i < P.n; i++) { const q = this.spkS[i]; q.a += dt * q.w; const rr = q.r * (1.6 - sk * 0.9) * kG.scale.x;
+        P.P[i * 3] = kG.position.x + Math.cos(q.a) * rr; P.P[i * 3 + 1] = kG.position.y + q.y * kG.scale.x + Math.sin(q.a * 2 + q.ph) * 0.08; P.P[i * 3 + 2] = kG.position.z + Math.sin(q.a) * rr;
+        P.A[i] = Math.min(1, sk * 3) * (0.55 + 0.45 * Math.sin(t * 6 + q.ph)) * (1 - cutSeg(t, T.fall + 0.6, T.end)); }
+      P.dirty();
+    }
+    this.shake = Math.max(0, this.shake - dt * 1.2);
+    if (this.shake > 0) { cam.position.x += (Math.random() - 0.5) * this.shake; cam.position.y += (Math.random() - 0.5) * this.shake; }
+    cam.updateMatrixWorld(); U.uFwd.value.set(0, 0, -1).applyQuaternion(cam.quaternion);
+    // titles, flashes, glitches
+    const fx = this.fx;
+    if (t > T.title && !fx.classList.contains('r1')) { fx.classList.add('r1'); this.glitch(0.2); }
+    if (t > T.name) fx.classList.add('r2'); if (t > T.val) fx.classList.add('r3');
+    let fl = Math.max(0, 1 - t / 0.6), wht = false;
+    if (bh) { const be = t - T.exit; wht = true; fl = Math.max(fl, 1 - be / 0.45); }
+    if (t > T.end - 0.38) { wht = true; fl = Math.max(fl, cutSeg(t, T.end - 0.36, T.end - 0.02)); }
+    if (wht !== this.flashW) { this.flashW = wht; this.flash.style.background = wht ? '#fff' : '#000'; }
+    this.flash.style.opacity = Math.max(0, fl).toFixed(3);
+    const el = this.app.renderer.domElement;
+    if (this.glT > 0) { this.glT -= dt; el.style.transform = `translate(${((Math.random() - 0.5) * 26).toFixed(1)}px,${((Math.random() - 0.5) * 8).toFixed(1)}px)`; el.style.filter = Math.random() < 0.5 ? 'hue-rotate(' + (60 + Math.random() * 240 | 0) + 'deg) saturate(1.8)' : 'contrast(1.7) brightness(1.2)'; this.glOn = true; }
+    else if (this.glOn) { this.glOn = false; el.style.transform = ''; el.style.filter = ''; }
+    if (t >= T.end) this.finish();
+  }
+  render() {
+    if (this.over) return;
+    const r = this.app.renderer, el = r.domElement, W = el.clientWidth || innerWidth, H = el.clientHeight || innerHeight, asp = W / H;
+    this.fit = asp < 1.1 ? Math.min(2.2, 1.25 / asp) : 1;
+    this.cam.aspect = asp; this.cam.clearViewOffset(); this.cam.updateProjectionMatrix(); this.cam.updateMatrixWorld(); this.U.uInvP.value.copy(this.cam.projectionMatrixInverse); this.U.uCamW.value.copy(this.cam.matrixWorld);
+    const px = r.getPixelRatio() * H / (2 * Math.tan(this.cam.fov * Math.PI / 360)); for (const m of this.pts) m.uniforms.uPx.value = px;
+    r.setClearColor(0x000000, 1); r.render(this.scene, this.cam);
+    if (this.kG.visible) {
+      r.autoClear = false;
+      if (this.lens.visible) { const tex = SingLens.grab(r), u = this.lens.material.uniforms; u.uTex.value = tex; u.uRes.value.copy(SingLens.sz); r.render(this.lS, this.cam); }
+      r.clearDepth(); r.render(this.wS, this.cam); r.autoClear = true;
+    }
+  }
+  finish() {
+    if (this.over) return; this.over = true;
+    for (const ev of this.evs) window.removeEventListener(ev, this.block, { capture: true });
+    document.body.classList.remove('cut'); App.cut = null;
+    const el = this.app.renderer.domElement; el.style.transform = ''; el.style.filter = '';
+    if (this.e) { this.e.U.uSgEvo.value = 0; this.e.U.uSgHeat.value = 0; }
+    const fx = this.fx; fx.classList.add('out');
+    setTimeout(() => { fx.hidden = true; fx.className = ''; this.flash.style.background = ''; }, 900);
     for (const o of this.junk) try { o.dispose(); } catch (e) { }
     try { this.done(); } catch (e) { console.error(e); }
   }
@@ -22187,7 +22883,7 @@ const Dev = {
     const el = document.createElement('div'); el.className = 'dcr'; el.dataset.id = p.id;
     el.innerHTML = `<div class="dci"><b></b><span></span></div>
       <div class="dcb"><small>Апгрейд:</small>${[['обычно', 0], ['шанс ×2', 1], ['100% залетит', 2], ['★ золотая карта', 3]].map(([l, v]) => `<button data-up="${v}">${l}</button>`).join('')}</div>
-      <div class="dcb"><small>След. кейс:</small>${[['обычно', '0'], ['★ ОМЕГА', 'omega'], ['★ СТИХИЯ', 'stihiya']].map(([l, v]) => `<button data-cs="${v}">${l}</button>`).join('')}</div>
+      <div class="dcb"><small>След. кейс:</small>${[['обычно', '0'], ['★ ОМЕГА', 'omega'], ['★ СТИХИЯ', 'stihiya'], ['★ СИНГУЛЯРНОСТЬ', 'sing']].map(([l, v]) => `<button data-cs="${v}">${l}</button>`).join('')}</div>
       <div class="dcb"><small>Звание:</small>${[['Бронза I', 0], ['Золото I', 8], ['Элита', 16], ['★ Легенда', 17]].map(([l, v]) => `<button data-rk="${v * RANK_STEP}">${l}</button>`).join('')}</div>
       <div class="dcb"><small>Подарить:</small><button data-c="1000000">+1 млн</button><button data-c="10000000">+10 млн</button><button data-c="100000000">+100 млн</button></div>
       <div class="dcb"><select>${this.skinOpts()}</select><button data-skin>Выдать скин</button></div><div class="dcs"></div>`;
@@ -22591,6 +23287,7 @@ Game.prototype.render = function () {
   const r = this.renderer;
   r.setClearColor(this.clearColor, 1);
   r.render(this.scene, this.camera);
+  if (SING_LIVE.size) try { this.singLensDraw(); } catch (e) { console.error(e); SING_LIVE.clear(); }
   if (this.vm.visible) {
     r.autoClear = false; r.clearDepth();
     this.vmCam.aspect = this.camera.aspect; this.vmCam.fov = 62; this.vmCam.updateProjectionMatrix();
@@ -22619,6 +23316,7 @@ function loadProfile(hot) {
   // skins from cases: { skinId: count }, and which one each gun wears
   const sk = {}; if (s.skins && typeof s.skins === 'object') for (const id in s.skins) if (SKINS[id] && s.skins[id] > 0) sk[id] = Math.min(999, s.skins[id] | 0);
   p.st = {}; if (s.st && typeof s.st === 'object') for (const id in s.st) if (sk[id] && Number.isFinite(+s.st[id])) p.st[id] = Math.min(999999, Math.max(0, s.st[id] | 0));
+  p.sing = {}; if (s.sing && typeof s.sing === 'object') for (const id in s.sing) if (SKINS[id] && SKINS[id].sing && Number.isFinite(+s.sing[id])) p.sing[id] = Math.min(9999999, Math.max(0, s.sing[id] | 0));   // ✦ kills with each СИНГУЛЯРНОСТЬ skin
   p.skins = sk; p.equip = {}; const eq = cleanSkins(s.equip); for (const g in eq) if (sk[eq[g]]) p.equip[g] = eq[g];
   if (!p.settings.layout || typeof p.settings.layout !== 'object') p.settings.layout = {};
   p.settings.btnAlpha = clamp(+p.settings.btnAlpha || 1, 0.25, 1);
@@ -22785,7 +23483,7 @@ async function boot(hot) {
   const loop = t => {
     requestAnimationFrame(loop);
     const dt = Math.min(0.05, Math.max(0, (t - last) / 1000)); last = t;
-    skinAnimTick(t / 1000); hatAnimTick(t / 1000); liqTick(dt);
+    skinAnimTick(t / 1000); hatAnimTick(t / 1000); liqTick(dt); singTick(dt);
     if (App.cut) { const C = App.cut; try { C.update(dt); if (App.cut === C) C.render(); } catch (e) { console.error(e); C.finish(); } }
     else if (App.mode === 'menu') { App.stage.update(dt); App.stage.render(); }
     else if (App.mode === 'game') {
@@ -22801,7 +23499,7 @@ async function boot(hot) {
   const away = () => { try { Sfx.suspend(); if (App.mode === 'game' && App.game && !App.game.net && App.game.state === 'play' && UI.pause) UI.pause(); } catch (e) { } };
   document.addEventListener('visibilitychange', () => { if (document.hidden) away(); else Sfx.resume(); });
   window.addEventListener('pagehide', away); window.addEventListener('blur', () => { if (document.hidden) away(); });
-  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { Ranks, Daily, Medal, RANKS, rankDiff, GUN_MAT_KEY, makeGunInstance, liqTick, MAPS, Levels, lvXPFor, HEIST, Cloud, Account, Dev, sha256, ka: { KA, SHOW, kaInspect, kaDraw }, cut: (id, cb) => playCut(App, SKINS[id], cb || (() => { })), cutWants, KnifeTrail, GOLD, SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null };
+  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { SingLens, SING_LIVE, SingState, singStage, Ranks, Daily, Medal, RANKS, rankDiff, GUN_MAT_KEY, makeGunInstance, liqTick, MAPS, Levels, lvXPFor, HEIST, Cloud, Account, Dev, sha256, ka: { KA, SHOW, kaInspect, kaDraw }, cut: (id, cb) => playCut(App, SKINS[id], cb || (() => { })), cutWants, KnifeTrail, GOLD, SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null };
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 
