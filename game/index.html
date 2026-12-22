@@ -10107,9 +10107,12 @@ class ChickenRig {
       return;
     }
     if (grounded) {
+      // a springy walk: the body bobs up between the steps and down on every footfall
+      this.lean.position.y = damp(this.lean.position.y, ((1 - Math.abs(s)) * 0.055 - 0.022) * amt, 18, dt);
       this.setBone('legR', s * 0.8 * amt - ck * 0.75, 0, 0); this.setBone('legL', -s * 0.8 * amt - ck * 0.75, 0, 0);
       this.setBone('footR', -s * 0.4 * amt + Math.max(0, -c) * 0.5 * amt + ck * 1.1, 0, 0); this.setBone('footL', s * 0.4 * amt + Math.max(0, c) * 0.5 * amt + ck * 1.1, 0, 0);
     } else {
+      this.lean.position.y = damp(this.lean.position.y, 0, 10, dt);
       const tuck = 0.5 + this.flap * 0.4;
       this.setBone('legR', -tuck + Math.sin(this.t * 18) * 0.15, 0, 0); this.setBone('legL', -tuck - Math.sin(this.t * 18) * 0.15, 0, 0);
       this.setBone('footR', 0.6, 0, 0); this.setBone('footL', 0.6, 0, 0);
@@ -10117,7 +10120,7 @@ class ChickenRig {
     // body
     const breathe = Math.sin(this.t * 2.2) * 0.03;
     const roll = s * 0.13 * amt + this.hurt * 0.15 * Math.sin(this.t * 40);
-    this.setBone('body', -pitch * 0.12 + breathe - amt * 0.08 - this.kick * 0.05 - ck * 0.12, 0, roll);
+    this.setBone('body', -pitch * 0.12 + breathe - amt * 0.08 + (Math.abs(s) - 0.5) * 0.06 * amt - this.kick * 0.05 - ck * 0.12, 0, roll);
     // head
     if (st.menu) {
       this.idleT -= dt; if (this.idleT < 0) { this.idleT = rand(1.2, 3); this.idleLook = rand(-0.6, 0.6); }
@@ -13506,35 +13509,29 @@ class Game {
       this.vmGun.root.traverse(o => { if (o.isMesh) o.castShadow = false; });
       // taking the knife out: every knife has its own flourish
       this.vmDraw = P.w.id === 'knife' ? { t: 0, m: this.vmGun.model || 'knife' } : null;
-      if (this.vmDraw) this.vmInsp = null;
+      if (this.vmDraw) { this.vmInsp = null; this.knifeSnap(KA.draw[this.vmDraw.m] || KA.draw.knife); }
     }
     const def = P.w.def, g = this.vmGun, meta = GUN_META[P.w.id];
-    const hs = Math.hypot(P.vel.x, P.vel.z), bk = this.bobAmp || 0, ph = this.bobPh || 0;
-    const dyaw = wrapAng(P.yaw - (this.vmLY ?? P.yaw)), dpit = P.pitch - (this.vmLP ?? P.pitch); this.vmLY = P.yaw; this.vmLP = P.pitch;
     const sk = 1 - this.aimBlend * 0.75;
-    this.vmSwX = damp(this.vmSwX || 0, clamp(dyaw / Math.max(dt, 1e-3) * 0.0042, -0.035, 0.035) * sk, 10, dt);
-    this.vmSwY = damp(this.vmSwY || 0, clamp(dpit / Math.max(dt, 1e-3) * 0.0035, -0.03, 0.03) * sk, 10, dt);
-    const rtv = rightFromYaw(P.yaw, _g4), lat = (P.vel.x * rtv.x + P.vel.z * rtv.z) / 5;
-    this.vmTilt = damp(this.vmTilt || 0, clamp(lat, -1, 1) * sk, 7, dt);
-    this.vmAir = damp(this.vmAir || 0, P.grounded ? 0 : clamp(-P.vel.y * 0.004, -0.025, 0.03), 8, dt);
     this.vmKick = Math.max(0, this.vmKick - dt * 8);
     const kn = P.w.id === 'knife';
+    // walking, turning, strafing, jumping and landing move the gun (springs, like Standoff): see vmMotion
+    const M = this.vmMotion(dt, P, kn, sk);
     this.vmSwing = Math.max(0, this.vmSwing - dt * (kn ? 1 / (this.vmHeavy ? KA.stab.dur : KA.slashR.dur) : (this.vmHeavy ? 2.6 : 4.2)));
     this.vmThrow = Math.max(0, this.vmThrow - dt * 4.5);
     const rel = P.reloadT > 0 ? Math.sin(clamp(1 - P.reloadT / P.reloadDur, 0, 1) * Math.PI) : 0;
     const sw = P.switchT > 0 && !(kn && this.vmDraw) ? P.switchT / 0.35 : 0;
     const ads = this.aimBlend;
     const fpPos = def.fp;
-    const bx = Math.sin(ph) * 0.016 * bk * sk + this.vmSwX + this.vmTilt * 0.008, by = (0.5 - Math.abs(Math.cos(ph))) * 0.016 * bk * sk - this.vmSwY + this.vmAir - Math.sin(this.landDip * Math.PI) * 0.03;
     const actK = P.act ? 1 : 0, type = actK ? Math.sin(this.time * 16) * 0.008 : 0;
-    this.vm.position.set(lerp(fpPos[0], 0.0, ads * 0.85) + bx, lerp(fpPos[1], -0.085, ads * 0.85) + by - rel * 0.12 - sw * 0.25 + (P.grounded ? 0 : 0.015) - actK * 0.07 + type, lerp(fpPos[2], -0.22, ads * 0.6) + this.vmKick * 0.05);
-    this.vm.rotation.set(this.vmKick * 0.08 + rel * 0.5 + actK * 0.35 - this.vmSwY * 1.4, this.vmSwX * 1.6, rel * 0.5 - this.vmTilt * 0.07 + Math.sin(ph) * 0.012 * bk * sk);
+    this.vm.position.set(lerp(fpPos[0], 0.0, ads * 0.85) + M.x, lerp(fpPos[1], -0.085, ads * 0.85) + M.y - rel * 0.12 - sw * 0.25 - actK * 0.07 + type, lerp(fpPos[2], -0.22, ads * 0.6) + this.vmKick * 0.05 + M.z);
+    this.vm.rotation.set(this.vmKick * 0.08 + rel * 0.5 + actK * 0.35 + M.rx, M.ry, rel * 0.5 + M.rz);
     const gr = g.root; gr.position.set(0, 0, 0); gr.rotation.set(0, Math.PI, 0);
     if (g.blade) g.blade.rotation.set(0, 0, 0); if (g.h1) g.h1.rotation.set(0, 0, 0); if (g.h2) g.h2.rotation.set(0, 0, 0);
     this.vmShowK = 0;
     if (def.melee && this.vmSwing > 0) {
       const t = 1 - this.vmSwing, k = Math.sin(t * Math.PI);
-      if (kn) { this.vmDraw = null; const A = this.vmHeavy ? KA.stab : this.vmSide < 0 ? KA.slashL : KA.slashR; this.knifePose(A, t * A.dur, g); }
+      if (kn) { this.vmDraw = null; const A = this.vmHeavy ? KA.stab : (this.vmSlashN | 0) % 3 === 0 ? KA.chop : this.vmSide < 0 ? KA.slashL : KA.slashR; this.knifeAdd(A, t * A.dur, (t - dt / A.dur) * A.dur); }
       else if (this.vmHeavy) { this.vm.position.z -= k * 0.16; this.vm.rotation.x -= k * 0.5; }
       else { this.vm.position.x += lerp(0.06, -0.16, t) * k * 1.4; this.vm.rotation.y += k * 0.9; this.vm.rotation.z -= k * 0.9; this.vm.rotation.x -= k * 0.3; }
     }
@@ -13543,14 +13540,15 @@ class Game {
     if (dr) {
       const A = KA.draw[dr.m] || KA.draw.knife; dr.t += dt;
       if (dr.t >= A.dur || !kn || this.vmSwing > 0 || this.vmInsp) this.vmDraw = null;
-      else this.knifePose(A, dr.t, g, dr.t - dt);
+      else this.knifeAdd(A, dr.t, dr.t - dt);
     }
     const ins = this.vmInsp;
     if (ins) {
       ins.t += dt; const k = ins.t / ins.dur;
       if (k >= 1 || !kn || this.vmSwing > 0 || (g.model || 'knife') !== ins.m) this.vmInsp = null;
-      else this.knifePose(KA.insp[ins.m] || KA.insp.knife, ins.t, g, ins.t - dt);
+      else this.knifeAdd(ins.A || KA.insp[ins.m] || KA.insp.knife, ins.t, ins.t - dt);
     }
+    if (kn) this.knifeApply(dt, g);
     if (def.throwable && this.vmThrow > 0) { const k = Math.sin((1 - this.vmThrow) * Math.PI); this.vm.position.z -= k * 0.2; this.vm.position.y += k * 0.08; this.vm.rotation.x -= k * 0.9; }
     // ✦ the best knives leave a glowing ribbon behind the blade in the tricks and slashes
     const tS = vsk && SKINS[vsk], P0 = this.player, mov = !!(P0 && Math.hypot(P0.vel.x, P0.vel.z) > 1.2);
@@ -13598,7 +13596,8 @@ class Game {
   startInspect() {
     const g = this.vmGun; if (this.vmInsp || this.vmSwing > 0 || !g || g.id !== 'knife') return;
     const m = g.model || 'knife';
-    this.vmInsp = { t: 0, m, dur: (KA.insp[m] || KA.insp.knife).dur }; this.vmDraw = null;
+    this.vmInspN = (this.vmInspN | 0) + 1; const A = (this.vmInspN % 2 ? KA.insp : KA.insp2)[m] || KA.insp.knife;   // two inspects that take turns
+    this.vmInsp = { t: 0, m, A, dur: A.dur }; this.vmDraw = null;
     Sfx.click(null, 0.22);
   }
   updateTags() {
@@ -13816,7 +13815,7 @@ class Game {
     this.shake = Math.min(1, this.shake + def.recoil * 3);
     this.vmKick = 1; this.hud.shot();
   }
-  onPlayerMelee(heavy) { this.vmSwing = 1; this.vmHeavy = heavy; if (!heavy) this.vmSide = -(this.vmSide || -1); this.shake = Math.min(1, this.shake + 0.1); }
+  onPlayerMelee(heavy) { this.vmSwing = 1; this.vmHeavy = heavy; if (!heavy) { this.vmSide = -(this.vmSide || -1); this.vmSlashN = (this.vmSlashN | 0) + 1; } this.shake = Math.min(1, this.shake + 0.1); }
   onPlayerLand(v) { if (v > 6) this.landDip = Math.min(1, (v - 5) / 6); }
   onPlayerHurt(att, amount) { this.hud.damage(att, amount); Sfx.hurt(); this.shake = Math.min(1, this.shake + 0.25); }
   onPlayerSwitch() { this.hud.slots(); }
@@ -17350,20 +17349,30 @@ function bfPose(g, cs, cb) {
   if (g.h1) g.h1.rotation.x = 0;
 }
 // ---------- the moves ----------
-function kaSlash(side) {   // a quick slash with a wind-up and a follow-through (side 1 = right to left)
-  const A = new KAnim(0.38), s = side;
-  A.hand(0, 0.07, [0.06 * s, 0.045, 0.02, 0.28, -0.42 * s, -0.4 * s], 'o')
-    .hand(0.07, 0.17, [-0.13 * s, -0.04, -0.07, -0.32, 0.85 * s, -0.95 * s], 'io')
-    .hand(0.17, 0.24, [-0.17 * s, -0.065, -0.03, -0.42, 1.0 * s, -1.08 * s], 'o')
-    .to(8, 0.04, 0.16, -0.35 * s, 'io').to(6, 0.04, 0.16, -0.25, 'io');
-  return A.home(0.24, 'si');
+function kaSlash(side) {   // a slash in an arc: wind-up to the side, through the middle, a long follow-through (side 1 = right to left)
+  const A = new KAnim(0.42), s = side;
+  A.hand(0, 0.07, [0.095 * s, 0.065, 0.03, 0.34, -0.55 * s, -0.5 * s], 'o')
+    .hand(0.07, 0.13, [0.0, 0.0, -0.115, -0.05, 0.35 * s, -0.95 * s], 'i')
+    .hand(0.13, 0.2, [-0.2 * s, -0.075, -0.04, -0.44, 1.12 * s, -1.22 * s], 'l')
+    .hand(0.2, 0.28, [-0.25 * s, -0.095, -0.02, -0.52, 1.22 * s, -1.3 * s], 'o')
+    .to(8, 0.03, 0.17, -0.4 * s, 'io').to(6, 0.03, 0.17, -0.3, 'io').fx(0.08, 'w', 0.9);
+  return A.home(0.28, 'si');
 }
-function kaStab() {   // pull back with the blade turned flat, then drive it in
-  const A = new KAnim(0.6);
-  A.hand(0, 0.12, [0.035, 0.055, 0.07, 0.32, -0.12, -0.28], 'o').to(8, 0, 0.12, -1.35, 'io')
-    .hand(0.12, 0.2, [-0.04, -0.012, -0.25, -0.14, 0.12, -0.1], 'io5')
-    .hand(0.2, 0.33, [-0.042, -0.016, -0.22, -0.11, 0.1, -0.08], 'o').to(8, 0.12, 0.34, -1.45, 'o');
-  return A.home(0.36, 'si');
+function kaChop() {   // the third one: from high on the right diagonally down to the left
+  const A = new KAnim(0.42);
+  A.hand(0, 0.08, [0.07, 0.115, 0.03, 0.7, -0.38, -0.22], 'o')
+    .hand(0.08, 0.15, [-0.03, 0.0, -0.11, 0.0, 0.17, -0.62], 'i')
+    .hand(0.15, 0.22, [-0.14, -0.13, -0.045, -0.7, 0.56, -0.9], 'l')
+    .hand(0.22, 0.3, [-0.17, -0.155, -0.02, -0.78, 0.62, -0.96], 'o')
+    .to(8, 0.02, 0.15, -0.9, 'io').fx(0.09, 'w', 1);
+  return A.home(0.3, 'si');
+}
+function kaStab() {   // pull back with the blade turned flat, drive it in, a twist, pull it out
+  const A = new KAnim(0.62);
+  A.hand(0, 0.14, [0.04, 0.06, 0.085, 0.36, -0.14, -0.32], 'o').to(8, 0, 0.14, -1.4, 'io')
+    .hand(0.14, 0.22, [-0.045, -0.016, -0.27, -0.16, 0.13, -0.1], 'io5').fx(0.15, 'w', 1.1)
+    .hand(0.22, 0.34, [-0.048, -0.02, -0.24, -0.12, 0.11, -0.06], 'o').to(8, 0.14, 0.24, -1.45, 'o').to(8, 0.24, 0.36, -1.75, 'io');
+  return A.home(0.38, 'si');
 }
 function kaDraw(m) {
   let A;
@@ -17476,22 +17485,118 @@ function kaInspect(m) {
   A.hand(1.85, 1.93, sh(0, -0.012, 0, -0.07, 0, 0.03), 'o').hand(1.93, 2.15, sh(-0.006, 0.006, 0, 0.04, -0.1, 0.1), 'si');
   return A.home(2.5, 'si');
 }
-const KA = { slashR: kaSlash(1), slashL: kaSlash(-1), stab: kaStab(), draw: {}, insp: {} };
-for (const m of ['knife', ...KNIFE_MODELS]) { KA.draw[m] = kaDraw(m); KA.insp[m] = kaInspect(m); }
+function kaInspectB(m) {
+  let A, t;
+  if (m === 'butterfly') {
+    A = new KAnim(4.6);
+    A.hand(0, 0.4, sh(), 'si');
+    // a double aerial: tossed spinning, it shuts and opens again in the air, caught — clack
+    const a0 = 0.55;
+    A.hand(a0 - 0.08, a0, sh(0, -0.012, 0, -0.08), 'io').hand(a0, a0 + 0.12, sh(0.004, 0.024, 0, 0.14, 0, 0.05), 'o');
+    A.to(10, a0, a0 + 0.32, 0.13, 'o').to(6, a0, a0 + 0.7, -4 * TAU, 'l').fx(a0, 'w', 1);
+    A.to(12, a0 + 0.08, a0 + 0.2, 1, 'io').to(13, a0 + 0.2, a0 + 0.32, 1, 'io').to(13, a0 + 0.36, a0 + 0.48, 0, 'io').to(12, a0 + 0.48, a0 + 0.6, 0, 'io');
+    A.to(10, a0 + 0.32, a0 + 0.7, 0, 'i').fx(a0 + 0.7, 'c', 1.3);
+    A.hand(a0 + 0.7, a0 + 0.78, sh(0, -0.016, 0, -0.08, 0, 0.04), 'o').hand(a0 + 0.78, a0 + 0.95, sh(), 'si');
+    // the fan: three fast turns with the handles flying, the hand circling under it
+    A.to(6, 1.45, 2.05, -6 * TAU, 'io').fx(1.48, 'w', 0.8).fx(1.75, 'w', 0.8).fx(2.0, 'w', 0.6);
+    A.hand(1.45, 1.75, sh(0.014, -0.006, 0, 0.03, 0.08, 0), 'si').hand(1.75, 2.05, sh(-0.01, 0.008, 0, -0.03, -0.06, 0), 'si');
+    // shut slowly to show the handles, then a chaplin open
+    t = bfClose(A, 2.25, 0.16); A.hand(2.25, 2.6, sh(-0.02, 0.012, 0.01, 0.08, -0.3, 0.3), 'si');
+    t = bfOpen(A, 2.95, 0.1); A.hand(2.95, 3.1, sh(0.008, 0.012, 0, 0.12, 0.12, -0.15), 'io').hand(3.1, 3.3, sh(), 'si');
+    // a twirl and the blade turned to the light
+    A.to(6, 3.4, 3.8, -2 * TAU, 'io').fx(3.42, 'w', 0.7);
+    A.to(8, 3.85, 4.25, PI_, 'si').hand(3.85, 4.25, sh(-0.012, 0.01, 0.008, 0.06, -0.2, 0.2), 'si').to(8, 4.25, 4.5, TAU, 'io');
+    return A.home(4.5, 'si');
+  }
+  if (m === 'karambit') {
+    A = new KAnim(4.1);
+    A.hand(0, 0.35, sh(0.01, 0, 0, 0.05, 0.1, 0), 'si');
+    // the wheel: four fast turns on the ring finger while the hand draws a circle
+    A.to(6, 0.35, 1.35, -4 * TAU, 'io').fx(0.38, 'w').fx(0.62, 'w', 0.8).fx(0.88, 'w', 0.8).fx(1.12, 'w', 0.6);
+    A.hand(0.35, 0.6, sh(0.02, 0.012, 0, 0.06, 0.05, -0.05), 'si').hand(0.6, 0.85, sh(0, 0.02, 0, 0.1, -0.05, 0.05), 'si').hand(0.85, 1.1, sh(-0.02, 0.008, 0, 0.04, -0.12, 0.1), 'si').hand(1.1, 1.38, sh(), 'si');
+    // the claw shown slowly, both sides
+    A.to(8, 1.45, 2.0, 1.1, 'si').hand(1.45, 2.0, sh(-0.015, 0.012, 0.012, 0.08, -0.3, 0.3), 'si');
+    A.to(8, 2.0, 2.6, -0.9, 'si').hand(2.0, 2.6, sh(0.01, 0.01, 0.01, 0, 0.2, -0.2), 'si');
+    A.to(8, 2.6, 2.85, 0, 'io');
+    // round the back of the hand and caught on the ring
+    A.to(7, 2.9, 3.35, TAU, 'io').fx(2.92, 'w', 0.9).hand(2.9, 3.1, sh(0, -0.01, 0, -0.05, 0, 0.1), 'io').hand(3.1, 3.35, sh(0, 0.006, 0, 0.03, 0, -0.04), 'io').fx(3.35, 'c', 0.7);
+    A.to(6, 3.45, 3.85, -TAU, 'io').fx(3.47, 'w', 0.6);
+    return A.home(3.85, 'si');
+  }
+  if (m === 'm9') {
+    A = new KAnim(3.6);
+    A.hand(0, 0.35, sh(), 'si').to(8, 0.05, 0.45, -1.1, 'si');
+    // spins in the fingers
+    A.to(6, 0.55, 1.05, -2 * TAU, 'io').fx(0.57, 'w').fx(0.8, 'w', 0.6).hand(0.55, 1.05, sh(0.006, 0.01, 0, 0.06, 0.04, 0), 'si');
+    A.to(6, 1.1, 1.5, -3 * TAU, 'io').fx(1.12, 'w', 0.6);
+    // a high toss with a twist, caught by the handle
+    A.hand(1.6, 1.68, sh(0, -0.014, 0, -0.08), 'io').hand(1.68, 1.8, sh(0, 0.024, 0, 0.14), 'o');
+    A.to(10, 1.68, 1.98, 0.13, 'o').to(7, 1.68, 2.3, TAU, 'l').to(6, 1.68, 2.3, -5 * TAU, 'l').to(10, 1.98, 2.3, 0, 'i').fx(1.68, 'w', 1).fx(2.3, 'c', 1.1);
+    A.hand(2.3, 2.38, sh(0, -0.016, 0, -0.09, 0, 0.05), 'o').hand(2.38, 2.6, sh(), 'si');
+    // the saw edge to the camera
+    A.to(8, 2.7, 3.2, -1.1 + PI_, 'si').hand(2.7, 3.2, sh(-0.01, 0.012, 0.01, 0.1, -0.2, 0.15), 'si').fx(2.9, 'g', 0.5);
+    return A.home(3.3, 'si');
+  }
+  if (m === 'stiletto') {
+    A = new KAnim(3.2);
+    A.hand(0, 0.35, sh(), 'si');
+    // snap, snap, snap: folds and flicks out three times, faster each time
+    t = 0.45;
+    for (const d of [0.14, 0.1, 0.07]) {
+      A.to(12, t, t + d, PI_, 'io').fx(t + d, 'c', 0.5).to(12, t + d + 0.06, t + d + 0.06 + d * 0.5, 0, 'o5').fx(t + d + 0.06 + d * 0.5, 's', 1.1);
+      A.hand(t + d, t + d + 0.1, sh(0, 0.014, 0, 0.1, 0, 0.04), 'o').hand(t + d + 0.1, t + d + 0.2, sh(), 'si'); t += d + 0.3;
+    }
+    A.to(6, t, t + 0.45, -2 * TAU, 'io').fx(t + 0.02, 'w', 0.7);
+    A.to(8, t + 0.55, t + 1.0, 1.2, 'si').hand(t + 0.55, t + 1.0, sh(-0.012, 0.01, 0.01, 0.06, -0.22, 0.22), 'si');
+    return A.home(t + 1.05, 'si');
+  }
+  // the plain knife: the other side, a flip over the back of the hand, a spin flat on the palm, the blade to the light
+  A = new KAnim(3.5);
+  A.hand(0, 0.35, sh(), 'si').to(8, 0.1, 0.5, -1.2, 'si');
+  A.hand(0.75, 0.83, sh(0, -0.012, 0, -0.08, 0, 0.05), 'io').hand(0.83, 0.95, sh(0.004, 0.022, 0, 0.12, 0, -0.05), 'o');
+  A.to(10, 0.83, 1.05, 0.09, 'o').to(6, 0.83, 1.32, -2 * TAU, 'l').to(10, 1.05, 1.32, 0, 'i').fx(0.83, 'w').fx(1.32, 'c', 1);
+  A.hand(1.32, 1.4, sh(0, -0.014, 0, -0.08, 0, 0.04), 'o').hand(1.4, 1.62, sh(), 'si');
+  A.to(8, 1.7, 1.95, -PI_ / 2 - 1.2, 'si').to(7, 1.95, 2.55, -2 * TAU, 'io').fx(1.98, 'w', 0.6).fx(2.25, 'w', 0.5).to(8, 2.6, 2.85, -1.2, 'si');
+  A.hand(1.7, 2.6, sh(0.01, -0.004, 0, -0.1, 0.1, -0.1), 'si');
+  A.to(8, 2.9, 3.3, 0.4, 'si').hand(2.9, 3.3, sh(-0.012, 0.01, 0.01, 0.08, -0.25, 0.25), 'si').fx(3.0, 'g', 0.6);
+  return A.home(3.3, 'si');
+}
+const KA = { slashR: kaSlash(1), slashL: kaSlash(-1), chop: kaChop(), stab: kaStab(), draw: {}, insp: {}, insp2: {} };
+for (const m of ['knife', ...KNIFE_MODELS]) { KA.draw[m] = kaDraw(m); KA.insp[m] = kaInspect(m); KA.insp2[m] = kaInspectB(m); }
 const _ka = new Float32Array(KA_N), _kaE = new THREE.Euler();
+// how stiff each channel's spring is (and how damped): the hand has some weight and swings through a little, the
+// knife's own turns and the blade follow tightly
+const KA_W = [26, 26, 26, 24, 24, 24, 40, 40, 40, 36, 36, 36, 44, 44], KA_Z = [0.7, 0.7, 0.7, 0.68, 0.68, 0.68, 0.92, 0.92, 0.92, 0.9, 0.9, 0.9, 0.95, 0.95];
 Object.assign(Game.prototype, {
-  // put the view model and the knife (and its moving parts) into the pose at time t (seconds) of animation A; tp = the last time, for its sounds
-  knifePose(A, t, g, tp) {
-    A.sample(clamp(t, 0, A.dur), _ka);
-    const vm = this.vm, o = _ka;
+  // a move at time t adds where it wants the hand and the knife to be (tp = the last time, for its sounds)
+  knifeAdd(A, t, tp) {
+    A.sample(clamp(t, 0, A.dur), _ka); const T = this.kaT || (this.kaT = new Float32Array(KA_N));
+    for (let c = 0; c < KA_N; c++) T[c] += _ka[c];
+    if (tp !== undefined && tp < t) for (const e of A.ev) if (e.t > tp && e.t <= t) Sfx.kfx && Sfx.kfx(e.s, e.k);
+  },
+  // jump straight to the start of a move (the draw comes up from below the screen)
+  knifeSnap(A) { this.knifeApplyInit(); A.sample(0, _ka); this.kaX.set(_ka); this.kaV.fill(0); },
+  knifeApplyInit() { if (!this.kaX) { this.kaX = new Float32Array(KA_N); this.kaV = new Float32Array(KA_N); this.kaT = this.kaT || new Float32Array(KA_N); } },
+  // springs to the targets, then onto the view model and the knife (its turns round the grip, a toss, the moving parts)
+  knifeApply(dt, g) {
+    this.knifeApplyInit();
+    const T = this.kaT, X = this.kaX, V = this.kaV, h = Math.min(dt, 1 / 30), n = h > 1 / 70 ? 2 : 1, st = h / n;
+    for (let c = 0; c < KA_N; c++) {
+      const w = KA_W[c], z = KA_Z[c];
+      if (c >= 6 && c <= 8) { const d = X[c] - T[c]; if (Math.abs(d) > PI_) X[c] -= Math.round(d / TAU) * TAU; }   // turns: the short way round
+      for (let i = 0; i < n; i++) { V[c] += (w * w * (T[c] - X[c]) - 2 * z * w * V[c]) * st; X[c] += V[c] * st; }
+    }
+    const vm = this.vm, o = X;
     vm.position.x += o[0]; vm.position.y += o[1]; vm.position.z += o[2];
     vm.rotation.x += o[3]; vm.rotation.y += o[4]; vm.rotation.z += o[5]; this.vmShowK = clamp(o[2] / SHOW[2], 0, 1);
-    if (o[6] || o[7] || o[8]) { const pv = KA_PIVOT[g.model || 'knife'] || KA_PIVOT.knife; gr_pose(g.root, _insQ.setFromEuler(_kaE.set(o[6], o[7], o[8])), pv[0], pv[1], pv[2]); }
+    if (Math.abs(o[6]) + Math.abs(o[7]) + Math.abs(o[8]) > 1e-4) { const pv = KA_PIVOT[g.model || 'knife'] || KA_PIVOT.knife; gr_pose(g.root, _insQ.setFromEuler(_kaE.set(o[6], o[7], o[8])), pv[0], pv[1], pv[2]); }
     g.root.position.x += o[9]; g.root.position.y += o[10]; g.root.position.z += o[11];
     if (g.model === 'butterfly') bfPose(g, o[12], o[13]);
     else if (g.blade) g.blade.rotation.x = o[12];
-    if (tp !== undefined && tp < t) for (const e of A.ev) if (e.t > tp && e.t <= t) Sfx.kfx && Sfx.kfx(e.s, e.k);
+    T.fill(0);
   },
+  // the old one-shot pose (kept for anything else that shows a knife move)
+  knifePose(A, t, g, tp) { this.knifeAdd(A, t, tp); this.knifeApplyInit(); A.sample(clamp(t, 0, A.dur), _ka); this.kaX.set(_ka); this.kaV.fill(0); this.knifeApply(0, g); },
 });
 // ✦ the best knives draw a glowing ribbon behind the blade while they spin and slash
 const TRAIL_N = 12, TRAIL_SUB = 3, _trC = new THREE.Color(), _trA = new V3(), _trB = new V3();
@@ -18609,6 +18714,53 @@ let FLASH_SPR_TEX = null;
   Game.prototype.onBombDropped = function (a) { _dr.call(this, a); if (this.bomb) this.bomb.dropT = this.time; };
   Game.prototype.onBombTaken = function (a) { _tk.call(this, a); if (this.bomb) this.bomb.dropT = 0; };
 }
+
+// ---- 11q_vmmove.js ----
+// ===== the gun in your hands moves like in Standoff 2: it swings with every step (a knife pumps with the arm when you
+// run), lags behind when you turn and settles back, leans into a strafe, is pushed back when you speed up, lifts off
+// on a jump and slams down on landing, dips when you crouch, and breathes when you stand still. The reactive parts
+// are springs, so it all has a little weight and swings through. =====
+const VM_SP = [[13, 0.5], [13, 0.46], [12, 0.55], [15, 0.5], [14, 0.55], [12, 0.5]];   // [stiffness, damping] of x, y, z, pitch, yaw, roll
+Object.assign(Game.prototype, {
+  vmMotion(dt, P, kn, sk) {
+    let V = this.vmMo;
+    if (!V || V.p !== P) V = this.vmMo = { p: P, x: new Float32Array(6), v: new Float32Array(6), tg: new Float32Array(6), ly: P.yaw, lp: P.pitch, lf: 0, af: 0, air: !P.grounded, vy: 0, cr: P.crouchK || 0, t: 0, o: { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0 } };
+    const h = Math.min(Math.max(dt, 1e-4), 1 / 30); V.t += h;
+    const bk = this.bobAmp || 0, ph = this.bobPh || 0, s1 = Math.sin(ph), a1 = Math.abs(s1), s2 = Math.sin(2 * ph), c2 = Math.cos(2 * ph);
+    // how fast the view turns, how you move relative to it
+    const yr = clamp(wrapAng(P.yaw - V.ly) / h, -12, 12), pr = clamp((P.pitch - V.lp) / h, -12, 12); V.ly = P.yaw; V.lp = P.pitch;
+    const rx = -Math.cos(P.yaw), rz = Math.sin(P.yaw), lat = P.vel.x * rx + P.vel.z * rz, fwd = P.vel.x * Math.sin(P.yaw) + P.vel.z * Math.cos(P.yaw);
+    V.af = damp(V.af, clamp((fwd - V.lf) / h, -40, 40), 10, h); V.lf = fwd;
+    const T = V.tg, lean = clamp(lat / 5, -1, 1) * sk, ck = P.crouchK || 0;
+    T[0] = clamp(yr * 0.0042, -0.04, 0.04) * sk + lean * 0.01;                              // lags behind a turn, slides against a strafe
+    T[1] = -clamp(pr * 0.0035, -0.03, 0.03) * sk + (P.grounded ? 0 : clamp(-P.vel.y * 0.004, -0.03, 0.03)) - ck * 0.012;
+    T[2] = clamp(V.af * 0.0011, -0.02, 0.02) * sk + ck * 0.012;                               // pushed back when you speed up
+    T[3] = -clamp(pr * 0.0049, -0.05, 0.05) * sk + (P.grounded ? 0 : clamp(-P.vel.y * 0.006, -0.05, 0.05));   // the muzzle lags a look up or down
+    T[4] = clamp(yr * 0.0068, -0.07, 0.07) * sk;
+    T[5] = -lean * 0.09 - clamp(yr * 0.004, -0.05, 0.05) * sk;                                 // leans into a strafe and a turn
+    // a jump throws it down and back for a moment; landing slams it down, harder the faster you fell
+    if (V.air && P.grounded) { const k = clamp(-V.vy / 9, 0.25, 1.2); V.v[1] -= 0.75 * k; V.v[3] -= 1.6 * k; V.v[2] += 0.25 * k; }
+    if (!V.air && !P.grounded && P.vel.y > 2) { V.v[1] -= 0.3; V.v[3] -= 0.6; }
+    if (Math.abs(ck - V.cr) > 0.02) V.v[1] -= (ck - V.cr) * 0.6;
+    V.air = !P.grounded; V.vy = P.vel.y; V.cr = ck;
+    const X = V.x, Vv = V.v;
+    for (let c = 0; c < 6; c++) { const w = VM_SP[c][0], z = VM_SP[c][1]; Vv[c] += (w * w * (T[c] - X[c]) - 2 * z * w * Vv[c]) * h; X[c] += Vv[c] * h; }
+    // steps: a soft figure of eight with a dip on every footfall; with a knife the arm pumps as you run
+    const o = V.o, b = bk * sk, br = (1 - bk) * (1 - this.aimBlend);
+    if (kn) {
+      o.x = X[0] + s1 * 0.022 * b; o.y = X[1] + (-a1 * 0.03 + 0.012) * b; o.z = X[2] - c2 * 0.014 * b;
+      o.rx = X[3] + s2 * 0.07 * b + 0.1 * b; o.ry = X[4] + s1 * 0.03 * b; o.rz = X[5] + s1 * 0.06 * b;
+    } else {
+      o.x = X[0] + s1 * 0.012 * b; o.y = X[1] + (-a1 * 0.016 + 0.006) * b; o.z = X[2] - c2 * 0.004 * b;
+      o.rx = X[3] + (a1 - 0.5) * 0.022 * b; o.ry = X[4] + s1 * 0.012 * b; o.rz = X[5] + s1 * 0.02 * b;
+    }
+    // breathing when standing still
+    o.y += Math.sin(V.t * 1.7) * 0.0017 * br; o.rx += Math.sin(V.t * 1.7 + 0.6) * 0.004 * br; o.rz += Math.sin(V.t * 0.9) * 0.0035 * br;
+    // the camera's own landing dip still shows in the gun a little
+    o.y -= Math.sin(this.landDip * Math.PI) * 0.012;
+    return o;
+  },
+});
 
 // ---- 12_net.js ----
 // ===== online with a friend: WebRTC data channel; rooms are found through public relay servers =====
@@ -20600,7 +20752,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 56;
+const GAME_BUILD = 57;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "models/sandstone.glb": "8d0e20086148", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a", "maps/sandstone.jpg": "c45e3510f1f5"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
