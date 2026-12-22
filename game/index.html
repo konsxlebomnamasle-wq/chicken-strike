@@ -421,6 +421,53 @@ body.cut #c{z-index:60}
 #cutTear{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
 #cutTear.go{animation:tearGo 1.4s ease-out forwards}#cutTear.big{animation-duration:1s}
 @keyframes tearGo{0%{opacity:1;clip-path:inset(0 50% 0 50%);transform:scaleY(.3)}10%{opacity:1;clip-path:inset(0 0 0 0);transform:scaleY(1.15)}18%{opacity:.55}24%{opacity:1;transform:scaleY(1)}34%{opacity:.7}100%{opacity:0;clip-path:inset(0 0 0 0);transform:scaleY(1.4)}}
+
+/* ---- звания и задания ---- */
+#menu .rankw{position:absolute;right:max(calc(var(--vw)*4),16px,var(--sar));top:calc(var(--sat) + 84px);width:136px;display:flex;flex-direction:column;align-items:center;gap:3px}
+#menu.paneled .rankw{display:none}
+#rankBtn{width:118px;height:118px;border:0;padding:0;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.42),rgba(255,255,255,0));cursor:pointer}
+#rankMedal{display:block;width:100%;height:100%}
+#rankName{font:400 17px var(--fh);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.4),0 0 10px rgba(0,0,0,.25);white-space:nowrap}
+#rankName.rk-lg,.rk-lg{background:linear-gradient(90deg,#fff,#9ff0ff,#e5c8ff,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
+.rkbar{display:block;width:100px;height:7px;border-radius:9px;background:rgba(0,0,0,.28);overflow:hidden}
+.rkbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffe27a,#fff);border-radius:9px}
+.rkbar.big{width:100%;height:10px;margin:6px 0}
+.dailyb{margin-top:8px;font-size:15px;gap:6px;padding:8px 12px;position:relative;white-space:nowrap}
+.dailyb svg{width:20px;height:20px}.dailyb small{font:800 12px var(--fb);opacity:.75}
+#dailyDot{position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:#ff3b3b;border:2px solid #fff;box-shadow:0 0 0 2px var(--dark);animation:dotPulse 1.2s ease-in-out infinite}
+@keyframes dotPulse{50%{transform:scale(1.25)}}
+body.portrait #menu .rankw{top:auto;bottom:calc(var(--sab) + 16px);right:12px;transform:scale(.82);transform-origin:right bottom}
+.dlhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.dlhead b{font:400 20px var(--fh);color:var(--ink)}.dlhead small{font-weight:700;color:#4b5b3e}
+.dllogin{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dld{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border:3px solid #b9d3a8;border-radius:14px;background:#fff;text-align:center;position:relative}
+.dld small{font-size:11px;font-weight:800;color:#4b5b3e}.dld b{font:400 15px var(--fh);color:var(--ink)}
+.dld.now{border-color:var(--dark);background:linear-gradient(180deg,#fff7cc,#ffe27a);box-shadow:0 3px 0 var(--dark)}.dld.got{opacity:.55}.dld.big b{color:#c07a00}
+.dld i{font-style:normal;font-weight:900;color:#2f9a43}.dld .btn{font-size:12px;padding:4px 6px;border-width:2px;border-radius:9px}
+.dltasks{display:flex;flex-direction:column;gap:10px}
+.dlt{display:flex;align-items:center;gap:12px;padding:12px 14px;border:3px solid #b9d3a8;border-radius:16px;background:#fff}
+.dlt>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.dlt b{font-size:16px;color:var(--ink)}.dlt small{font-size:12px;font-weight:700;color:#4b5b3e}
+.dlt.done{border-color:var(--dark);background:#fffbe6}.dlt.got{opacity:.6}.dlt em{font-style:normal;font-weight:900;color:#2f9a43;white-space:nowrap}
+.dlt .btn{font-size:16px;padding:8px 14px}.dlt.bonus{border-style:dashed}
+.dlbar{display:block;height:9px;border-radius:9px;background:#e4efdc;overflow:hidden;margin:4px 0}.dlbar i{display:block;height:100%;background:linear-gradient(90deg,#4fc254,#9be37a);border-radius:9px}
+.rkcur{display:flex;align-items:center;gap:16px}.rkcur img{width:120px;height:120px;flex:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.2))}
+.rkcur div{flex:1;display:flex;flex-direction:column}.rkcur b{font:400 28px var(--fh);color:var(--ink)}.rkcur small{font-weight:700;color:#4b5b3e}
+.rkcur .rkbar{background:#e4efdc}
+.rknote{font-weight:600;color:#4b5b3e;line-height:1.35}
+.rklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+.rki{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:14px;text-align:center}
+.rki img{width:58px;height:58px}.rki span{font-size:12px;font-weight:800;color:var(--ink)}
+.rki.on{background:#fff7cc;box-shadow:0 0 0 3px var(--dark)}.rki.no{opacity:.45;filter:grayscale(.5)}
+.rkinfo{display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:700}.rkinfo img{width:30px;height:30px}
+.erank{display:flex;align-items:center;gap:10px;margin:2px auto 0;padding:3px 12px;width:min(400px,100%);border-radius:14px;background:#eef6e8;border:2px solid #b9d3a8}
+.erank img{width:40px;height:40px}.erank div{flex:1;text-align:left;min-width:0}.erank b{font-size:15px;color:var(--ink)}.erank em{font-style:normal;color:#c07a00}
+.erank .rkbar.big{height:8px;margin:3px 0;background:#d7e7cc}.erank strong{font:400 22px var(--fh)}.erank.up strong{color:#2f9a43}.erank.down strong{color:#d23a3a}
+#rkUp{position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:64;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+#rkUp[hidden]{display:none}
+#rkUp>b{font-weight:900;font-size:clamp(20px,4.6vh,38px);color:#fff;text-shadow:0 3px 0 #173b1c,0 0 18px rgba(255,226,122,.9);letter-spacing:.08em}
+#rkUp img{width:clamp(110px,26vh,190px);height:auto;filter:drop-shadow(0 0 26px rgba(255,255,255,.7))}
+#rkUp i{font-style:normal;font:400 clamp(24px,6vh,46px) var(--fh);color:#fff;text-shadow:0 3px 0 #173b1c}
+#rkUp span{font-weight:800;font-size:clamp(14px,3vh,22px);color:#ffe27a;text-shadow:0 2px 0 #3a2400}
+#rkUp.on{animation:lvPop 3.8s ease both}#rkUp.on img{animation:lvSpin 1.1s cubic-bezier(.2,1.4,.4,1) both}
 #cutFlood{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
 #cutDrip{display:none;position:relative;width:min(70vw,620px);height:0}
 #cutFx.el #cutRar{font-size:clamp(30px,10vh,92px);letter-spacing:.6em;background:linear-gradient(180deg,#fff 0%,var(--c2) 32%,var(--c1) 78%,var(--c1) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:url(#elWob) drop-shadow(0 0 16px var(--c1)) drop-shadow(0 3px 0 rgba(0,0,0,.75));animation:none;transform:translateY(-4vh) scale(1.25)}
@@ -987,6 +1034,7 @@ body.hmode #money{display:none}
     <button class="nickb" id="bNick" aria-label="Изменить ник"><span class="nk-ic"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3.5 17.3V20.5h3.2L17.4 9.8l-3.2-3.2zM20.2 7a1.1 1.1 0 0 0 0-1.6l-1.6-1.6a1.1 1.1 0 0 0-1.6 0l-1.5 1.5 3.2 3.2z"/></svg></span><i class="lvb t-bz" id="lvB">1</i><b id="nickV">Курочка</b><span class="lvx"><i id="lvX"></i></span></button>
     <div class="wallet"><span class="coin-i"></span><b class="coinsV">0</b></div>
   </div>
+  <div class="rankw" id="rankW"><button id="rankBtn" aria-label="Звание"><i id="rankMedal"></i></button><b id="rankName">Бронза I</b><span class="rkbar"><i id="rankBar"></i></span><button class="btn white dailyb" id="bDaily"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 2h6a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V3a1 1 0 0 1 1-1zm1 2v2h4V4zm-2.3 8.3-1.4 1.4L9 16.4l5.7-5.7-1.4-1.4L9 13.6z"/></svg>Задания <small id="dailyN">0/3</small><em id="dailyDot" hidden></em></button></div>
   <div id="menuToast" hidden></div>
   <button id="updPill" hidden>⬆ Обновление</button>
   <div id="updBox" hidden><div class="updCard"><h2>Вышло обновление!</h2><small id="updVer"></small><ul id="updNotes"></ul><div class="updBar" id="updBar" hidden><i id="updBarI"></i></div><p id="updInfo"></p><div class="updBtns"><button id="bUpdLater">Позже</button><button id="bUpdGo">Обновить</button></div></div></div>
@@ -1002,6 +1050,14 @@ body.hmode #money{display:none}
   <div class="rot-hint"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg>Тяни курицу, чтобы покрутить</div>
 </section>
 
+<section id="pDaily" class="panel" hidden>
+  <div class="ph"><h2>Задания</h2><button class="x" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path stroke="#173b1c" stroke-width="3.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="pb"><div class="dlhead"><b>Награда за вход</b><small id="dlReset"></small></div><div id="dlLogin" class="dllogin"></div><div class="dlhead"><b>Задания на сегодня</b></div><div id="dlTasks" class="dltasks"></div><div id="dlBonus"></div></div>
+</section>
+<section id="pRank" class="panel" hidden>
+  <div class="ph"><h2>Звания</h2><button class="x" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path stroke="#173b1c" stroke-width="3.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="pb"><div id="rkCur" class="rkcur"></div><small class="rknote">Звания дают за победы в «Союзниках»: победа — от +32 очков, поражение отнимает до 24. Боты в «Союзниках» играют на уровне твоего звания — на Легенде очень умно и аккуратно. На Легенде медаль становится алмазной.</small><div id="rkList" class="rklist"></div></div>
+</section>
 <section id="pPlay" class="panel" hidden>
   <div class="ph"><h2>Новый бой</h2><button class="x" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path stroke="#173b1c" stroke-width="3.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="pb">
@@ -1196,6 +1252,7 @@ body.hmode #money{display:none}
   </div>
 </section>
 
+<div id="rkUp" hidden><b id="rkUpT">НОВОЕ ЗВАНИЕ</b><img id="rkUpI" alt=""><i id="rkUpN"></i><span id="rkUpS"></span></div>
 <div id="lvUp" hidden><b>НОВЫЙ УРОВЕНЬ</b><i class="lvb big" id="lvUpN">2</i><span id="lvUpT"></span></div>
 <div id="devCon" hidden><div class="dcp"><div class="dch"><b>Консоль разработчика</b><span id="dcStat"></span><button id="dcX" aria-label="Закрыть">✕</button></div><div id="dcList"></div></div></div>
 <div id="goldRev" hidden><div id="grFx"></div><div class="grCard"><div class="grIn"><div class="grF"><b>?</b></div><div class="grB"><canvas id="grPic" width="640" height="400"></canvas></div></div></div><div class="grT"><b>ЗОЛОТАЯ КАРТА!</b><span id="grName"></span><em id="grRar" class="rar"></em><small>нажми, чтобы забрать</small></div></div>
@@ -1231,6 +1288,7 @@ body.hmode #money{display:none}
     <h1 id="endTitle"></h1><p id="endSub"></p>
     <div id="endStats" class="estats"></div>
     <div id="endCoins" class="ecoins"></div>
+    <div id="endRank" hidden></div>
     <div id="endBoard"></div>
     <div class="row"><button class="btn big" id="bAgain">Ещё бой</button><button class="btn white" id="bMenu">В меню</button></div>
   </div>
@@ -11729,7 +11787,9 @@ class BotBrain {
     }
     if (G.mode === 'bomb') {
       const fresh = this.freshest(2), R = G.rd;
-      let chase = fresh && !a.has('bomb') && this.state !== 'defuse' && this.state !== 'plant' && Math.random() < 0.6;
+      const cf = k.careful || 0;
+      let chase = fresh && !a.has('bomb') && this.state !== 'defuse' && this.state !== 'plant' && Math.random() < 0.6 * (1 - cf * 0.6);
+      if (chase && cf > 0.3 && !this.push && Math.hypot(fresh.x - a.pos.x, fresh.z - a.pos.z) > 16) chase = false;
       // before the attackers go in, nobody leaves their spot to chase a far-off noise or call-out
       if (chase && R && R.phase === 'live' && R.t > (R.tExec || 0) - 4) chase = Math.hypot(fresh.x - a.pos.x, fresh.z - a.pos.z) < 12;
       if (!chase && this.objective()) return;
@@ -13047,7 +13107,7 @@ class Game {
   // o: { map, mode, bots, diff, time, roster?, me?, net? }
   start(o) {
     // Союзники: the bomb rounds 2 на 2, to 10 wins (sides swap after round 9)
-    const allies = o.mode === 'allies'; if (allies) o = Object.assign({}, o, { mode: 'bomb', bots: 3, rounds: 10, friend: null });
+    const allies = o.mode === 'allies'; if (allies) { DIFF.allies = rankDiff(Ranks.idx()); o = Object.assign({}, o, { mode: 'bomb', bots: 3, rounds: 10, friend: null, diff: 'allies' }); }
     this.stop(); this.allies = allies;
     this.setWorld(o.map);
     const MI = MODE_INFO[o.mode];
@@ -13782,6 +13842,8 @@ class Game {
     if (rc) { place = rc.place || this.cars.length; win = place === 1 && !!rc.fin; draw = false; }
     if (this.hd) { const st = this.standings(); place = st.indexOf(P) + 1; win = place === 1 && (st.length < 2 || (st[1].pts | 0) < (P.pts | 0)); draw = st.length > 1 && (st[0].pts | 0) === (st[1].pts | 0) && st.indexOf(P) < 2; }
     if (why) { win = false; draw = false; }
+    this.lastWin = win && !draw; this.rankRes = this.allies && !why && !this.isClient ? Ranks.result(this, win && !draw) : null;
+    if (!why) Daily.match(this, win && !draw);
     let bonus = COIN_K * (this.zm && !why ? Math.max(0, this.zm.wave - 1) * 30 : this.brs && !why ? (place === 1 ? 300 : place <= 5 ? 150 : place <= 10 ? 100 : place <= 25 ? 60 : 30) : win ? 150 : draw ? 75 : why ? 40 : (!this.teamMode && this.mode !== 'duel' && place <= 3 ? 75 : 40));
     if (rc && !why) bonus = rc.fin ? (RACE_PRIZE[place - 1] || 1500) : 800;
     if (this.heist && this.heist.objs) { const h = this.heist; bonus = why ? 0 : Math.round(this.earn * HEIST.bonus / 100000) * 100000; this.heistEnd = { bags: h.bags, golds: h.golds, kills: h.kills }; } else this.heistEnd = null;
@@ -13792,6 +13854,7 @@ class Game {
     const xp = Levels.matchXP(this, win, place), newLv = Levels.add(xp); this.lastXP = xp;
     this.app.save();
     if (newLv) setTimeout(() => Levels.up(newLv), 900);
+    const rr = this.rankRes; if (rr && rr.ni !== rr.oi) setTimeout(() => Ranks.up(rr), newLv ? 4500 : 1300);
     Sfx.stopWind();
     if (document.pointerLockElement) document.exitPointerLock();
     Input.fire = Input.aim = Input.touchFire = false;
@@ -14082,6 +14145,7 @@ class HUD {
     $('#endStats').innerHTML = HE ? `<div><b>${HE.bags}</b>мешков</div><div><b>${HE.golds}</b>золотых</div><div><b>${HE.kills}</b>охранников</div><div><b>${P.deaths}</b>смертей</div>` : GD ? `<div><b>${P.kills}</b>убийств</div><div><b>${GD.eggs + GD.gems}</b>яиц</div><div><b>${GD.bosses}</b>золотых куриц</div><div><b>×${String(GD.best).replace('.', ',')}</b>лучшая серия</div>` : rc ? `<div><b>${rc.place}</b>место</div><div><b>${raceTime(rc.fin)}</b>время</div><div><b>${raceTime(rc.best)}</b>лучший круг</div><div><b>${G.cars.length}</b>машин</div>`
       : `<div><b>${P.kills}</b>убийств</div><div><b>${P.deaths}</b>смертей</div><div><b>${P.hs}</b>в голову</div><div><b>${P.bestStreak}</b>серия</div>`;
     $('#endCoins').innerHTML = (HE ? `<span class="coin-i"></span>+${coinsFmt(r.earn)} <small>за ограбление</small>` : GD ? `<span class="coin-i"></span>+${coinsFmt(r.earn)} <small>в банке за ${GOLD.min} минут</small>` : rc ? `<span class="coin-i"></span>+${coinsFmt(r.earn)} <small>${r.place === 1 && rc.fin ? 'приз за первое место' : rc.fin ? 'приз за ' + r.place + ' место' : 'за участие'}</small>` : `<span class="coin-i"></span>+${r.earn} <small>(за бой ${r.earn - r.bonus} + бонус ${r.bonus})</small>`) + (G.lastXP ? ` <small class="xpg">· +${G.lastXP} XP</small>` : '');
+    Ranks.endRow(G);
     this.renderBoard($('#endBoard'));
     this.r.death.hidden = true; this.r.net.hidden = true; this.r.act.hidden = true; this.r.hint.hidden = true;
     UI.endButtons(G);
@@ -18380,7 +18444,7 @@ let FLASH_SPR_TEX = null;
 }
 // ---- the bots: blinded by flashes, throwing lineups, waiting crouched before they go ----
 {
-  const B = BotBrain.prototype, _sense = B.sense, _think = B.think, _steer = B.steer, _aim = B.aimAndShoot, _update = B.update, _rs = B.roundStart;
+  const B = BotBrain.prototype, _sense = B.sense, _think = B.think, _steer = B.steer, _aim = B.aimAndShoot, _update = B.update, _rs = B.roundStart, _obj = B.objective;
   B.update = function (dt) {
     if (this.blindT > 0) this.blindT -= dt;
     if (this.lob && (this.g.time - this.lob.t > 3 || !this.a.alive || !this.a.has(this.lob.type))) this.lob = null;
@@ -18395,7 +18459,62 @@ let FLASH_SPR_TEX = null;
     if (this.lob) return;
     if (this.blindT > 0) { this.state = this.target ? 'fight' : this.state; return; }
     if (this.utilPlan()) return;
-    return _think.call(this);
+    if (this.carefulHold()) return;
+    _think.call(this);
+    this.carefulMove();
+  };
+  // careful bots (high ranks of Союзники): a fresh contact nearby means hold the angle for a moment, aimed at it,
+  // instead of running into it; and the last steps toward a known enemy are walked, quietly
+  B.carefulHold = function () {
+    const cf = this.k.careful || 0, G = this.g, a = this.a, R = G.rd;
+    if (!cf || G.mode !== 'bomb' || this.targetVis || !R || R.phase !== 'live' || this.push || a.has('bomb') || this.state === 'defuse' || this.state === 'plant') return false;
+    if (this.holdT && G.time < this.holdT) { this.path = null; this.goalPos = null; this.anchored = true; this.state = 'hold'; a.walk = false; return true; }
+    const m = this.freshest(1.5);
+    if (m && m.t > (this.heldMemT || -99) + 4 && Math.random() < cf * 0.8) {
+      const d = Math.hypot(m.x - a.pos.x, m.z - a.pos.z);
+      if (d > 5 && d < 26) {
+        this.heldMemT = m.t; this.holdT = G.time + rand(1.4, 3.2) * (0.5 + cf * 0.5);
+        this.watch = { x: m.x, y: m.y + 0.6, z: m.z }; this.path = null; this.goalPos = null; this.anchored = true; this.state = 'hold'; return true;
+      }
+    }
+    return false;
+  };
+  B.carefulMove = function () {
+    const cf = this.k.careful || 0, a = this.a; if (!cf || this.targetVis || this.push) return;
+    const m = this.freshest(8); if (!m) return;
+    if ((this.state === 'hunt' || this.state === 'investigate' || this.state === 'obj') && Math.hypot(m.x - a.pos.x, m.z - a.pos.z) < 14 * (0.6 + cf * 0.4)) a.walk = true;
+  };
+  // the end of a round: when the clock runs down or the bomb is lost, nobody waits any more — the attackers go in
+  // (or hunt the defenders to win by kills), and with the bomb lost late in the round the defenders push out too
+  B.objective = function () {
+    const G = this.g, R = G.rd, a = this.a, Bm = G.bomb;
+    if (G.allies && R && R.phase === 'live' && this.plan) {
+      const dr = Bm && Bm.state === 'dropped' && G.drops.find(d => d.gun === 'bomb'), lost = !!dr && G.time - (Bm.dropT || G.time) > 6;
+      if (a.team === 'red' && !this.push && (lost || R.t < 30 + 8 * (this.k.careful || 0))) {
+        this.push = true; this.plan.stage = null; this.plan.via = null; this.holdT = 0;
+        if (G.time - (G.lastRadio[a.team] || -99) > 4) { G.lastRadio[a.team] = G.time; G.radio(a, lost ? pick(['Бомбу потеряли — валим их!', 'Без бомбы — убиваем всех!']) : pick(['Время! Заходим!', 'Всё, пушим!', 'Нет времени — вперёд!'])); }
+      }
+      if (a.team === 'red' && lost && !a.has('bomb')) {
+        // the bomb is gone: the one nearest still runs for it if it can, the rest hunt the defenders
+        let near = null, nd = 1e9; for (const o of G.actors) if (o.alive && o.team === 'red' && o.brain) { const d = o.pos.distanceTo(dr.pos); if (d < nd) { nd = d; near = o; } }
+        if (near === a && nd < 25 && R.t > 20) return _obj.call(this);
+        const m = this.freshest(10), site = G.siteByName(this.plan.site) || (G.world.sites || [])[0];
+        a.use = false; a.walk = false; this.state = 'push'; this.anchored = false;
+        if (m) { this.setGoal(m.x, m.y, m.z, 1.5); return true; }
+        if (site) { this.setGoal(site.x, site.y, site.z, 3); return true; }
+      }
+      if (a.team === 'blue' && lost && R.t < 45) {
+        if (!this.push) { this.push = true; this.holdT = 0; if (G.time - (G.lastRadio[a.team] || -99) > 4) { G.lastRadio[a.team] = G.time; G.radio(a, pick(['Бомба у них упала — дожимаем!', 'Пушим, они без бомбы!'])); } }
+        const m = this.freshest(8), tsp = G.world.spawnPts[0], csp = G.world.spawnPts[1];
+        a.use = false; this.state = 'push'; this.anchored = false; a.walk = false;
+        if (m) { this.setGoal(m.x, m.y, m.z, 1.5); return true; }
+        // the bomb lies on our side: go and find them where they wait; on their side: take the spot by the bomb
+        const ours = Math.hypot(dr.pos.x - csp[0], dr.pos.z - csp[1]) < Math.hypot(dr.pos.x - tsp[0], dr.pos.z - tsp[1]), st = G.world.def.stages;
+        if (ours) { if (!this.pushTo) { const q = st && st.length ? pick(st) : [tsp[0], tsp[1]], n = G.nav.nearestXZ(q[0], q[1]); this.pushTo = { x: G.nav.px[n], y: G.nav.py[n], z: G.nav.pz[n] }; } this.setGoal(this.pushTo.x, this.pushTo.y, this.pushTo.z, 2.5); return true; }
+        return this.holdNear(dr.pos, 4, { x: tsp[0], y: dr.pos.y + 0.6, z: tsp[1] });
+      }
+    }
+    return _obj.call(this);
   };
   B.steer = function (dt) {
     if (this.lob || this.blindT > 0) {
@@ -18471,16 +18590,24 @@ let FLASH_SPR_TEX = null;
   B.roundStart = function () {
     _rs.call(this);
     const a = this.a, G = this.g, R = G.rd;
-    this.lob = null; this.blindT = 0; this.sitPref = Math.random() < 0.7;
+    const cf = this.k.careful || 0;
+    this.lob = null; this.blindT = 0; this.sitPref = Math.random() < 0.7 + 0.25 * cf; this.push = false; this.holdT = 0; this.pushTo = null;
     if (G.mode !== 'bomb' || !R || !this.plan) return;
-    // Союзники: a longer wait before going in (time for the grenades), and the map's own routes for the attackers
-    if (G.allies && R.tExecNo !== R.no) { R.tExecNo = R.no; R.tExec = R.len - rand(26, 46); }
+    // Союзники: a longer wait before going in (time for the grenades; careful bots wait longer), and the map's own routes
+    if (G.allies && R.tExecNo !== R.no) { R.tExecNo = R.no; R.tExec = R.len - rand(26 + 10 * cf, 46 + 10 * cf); }
     const st = G.world.def.stages;
     if (a.team === 'red' && st && st.length) {
       const reds = G.actors.filter(o => o.team === 'red' && o.brain), i = reds.indexOf(a), s = st[(Math.max(0, i) + R.no) % st.length], n = G.nav.nearestXZ(s[0], s[1]);
       this.plan.stage = { x: s[0] + rand(-1.2, 1.2), y: G.nav.py[n], z: s[1] + rand(-1.2, 1.2) }; this.plan.via = null;
     }
   };
+}
+
+// when the bomb is dropped, the clock starts on it being lost
+{
+  const _dr = Game.prototype.onBombDropped, _tk = Game.prototype.onBombTaken;
+  Game.prototype.onBombDropped = function (a) { _dr.call(this, a); if (this.bomb) this.bomb.dropT = this.time; };
+  Game.prototype.onBombTaken = function (a) { _tk.call(this, a); if (this.bomb) this.bomb.dropT = 0; };
 }
 
 // ---- 12_net.js ----
@@ -20473,7 +20600,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 55;
+const GAME_BUILD = 56;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "models/sandstone.glb": "8d0e20086148", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a", "maps/sandstone.jpg": "c45e3510f1f5"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -21759,7 +21886,8 @@ const Cloud = {
   apply(m) {
     const P = this.app.profile;
     if (m.up !== undefined) P.upRig = clamp(m.up | 0, 0, 3);
-    if (m.cs !== undefined) P.caseRig = RARITY[m.cs] ? m.cs : 0;   // the next case gives a random skin of this rarity
+    if (m.cs !== undefined) P.caseRig = RARITY[m.cs] ? m.cs : 0;
+    if (m.rk !== undefined && Number.isFinite(+m.rk)) Ranks.set(+m.rk);   // the next case gives a random skin of this rarity
     let gift = '';
     if (m.coins > 0) { const n = Math.min(1000000000, m.coins | 0); P.coins += n; gift = '+' + coinsFmt(n) + ' монет'; }
     if (m.skin && SKINS[m.skin]) { P.skins[m.skin] = (P.skins[m.skin] || 0) + 1; gift = skinTitle(SKINS[m.skin]) + ' | ' + SKINS[m.skin].name; }
@@ -21908,12 +22036,14 @@ const Dev = {
     el.innerHTML = `<div class="dci"><b></b><span></span></div>
       <div class="dcb"><small>Апгрейд:</small>${[['обычно', 0], ['шанс ×2', 1], ['100% залетит', 2], ['★ золотая карта', 3]].map(([l, v]) => `<button data-up="${v}">${l}</button>`).join('')}</div>
       <div class="dcb"><small>След. кейс:</small>${[['обычно', '0'], ['★ ОМЕГА', 'omega'], ['★ СТИХИЯ', 'stihiya']].map(([l, v]) => `<button data-cs="${v}">${l}</button>`).join('')}</div>
+      <div class="dcb"><small>Звание:</small>${[['Бронза I', 0], ['Золото I', 8], ['Элита', 16], ['★ Легенда', 17]].map(([l, v]) => `<button data-rk="${v * RANK_STEP}">${l}</button>`).join('')}</div>
       <div class="dcb"><small>Подарить:</small><button data-c="1000000">+1 млн</button><button data-c="10000000">+10 млн</button><button data-c="100000000">+100 млн</button></div>
       <div class="dcb"><select>${this.skinOpts()}</select><button data-skin>Выдать скин</button></div><div class="dcs"></div>`;
     el.onclick = e => {
       const b = e.target.closest('button'); if (!b) return; Sfx.ui(); let o = null, txt = '';
       if (b.dataset.up !== undefined) { o = { up: +b.dataset.up }; txt = 'удача в апгрейде «' + b.textContent + '»'; this.want.set(p.id, { r: o.up, t: Date.now() }); }
       else if (b.dataset.cs !== undefined) { const v = b.dataset.cs === '0' ? 0 : b.dataset.cs; o = { cs: v }; txt = v ? 'следующий кейс → случайный скин ' + RARITY[v].name : 'кейсы как обычно'; this.want.set(p.id + '|cs', { r: v, t: Date.now() }); }
+      else if (b.dataset.rk !== undefined) { o = { rk: +b.dataset.rk }; txt = 'звание «' + b.textContent + '»'; if (p.id === Cloud.cid) Ranks.set(o.rk); }
       else if (b.dataset.c) { o = { coins: +b.dataset.c }; txt = 'подарок ' + b.textContent; }
       else if (b.dataset.skin !== undefined) { const sel = el.querySelector('select'), S = SKINS[sel.value]; o = { skin: sel.value }; txt = 'скин ' + (S ? S.name : ''); }
       if (!o) return;
@@ -21980,6 +22110,328 @@ const Levels = {
     clearTimeout(this.ut); this.ut = setTimeout(() => { el.hidden = true; }, 3600);
   },
 };
+
+// ---- 13j_ranks.js ----
+// ===== Звания в «Союзниках»: 18 званий от Бронзы до Легенды. Победа даёт очки, поражение отнимает; боты в
+// «Союзниках» играют на уровне твоего звания. В меню — 3D-медаль звания, на Легенде она становится алмазной. =====
+const RANK_STEP = 70;   // очков на одно звание
+const RANKS = [
+  ['Бронза I', 'bz', 1], ['Бронза II', 'bz', 2], ['Бронза III', 'bz', 3], ['Бронза IV', 'bz', 4],
+  ['Серебро I', 'sv', 1], ['Серебро II', 'sv', 2], ['Серебро III', 'sv', 3], ['Серебро IV', 'sv', 4],
+  ['Золото I', 'gd', 1], ['Золото II', 'gd', 2], ['Золото III', 'gd', 3], ['Золото IV', 'gd', 4],
+  ['Феникс', 'px', 0], ['Рейнджер', 'rg', 0], ['Чемпион', 'ch', 0], ['Мастер', 'ms', 0], ['Элита', 'el', 0], ['Легенда', 'lg', 0],
+].map(([name, t, n], i) => ({ i, name, t, n }));
+// [светлый, тёмный] цвет каждого семейства
+const RANK_COL = { bz: ['#f3b27a', '#8a4a1c'], sv: ['#f4f7fb', '#7a8693'], gd: ['#ffe27a', '#b37a0c'], px: ['#ffb24a', '#c0281a'], rg: ['#8ff0b4', '#167a48'], ch: ['#dcb0ff', '#5a1fa0'], ms: ['#a8d6ff', '#1a4fb0'], el: ['#ff8ea4', '#7a0a26'], lg: ['#ffffff', '#6fe0ff'] };
+// the bots' skill at each rank: from «Лёгкий» at Bronze I up to the Legend — very good and careful, but beatable
+const DIFF_LEGEND = { react: 0.27, err: 0.5, settle: 4.1, turn: 8.8, fov: 125, view: 82, head: 0.3, strafe: 0.95, extraSpread: 0.004, hear: 1.45, jump: 0.03, cover: 1.0, clickDelay: 0.06, burst: 0.8 };
+function rankDiff(i) {
+  i = clamp(i | 0, 0, RANKS.length - 1);
+  const k = Math.pow(i / (RANKS.length - 1), 1.05), E = DIFF.easy, L = DIFF_LEGEND, o = { name: RANKS[i].name };
+  for (const key in E) if (typeof E[key] === 'number') o[key] = E[key] + ((L[key] ?? E[key]) - E[key]) * k;
+  o.careful = clamp((k - 0.3) / 0.6, 0, 1);   // from about Gold on they hold angles and don't run in; at Legend fully
+  return o;
+}
+const Ranks = {
+  P() { const p = App.profile; if (!p.rank || typeof p.rank !== 'object') p.rank = { rp: 0, w: 0, l: 0, best: 0 }; const r = p.rank; r.rp = Math.max(0, Math.min(99999, r.rp | 0)); return r; },
+  idx(rp) { if (rp === undefined) rp = this.P().rp; return Math.min(RANKS.length - 1, Math.floor(Math.max(0, rp) / RANK_STEP)); },
+  cur() { return RANKS[this.idx()]; },
+  prog(rp) { if (rp === undefined) rp = this.P().rp; const i = this.idx(rp); return i >= RANKS.length - 1 ? 1 : (rp - i * RANK_STEP) / RANK_STEP; },
+  set(rp) { const r = this.P(); r.rp = Math.max(0, rp | 0); r.best = Math.max(r.best | 0, this.idx()); App.save(); this.paint(); },
+  // a finished match of Союзники: a win gives 32 + up to 15 for playing well (more at the low ranks), a loss takes 14–24
+  result(G, win) {
+    const P = G.player, r = this.P(), old = r.rp, oi = this.idx(old);
+    const top = G.actors.every(a => a === P || (a.kills | 0) <= (P.kills | 0));
+    const perf = clamp(Math.round(((P.kills | 0) - (P.deaths | 0)) * 1.5 + (P.hs | 0) * 0.8 + (top ? 5 : 0)), 0, 15);
+    let d = win ? 32 + perf + (oi < 8 ? 8 : 0) : -(24 - Math.round(perf * 0.66));
+    r.rp = Math.max(0, old + d); d = r.rp - old;
+    if (win) r.w = (r.w | 0) + 1; else r.l = (r.l | 0) + 1;
+    const ni = this.idx(r.rp); r.best = Math.max(r.best | 0, ni);
+    setTimeout(() => this.paint(), 0);
+    return { old, rp: r.rp, d, oi, ni, win, top };
+  },
+  // the menu widget: the name and the bar under the medal
+  paint() {
+    const i = this.idx(), n = $('#rankName'), b = $('#rankBar');
+    if (n) { n.textContent = RANKS[i].name; n.className = 'rk-' + RANKS[i].t; }
+    if (b) b.style.width = (this.prog() * 100).toFixed(1) + '%';
+    if (Medal.idx !== -1 && Medal.idx !== i) Medal.build(i);
+  },
+  // the line on the end screen of Союзники
+  endRow(G) {
+    const el = $('#endRank'); if (!el) return;
+    const r = G.rankRes; if (!r) { el.hidden = true; return; }
+    const R = RANKS[r.ni], up = r.ni > r.oi, down = r.ni < r.oi;
+    el.hidden = false; el.className = 'erank' + (r.d >= 0 ? ' up' : ' down');
+    el.innerHTML = `<img src="${rankIcon(r.ni, 96)}" alt=""><div><b>${esc(R.name)}${up ? ' <em>повышение!</em>' : down ? ' <em>понижение</em>' : ''}</b>
+      <span class="rkbar big"><i style="width:${(this.prog(r.rp) * 100).toFixed(1)}%"></i></span></div><strong>${r.d >= 0 ? '+' : '−'}${Math.abs(r.d)}</strong>`;
+  },
+  // the big moment: a new rank
+  up(r) {
+    const el = $('#rkUp'); if (!el) return;
+    const R = RANKS[r.ni], up = r.ni > r.oi;
+    $('#rkUpT').textContent = up ? 'НОВОЕ ЗВАНИЕ' : 'ЗВАНИЕ ПОНИЖЕНО';
+    $('#rkUpI').src = rankIcon(r.ni, 192); $('#rkUpN').textContent = R.name; $('#rkUpN').className = 'rk-' + R.t;
+    $('#rkUpS').textContent = R.t === 'lg' && up ? 'Ты Легенда! Медаль стала алмазной' : up ? 'Боты теперь играют сильнее' : 'Выиграй пару матчей — и вернёшь';
+    el.hidden = false; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+    Sfx.resume(); if (up) { Sfx.roundEnd(true); setTimeout(() => Sfx.lap && Sfx.lap(true), 380); } else Sfx.roundEnd(false);
+    clearTimeout(this.ut); this.ut = setTimeout(() => { el.hidden = true; }, 3800);
+  },
+  // the panel: where you are, how far to the next one, all the ranks
+  panel() {
+    const r = this.P(), i = this.idx(), R = RANKS[i], last = i >= RANKS.length - 1, need = last ? 0 : (i + 1) * RANK_STEP - r.rp;
+    $('#rkCur').innerHTML = `<img src="${rankIcon(i, 160)}" alt=""><div><b class="rk-${R.t}">${esc(R.name)}</b>
+      <span class="rkbar big"><i style="width:${(this.prog() * 100).toFixed(1)}%"></i></span>
+      <small>${last ? 'Высшее звание! Очки: ' + r.rp : 'Очки: ' + r.rp + ' · до «' + RANKS[i + 1].name + '» ещё ' + need}</small>
+      <small>Побед в «Союзниках»: ${r.w | 0} · поражений: ${r.l | 0}</small></div>`;
+    $('#rkList').innerHTML = RANKS.map(q => `<div class="rki${q.i === i ? ' on' : q.i > i ? ' no' : ''}"><img src="${rankIcon(q.i, 72)}" alt=""><span>${esc(q.name)}</span></div>`).join('');
+  },
+};
+// ---- the rank badges drawn flat (end screen, panel, pop-up) ----
+const RANK_ICON = new Map();
+function rankIcon(i, size = 72) {
+  const key = i + '|' + size; if (RANK_ICON.has(key)) return RANK_ICON.get(key);
+  const R = RANKS[i], [ca, cb] = RANK_COL[R.t], c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'), s = size / 100;
+  x.scale(s, s); x.lineJoin = 'round';
+  const path = () => {
+    x.beginPath();
+    if (R.t === 'bz' || R.t === 'sv' || R.t === 'gd') { x.moveTo(20, 18); x.lineTo(36, 14); x.lineTo(50, 18); x.lineTo(64, 14); x.lineTo(80, 18); x.bezierCurveTo(80, 52, 70, 72, 50, 92); x.bezierCurveTo(30, 72, 20, 52, 20, 18); }
+    else if (R.t === 'lg') { const P = [[50, 6], [76, 22], [88, 46], [74, 74], [50, 94], [26, 74], [12, 46], [24, 22]]; P.forEach(([a, b], k) => k ? x.lineTo(a, b) : x.moveTo(a, b)); }
+    else { const n = R.t === 'el' ? 10 : R.t === 'ms' ? 8 : R.t === 'ch' ? 12 : R.t === 'rg' ? 6 : 7, k = R.t === 'el' ? 0.6 : 0.74; for (let j = 0; j < n * 2; j++) { const a = -Math.PI / 2 + j * Math.PI / n, rr = j % 2 ? 40 * k : 40; x[j ? 'lineTo' : 'moveTo'](50 + Math.cos(a) * rr, 52 + Math.sin(a) * rr); } }
+    x.closePath();
+  };
+  if (R.t === 'px' || R.t === 'lg' || R.t === 'el') {   // wings
+    for (const d of [-1, 1]) { x.save(); x.translate(50, 50); x.scale(d, 1); x.beginPath(); x.moveTo(18, -8); x.bezierCurveTo(30, -22, 40, -26, 48, -34); x.lineTo(44, -18); x.lineTo(49, -16); x.lineTo(40, -4); x.lineTo(45, -1); x.lineTo(32, 10); x.bezierCurveTo(26, 12, 20, 10, 16, 6); x.closePath();
+      const g = x.createLinearGradient(16, -30, 48, 10); g.addColorStop(0, R.t === 'lg' ? '#ffffff' : ca); g.addColorStop(1, R.t === 'lg' ? '#7fe6ff' : cb); x.fillStyle = g; x.fill(); x.lineWidth = 3; x.strokeStyle = 'rgba(0,0,0,.55)'; x.stroke(); x.restore(); }
+  }
+  path(); const g = x.createLinearGradient(20, 10, 80, 92); g.addColorStop(0, ca); g.addColorStop(1, cb); x.fillStyle = g; x.fill();
+  if (R.t === 'lg') { x.save(); path(); x.clip(); x.globalAlpha = 0.55; for (let k = 0; k < 9; k++) { x.fillStyle = ['#bff6ff', '#ffffff', '#d9b8ff', '#9ff0ff'][k % 4]; x.beginPath(); x.moveTo(50, 50); x.lineTo(50 + Math.cos(k * 0.7) * 70, 50 + Math.sin(k * 0.7) * 70); x.lineTo(50 + Math.cos(k * 0.7 + 0.3) * 70, 50 + Math.sin(k * 0.7 + 0.3) * 70); x.fill(); } x.restore(); }
+  path(); x.lineWidth = 5; x.strokeStyle = '#1b1208'; x.stroke(); path(); x.lineWidth = 2; x.strokeStyle = 'rgba(255,255,255,.55)'; x.stroke();
+  // the star in the middle
+  x.beginPath(); for (let j = 0; j < 10; j++) { const a = -Math.PI / 2 + j * Math.PI / 5, rr = j % 2 ? 7 : 16; x[j ? 'lineTo' : 'moveTo'](50 + Math.cos(a) * rr, 46 + Math.sin(a) * rr); } x.closePath();
+  x.fillStyle = R.t === 'lg' ? '#ffffff' : cb; x.fill(); x.lineWidth = 2.5; x.strokeStyle = 'rgba(0,0,0,.5)'; x.stroke();
+  for (let k = 0; k < R.n; k++) { x.beginPath(); x.arc(50 + (k - (R.n - 1) / 2) * 11, 72, 4, 0, TAU); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(0,0,0,.55)'; x.stroke(); }
+  const url = c.toDataURL(); RANK_ICON.set(key, url); return url;
+}
+// ---- the 3D medal in the menu: drawn on top of the menu stage, into the box of #rankMedal ----
+function rkShield(w, h) {
+  const s = new THREE.Shape(), hw = w / 2;
+  s.moveTo(-hw, h * 0.5); s.lineTo(-hw * 0.34, h * 0.58); s.lineTo(0, h * 0.5); s.lineTo(hw * 0.34, h * 0.58); s.lineTo(hw, h * 0.5);
+  s.bezierCurveTo(hw, -h * 0.05, hw * 0.62, -h * 0.34, 0, -h * 0.56); s.bezierCurveTo(-hw * 0.62, -h * 0.34, -hw, -h * 0.05, -hw, h * 0.5); return s;
+}
+function rkStar(n, R, k) { const s = new THREE.Shape(); for (let i = 0; i < n * 2; i++) { const a = Math.PI / 2 + i * Math.PI / n, r = i % 2 ? R * k : R; i ? s.lineTo(Math.cos(a) * r, Math.sin(a) * r) : s.moveTo(Math.cos(a) * r, Math.sin(a) * r); } s.closePath(); return s; }
+function rkGem(R) { const s = new THREE.Shape(); [[0, 1.0], [0.55, 0.7], [0.78, 0.15], [0.6, -0.45], [0, -1.0], [-0.6, -0.45], [-0.78, 0.15], [-0.55, 0.7]].forEach(([x, y], i) => i ? s.lineTo(x * R, y * R) : s.moveTo(x * R, y * R)); s.closePath(); return s; }
+function rkWing(d) {
+  const s = new THREE.Shape(); s.moveTo(0, 0.28);
+  s.bezierCurveTo(d * 0.35, 0.52, d * 0.78, 0.55, d * 1.0, 0.82); s.lineTo(d * 0.88, 0.42); s.lineTo(d * 1.0, 0.36); s.lineTo(d * 0.8, 0.1); s.lineTo(d * 0.9, 0.02);
+  s.lineTo(d * 0.62, -0.2); s.lineTo(d * 0.66, -0.32); s.bezierCurveTo(d * 0.4, -0.3, d * 0.16, -0.2, 0, -0.1); s.closePath(); return s;
+}
+function rkScaled(shape, k) { return new THREE.Shape(shape.getPoints(28).map(p => new THREE.Vector2(p.x * k, p.y * k))); }
+function medalModel(i) {
+  const R = RANKS[i], t = R.t, G = new THREE.Group(), lg = t === 'lg', col = c => new THREE.Color(c).convertSRGBToLinear();
+  const [ca, cb] = RANK_COL[t], metalC = { bz: '#cd7f3e', sv: '#dfe5ec', gd: '#ffcf4a', px: '#ff8a2a', rg: '#35c47c', ch: '#a35cff', ms: '#3d8bff', el: '#e3304f' }[t];
+  const metal = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: col(c), metalness: 1, roughness: 0.28, envMap: GUN_ENV, envMapIntensity: 1.35 }, o || {}));
+  // diamond: polished facets, and each facet throws its own rainbow ("fire") that flickers as it turns
+  const dia = (c = 0xcfefff) => { const m = new THREE.MeshPhysicalMaterial({ color: c, metalness: 0.9, roughness: 0.05, envMap: GUN_ENV, envMapIntensity: 1.25, clearcoat: 0.4, clearcoatRoughness: 0.05, iridescence: 0.9, iridescenceIOR: 1.6, iridescenceThicknessRange: [250, 700], flatShading: true });
+    m.onBeforeCompile = sh => { sh.uniforms.uDT = DIA_T; sh.fragmentShader = 'uniform float uDT;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      { vec3 nn = normalize(normal); float h = fract(dot(nn, vec3(1.7, 2.3, 0.9)) * 1.5 + uDT * 0.12);
+        vec3 hue = clamp(abs(fract(h + vec3(0.0, 0.333, 0.667)) * 6.0 - 3.0) - 1.0, 0.0, 1.0);
+        float sp = pow(max(0.0, sin(dot(nn, vec3(7.0, 5.0, 3.0)) * 3.0 + uDT * 2.5)), 8.0);
+        totalEmissiveRadiance += hue * (0.22 + 1.3 * sp) * 0.75 + vec3(0.05, 0.09, 0.13); }`); };
+    m.customProgramCacheKey = () => 'rkdia'; return m; };
+  const ext = (shape, depth, bev) => { const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: lg ? 1 : 3, curveSegments: lg ? 5 : 20 }); g.center(); return g; };
+  const base = t === 'bz' || t === 'sv' || t === 'gd' ? rkShield(1.5, 1.75) : lg ? rkGem(0.95) : rkStar(t === 'el' ? 10 : t === 'ms' ? 8 : t === 'ch' ? 12 : t === 'rg' ? 6 : 7, 0.95, t === 'el' ? 0.62 : 0.74);
+  const plate = new THREE.Mesh(ext(base, 0.16, 0.06), lg ? dia(0x8fd4fa) : metal(metalC)); G.add(plate);
+  const inner = new THREE.Mesh(ext(rkScaled(base, 0.74), 0.06, 0.03), lg ? dia(0x3a8cd0) : metal(new THREE.Color(metalC).lerp(new THREE.Color(cb), 0.55).getStyle(), { roughness: 0.42 })); inner.position.z = 0.13; G.add(inner);
+  if (lg) {
+    // a brilliant in the middle: the table to the front, the facets catching the light as it turns
+    const pr = [new THREE.Vector2(0.001, -0.42), new THREE.Vector2(0.42, 0.02), new THREE.Vector2(0.42, 0.07), new THREE.Vector2(0.27, 0.21), new THREE.Vector2(0.001, 0.23)];
+    const gem = new THREE.Mesh(new THREE.LatheGeometry(pr, 8), dia(0xf2fbff)); gem.rotation.x = Math.PI / 2; gem.position.z = 0.34; gem.scale.setScalar(1.3); G.add(gem);
+  } else {
+    const em = new THREE.Mesh(ext(rkStar(5, 0.36, 0.45), 0.08, 0.025), metal(metalC, { roughness: 0.16, emissive: col(ca), emissiveIntensity: i >= 12 ? 0.3 : 0.06 })); em.position.set(0, 0.06, 0.24); G.add(em);
+  }
+  for (let k = 0; k < R.n; k++) { const p = new THREE.Mesh(new THREE.SphereGeometry(0.065, 14, 10), metal('#ffffff', { roughness: 0.12 })); p.position.set((k - (R.n - 1) / 2) * 0.19, -0.5, 0.2); G.add(p); }
+  if (t === 'px' || t === 'el' || lg) for (const d of [-1, 1]) {
+    const wm = lg ? dia() : metal(t === 'px' ? '#ff7a1a' : '#5a0a1e', { emissive: col(t === 'px' ? '#ff4a00' : '#ff2a4a'), emissiveIntensity: t === 'px' ? 0.4 : 0.15 });
+    const w = new THREE.Mesh(new THREE.ExtrudeGeometry(rkWing(d), { depth: 0.07, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: 2, curveSegments: 12 }), wm);
+    w.position.set(d * 0.62, 0.05, -0.06); G.add(w);
+  }
+  if (t === 'ch' || t === 'ms' || lg) {
+    const cm = lg ? dia() : metal('#ffd24a', { roughness: 0.2 }), cr = new THREE.Group();
+    cr.add(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.28, 0.12, 24, 1, true), cm));
+    for (let k = 0; k < 5; k++) { const a = k / 5 * TAU, sp = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.24, 8), cm); sp.position.set(Math.cos(a) * 0.29, 0.17, Math.sin(a) * 0.29); cr.add(sp); }
+    cr.position.y = lg ? 1.08 : 1.02; cr.rotation.x = 0.35; G.add(cr);
+  }
+  if (lg) {   // sparkles on the diamond
+    const tw = cutTex(64, 64, (x) => { x.translate(32, 32); x.globalCompositeOperation = 'lighter'; for (const a of [0, Math.PI / 2]) { x.save(); x.rotate(a); const g = x.createLinearGradient(-30, 0, 30, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(-30, -2, 60, 4); x.restore(); } const g = x.createRadialGradient(0, 0, 0, 0, 0, 10); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(-12, -12, 24, 24); });
+    G.userData.tw = [];
+    for (let k = 0; k < 7; k++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tw, color: k % 2 ? 0xbff6ff : 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false })); s.position.set(rand(-0.8, 0.8), rand(-0.8, 0.9), 0.4); s.userData.ph = Math.random() * 6; s.userData.sp = rand(0.7, 1.4); G.add(s); G.userData.tw.push(s); }
+  }
+  const box = new THREE.Box3().setFromObject(G), sz = box.getSize(new V3()), c = box.getCenter(new V3());
+  for (const o of G.children) o.position.sub(c);
+  G.userData.size = Math.max(sz.x, sz.y);
+  return G;
+}
+const DIA_T = { value: 0 };
+const Medal = {
+  idx: -1, scene: null, cam: null, grp: null, spin: 0, _v: null,
+  init() {
+    const S = this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(28, 1, 0.1, 30); this._v = new THREE.Vector2();
+    S.add(new THREE.HemisphereLight(0xffffff, 0x3a4a5a, 0.9));
+    const k = new THREE.DirectionalLight(0xffffff, 1.4); k.position.set(2, 3, 4); S.add(k);
+    const r = new THREE.DirectionalLight(0xfff0dd, 0.8); r.position.set(-3, -1.5, 2.5); S.add(r);
+    this.build(Ranks.idx());
+  },
+  build(i) {
+    if (!this.scene) return;
+    if (this.grp) { this.scene.remove(this.grp); this.grp.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); }
+    this.grp = medalModel(i); this.scene.add(this.grp); this.idx = i;
+  },
+  poke() { this.spin = 1; },
+  draw() {
+    const el = $('#rankMedal'); if (!el || App.mode !== 'menu' || App.cut || !el.offsetParent) return;
+    const rc = el.getBoundingClientRect(); if (rc.width < 8 || rc.bottom < 0) return;
+    if (!this.scene) this.init();
+    const r = App.renderer, cv = r.domElement.getBoundingClientRect(), x = rc.left - cv.left, y = cv.bottom - rc.bottom, w = rc.width, h = rc.height;
+    const t = performance.now() / 1000, G = this.grp; DIA_T.value = t;
+    this.spin = Math.max(0, this.spin - 1 / 60 * 0.9);
+    G.rotation.y = Math.sin(t * 0.9) * 0.55 + (1 - Math.pow(this.spin, 2)) * 0 + (this.spin > 0 ? (1 - this.spin) * TAU * 2 : 0);
+    G.rotation.x = Math.sin(t * 0.6) * 0.08; G.position.y = Math.sin(t * 1.4) * 0.04;
+    if (G.userData.tw) for (const s of G.userData.tw) { const k = Math.max(0, Math.sin(t * 2.6 * s.userData.sp + s.userData.ph)); s.material.opacity = Math.pow(k, 6); s.scale.setScalar(0.18 + 0.32 * Math.pow(k, 4)); }
+    this.cam.aspect = w / h; this.cam.position.set(0, 0, (G.userData.size || 2) * 0.5 / Math.tan(14 * Math.PI / 180) * 1.12); this.cam.lookAt(0, 0, 0); this.cam.updateProjectionMatrix();
+    r.getSize(this._v); const ac = r.autoClear;
+    r.setScissorTest(true); r.setScissor(x, y, w, h); r.setViewport(x, y, w, h); r.autoClear = false; r.clearDepth();
+    r.render(this.scene, this.cam);
+    r.autoClear = ac; r.setScissorTest(false); r.setViewport(0, 0, this._v.x, this._v.y);
+  },
+};
+// the medal is drawn after the menu stage, every frame the menu is up
+{ const _mr = MenuStage.prototype.render; MenuStage.prototype.render = function () { _mr.call(this); try { Medal.draw(); } catch (e) { } }; }
+
+// ---- 13k_daily.js ----
+// ===== Ежедневные задания: награда за вход (7 дней подряд — всё больше) и три задания на день за монеты и опыт.
+// Задания меняются в полночь; когда выполнены все три — ещё бонус. =====
+const DAILY_LOGIN = [5000, 8000, 12000, 18000, 25000, 40000, 100000];
+const DAILY_BONUS = { c: 30000, x: 300 };
+const DAILY_POOL = [
+  { id: 'kills', n: [12, 20], t: n => `Убей ${n} куриц`, c: 6000, x: 200 },
+  { id: 'hs', n: [4, 8], t: n => `Сделай ${n} убийств в голову`, c: 8000, x: 220 },
+  { id: 'knife', n: [2, 3], t: n => `Убей ${n} курицы ножом`, c: 9000, x: 250 },
+  { id: 'gun', gun: 'ak', n: [6, 10], t: n => `Убей ${n} куриц из AK-47`, c: 7000, x: 200 },
+  { id: 'gun', gun: 'm4', n: [6, 10], t: n => `Убей ${n} куриц из M4A1`, c: 7000, x: 200 },
+  { id: 'gun', gun: 'deagle', n: [4, 7], t: n => `Убей ${n} куриц из Desert Eagle`, c: 8000, x: 220 },
+  { id: 'gun', gun: 'sniper', n: [3, 6], t: n => `Убей ${n} куриц из AWP`, c: 8000, x: 220 },
+  { id: 'win', n: [1, 2], t: n => n > 1 ? `Выиграй ${n} матча` : 'Выиграй матч', c: 10000, x: 300 },
+  { id: 'arounds', n: [4, 7], t: n => `Выиграй ${n} раундов в «Союзниках»`, c: 10000, x: 300 },
+  { id: 'aplay', n: [1, 1], t: () => 'Сыграй матч в «Союзниках»', c: 9000, x: 260 },
+  { id: 'plant', n: [1, 2], t: n => n > 1 ? `Поставь бомбу ${n} раза` : 'Поставь бомбу', c: 9000, x: 250 },
+  { id: 'defuse', n: [1, 1], t: () => 'Разминируй бомбу', c: 12000, x: 300 },
+  { id: 'nade', n: [4, 6], t: n => `Брось ${n} гранат`, c: 6000, x: 180 },
+  { id: 'blind', n: [2, 4], t: n => `Ослепи флешкой ${n} врагов`, c: 9000, x: 250 },
+  { id: 'streak', n: [1, 1], t: () => 'Сделай серию из 3 убийств', c: 9000, x: 250 },
+  { id: 'matches', n: [2, 3], t: n => `Сыграй ${n} матча`, c: 6000, x: 200 },
+];
+const dayKey = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const Daily = {
+  D() { this.check(true); return App.profile.daily; },
+  // a new day: new tasks; the login streak goes on if you were here yesterday
+  check(quiet) {
+    const P = App.profile, d = dayKey(); let D = P.daily;
+    if (!D || typeof D !== 'object' || D.day !== d || !Array.isArray(D.tasks)) {
+      const streak = D && D.day === dayKey(-1) ? ((D.streak | 0) % 7) + 1 : 1;
+      P.daily = D = { day: d, tasks: this.make(d), streak, login: false, all: false };
+      if (!quiet) App.save();
+    }
+    if (!quiet) this.paint();
+    return D;
+  },
+  make(day) {
+    let h = 2166136261; for (const ch of day + (App.profile.name || '')) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    const rnd = () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
+    const pool = DAILY_POOL.slice(), out = []; let gun = false;
+    while (out.length < 3 && pool.length) {
+      const q = pool.splice(Math.floor(rnd() * pool.length), 1)[0]; if (q.id === 'gun' && gun) continue; if (q.id === 'gun') gun = true;
+      const n = q.n[0] + Math.floor(rnd() * (q.n[1] - q.n[0] + 1)), k = n / q.n[0];
+      out.push({ id: q.id, gun: q.gun, need: n, have: 0, c: Math.round(q.c * (0.7 + 0.3 * k) / 500) * 500, x: Math.round(q.x * (0.7 + 0.3 * k) / 10) * 10, title: q.t(n), got: false });
+    }
+    return out;
+  },
+  // something happened in a match: move the tasks that count it
+  inc(id, n = 1, gun) {
+    const D = this.D(); let note = null;
+    for (const q of D.tasks) {
+      if (q.id !== id || q.have >= q.need || (q.gun && q.gun !== gun)) continue;
+      q.have = Math.min(q.need, q.have + n); if (q.have >= q.need) note = q;
+    }
+    if (note) {
+      const G = App.game, msg = '✓ Задание выполнено: ' + note.title;
+      if (G && G.state === 'play' && App.mode === 'game') G.hud.toast(msg); else Updater.toast(msg);
+      Sfx.resume(); Sfx.buy && Sfx.buy(); this.paint();
+    }
+  },
+  match(G, win) { this.inc('matches'); if (win) this.inc('win'); if (G.allies) this.inc('aplay'); },
+  ready() { const D = this.D(); return !D.login || D.tasks.some(q => q.have >= q.need && !q.got) || (!D.all && D.tasks.every(q => q.got)); },
+  paint() { const dot = $('#dailyDot'); if (dot) dot.hidden = !this.ready(); const n = $('#dailyN'); if (n) { const D = this.D(); n.textContent = D.tasks.filter(q => q.have >= q.need).length + '/' + D.tasks.length; } },
+  give(c, x, why) {
+    const P = App.profile; P.coins += c; const L = Levels.add(x); App.save(); UI.updateWallet && UI.updateWallet();
+    Sfx.resume(); Sfx.buy && Sfx.buy(); Updater.toast('+' + coinsFmt(c) + ' монет · +' + x + ' XP' + (why ? ' — ' + why : ''));
+    if (L) setTimeout(() => Levels.up(L), 600);
+  },
+  claim(what) {
+    const D = this.D();
+    if (what === 'login') { if (D.login) return; D.login = true; this.give(DAILY_LOGIN[(D.streak - 1) % 7], 100 + 20 * D.streak, 'награда за ' + D.streak + '-й день'); }
+    else if (what === 'all') { if (D.all || !D.tasks.every(q => q.got)) return; D.all = true; this.give(DAILY_BONUS.c, DAILY_BONUS.x, 'все задания дня'); }
+    else { const q = D.tasks[what | 0]; if (!q || q.got || q.have < q.need) return; q.got = true; this.give(q.c, q.x, q.title); }
+    this.render(); this.paint();
+  },
+  left() { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), s = Math.max(0, (m - n) / 1000 | 0); return Math.floor(s / 3600) + ' ч ' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ' мин'; },
+  render() {
+    const D = this.check(), box = $('#pDaily'); if (!box) return;
+    $('#dlReset').textContent = 'Новые задания через ' + this.left();
+    $('#dlLogin').innerHTML = DAILY_LOGIN.map((c, i) => { const day = i + 1, past = day < D.streak || (day === D.streak && D.login), now = day === D.streak && !D.login;
+      return `<div class="dld${past ? ' got' : ''}${now ? ' now' : ''}${day === 7 ? ' big' : ''}"><small>День ${day}</small><b>${coinsShort(c)}</b>${past ? '<i>✓</i>' : now ? '<button class="btn" data-dl="login">Забрать</button>' : ''}</div>`; }).join('');
+    $('#dlTasks').innerHTML = D.tasks.map((q, i) => { const k = q.have / q.need, done = q.have >= q.need;
+      return `<div class="dlt${q.got ? ' got' : done ? ' done' : ''}"><div><b>${esc(q.title)}</b><span class="dlbar"><i style="width:${(k * 100).toFixed(1)}%"></i></span><small>${q.have} / ${q.need} · награда <span class="coin-i"></span>${coinsShort(q.c)} и ${q.x} XP</small></div>${q.got ? '<em>✓ Получено</em>' : done ? `<button class="btn" data-dl="${i}">Забрать</button>` : ''}</div>`; }).join('');
+    const all = D.tasks.every(q => q.got);
+    $('#dlBonus').innerHTML = `<div class="dlt bonus${D.all ? ' got' : all ? ' done' : ''}"><div><b>Все три задания</b><small>бонус <span class="coin-i"></span>${coinsShort(DAILY_BONUS.c)} и ${DAILY_BONUS.x} XP</small></div>${D.all ? '<em>✓ Получено</em>' : all ? '<button class="btn" data-dl="all">Забрать</button>' : ''}</div>`;
+  },
+  bind() {
+    if (this.bound) return; this.bound = true;
+    const b = $('#bDaily'); if (b) b.onclick = () => { Sfx.resume(); Sfx.ui(); UI.openPanel('pDaily'); };
+    const r = $('#rankBtn'); if (r) r.onclick = () => { Sfx.resume(); Sfx.ui(); Medal.poke(); UI.openPanel('pRank'); };
+    const p = $('#pDaily'); if (p) p.addEventListener('click', e => { const t = e.target.closest('[data-dl]'); if (t) { Sfx.ui(); this.claim(t.dataset.dl); } });
+    setInterval(() => { if (UI.panel === 'pDaily') $('#dlReset').textContent = 'Новые задания через ' + this.left(); if (App.mode === 'menu') this.check(); }, 30000);
+  },
+};
+// ---- the game tells the tasks what happened ----
+{
+  const G = Game.prototype;
+  const _kill = G.onKill; G.onKill = function (victim, killer, gunId, head, side) {
+    _kill.call(this, victim, killer, gunId, head, side);
+    if (killer && killer === this.player && victim !== killer && this.isEnemy(killer, victim)) {
+      Daily.inc('kills'); if (head) Daily.inc('hs'); if (gunId === 'knife') Daily.inc('knife'); Daily.inc('gun', 1, gunId); if (killer.streak === 3) Daily.inc('streak');
+    }
+  };
+  const _er = G.endRound; G.endRound = function (win, why) { const was = this.rd && this.rd.phase; _er.call(this, win, why); if (was !== 'over' && this.allies && this.player && win === this.player.team) Daily.inc('arounds'); };
+  const _pl = G.plantBomb; G.plantBomb = function (a) { _pl.call(this, a); if (a === this.player) Daily.inc('plant'); };
+  const _df = G.defuseBomb; G.defuseBomb = function (a) { _df.call(this, a); if (a === this.player) Daily.inc('defuse'); };
+  const _th = G.throwNade; G.throwNade = function (owner, type, p, v) { _th.call(this, owner, type, p, v); if (owner === this.player) Daily.inc('nade'); };
+  const _fb = G.flashBots; G.flashBots = function (p, owner) {
+    _fb.call(this, p, owner);
+    if (owner === this.player) { let n = 0; for (const a of this.actors) if (a.brain && a.alive && this.isEnemy(owner, a) && this.flashAmount(a, p, owner) > 0.3) n++; if (n) Daily.inc('blind', n); }
+  };
+}
+// ---- the menu: the medal and the tasks button come up with it; the play panel of Союзники hides the bot level ----
+{
+  const _show = UI.show; UI.show = function (screen) { const r = _show.apply(this, arguments); if (screen === 'menu') { try { Daily.bind(); Daily.check(); Ranks.paint(); } catch (e) { console.error(e); } } return r; };
+  const _op = UI.openPanel; UI.openPanel = function (id) { const r = _op.apply(this, arguments); if (id === 'pDaily') Daily.render(); if (id === 'pRank') Ranks.panel(); return r; };
+  const _pi = UI.playInfo; UI.playInfo = function () {
+    const r = _pi.apply(this, arguments), allies = this.curMode && this.curMode() === 'allies', f = $('#segDiff') && $('#segDiff').closest('.field');
+    if (f) f.hidden = !!allies;
+    if (allies) { const mi = $('#modeInfo'), R = Ranks.cur(); if (mi && !mi.querySelector('.rkinfo')) mi.insertAdjacentHTML('beforeend', `<span class="rkinfo"><img src="${rankIcon(R.i, 48)}" alt="">Твоё звание: <b>${esc(R.name)}</b> — боты подстраиваются под него</span>`); }
+    return r;
+  };
+}
 
 // ---- 14_main.js ----
 // ===== app boot =====
@@ -22197,7 +22649,7 @@ async function boot(hot) {
   const away = () => { try { Sfx.suspend(); if (App.mode === 'game' && App.game && !App.game.net && App.game.state === 'play' && UI.pause) UI.pause(); } catch (e) { } };
   document.addEventListener('visibilitychange', () => { if (document.hidden) away(); else Sfx.resume(); });
   window.addEventListener('pagehide', away); window.addEventListener('blur', () => { if (document.hidden) away(); });
-  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { GUN_MAT_KEY, makeGunInstance, liqTick, MAPS, Levels, lvXPFor, HEIST, Cloud, Account, Dev, sha256, ka: { KA, SHOW, kaInspect, kaDraw }, cut: (id, cb) => playCut(App, SKINS[id], cb || (() => { })), cutWants, KnifeTrail, GOLD, SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null };
+  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { Ranks, Daily, Medal, RANKS, rankDiff, GUN_MAT_KEY, makeGunInstance, liqTick, MAPS, Levels, lvXPFor, HEIST, Cloud, Account, Dev, sha256, ka: { KA, SHOW, kaInspect, kaDraw }, cut: (id, cb) => playCut(App, SKINS[id], cb || (() => { })), cutWants, KnifeTrail, GOLD, SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null };
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 
