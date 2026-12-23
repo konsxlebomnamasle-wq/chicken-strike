@@ -1084,6 +1084,7 @@ body.editing:not(.hrmode) #touch #tTorch,body.editing:not(.hrmode) #touch #tBook
 
 /* pause and the end of a match */
 #pause{background:rgba(0,0,0,.5);pointer-events:auto}
+#pause.sheet .comb,#pause.sheet #pauseNet{display:none}
 #pause .comb{--row:clamp(48px,calc(var(--vh)*17),92px)}
 #pauseNet{position:absolute;right:0;bottom:0;margin:0;padding:11px max(18px,var(--sar)) calc(var(--sab) + 12px) 18px;background:#000;color:#fff;font:500 14px/1.3 var(--mb);pointer-events:none}
 #endScreen{display:grid;place-items:center;background:rgba(0,0,0,.6);pointer-events:auto;padding:10px;overflow:auto}
@@ -23623,8 +23624,13 @@ function errSay(html, pieces) {
     for (const [o, col] of [[-j, '#ff2a4d'], [j, '#19e3ff'], [0, '#ffffff']]) { x.fillStyle = col; x.fillText('?', W / 2 + X + o, W / 2 + Y); }
   };
 }
+// given from the console: the console closes and the cutscene comes up at once (in a match with a friend, or in one where
+// there is no place for it, as soon as he is back in the menu)
+function ehGift(self) { const P = App.profile; P.skins.ak_err = (P.skins.ak_err | 0) + 1; P.equip.ak = 'ak_err'; ehP().cut = 1; App.save(); ehT0 = 45; if (Dev.open) Dev.hide(); if (self && App.mode === 'game' && !App.game.net && UI.isPaused()) UI.resume(); }
 // back in the menu with the rifle won in an online match (or the game was closed before the cutscene)
 function ehMenuTick() {
+  const G = App.game; if (App.mode === 'game' && ehT0 >= 45 && ehP().cut && !App.cut && G && G.eh && !G.net && G.state === 'play' && !App.paused && !BuyUI.open && !Dev.open && G.player.alive && !G.eh.cut) { ehT0 = 0; G.ehCut(); return; }
+  if (App.mode === 'game') return;
   const p = App.mode === 'menu' && !App.cut && App.profile && App.profile.err; if (!p || !p.cut || Custom.spinning || Custom.upBusy || Dev.open || !$('#menu') || $('#menu').hidden) { ehT0 = 0; return; }
   if (++ehT0 < 60) return; ehT0 = 0; p.cut = 0; App.save(); playCut(App, SKINS.ak_err, () => { try { App.stage.preview('ak', undefined, 'ak_err'); } catch (e) { } });
 }
@@ -24409,7 +24415,7 @@ const UI = {
     tog('#tInv', 'invertY'); tog('#tAssist', 'assist'); tog('#tFps', 'fps');
     // pause/end
     $('#bResume').onclick = () => this.resume();
-    $('#bPSettings').onclick = () => { $('#pause').hidden = true; this.openPanel('pSettings'); };
+    $('#bPSettings').onclick = () => { Sfx.ui(); this.openPanel('pSettings'); }; $('#pause').addEventListener('click', e => { if (e.target.id === 'pause' && this.panel) { Sfx.ui(); this.closePanel(); } });
     $('#bQuit').onclick = () => this.quit();
     $('#bRestart').onclick = () => { const G = app.game, o = G.lastO; Sfx.ui(); if (!G.hop || G.net || !o) return; if (G.earn > 0) { app.profile.coins += G.earn; app.save(); } $('#pause').hidden = true; this.enterGame(o); };
     $('#bAgain').onclick = () => {
@@ -24613,6 +24619,7 @@ const UI = {
   openPanel(id) {
     if (this.panel) { $('#' + this.panel).hidden = true; if (this.panel === 'pShop' && id !== 'pShop') { this.panel = id; this.app.stage.preview(MENU_GUN, this.app.profile.hat); } }
     this.panel = id; $('#' + id).hidden = false;
+    if (this.app.mode === 'game' && this.isPaused()) { $('#pause').hidden = false; $('#pause').classList.add('sheet'); }
     if (this.app.mode === 'menu') { $('#menu').classList.add('paneled'); this.mark(); }
     if (id === 'pCode') { $('#codeInfo').textContent = 'Секретная курица слушает…'; $('#codeInfo').className = ''; setTimeout(() => { try { $('#codeIn').focus(); } catch (e) { } }, 60); }
     if (id === 'pShop') { this.sel = { hats: this.app.profile.hat }; Custom.tab(this.shopTab || 'hats'); }
@@ -24627,7 +24634,9 @@ const UI = {
     $('#menu').classList.remove('paneled'); this.mark();
     if (was === 'pNick') $('#nick').blur();
     if (this.app.mode === 'menu') { this.app.stage.preview(MENU_GUN, this.app.profile.hat); this.layout(); }
-    if (!silent && this.app.mode === 'game' && was === 'pSettings') { $('#pause').hidden = false; this.pauseComb.measure(); this.pauseComb.draw(); }
+    $('#pause').classList.remove('sheet');
+    // (in a match the crosshair goes back to the settings, everything else to the pause: a stopped match must never be left without a way on)
+    if (!silent && this.app.mode === 'game') { if (was === 'pCross') this.openPanel('pSettings'); else this.pauseShow(); }
   },
   renderShop() {
     const P = this.app.profile, icons = this.app.icons, items = HATS.filter(h => !h.secret || P.hats.includes(h.id));
@@ -24875,6 +24884,7 @@ const UI = {
   },
   noLock() { this.lockFailed = true; const h = $('#lockHint'); h.textContent = 'Захват мыши недоступен — смотри, двигая мышь'; h.hidden = false; setTimeout(() => h.hidden = true, 3500); },
   isPaused() { return this.app.paused || this.app.overlay; },
+  pauseShow() { if (this.app.mode !== 'game' || !this.isPaused() || this.panel || BuyUI.open || Custom.editing || this.app.game.state !== 'play') return; $('#pause').hidden = false; this.pauseComb.measure(); this.pauseComb.draw(); },
   pause() {
     const app = this.app; if (app.mode !== 'game' || app.game.state !== 'play' || this.isPaused()) return;
     if (BuyUI.open) BuyUI.close();
@@ -24931,6 +24941,7 @@ const UI = {
       if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(c)) e.preventDefault();
       if (c === 'Escape' && BuyUI.open) { BuyUI.close(); return; }
       if ((c === 'Escape' || c === 'KeyM') && app.game.brs && app.game.hud.mapOpen) { app.game.hud.toggleMap(false); if (c === 'Escape') this.lock(); return; }
+      if (c === 'Escape' && this.panel) { this.closePanel(); return; }
       if (c === 'Escape' || c === 'KeyP') { if (this.isPaused()) { if (!$('#pause').hidden) this.resume(); } else if (!this.locked) this.pause(); return; }
       if (!inGame()) return;
       I.keys[c] = true;
@@ -25014,7 +25025,7 @@ const UI = {
     $('#death').addEventListener('pointerdown', () => { Input.spec = true; });
     tap('#tAim', () => { I.aim = !I.aim; $('#tAim').classList.toggle('on', I.aim); });
     const tb = $('#tBoard'); tb.addEventListener('pointerdown', () => I.board = true); tb.addEventListener('pointerup', () => I.board = false); tb.addEventListener('pointercancel', () => I.board = false);
-    tap('#tPause', () => { if (!this.isPaused()) this.pause(); });
+    tap('#tPause', () => { if (!this.isPaused()) this.pause(); else this.pauseShow(); });
     tap('#tBuild', () => I.build = true);
     tap('#tHeal', () => I.heal = true);
     tap('#tHorn', () => I.horn = true);
@@ -25791,7 +25802,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 72;
+const GAME_BUILD = 73;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/house.glb": "5b4bba0df615", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "models/sandstone.glb": "8d0e20086148", "models/sounds.glb": "7ec5789c9a02", "maps/dust2.jpg": "e80caf88e48c", "maps/sandyards.jpg": "bb01296a8408", "maps/mirage.jpg": "6b380b6db2a6", "maps/arena.jpg": "d2133aa18260", "maps/island.jpg": "4bf684e5784f", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "6fa56167ce49", "maps/sandstone.jpg": "2dd388256e51", "maps/bank.jpg": "8c7d00377035", "maps/hop.jpg": "93b73d595f6c", "maps/ny.jpg": "23ef27a6ace0", "maps/yard.jpg": "2a3b372a755d", "maps/house.jpg": "a670d21b7149"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -27538,7 +27549,8 @@ const Cloud = {
     if (m.scare && !(Math.abs(Date.now() - (+m.at || Date.now())) > 20 * 60000)) setTimeout(() => Scare.play(), 200); if (m.gh) ehCall();   // a scare older than 20 minutes is dropped   // the next case gives a random skin of this rarity
     let gift = '';
     if (m.coins > 0) { const n = Math.min(1000000000, m.coins | 0); P.coins += n; gift = '+' + coinsFmt(n) + ' монет'; }
-    if (m.skin && SKINS[m.skin]) { P.skins[m.skin] = (P.skins[m.skin] || 0) + 1; gift = skinTitle(SKINS[m.skin]) + ' | ' + SKINS[m.skin].name; }
+    if (m.skin === 'ak_err') ehGift();
+    else if (m.skin && SKINS[m.skin]) { P.skins[m.skin] = (P.skins[m.skin] || 0) + 1; gift = skinTitle(SKINS[m.skin]) + ' | ' + SKINS[m.skin].name; }
     if (gift) { Updater.toast('🎁 Тебе подарок: ' + gift); Sfx.buy && Sfx.buy(); if (UI.updateWallet) UI.updateWallet(); }
   },
   // the console keeps the last few orders for each player in one kept message, so a quick second order never
@@ -27696,7 +27708,7 @@ const Dev = {
       else if (b.dataset.scare !== undefined) { if (p.id === Cloud.cid) { Scare.play(); return; } o = { scare: 1, at: Date.now() }; txt = 'скример'; }
       else if (b.dataset.gh !== undefined) { o = { gh: 1 }; txt = 'курица-сбой придёт'; if (p.id === Cloud.cid) { ehCall(); this.status(el, '✓ Придёт к тебе в бою через пару секунд', 'ok'); return; } }
       else if (b.dataset.c) { o = { coins: +b.dataset.c }; txt = 'подарок ' + b.textContent; }
-      else if (b.dataset.skin !== undefined) { const sel = el.querySelector('select'), S = SKINS[sel.value]; o = { skin: sel.value }; txt = 'скин ' + (S ? S.name : ''); }
+      else if (b.dataset.skin !== undefined) { const sel = el.querySelector('select'), S = SKINS[sel.value]; if (sel.value === 'ak_err' && p.id === Cloud.cid) { ehGift(true); return; } o = { skin: sel.value }; txt = 'скин ' + (S ? S.name : ''); }
       if (!o) return;
       this.send(p.id, o, txt, el); const q = Cloud.on.get(p.id); if (q) this.paint(el, q, Date.now());
     };
