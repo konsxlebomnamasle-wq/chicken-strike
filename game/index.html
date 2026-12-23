@@ -1190,6 +1190,21 @@ body.short #score .sb{min-width:54px;padding:3px 8px 2px}
 body.short #score .sb b{font-size:22px}
 #buildBar .cost.ed{font-size:12px;opacity:.85}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* ???: a name that keeps falling apart, the strip over the match, and the titles of its cutscene */
+.qq{font-style:normal;display:inline-block;min-width:1.35em;white-space:nowrap;text-shadow:-.07em 0 #ff2a4d,.07em 0 #19e3ff}
+.rar.rr-err{background:#000!important;color:#fff!important}
+#errHud{position:absolute;left:0;right:0;top:calc(var(--sat) + 25%);display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:4}#errHud[hidden]{display:none}
+#errHud.pc{top:calc(var(--sat) + 19%)}#errHud canvas{width:min(290px,calc(var(--vw)*30));margin:calc(var(--vw)*-5) 0}#errHud canvas[hidden]{display:none}
+#errHud b{background:#000;color:#fff;font:900 clamp(22px,calc(var(--vh)*6.4),34px)/1 var(--mh);padding:.22em .6em .3em}
+#errHud.on{animation:errIn 4.2s steps(1) both}@keyframes errIn{0%{opacity:0;transform:translateX(-18px)}2%{opacity:1;transform:translateX(12px) scaleX(1.12)}4%{opacity:.3;transform:translateX(-6px)}6%{opacity:1;transform:none}40%{transform:translateX(5px)}41%{transform:none}70%{transform:translateX(-7px) scaleX(1.05)}71%{opacity:1;transform:none}}
+#cutFx.er .cb{height:50.5%;transition:transform .13s ease-in}#cutFx.er.off .cb{transform:none}#cutFx.er.off .ct{visibility:hidden}
+#cutFx.er .cb.t{border-bottom:3px solid #fff}#cutFx.er .cb.b{border-top:3px solid #fff}
+#cutFx.er.out .cb{border-color:transparent}
+#cutFx.er .ct{bottom:4vh;gap:0}
+#cutFx.er #cutRar{font:900 clamp(64px,25vh,230px)/.78 var(--mh);letter-spacing:.01em;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;text-shadow:-.045em 0 #ff2a4d,.045em 0 #19e3ff;filter:none;animation:none;transform:none;transition:none;opacity:0;margin:0 0 .06em}
+#cutFx.er.r1 #cutRar{opacity:1}
+#cutFx.er #cutName,#cutFx.er #cutVal{background:#000;color:#fff;font:900 clamp(20px,6.2vh,52px)/1 var(--mh);padding:.16em .5em .24em;text-shadow:none;transition:none;transform:none}
+#cutFx.er #cutVal{background:#fff;color:#000}
 
 </style>
 </head>
@@ -9927,7 +9942,7 @@ const CASES = [
 function caseSkins(c, rar) { return Object.values(SKINS).filter(s => s.rar === rar && (s.set ? (c.sets || []).includes(s.set) : rar === 'gold' || rar === 'mythic' || rar === 'relic' || c.guns.includes(s.gun))); }
 const coinsFmt = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009');
 // big sums in short form: 1,25 млрд, 350 млн (smaller ones in full)
-const coinsShort = c => c >= 1e9 ? (c / 1e9).toFixed(c >= 1e10 ? 1 : 2).replace(/\.?0+$/, '').replace('.', ',') + ' млрд' : c >= 1e6 ? (c / 1e6).toFixed(c >= 1e8 ? 0 : 1).replace(/\.0$/, '').replace('.', ',') + ' млн' : coinsFmt(c);
+const coinsShort = c => c >= 1e12 ? (c / 1e12).toFixed(2).replace(/\.?0+$/, '').replace('.', ',') + ' трлн' : c >= 1e9 ? (c / 1e9).toFixed(c >= 1e10 ? 1 : 2).replace(/\.?0+$/, '').replace('.', ',') + ' млрд' : c >= 1e6 ? (c / 1e6).toFixed(c >= 1e8 ? 0 : 1).replace(/\.0$/, '').replace('.', ',') + ' млн' : coinsFmt(c);
 // roll a skin from a case (CS-style: first the rarity, then a skin of that rarity)
 function rollCase(c, rnd = Math.random) {
   let tot = 0; for (const r of RAR_ORDER) if (caseSkins(c, r).length) tot += c.odds[r] || 0;
@@ -10690,9 +10705,9 @@ const SING_STAGE_NAME = ['Пробуждение', 'Руны', 'Искры', 'А
 const SING_LIVE = new Set(), SING_T = { value: 0 };
 const SingState = { shot: 0, pulse: 0, heat: 0 };   // the player's own: a shot flash, low health, a kill streak
 const singKills = id => ((App.profile && App.profile.sing) || {})[id] | 0;
-const singStage = id => { const k = singKills(id); let s = 0; for (let i = 0; i < SING_STAGES.length; i++) if (k >= SING_STAGES[i]) s = i; return s; };
+const singStage = id => { if (id === 'ak_err') return 4; const k = singKills(id); let s = 0; for (let i = 0; i < SING_STAGES.length; i++) if (k >= SING_STAGES[i]) s = i; return s; };
 // how hard each one bends space around it: [swirl, pull, ring]
-const SING_LENS = { hole: [1.0, 0.45, 1.0], ice: [0.25, 0.12, 0.35], nova: [0.35, -0.18, 0.6], storm: [0.3, 0.1, 0.45], midas: [0.2, 0.15, 0.3], glitch: [0.15, 0.05, 0.25] };
+const SING_LENS = { hole: [1.0, 0.45, 1.0], ice: [0.25, 0.12, 0.35], nova: [0.35, -0.18, 0.6], storm: [0.3, 0.1, 0.45], midas: [0.2, 0.15, 0.3], glitch: [0.15, 0.05, 0.25], err: [0, 0, 0] };
 const SG_HEAD = `uniform float uSgT, uSgEvo, uSgPulse, uSgHeat, uSgShot, uSgL; uniform vec3 uSgC0, uSgC1, uSgC2, uSgC3, uSgCtr, uSgAx; varying vec3 vSgO, vSgW;
 float sgH(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float sgN(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -10783,18 +10798,19 @@ function sgGeo(geo, M) {
 }
 function applySing(root, S, gun) {
   const col = c => new THREE.Color(c).convertSRGBToLinear(), melee = GUNS[gun] && GUNS[gun].melee;
-  const U = { uSgT: SING_T, uSgEvo: { value: singStage(S.id) }, uSgPulse: { value: 0 }, uSgHeat: { value: 0 }, uSgShot: { value: 0 }, uSgL: { value: 0.2 }, uSgCtr: { value: new V3() }, uSgAx: { value: new V3(0, 0, 1) },
+  const U = { uSgT: SING_T, uSgEvo: { value: singStage(S.id) }, uSgPulse: { value: 0 }, uSgHeat: { value: 0 }, uSgShot: { value: 0 }, uSgL: { value: 0.2 }, uSgCtr: { value: new V3() }, uSgAx: { value: new V3(0, 0, 1) }, uEv: { value: 1 },
     uSgC0: { value: col(S.cols[0]) }, uSgC1: { value: col(S.cols[1]) }, uSgC2: { value: col(S.cols[2]) }, uSgC3: { value: col(S.cols[3]) } };
-  const mm = singMaterial(S, 'main', U), fm = singMaterial(S, 'frame', U), box = new THREE.Box3(), tb = new THREE.Box3(), main = [];
+  const er = S.sing === 'err', mm = er ? errMaterial(U, false) : singMaterial(S, 'main', U), fm = er ? mm : singMaterial(S, 'frame', U), box = new THREE.Box3(), tb = new THREE.Box3(), main = [], all = [];
   root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
   root.traverse(o => {
     if (!o.isMesh) return; const key = GUN_MAT_KEY.get(o.material); if (!key) return;
     if (['lens', 'glow', 'c4face', 'clear', 'wire', 'brass', 'hole'].includes(key)) return;
     const isMain = SKIN_BODY.has(key) || (SKIN_EXTRA[gun] && SKIN_EXTRA[gun].includes(key)) || (melee ? key === 'edge' : ['black', 'steel', 'chrome'].includes(key));
-    o.material = isMain ? mm : fm; o.geometry = sgGeo(o.geometry, _sgM.multiplyMatrices(inv, o.matrixWorld));
+    o.material = isMain ? mm : fm; o.geometry = sgGeo(o.geometry, _sgM.multiplyMatrices(inv, o.matrixWorld)); all.push(o);
     if (isMain) { main.push(o); box.union(tb.setFromObject(o)); }
   });
   if (!box.isEmpty()) { box.applyMatrix4(inv); box.getCenter(U.uSgCtr.value); const s = box.getSize(new V3()), m = Math.max(s.x, s.y, s.z); U.uSgL.value = Math.max(0.02, m * 0.5); U.uSgAx.value.set(m === s.x ? 1 : 0, m === s.x ? 0 : m === s.y ? 1 : 0, m === s.z && m !== s.x && m !== s.y ? 1 : 0); }
+  if (er) errGhosts(all, U, false);
   const e = { root, U, S, idle: 0 }; root.userData.sing = e; SING_LIVE.add(e);
 }
 // every frame: time, the stage from your kills, and for your own weapon the heartbeat, the streak and the shot flash
@@ -10808,11 +10824,12 @@ function singTick(dt) {
     let top = e.root; while (top.parent) top = top.parent;
     if (!top.isScene) { e.idle += dt; if (e.idle > 3) SING_LIVE.delete(e); continue; }
     e.idle = 0; const own = e.root === vmR || e.root === rgR;
-    e.U.uSgEvo.value = singStage(e.S.id); e.U.uSgPulse.value = own ? SingState.pulse : 0; e.U.uSgHeat.value = own ? SingState.heat : 0; e.U.uSgShot.value = own ? SingState.shot : 0;
+    e.U.uSgEvo.value = singStage(e.S.id); e.U.uSgPulse.value = own ? SingState.pulse : 0; e.U.uSgHeat.value = own ? SingState.heat : 0; e.U.uSgShot.value = own ? SingState.shot : 0; e.U.uEv.value = e.root === vmR ? 0.22 : 1;   // (??? in your own hands: it must not hide the fight)
   }
 }
 // ---- the lens: a quad round the weapon that shows the picture already drawn behind it, pulled and twisted ----
-const SG_LENS_F = `uniform sampler2D uTex; uniform vec2 uRes; uniform float uK, uSw, uPull, uT, uRing, uSafe; uniform vec3 uC; varying vec2 vUv;
+const SG_LENS_F = `uniform sampler2D uTex; uniform vec2 uRes; uniform float uK, uSw, uPull, uT, uRing, uSafe, uErr, uEb, uEs; uniform vec3 uC; varying vec2 vUv;
+float h2(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main() {
   vec2 d = vUv - 0.5; float r = length(d) * 2.0; if (r > 1.0) discard;
   vec2 sc = gl_FragCoord.xy / uRes - 0.5; sc.x *= uRes.x / uRes.y;
@@ -10820,6 +10837,10 @@ void main() {
   vec2 dd = mat2(cos(ang), sin(ang), -sin(ang), cos(ang)) * d * (1.0 - uPull * k2);
   dd += vec2(sin(vUv.y * 40.0 + uT * 6.0), cos(vUv.x * 36.0 - uT * 5.0)) * 0.006 * k;
   vec2 pxu = vec2(1.0 / max(abs(dFdx(vUv.x)), 1e-6), 1.0 / max(abs(dFdy(vUv.y)), 1e-6));
+  if (uErr > 0.5) {   // ???: it does not bend space, it breaks the picture round it (rows slip sideways, the colours come apart)
+    float row = floor(vUv.y * 24.0), kk = smoothstep(1.0, 0.3, r) * min(1.0, k * 4.0), on = step(mix(0.93 - 0.55 * uEb, 0.96 - 0.3 * uEb, uSafe), h2(vec2(row, uEs))), sh = (h2(vec2(row, uEs + 7.0)) - 0.5) * mix(0.45, 0.16, uSafe) * on * kk;   // (gentler in a match)
+    vec2 u0 = (gl_FragCoord.xy + vec2(sh * pxu.x, 0.0)) / uRes, sp = vec2(0.004 * kk * (0.5 + 1.5 * uEb), 0.0);
+    gl_FragColor = vec4(texture2D(uTex, clamp(u0 + sp, 0.001, 0.999)).r, texture2D(uTex, clamp(u0, 0.001, 0.999)).g, texture2D(uTex, clamp(u0 - sp, 0.001, 0.999)).b, 1.0); return; }
   vec2 uv = (gl_FragCoord.xy + (dd - d) * pxu) / uRes;
   vec3 c = texture2D(uTex, clamp(uv, vec2(0.001), vec2(0.999))).rgb + uC * exp(-(((r - 0.42) * 14.0) * ((r - 0.42) * 14.0))) * uRing;
   gl_FragColor = vec4(c, 1.0); }`;
@@ -10827,7 +10848,7 @@ const SingLens = {
   tex: null, sz: new THREE.Vector2(), _v0: new THREE.Vector2(0, 0),
   quad() {
     const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: true, extensions: { derivatives: true },
-      uniforms: { uTex: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uSafe: { value: 1 }, uK: { value: 1 }, uSw: { value: 1 }, uPull: { value: 0.3 }, uRing: { value: 0.5 }, uT: SING_T, uC: { value: new THREE.Color(1, 1, 1) } },
+      uniforms: { uTex: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uSafe: { value: 1 }, uK: { value: 1 }, uSw: { value: 1 }, uPull: { value: 0.3 }, uRing: { value: 0.5 }, uErr: { value: 0 }, uEb: ERR_U.uEb, uEs: ERR_U.uEs, uT: SING_T, uC: { value: new THREE.Color(1, 1, 1) } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: SG_LENS_F });
     const q = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); q.renderOrder = -3; q.frustumCulled = false; q.visible = false; return q;
   },
@@ -10841,10 +10862,120 @@ const SingLens = {
   aim(q, S, center, size, cam) {
     const L = SING_LENS[S.sing] || SING_LENS.hole, st = singStage(S.id), k = 0.45 + st * 0.14 + SingState.heat * 0.2;
     q.position.copy(center); q.quaternion.copy(cam.quaternion); q.scale.setScalar(size * (1.6 + st * 0.12));
-    const u = q.material.uniforms; u.uK.value = Math.min(1.1, k); u.uSw.value = L[0]; u.uPull.value = L[1]; u.uRing.value = L[2] * (0.12 + st * 0.07); u.uC.value.set(S.cols[2]);
+    const u = q.material.uniforms; u.uK.value = Math.min(1.1, k); u.uSw.value = L[0]; u.uPull.value = L[1]; u.uRing.value = L[2] * (0.12 + st * 0.07); u.uC.value.set(S.cols[2]); u.uErr.value = S.sing === 'err' ? 1 : 0;
     u.uTex.value = this.tex; u.uRes.value.copy(this.sz); q.visible = true;
   },
 };
+
+// ---- 04e_err.js ----
+// ===== ??? — the AK the game failed to load. Not in any case: it is put together from five shards that a glitch
+// chicken drops (11y_errhen.js). Characters run over it, whole pieces show the "no picture" squares or TV static,
+// parts jump out of place and back, a red and a blue shadow tear off it. =====
+RARITY.err = { name: '???', col: '#000000' }; RAR_ORDER.push('err'); RAR_ULTRA.push('err');
+SKINS.ak_err = { id: 'ak_err', gun: 'ak', theme: 'err', name: '???', rar: 'err', pat: 'sing', sing: 'err', cols: ['#000000', '#ff2a4d', '#19e3ff', '#ffffff'], val: 1e12, ultra: true, set: 'ERR', prize: true };
+const QQ = '<i class="qq">???</i>';   // the name on the page: it keeps falling apart into random characters
+const ERR_CH = '?????????????????????????????#%&@$=+</01ЖФЯЪЩЮЫ§¶¤Ξ7Ч4ЙЦ8Э!*';
+// calm for a moment, then a fit of glitching; everything that is ??? shares one rhythm
+const ERR_U = { uGly: { value: null }, uEb: { value: 0 }, uEs: { value: 1 }, uGo: { value: 0.004 }, uGy: { value: 0 } };
+const Err = { t: 0, next: 0.6, on: false, st: 0, tx: 0, jolt: 0, jOn: false, ic: [] };
+function errGlyphs() {
+  const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 512, 512);
+  x.fillStyle = '#fff'; x.font = '400 54px "Russo One", Arial'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  for (let i = 0; i < 64; i++) x.fillText(ERR_CH[i % ERR_CH.length], (i % 8) * 64 + 32, Math.floor(i / 8) * 64 + 35);
+  const t = new THREE.CanvasTexture(c); t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
+}
+const ERR_H = 'float eH(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }\n';
+// the vertex side: eP = where on the thing (as it rests); slices of it jump away for a moment, the whole of it trembles
+const errVHead = hen => ERR_H + `uniform float uEb, uEs, uSgL, uEv; uniform vec3 uSgCtr;\n` + (hen ? 'uniform mat4 uInv, uRoot;\n' : 'attribute vec3 sgo;\n');
+const errV = hen => `
+  vec3 eP = ${hen ? '(uInv * modelMatrix * vec4(transformed, 1.0)).xyz' : 'sgo'}, eQ = (eP - uSgCtr) / uSgL; float eC = floor(${hen ? 'eQ.y * 6.0' : 'eQ.z * 4.0 + eQ.y * 1.5'});
+  float eO = step(1.0 - 0.55 * uEb, eH(vec3(eC, uEs, 3.0)));
+  vec3 eD = (vec3(eH(vec3(eC, uEs, 4.0)), eH(vec3(eC, uEs, 5.0)), eH(vec3(eC, uEs, 6.0))) - 0.5) * ${hen ? 'vec3(1.3, 0.12, 0.9)' : 'vec3(0.45, 0.6, 0.7)'} * eO
+    + (vec3(eH(vec3(uEs, 1.0, 1.0)), eH(vec3(uEs, 2.0, 1.0)), eH(vec3(uEs, 3.0, 1.0))) - 0.5) * (0.012 + 0.06 * uEb);
+  mvPosition.xyz += ${hen ? 'mat3(viewMatrix) * mat3(uRoot)' : 'mat3(modelViewMatrix)'} * (eD * uSgL * uEv); gl_Position = projectionMatrix * mvPosition;`;
+const ERR_F = hen => `{ vec3 q = (vSgO - uSgCtr) / uSgL; float t = uSgT, k = uEs; vec3 an = abs(vErN);
+  vec2 p = an.y > max(an.x, an.z) ? vec2(q.z, q.x) : an.z > an.x ? vec2(q.x * sign(vErN.z), q.y) : vec2(-q.z * sign(vErN.x), q.y);
+  float row = floor(p.y * 17.0), sl = step(0.96 - 0.5 * uEb, eH(vec3(row, k, 1.0))); p.x += (eH(vec3(row, k, 2.0)) - 0.5) * 0.7 * sl;   // rows slip sideways
+  vec2 b = floor(p * vec2(4.0, 5.0)); float w = eH(vec3(b, floor(t * 1.7 + eH(vec3(b, 4.0)) * 9.0))), w2 = 0.09 + 0.2 * uEb; vec2 g = p * uGd; vec3 c;
+  if (w < w2) { vec2 m = floor(p * 13.0); c = vec3(1.0, 0.0, 1.0) * mod(m.x + m.y, 2.0) * 0.9; }                       // the "no picture" squares
+  else if (w < w2 * 1.6) c = vec3(eH(vec3(floor(p * 58.0), k))) * 0.9;                                                   // TV static
+  else {
+    float run = fract(eH(vec3(floor(g.y), 5.0, 5.0)) * 7.0 - g.x * 0.05 + t * (0.25 + 0.6 * eH(vec3(floor(g.y), 6.0, 6.0))));   // characters running along it
+    vec2 o = vec2(0.09 + 0.25 * uEb, 0.0); vec3 gl = vec3(eGl(g + o, t), eGl(g, t), eGl(g - o, t));
+    c = mix(gl * (0.16 + 1.3 * run * run * run), 1.0 - gl.ggg, step(0.95 - 0.12 * uEb, w)); }
+  c *= 0.84 + 0.16 * sin(gl_FragCoord.y * 1.7);
+  vec3 nn = normalize(normal); float fr = pow(1.0 - abs(dot(nn, normalize(vViewPosition))), ${hen ? '2.6' : '6.5'});
+  diffuseColor.rgb = vec3(0.006); roughnessFactor = 0.35; metalnessFactor = 0.2;
+  totalEmissiveRadiance += c + mix(vec3(1.0, 0.04, 0.14), vec3(0.02, 0.75, 1.0), smoothstep(-0.25, 0.25, nn.x)) * fr * 0.8 + vec3(1.0) * uSgShot * step(0.5, eH(vec3(row, k, 9.0))); }`;
+function errMaterial(U, hen) {
+  if (!ERR_U.uGly.value) ERR_U.uGly.value = errGlyphs();
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35, metalness: 0.2, envMap: GUN_ENV, envMapIntensity: 0.6 });
+  m.userData.liq = true; m.userData.sing = true;
+  m.stencilWrite = true; m.stencilRef = 1; m.stencilZPass = THREE.ReplaceStencilOp;   // (it marks its own pixels: the coloured shadows show only outside them)
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, U, ERR_U);
+    sh.vertexShader = errVHead(hen) + 'varying vec3 vSgO, vErN;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + errV(hen) + '\n  vSgO = eP; vErN = ' + (hen ? 'mat3(uInv) * mat3(modelMatrix) * objectNormal;' : 'normal;'));
+    sh.fragmentShader = ERR_H + `uniform float uSgT, uEb, uEs, uSgL, uSgShot; uniform vec3 uSgCtr; uniform sampler2D uGly; varying vec3 vSgO, vErN;\nconst vec2 uGd = ${hen ? 'vec2(9.0, 9.0)' : 'vec2(17.0, 15.0)'};
+float eGl(vec2 p, float t) { vec2 c = floor(p), f = fract(p); float h = eH(vec3(c, floor(t * (0.6 + 5.0 * eH(vec3(c, 8.0)))))); return texture2D(uGly, (vec2(floor(h * 8.0), floor(fract(h * 37.0) * 8.0)) + f * 0.92 + 0.04) / 8.0).r; }\n` +
+      sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + ERR_F(hen));
+  };
+  m.customProgramCacheKey = () => 'err|' + (hen ? 1 : 0);
+  return m;
+}
+// the shadows that tear off to the left (red) and right (blue): the same shape, a little behind, so only their edges show
+function errGhostMat(U, hen, col, s) {
+  const m = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }); m.userData.liq = true; m.stencilWrite = true; m.stencilRef = 1; m.stencilFunc = THREE.NotEqualStencilFunc;
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, U, ERR_U, { uGs: { value: s } });
+    sh.vertexShader = errVHead(hen) + 'uniform float uGo, uGy, uGs;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + errV(hen) + '\n  gl_Position.xy += vec2(uGo, uGy) * uGs * gl_Position.w; gl_Position.z += 0.0015 * gl_Position.w;');
+  };
+  m.customProgramCacheKey = () => 'errg|' + (hen ? 1 : 0); return m;
+}
+function errGhosts(list, U, hen) {
+  const ms = [errGhostMat(U, hen, 0xff2a4d, -1), errGhostMat(U, hen, 0x19e3ff, 1)];
+  for (const o of list) for (const m of ms) {
+    const g = o.isSkinnedMesh ? new THREE.SkinnedMesh(o.geometry, m) : new THREE.Mesh(o.geometry, m); if (o.isSkinnedMesh) g.bind(o.skeleton, o.bindMatrix);
+    g.castShadow = false; g.frustumCulled = false; g.raycast = () => { }; g.userData.errGhost = true; o.add(g);
+  }
+}
+// the whole chicken in the same broken picture (and the shard she drops)
+function errDress(root, ctrY, L) {
+  const U = { uSgT: SING_T, uSgShot: { value: 0 }, uSgL: { value: L }, uSgCtr: { value: new V3(0, ctrY, 0) }, uEv: { value: 1 }, uInv: { value: new THREE.Matrix4() }, uRoot: { value: new THREE.Matrix4() } }, mat = errMaterial(U, true), list = [];
+  root.traverse(o => { if (o.isMesh) list.push(o); }); for (const o of list) o.material = mat; errGhosts(list, U, true); return U;
+}
+const errPlace = (U, root) => { root.updateMatrixWorld(true); U.uRoot.value.copy(root.matrixWorld); U.uInv.value.copy(root.matrixWorld).invert(); };
+const errWord = () => { if (Math.random() < 0.6) return '???'; let s = ''; for (let i = 0; i < 3; i++) s += Math.random() < 0.45 ? '?' : ERR_CH[30 + Math.floor(Math.random() * (ERR_CH.length - 30))]; return s; };
+// the picture of the skin itself never stands still either: five states of it, drawn once
+function errIcon(k) {
+  if (Err.ic[k]) return Err.ic[k]; const u = ERR_U, o = [u.uEb.value, u.uEs.value, u.uGo.value, u.uGy.value, SING_T.value], S = [[0, 3.1, 0.012, 0], [0.5, 17.4, -0.03, 0.01], [0.15, 29.8, 0.016, 0], [0.85, 41.2, 0.045, -0.01], [0.3, 55.7, -0.02, 0]][k];
+  [u.uEb.value, u.uEs.value, u.uGo.value, u.uGy.value] = S; SING_T.value = 2 + k * 3.3;
+  delete SKIN_ICONS['ak_err@320']; const cv = skinIcon(App, 'ak_err'); if (k) delete SKIN_ICONS['ak_err@320'];
+  [u.uEb.value, u.uEs.value, u.uGo.value, u.uGy.value, SING_T.value] = o; return (Err.ic[k] = cv);
+}
+// the rifle cut in five: the shards you have in place, the others grey with a question mark
+function errPieces(cv, n, blank) {
+  const W = cv.width = 320, H = cv.height = 200, x = cv.getContext('2d'), ic = errIcon(Math.floor(Math.random() * 5)), k = EH.need;
+  if (!Err.sil) { const c = Err.sil = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(errIcon(0), 0, 0); }
+  const sl = Err['s' + blank] || (() => { const c = document.createElement('canvas'); c.width = W; c.height = H; const y = c.getContext('2d'); y.drawImage(Err.sil, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = blank; y.fillRect(0, 0, W, H); return (Err['s' + blank] = c); })();
+  for (let i = 0; i < k; i++) {
+    const a = i ? 22 + 276 * i / k : -40, b = i < k - 1 ? 22 + 276 * (i + 1) / k : W + 40, s = 12, have = i < n, kick = have && Math.random() < 0.22;
+    x.save(); x.translate((i - (k - 1) / 2) * 5 + (kick ? rand(-5, 5) : 0), kick ? rand(-7, 7) : 0); x.beginPath(); x.moveTo(a + s, 0); x.lineTo(b + s, 0); x.lineTo(b - s, H); x.lineTo(a - s, H); x.closePath(); x.clip();
+    x.drawImage(have ? ic : sl, 0, 0, W, H); x.restore();
+    if (!have) { x.font = '900 34px ' + getComputedStyle(document.documentElement).getPropertyValue('--mh'); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText('?', 22 + 276 * (i + 0.5) / k + (i - 2) * 5, 101); }
+  }
+}
+// the game's own picture jumps (she has just come, or gone)
+function errJolt(d) { Err.jolt = Math.max(Err.jolt, d); }
+function errTick(dt) {
+  Err.t += dt; if (Err.t > Err.next) { Err.on = !Err.on; Err.next = Err.t + (Err.on ? rand(0.12, 0.5) : rand(0.25, 1.2)); }
+  Err.st -= dt; if (Err.st <= 0) { Err.st = Err.on ? 0.055 : 0.12; const u = ERR_U; u.uEs.value = Math.random() * 90 + 1; u.uEb.value = Err.on ? rand(0.35, 1) : 0; u.uGo.value = Err.on ? rand(0.008, 0.03) * (Math.random() < 0.5 ? -1 : 1) : 0.0035; u.uGy.value = Err.on ? rand(-0.008, 0.008) : 0; }
+  Err.tx -= dt; if (Err.tx <= 0) { Err.tx = 0.09;
+    for (const e of document.getElementsByClassName('qq')) e.textContent = errWord();
+    if (App.mode === 'menu' && !App.cut) for (const c of document.querySelectorAll('canvas[data-i="ak_err"]')) if (c.offsetParent && Math.random() < 0.6) { const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.drawImage(errIcon(Math.random() < 0.5 ? 0 : Math.floor(Math.random() * 5)), 0, 0); }
+    for (const c of document.querySelectorAll('canvas[data-shard]')) if (c.offsetParent) errPieces(c, +c.dataset.shard, c.dataset.blank || '#c9c9c4'); }
+  if (Err.jolt > 0 && !App.cut) { Err.jolt -= dt; const el = App.renderer.domElement; el.style.transform = `translate(${rand(-13, 13).toFixed(1)}px,${rand(-4, 4).toFixed(1)}px)`; el.style.filter = Math.random() < 0.5 ? `hue-rotate(${rand(60, 300) | 0}deg) saturate(1.7)` : 'contrast(1.7) brightness(1.2)'; Err.jOn = true; if (Err.jolt <= 0) Err.jolt = 0; }
+  else if (Err.jOn) { Err.jOn = false; const el = App.renderer.domElement; el.style.transform = ''; el.style.filter = ''; }
+}
 
 // ---- 05_chicken.js ----
 // ===== chicken rig: procedural animation, gun, hat, team band =====
@@ -12045,6 +12176,7 @@ const Sfx = (() => {
   }
   // its weapons in a match: every shot has its own little sound, every kill its own, and a chime when it grows a stage
   function singShot(kind) {
+    if (kind === 'err') { errS('shot'); return; }
     const d = out(null, 0.32); if (!d) return; const t = ctx.currentTime;
     if (kind === 'nova') { noise(d, t, 0.12, { type: 'bandpass', f0: 1500, f1: 5000, q: 1.2, gain: 0.5 }); tone(d, t, 0.1, { wave: 'sine', f0: 700, f1: 1800, gain: 0.18 }); }
     else if (kind === 'storm') { noise(d, t, 0.06, { type: 'highpass', f0: 3500, gain: 1.0 }); noise(d, t + 0.02, 0.6, { type: 'lowpass', f0: 700, f1: 70, gain: 0.8, att: 0.02 }); tone(d, t, 0.03, { wave: 'square', f0: 2600, f1: 900, gain: 0.12 }); }
@@ -12054,6 +12186,7 @@ const Sfx = (() => {
     else { tone(d, t, 0.25, { wave: 'sine', f0: 90, f1: 40, gain: 0.5 }); noise(d, t, 0.2, { type: 'bandpass', f0: 3000, f1: 300, q: 1.5, gain: 0.3 }); }
   }
   function singKill(kind, pos) {
+    if (kind === 'err') { errS('die', pos); return; }
     const d = out(pos || null, 1.1, 120); if (!d) return; const t = ctx.currentTime;
     if (kind === 'hole') { noise(d, t, 1.0, { type: 'bandpass', f0: 3500, f1: 180, q: 1.6, gain: 0.9, att: 0.6 }); tone(d, t, 1.0, { wave: 'sine', f0: 240, f1: 38, gain: 0.7, att: 0.5 }); noise(d, t + 1.0, 0.25, { type: 'lowpass', f0: 3000, f1: 200, gain: 1.0 }); tone(d, t + 1.0, 0.3, { wave: 'sine', f0: 70, f1: 30, gain: 1.0 }); }
     else if (kind === 'ice') { noise(d, t, 0.45, { type: 'highpass', f0: 3000, f1: 7000, gain: 0.35, att: 0.3 }); tone(d, t, 0.45, { wave: 'sine', f0: 1800, f1: 3600, gain: 0.08, att: 0.4 });
@@ -12063,6 +12196,39 @@ const Sfx = (() => {
     else if (kind === 'storm') { noise(d, t, 0.08, { type: 'highpass', f0: 3000, gain: 1.4 }); for (let i = 0; i < 5; i++) noise(d, t + 0.05 + i * 0.07, 0.04, { type: 'highpass', f0: 4000, gain: 0.7 }); noise(d, t + 0.1, 1.8, { type: 'lowpass', f0: 600, f1: 50, gain: 1.1, att: 0.15 }); }
     else if (kind === 'midas') { [1046.5, 1318.5, 1568, 2093, 2637].forEach((fq, i) => tone(d, t + i * 0.07, 1.0, { wave: 'triangle', f0: fq, gain: 0.13 })); noise(d, t, 0.6, { type: 'bandpass', f0: 6000, f1: 9000, q: 2, gain: 0.2, att: 0.1 }); }
     else { for (let i = 0; i < 12; i++) tone(d, t + i * 0.045, 0.035, { wave: 'square', f0: 200 + Math.random() * 3500, gain: 0.12 }); noise(d, t + 0.55, 0.3, { type: 'bandpass', f0: 1000, f1: 6000, q: 2, gain: 0.4 }); }
+  }
+  // ??? — broken sound: static, a few bytes read out loud, a note that stutters
+  function bits(d, t, n, step, f0, f1, g) { for (let i = 0; i < n; i++) tone(d, t + i * step, step * 0.8, { wave: 'square', f0: f0 + Math.random() * (f1 - f0), gain: g }); }
+  function errS(k, pos) {
+    const d = out(pos || null, k === 'idle' ? 0.7 : k === 'shot' ? 0.3 : 0.8, 120); if (!d) return; const t = ctx.currentTime;
+    if (k === 'idle') { for (let i = 0; i < 4; i++) noise(d, t + Math.random() * 0.3, 0.03 + Math.random() * 0.05, { type: 'bandpass', f0: 1500 + Math.random() * 5000, q: 1.2, gain: 0.55 }); if (Math.random() < 0.5) bits(d, t, 4, 0.03, 200, 1400, 0.09); }
+    else if (k === 'blip') { noise(d, t, 0.1, { type: 'highpass', f0: 3500, gain: 0.7 }); bits(d, t, 5, 0.022, 500, 4000, 0.12); tone(d, t + 0.1, 0.12, { wave: 'sine', f0: 1500, f1: 160, gain: 0.35 }); }
+    else if (k === 'join') { noise(d, t, 0.42, { type: 'bandpass', f0: 5000, f1: 900, q: 0.7, gain: 0.9 }); for (let i = 0; i < 7; i++) tone(d, t + 0.06 + i * 0.055, 0.04, { wave: 'square', f0: i % 2 ? 311 : 466, gain: 0.13 }); tone(d, t + 0.46, 0.5, { wave: 'sawtooth', f0: 233, f1: 58, gain: 0.3, filt: 500, fq: 0.8 }); tone(d, t, 1.0, { wave: 'sine', f0: 60, f1: 34, gain: 0.8 }); }
+    else if (k === 'hit') { noise(d, t, 0.05, { type: 'highpass', f0: 2600, gain: 0.8 }); bits(d, t, 3, 0.02, 700, 3000, 0.13); }
+    else if (k === 'die') { bits(d, t, 22, 0.034, 120, 2600, 0.15); noise(d, t, 0.8, { type: 'bandpass', f0: 6000, f1: 300, q: 0.9, gain: 0.9 }); tone(d, t, 1.1, { wave: 'sawtooth', f0: 420, f1: 28, gain: 0.45, filt: 700, fq: 0.7 }); tone(d, t + 0.75, 0.5, { wave: 'sine', f0: 90, f1: 28, gain: 1.0 }); }
+    else if (k === 'gone') { tone(d, t, 0.5, { wave: 'sawtooth', f0: 500, f1: 40, gain: 0.35, filt: 600, fq: 0.8 }); noise(d, t, 0.35, { type: 'bandpass', f0: 4000, f1: 200, q: 1, gain: 0.6 }); tone(d, t + 0.45, 0.04, { wave: 'square', f0: 90, gain: 0.2 }); }
+    else if (k === 'shot') { noise(d, t, 0.05, { type: 'bandpass', f0: 5200, f1: 1200, q: 0.8, gain: 1.0 }); bits(d, t, 4, 0.018, 300, 4200, 0.12); }
+    else { const full = k === 'full', N = full ? [311.1, 466.2, 622.3, 932.3, 1244.5, 1864.7] : [466.2, 622.3, 932.3]; N.forEach((f, i) => { for (let j = 0; j < 3; j++) tone(d, t + i * 0.11 + j * 0.028, 0.02, { wave: 'square', f0: f, gain: 0.1 }); tone(d, t + i * 0.11 + 0.08, full ? 1.1 : 0.6, { wave: 'triangle', f0: f, gain: 0.24 }); }); tone(d, t, 0.7, { wave: 'sine', f0: 77, f1: 38, gain: 0.7 }); }
+  }
+  // the cutscene of the ??? AK: a quiet field, the sky going out, a star, stars gathering into a galaxy, the galaxy
+  // falling into a black hole that swells, and the rifle torn out of it
+  function cineErr() {
+    const d = out(null, 0.9); if (!d) return; const t = ctx.currentTime;
+    noise(d, t + 0.05, 1.4, { type: 'bandpass', f0: 500, f1: 700, q: 0.6, gain: 0.12, att: 0.4 });
+    noise(d, t + 0.95, 0.75, { type: 'bandpass', f0: 300, f1: 2600, q: 1, gain: 0.55, att: 0.4 }); tone(d, t + 1.5, 1.6, { wave: 'sine', f0: 92, f1: 26, gain: 1.0, att: 0.02 }); noise(d, t + 1.5, 1.5, { type: 'lowpass', f0: 1800, f1: 60, gain: 0.7 });
+    tone(d, t + 1.8, 6.3, { wave: 'sine', f0: 55, f1: 58, gain: 0.32, att: 1.6 }); tone(d, t + 2.0, 6.0, { wave: 'sine', f0: 82.4, f1: 82.4, gain: 0.16, att: 2.2, vib: 0.3, vibD: 1 });
+    tone(d, t + 2.15, 2.2, { wave: 'sine', f0: 1864.7, gain: 0.16, att: 0.01 }); tone(d, t + 2.15, 1.4, { wave: 'sine', f0: 3729, gain: 0.05, att: 0.01 });
+    const P = [523.3, 622.3, 698.5, 784, 932.3, 1046.5, 1244.5, 1396.9, 1568, 1864.7, 2093, 2489]; let k = 2.7; while (k < 7.2) { const u = (k - 2.7) / 4.5, f = P[Math.floor(Math.random() * (5 + u * 7))]; tone(d, t + k, 0.7, { wave: 'sine', f0: f, gain: 0.035 + 0.055 * u }); k += 0.2 - 0.13 * u + Math.random() * 0.05; }
+    for (let i = 0; i < 5; i++) noise(d, t + 2.9 + i * 0.95, 1.5, { type: 'bandpass', f0: 500 + i * 180, f1: 1500 + i * 500, q: 1.3, gain: 0.16 + i * 0.05, att: 0.75 });
+    [[261.6, 311.1, 392], [233.1, 311.1, 415.3], [207.7, 261.6, 392]].forEach((c, i) => c.forEach(f => tone(d, t + 2.6 + i * 1.6, 2.6, { wave: 'triangle', f0: f, gain: 0.07, att: 1.0, vib: 4.2, vibD: f * 0.005 })));
+    noise(d, t + 6.3, 1.7, { type: 'bandpass', f0: 2400, f1: 160, q: 1.1, gain: 0.8, att: 0.7 }); tone(d, t + 6.4, 1.5, { wave: 'sine', f0: 420, f1: 48, gain: 0.35, att: 0.6 });
+    const b = t + 8.15; tone(d, b, 3.9, { wave: 'sawtooth', f0: 41.2, f1: 38.9, gain: 0.85, att: 0.05, filt: 210, fq: 0.6 }); tone(d, b, 3.9, { wave: 'sawtooth', f0: 61.7, f1: 58.3, gain: 0.5, att: 0.12, filt: 330, fq: 0.6 }); tone(d, b, 1.3, { wave: 'sine', f0: 74, f1: 30, gain: 1.4 }); noise(d, b, 3.8, { type: 'lowpass', f0: 260, f1: 900, gain: 0.6, att: 2.6 });
+    for (let i = 0; i < 4; i++) tone(d, t + 9.0 + i * 0.78, 0.5, { wave: 'sine', f0: 58, f1: 30, gain: 0.7 + i * 0.12 });
+    noise(d, t + 10.6, 1.35, { type: 'bandpass', f0: 300, f1: 5000, q: 1, gain: 0.7, att: 1.2 });
+    const x = t + 12.0; noise(d, x, 1.8, { type: 'lowpass', f0: 7000, f1: 50, gain: 1.7, att: 0.003 }); tone(d, x, 1.4, { wave: 'sine', f0: 110, f1: 22, gain: 1.6 }); bits(d, x, 26, 0.036, 150, 4200, 0.13);
+    for (const [q, n] of [[12.95, 9], [13.35, 6], [13.75, 6], [14.6, 5], [15.3, 7]]) { bits(d, t + q, n, 0.026, 250, 3600, 0.12); noise(d, t + q, 0.1, { type: 'highpass', f0: 3000, gain: 0.45 }); }
+    [[233.1, 349.2, 466.2], [207.7, 311.1, 466.2], [233.1, 349.2, 554.4]].forEach((c, i) => { const q = t + [12.95, 13.35, 13.75][i]; c.forEach(f => tone(d, q, i === 2 ? 3 : 0.5, { wave: 'triangle', f0: f, gain: 0.15 })); tone(d, q, 0.6, { wave: 'sine', f0: 98, f1: 44, gain: 0.8 }); });
+    tone(d, t + 16.1, 0.55, { wave: 'sawtooth', f0: 520, f1: 36, gain: 0.4, filt: 600, fq: 0.7 }); noise(d, t + 16.1, 0.5, { type: 'bandpass', f0: 5000, f1: 200, q: 0.8, gain: 0.8 });
   }
   function singStage() { const d = out(null, 0.7); if (!d) return; const t = ctx.currentTime; [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((fq, i) => tone(d, t + i * 0.08, 0.7, { wave: 'triangle', f0: fq, gain: 0.2 })); tone(d, t, 0.8, { wave: 'sine', f0: 110, f1: 55, gain: 0.6 }); }
   // knife tricks: c = the butterfly's handles clack together, w = a whoosh, s = a switchblade snaps open, g = steel rings
@@ -12089,7 +12255,7 @@ const Sfx = (() => {
   }
   function stopWind() { siren(false); engine(0); skid(0); if (wind) { try { wind.s.stop(); wind.lfo.stop(); } catch (e) { } wind = null; } spin(0); storm(0); }
   return { init, resume, suspend, setVolume, setListener, shot, click, reload, pump, bolt, cluck, squawk, explosion, hit, kill, hurt, pickup, ui, bell, buy, step, land, flap, empty, spin, startWind, stopWind,
-    stab, bounce, smoke, flashbang, ring, money, beep, keypad, plantStart, defuseStart, planted, defused, bigBoom, roundStart, roundGo, roundEnd, chestHum, chestOpen, build, woodBreak, chop, shield, storm, engine, horn, skid, boost, count, lap, cine, cineAbs, cineEl, cineSing, siren, note, buzz, unlock, hopS, singShot, singKill, singStage, kfx, get ready() { return !!ctx && ctx.state === 'running'; }, get ac() { return ctx; }, get bus() { return master; }, get ear() { return lp; } };
+    stab, bounce, smoke, flashbang, ring, money, beep, keypad, plantStart, defuseStart, planted, defused, bigBoom, roundStart, roundGo, roundEnd, chestHum, chestOpen, build, woodBreak, chop, shield, storm, engine, horn, skid, boost, count, lap, cine, cineAbs, cineEl, cineSing, cineErr, errS, siren, note, buzz, unlock, hopS, singShot, singKill, singStage, kfx, get ready() { return !!ctx && ctx.state === 'running'; }, get ac() { return ctx; }, get bus() { return master; }, get ear() { return lp; } };
 })();
 
 // ---- 07b_hrsnd.js ----
@@ -23302,6 +23468,167 @@ const HrPz = {
   },
 };
 
+// ---- 11y_errhen.js ----
+// ===== курица-сбой: now and then a chicken called ??? comes into a match. Nobody else sees her (each player has his
+// own), she moves in jerks, turns up somewhere else every couple of seconds, upside down or stretched or half in the
+// floor, and is gone after 20 seconds. Shoot her in time and she drops a shard; five shards make the ??? AK. =====
+const EH = { p: 0.35, miss: 2, from: 30, to: 95, life: 20, hp: 120, need: 5 };
+const ehP = () => App.profile.err || (App.profile.err = { n: 0, miss: 0, cut: 0 }), ehHas = () => ((App.profile.skins || {}).ak_err | 0) > 0;
+const ehFits = G => !(G.race || G.hop || G.hr || G.heist || G.hd);
+let ehWant = false, ehT0 = 0;
+// (the secret console can call her)
+function ehCall() { ehWant = true; const G = App.game, E = App.mode === 'game' && G && G.state === 'play' && G.eh; if (E && !E.hen) { E.go = true; E.done = false; E.at = E.t + 2; } }
+// how she can come out: turned, scaled, lifted; and where her body and head are then
+const EH_POSE = [
+  { w: 5, b: 0.5, h: 0.88 }, { w: 1.4, rz: Math.PI, y: 1.12, b: 0.62, h: 0.24 }, { w: 1, rx: -Math.PI / 2, y: 0.36, b: 0.4, h: 0.4 }, { w: 1.2, s: [0.75, 1.75, 0.75], b: 0.85, h: 1.52 },
+  { w: 1, y: -0.4, b: 0.25, h: 0.48 }, { w: 1.2, y: 0.55, spin: 7, b: 1.05, h: 1.43 }, { w: 1, s: [1, 1, 0.1], b: 0.5, h: 0.88 }, { w: 1, s: [2, 0.55, 1.5], b: 0.3, h: 0.5 }];
+const _eh1 = new V3(), _eh2 = new V3(), _eh3 = new V3();
+// little cubes that hang in the air and blink out (where she was, where she is, where a bullet went in)
+function ehPix(G, pts, n, sz, life) {
+  const c = ['#ffffff', '#ff2a4d', '#19e3ff', '#ff00ff', '#101010'].map(x => new THREE.Color(x)), bx = new THREE.InstancedMesh(ehPix.g || (ehPix.g = new THREE.BoxGeometry(1, 1, 1)), ehPix.m || (ehPix.m = new THREE.MeshBasicMaterial({ color: 0xffffff })), n), S = [];
+  bx.frustumCulled = false; const N = pts.length / 3;
+  for (let i = 0; i < n; i++) { const j = Math.floor(Math.random() * N) * 3; S.push({ p: new V3(pts[j], pts[j + 1], pts[j + 2]), v: new V3(rand(-0.7, 0.7), rand(-0.1, 1.1), rand(-0.7, 0.7)), d: rand(0.2, 1) * life, s: rand(0.5, 1.5) * sz }); bx.setColorAt(i, c[Math.floor(Math.random() * 5)]); }
+  G.scene.add(bx); G.eh.pix.push({ bx, S, t: 0, life });
+}
+class ErrHen {
+  constructor(G, p) {
+    this.g = G; this.alive = true; this.hp = EH.hp; this.left = EH.life; this.st = 0; this.tp = rand(1.6, 2.4); this.snd = 0; this.dir = rand(0, TAU); this.yaw = this.dir; this.sp = 0; this.pose = EH_POSE[0]; this.pos = p.clone();
+    this.rig = new ChickenRig({}); this.rig.root.rotation.order = 'YXZ'; this.U = errDress(this.rig.root, 0.57, 0.57); G.scene.add(this.rig.root); this.place();
+  }
+  body(o = new V3()) { return o.set(this.pos.x, this.pos.y + this.pose.b, this.pos.z); }
+  head(o = new V3()) { return o.set(this.pos.x, this.pos.y + this.pose.h, this.pos.z); }
+  place() { const r = this.rig.root, q = this.pose, s = q.s || [1, 1, 1]; r.position.set(this.pos.x, this.pos.y + (q.y || 0), this.pos.z); r.rotation.set(q.rx || 0, this.yaw + this.sp, q.rz || 0); r.scale.set(s[0], s[1], s[2]); errPlace(this.U, r); }
+  // solid ground under (x, z), not a wall and with room to stand
+  static ground(G, x, y, z, h) { const g = G.grid, t = g.raycast(x, y, z, 0, -1, 0, h); if (t === Infinity || g.hitN.y < 0.7) return null; return g.sphereFree(x, y - t + 0.78, z, 0.34) ? y - t : null; }
+  // a place the player can see, d0..d1 metres away, best in front of him
+  static spot(G, d0, d1) {
+    const P = G.player, g = G.grid, ey = P.pos.y + 0.8;
+    for (let i = 0; i < 60; i++) {
+      const a = i < 40 ? P.yaw + rand(-0.8, 0.8) : rand(0, TAU), d = rand(d0, i < 50 ? d1 : d1 * 0.6), x = P.pos.x + Math.sin(a) * d, z = P.pos.z + Math.cos(a) * d;
+      let y = ErrHen.ground(G, x, P.pos.y + (i % 2 ? 1.3 : 5), z, i % 2 ? 6 : 11); if (y === null || Math.abs(y - P.pos.y) > 6) continue;
+      if (g.los(P.pos.x, ey, P.pos.z, x, y + 0.7, z) && g.los(P.pos.x, ey, P.pos.z, x, y + 0.35, z)) return new V3(x, y, z);
+    }
+    return null;
+  }
+  jump() {
+    const G = this.g, p = ErrHen.spot(G, 5, 15); this.tp = rand(1.5, 2.6); if (!p) return;
+    ehPix(G, sgRigPoints(this.rig.root, 90), 34, 0.07, 0.5); this.pos.copy(p);
+    let w = Math.random() * EH_POSE.reduce((s, q) => s + q.w, 0); this.pose = EH_POSE.find(q => (w -= q.w) <= 0) || EH_POSE[0]; this.yaw = this.dir = rand(0, TAU); this.sp = 0; this.place();
+    ehPix(G, sgRigPoints(this.rig.root, 90), 22, 0.07, 0.4); Sfx.errS('blip', this.body(_eh1)); if (Math.random() < 0.35) errJolt(0.1);
+  }
+  update(dt) {
+    this.left -= dt; this.st -= dt; this.tp -= dt; this.snd -= dt; const U = this.U.uSgShot; U.value = Math.max(0, U.value - dt * 7);
+    if (this.st <= 0) {
+      // she moves like on a very bad connection: a few pictures a second, sometimes none for a while
+      this.st = Math.random() < 0.1 ? rand(0.3, 0.55) : 0.08; const go = !this.pose.rx && !this.pose.spin;
+      if (go) for (let k = 0; k < 6; k++) {
+        const d = this.dir + (k ? rand(-2.4, 2.4) : 0), x = this.pos.x + Math.sin(d) * 0.36, z = this.pos.z + Math.cos(d) * 0.36, y = ErrHen.ground(this.g, x, this.pos.y + 0.75, z, 1.8);
+        if (y === null) continue; this.pos.set(x, y, z); this.dir = d + (Math.random() < 0.12 ? rand(-1.5, 1.5) : 0); break; }
+      this.yaw = this.dir + (Math.random() < 0.15 ? rand(-2.5, 2.5) : 0); this.rig.update(0.085, { speed: go ? 4.4 : 0, grounded: true, pitch: rand(-0.4, 0.4) }); this.place();
+    }
+    if (this.pose.spin) { this.sp += dt * this.pose.spin; this.place(); }
+    if (this.snd <= 0) { this.snd = rand(0.35, 0.8); Sfx.errS('idle', this.body(_eh1)); if (Math.random() < 0.3) for (let i = 0; i < 5; i++) setTimeout(() => this.alive && Sfx.cluck(this.body(_eh1), 0.5, 2.2), i * 55); }
+    if (this.tp <= 0 && this.left > 0.8) this.jump();
+    if (this.left <= 0) this.gone();
+  }
+  // only the player's own shots, knife and blasts get here
+  takeDamage(amount, att, dir, head, gunId, point) {
+    if (!this.alive || amount <= 0) return; const G = this.g; this.hp -= amount; this.U.uSgShot.value = 1; G.hud.hitMarker(head, this.hp <= 0);
+    const p = point || this.body(_eh1); ehPix(G, [p.x, p.y, p.z], 6, 0.06, 0.45); Sfx.errS('hit', p);
+    if (this.hp <= 0) this.die(); else if (Math.random() < 0.3) this.tp = Math.min(this.tp, 0.15);
+  }
+  die() {
+    const G = this.g; this.alive = false; try { G.singKill(this, SKINS.ak_err); } catch (e) { console.error(e); }
+    ehPix(G, sgRigPoints(this.rig.root, 200), 70, 0.08, 1.1); Sfx.errS('die', this.body(_eh1)); errJolt(0.35);
+    const g = new THREE.Group(), m = new THREE.Mesh(new THREE.OctahedronGeometry(0.17, 0).scale(0.6, 1.35, 0.4)); g.add(m); const U = errDress(g, 0, 0.2); g.position.copy(this.body(_eh1)); G.scene.add(g); G.eh.shard = { g, U, t: 0, v: 0 };
+    this.drop();
+  }
+  gone() { this.alive = false; ehPix(this.g, sgRigPoints(this.rig.root, 120), 44, 0.07, 0.6); Sfx.errS('gone', this.body(_eh1)); errSay(QQ + ' отключилась от игры'); errJolt(0.15); this.drop(); }
+  drop() { this.g.scene.remove(this.rig.root); ehFree(this.rig.root); }
+}
+function ehFree(root) { const ms = new Set(); root.traverse(o => { if (o.isMesh && o.material) ms.add(o.material); }); setTimeout(() => ms.forEach(m => m.dispose()), 4000); }
+// the strip at the top of the screen: who came and went, and the rifle being put together
+let ehSayT = 0;
+function errSay(html, pieces) {
+  let el = $('#errHud'); if (!el) { el = document.createElement('div'); el.id = 'errHud'; el.innerHTML = '<canvas></canvas><b></b>'; $('#hud').appendChild(el); }
+  const c = el.firstChild; c.hidden = pieces === undefined; el.classList.toggle('pc', pieces !== undefined); if (pieces !== undefined) { c.dataset.shard = pieces; c.dataset.blank = 'rgba(0,0,0,0.55)'; errPieces(c, pieces, c.dataset.blank); } else delete c.dataset.shard;
+  el.lastChild.innerHTML = html; el.hidden = false; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); clearTimeout(ehSayT); ehSayT = setTimeout(() => { el.hidden = true; delete c.dataset.shard; }, pieces === undefined ? 3200 : 4200);
+}
+{
+  const G = Game.prototype, _start = G.start, _stop = G.stop, _upd = G.update, _trace = G.trace, _boom = G.explode, _inp = G.playerInput, _melee = Actor.prototype.melee, _radar = HUD.prototype.drawRadar;
+  G.start = function (o) { const r = _start.call(this, o); this.eh = null; if (ehFits(this)) { this.eh = { t: 0, at: ehWant ? 5 : rand(EH.from, EH.to), go: ehWant || (!ehHas() && (Math.random() < EH.p || ehP().miss >= EH.miss)), done: false, hen: null, shard: null, pix: [], cut: 0 }; } return r; };
+  G.stop = function () {
+    const E = this.eh; if (E) { this.eh = null; if (E.hen) E.hen.drop(); if (E.shard) { this.scene.remove(E.shard.g); this.ehGot(null); } for (const x of E.pix) { this.scene.remove(x.bx); x.bx.dispose(); } const el = $('#errHud'); if (el) el.hidden = true; }
+    return _stop.apply(this, arguments);
+  };
+  G.update = function (dt) { _upd.call(this, dt); if (this.eh) this.ehTick(dt); };
+  G.ehTick = function (dt) {
+    const E = this.eh, P = this.player;
+    for (let i = E.pix.length - 1; i >= 0; i--) { const x = E.pix[i]; x.t += dt; x.S.forEach((s, j) => { s.p.addScaledVector(s.v, dt); const on = x.t < s.d && Math.random() < 0.9; _sgm.compose(s.p, _sgq.identity(), _sgs.setScalar(on ? s.s : 0)); x.bx.setMatrixAt(j, _sgm); }); x.bx.instanceMatrix.needsUpdate = true; if (x.t >= x.life) { this.scene.remove(x.bx); x.bx.dispose(); E.pix.splice(i, 1); } }
+    if (this.state !== 'play') { if (E.hen) { E.hen.alive = false; E.hen.drop(); E.hen = null; } if (E.shard) { this.scene.remove(E.shard.g); ehFree(E.shard.g); E.shard = null; this.ehGot(E); } E.cut = 0; return; }
+    if (E.shard) this.ehShard(E, dt);
+    if (E.cut > 0) { E.cut -= dt; if (E.cut <= 0) this.ehCut(); }
+    if (E.hen) { E.hen.update(dt); if (!E.hen.alive) E.hen = null; return; }
+    if (E.done || E.shard || E.cut > 0) return;
+    if (P.alive && P.grounded && !P.vehicle && !P.knocked && P.brs !== 'bus' && !this.frozen) E.t += dt;
+    if (E.t < E.at) return;
+    if (!E.go) { E.done = true; if (!ehHas()) { ehP().miss = Math.min(9, ehP().miss + 1); this.app.save(); } return; }
+    const s = ErrHen.spot(this, 7, 16); if (!s) { E.at = E.t + 0.7; return; }
+    E.done = true; ehWant = false; ehP().miss = 0; this.app.save(); E.hen = new ErrHen(this, s);
+    errJolt(0.45); Sfx.errS('join'); errSay(QQ + ' подключилась к игре'); ehPix(this, sgRigPoints(E.hen.rig.root, 120), 50, 0.08, 0.7);
+  };
+  // the shard hangs where she was, then flies to the player
+  G.ehShard = function (E, dt) {
+    const S = E.shard, P = this.player, g = S.g; S.t += dt; g.rotation.y += dt * 5; g.rotation.z = Math.sin(S.t * 3) * 0.4;
+    if (S.t < 0.7 || !P.alive) g.position.y += Math.sin(S.t * 4) * dt * 0.25;
+    else { S.v += dt * 26; const to = P.body(_eh1).add(_eh2.set(0, 0.15, 0)).sub(g.position), d = to.length(); if (d < 0.45 || S.t > 4) { E.shard = null; this.scene.remove(g); ehFree(g); this.ehGot(E); return; } g.position.addScaledVector(to.divideScalar(d), Math.min(d, S.v * dt)); }
+    errPlace(S.U, g);
+  };
+  G.ehGot = function (E) {
+    const Pf = this.app.profile, p = ehP(), n = p.n + 1, full = n >= EH.need; p.n = full ? 0 : n;
+    if (full) { Pf.skins.ak_err = (Pf.skins.ak_err | 0) + 1; Pf.equip.ak = 'ak_err'; p.cut = 1; }
+    this.app.save(); if (!E) return;
+    errSay(full ? 'Осколки собраны' : 'Осколок ' + n + ' из ' + EH.need, n); Sfx.errS(full ? 'full' : 'shard');
+    if (full && !this.net && this.state === 'play') E.cut = 2.8;   // online the match can't wait: the cutscene comes in the menu
+  };
+  G.ehCut = function () {
+    const p = ehP(), P = this.player, I = Input; if (!p.cut) return; p.cut = 0; this.app.save();
+    I.keys = {}; I.fire = I.aim = I.touchFire = I.jump = I.use = false; I.mdx = I.mdy = I.tdx = I.tdy = 0;
+    playCut(this.app, SKINS.ak_err, () => { P.skins = Object.assign({}, P.skins, { ak: 'ak_err' }); if (P.alive && !this.brs && this.mode !== 'gg') P.give('ak'); if (P.w && P.w.id === 'ak') P.equipVisual(); });
+  };
+  // her two spheres are in the way of the player's bullets only
+  G.trace = function (o, d, range, shooter) {
+    const R = _trace.call(this, o, d, range, shooter), h = this.eh && this.eh.hen; if (!h || !h.alive || shooter !== this.player) return R;
+    const tb = raySphere(o, d, h.body(_eh1), 0.42), th = raySphere(o, d, h.head(_eh2), 0.27), t = Math.min(tb, th);
+    if (t < R.t) { R.t = t; R.actor = h; R.head = th <= tb; R.world = false; R.obj = null; R.point.copy(o).addScaledVector(d, t); }
+    return R;
+  };
+  G.explode = function (p, owner, def, egg) { _boom.call(this, p, owner, def, egg); const h = this.eh && this.eh.hen; if (h && h.alive && owner === this.player) { const d = h.body(_eh3).distanceTo(p); if (d < def.proj.radius) h.takeDamage(def.dmg * (0.2 + 0.8 * (1 - d / def.proj.radius)), owner, null, false, 'egg'); } };
+  Actor.prototype.melee = function (heavy) {
+    _melee.call(this, heavy); const G = this.g, h = this.isPlayer && G.eh && G.eh.hen; if (!h || !h.alive) return;
+    const e = this.eye(_eh3), to = h.body(_eh1).sub(e), d = to.length(); if (d < this.w.def.range + 0.6 && to.divideScalar(d || 1).dot(this.aimDir) > 0.55) h.takeDamage(heavy ? 100 : this.w.def.dmg, this, null, false, 'knife');
+  };
+  // touch: the same gentle help with aiming as for everyone else
+  G.playerInput = function (dt) {
+    _inp.call(this, dt); const h = this.eh && this.eh.hen, P = this.player; if (!h || !h.alive || !isTouch || !this.app.profile.settings.assist || !P.alive || this.app.overlay || P.w.def.melee) return;
+    const eye = P.eye(_eh3), c = h.body(_eh1), dx = c.x - eye.x, dy = c.y - eye.y, dz = c.z - eye.z, d = Math.hypot(dx, dy, dz); if (d > 40) return;
+    const ang = Math.acos(clamp((dx * this.playerAimDir.x + dy * this.playerAimDir.y + dz * this.playerAimDir.z) / d, -1, 1)); if (ang > 0.14) return;
+    const k = (P.fire ? 2.8 : 1.3) * dt; P.yaw = wrapAng(P.yaw + clamp(angDiff(P.yaw, Math.atan2(dx, dz)), -k, k) * 0.7); P.pitch += clamp(Math.atan2(dy, Math.hypot(dx, dz)) - P.pitch, -k, k) * 0.5;
+  };
+  // a question mark that comes and goes on the radar (at its edge when she is farther away)
+  HUD.prototype.drawRadar = function () {
+    _radar.call(this); const G = this.g, h = G.eh && G.eh.hen, P = G.player; if (!h || !h.alive || Math.random() < 0.25) return;
+    const c = this.r.radar, x = this.rc, W = c.width, k = W / 150, s = k * (G.radarPX || 4) / NAV_S, a = P.yaw - Math.PI, dx = (h.pos.x - P.pos.x) * s, dz = (h.pos.z - P.pos.z) * s; let X = dx * Math.cos(a) - dz * Math.sin(a), Y = dx * Math.sin(a) + dz * Math.cos(a); const L = Math.hypot(X, Y), M = W / 2 - 12 * k; if (L > M) { X *= M / L; Y *= M / L; }
+    x.setTransform(1, 0, 0, 1, 0, 0); x.font = `400 ${Math.round(24 * k)}px "Russo One", Arial`; x.textAlign = 'center'; x.textBaseline = 'middle'; const j = Math.random() < 0.3 ? rand(-5, 5) * k : 1.5 * k;
+    for (const [o, col] of [[-j, '#ff2a4d'], [j, '#19e3ff'], [0, '#ffffff']]) { x.fillStyle = col; x.fillText('?', W / 2 + X + o, W / 2 + Y); }
+  };
+}
+// back in the menu with the rifle won in an online match (or the game was closed before the cutscene)
+function ehMenuTick() {
+  const p = App.mode === 'menu' && !App.cut && App.profile && App.profile.err; if (!p || !p.cut || Custom.spinning || Custom.upBusy || Dev.open || !$('#menu') || $('#menu').hidden) { ehT0 = 0; return; }
+  if (++ehT0 < 60) return; ehT0 = 0; p.cut = 0; App.save(); playCut(App, SKINS.ak_err, () => { try { App.stage.preview('ak', undefined, 'ak_err'); } catch (e) { } });
+}
+
 // ---- 12_net.js ----
 // ===== online with a friend: WebRTC data channel; rooms are found through public relay servers =====
 // Several free relays are tried at once (different hosting companies), so one blocked service doesn't break the game.
@@ -25257,7 +25584,7 @@ const Custom = {
   },
   renderSkins() {
     const app = this.app, P = app.profile, owned = Object.keys(P.skins).filter(id => SKINS[id] && P.skins[id] > 0);
-    const guns = SKIN_GUNS.filter(g => owned.some(id => SKINS[id].gun === g));
+    const shN = ((P.err || {}).n | 0), guns = SKIN_GUNS.filter(g => owned.some(id => SKINS[id].gun === g) || (g === 'ak' && shN));
     if (!guns.length) {
       $('#shopGrid').innerHTML = `<div class="empty">Скинов пока нет.<br>Открой кейс во вкладке «Кейсы» — там выпадают скины на любое оружие, а самый редкий — Золотой петух на AK-47.</div>`;
       $('#shopDetail').innerHTML = `<h3>Мои скины</h3><p>Здесь будут скины из кейсов. Надетый скин видно в бою — и тебе, и другу.</p>`; return;
@@ -25266,14 +25593,15 @@ const Custom = {
     const g = this.selGun, list = [null].concat(owned.filter(id => SKINS[id].gun === g).sort((a, b) => RAR_ORDER.indexOf(SKINS[b].rar) - RAR_ORDER.indexOf(SKINS[a].rar)));
     const eq = P.equip[g] || null;
     const gunTabs = `<div class="gtabs">${guns.map(x => `<button data-g="${x}" class="${x === g ? 'on' : ''}">${esc(GUNS[x].name)}</button>`).join('')}</div>`;
-    $('#shopGrid').innerHTML = gunTabs + list.map(id => { const s = id && SKINS[id]; return `<button class="item sk" data-s="${id || ''}" style="--rc:${s ? RARITY[s.rar].col : '#9aa7a0'}"><canvas class="ic" width="320" height="200" data-i="${id || ''}"></canvas><b>${s ? esc(s.title ? s.title.slice(2) + ' ' + s.name : s.name) : 'Стандарт'}</b><small>${s ? RARITY[s.rar].name + (P.skins[id] > 1 ? ', ' + P.skins[id] + ' шт.' : '') + (P.st && id in P.st ? ' <span class="stt">ST ' + P.st[id] + '</span>' : '') + (s.sing ? ' ✦ ' + (singStage(id) + 1) + '/5' : '') : 'Без скина'}</small>${eq === id ? '<span class="own eq">Надет</span>' : ''}</button>`; }).join('');
-    $$('#shopGrid canvas.ic').forEach(cv => { cv.getContext('2d').drawImage(skinIcon(app, cv.dataset.i || null, g), 0, 0); if (SKINS[cv.dataset.i] && SKINS[cv.dataset.i].div) cv.classList.add('dv'); });
+    $('#shopGrid').innerHTML = gunTabs + list.map(id => { const s = id && SKINS[id]; return `<button class="item sk" data-s="${id || ''}" style="--rc:${s ? RARITY[s.rar].col : '#9aa7a0'}"><canvas class="ic" width="320" height="200" data-i="${id || ''}"></canvas><b>${s ? (s.rar === 'err' ? QQ : esc(s.title ? s.title.slice(2) + ' ' + s.name : s.name)) : 'Стандарт'}</b><small>${s ? (s.rar === 'err' ? QQ : RARITY[s.rar].name) + (P.skins[id] > 1 ? ', ' + P.skins[id] + ' шт.' : '') + (P.st && id in P.st ? ' <span class="stt">ST ' + P.st[id] + '</span>' : '') + (s.sing && s.rar !== 'err' ? ' ✦ ' + (singStage(id) + 1) + '/5' : '') : 'Без скина'}</small>${eq === id ? '<span class="own eq">Надет</span>' : ''}</button>`; }).join('') + (g === 'ak' && shN ? `<button class="item" id="shTile"><canvas class="ic" width="320" height="200" data-shard="${shN}"></canvas><b>${QQ}</b><small>Осколки ${shN} из ${EH.need}</small></button>` : '');
+    if ($('#shTile')) $('#shTile').onclick = () => { Sfx.errS('blip'); errJolt(0.2); };
+    $$('#shopGrid canvas.ic[data-i]').forEach(cv => { cv.getContext('2d').drawImage(skinIcon(app, cv.dataset.i || null, g), 0, 0); if (SKINS[cv.dataset.i] && SKINS[cv.dataset.i].div) cv.classList.add('dv'); });
     $$('#shopGrid .gtabs button').forEach(b => b.onclick = () => { Sfx.ui(); this.selGun = b.dataset.g; this.renderSkins(); });
     $$('#shopGrid .item.sk').forEach(b => b.onclick = () => { Sfx.ui(); const id = b.dataset.s || null; if (id) P.equip[g] = id; else delete P.equip[g]; app.save(); this.renderSkins(); if (Net.status === 'connected') Net.send(Net.hello()); });
     const cur = eq && SKINS[eq];
     const sell = cur ? sellPrice(eq) : 0, n = cur ? P.skins[eq] || 0 : 0;
-    $('#shopDetail').innerHTML = `<h3>${esc(GUNS[g].name)}</h3><div class="kind">${cur ? 'Скин: ' + esc(cur.name) : 'Стандартная раскраска'}</div><p>${cur ? `<span class="rar rr-${cur.rar}" style="--rc:${RARITY[cur.rar].col}">${RARITY[cur.rar].name}</span>${n > 1 ? ' у тебя ' + n + ' шт.' : ''}` : 'Нажми на скин, чтобы надеть.'}</p>` +
-      (cur ? `<p class="note sm">Цена скина <span class="coin-i"></span>${coinsFmt(skinValue(eq))}. Продажа — 80% цены${n > 1 ? ', продаётся один из ' + n : ''}.</p><button class="btn" id="skSell"><span class="coin-i"></span>Продать за ${coinsFmt(sell)}</button>` : `<p class="note sm">Скин видно на пушке в руках, на курице и у друга в онлайне.</p>`);
+    $('#shopDetail').innerHTML = `<h3>${esc(GUNS[g].name)}</h3><div class="kind">${cur ? 'Скин: ' + (cur.rar === 'err' ? QQ : esc(cur.name)) : 'Стандартная раскраска'}</div><p>${cur ? `<span class="rar rr-${cur.rar}" style="--rc:${RARITY[cur.rar].col}">${cur.rar === 'err' ? QQ : RARITY[cur.rar].name}</span>${n > 1 ? ' у тебя ' + n + ' шт.' : ''}` : 'Нажми на скин, чтобы надеть.'}</p>` +
+      (cur ? `<p class="note sm">Цена скина <span class="coin-i"></span>${cur.rar === 'err' ? coinsShort(skinValue(eq)) : coinsFmt(skinValue(eq))}. Продажа — 80% цены${n > 1 ? ', продаётся один из ' + n : ''}.</p><button class="btn" id="skSell"><span class="coin-i"></span>Продать за ${cur.rar === 'err' ? coinsShort(sell) : coinsFmt(sell)}</button>` : `<p class="note sm">Скин видно на пушке в руках, на курице и у друга в онлайне.</p>`);
     const sb = $('#skSell'); if (sb) sb.onclick = () => this.sellSkin(eq, g);
     app.stage.preview(g, P.hat, eq);
   },
@@ -25463,7 +25791,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 71;
+const GAME_BUILD = 72;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/house.glb": "5b4bba0df615", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "models/sandstone.glb": "8d0e20086148", "models/sounds.glb": "7ec5789c9a02", "maps/dust2.jpg": "e80caf88e48c", "maps/sandyards.jpg": "bb01296a8408", "maps/mirage.jpg": "6b380b6db2a6", "maps/arena.jpg": "d2133aa18260", "maps/island.jpg": "4bf684e5784f", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "6fa56167ce49", "maps/sandstone.jpg": "2dd388256e51", "maps/bank.jpg": "8c7d00377035", "maps/hop.jpg": "93b73d595f6c", "maps/ny.jpg": "23ef27a6ace0", "maps/yard.jpg": "2a3b372a755d", "maps/house.jpg": "a670d21b7149"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -25583,7 +25911,7 @@ function b64buf(t) {
 
 // ---- 13e_upgrade.js ----
 // ===== upgrader: put a skin in, pick your chance — hit and you get a better skin, miss and it burns =====
-const UP_BASE = { common: 40, uncommon: 90, rare: 200, epic: 450, legend: 1000, gold: 2600, mythic: 30000, relic: 300000, divine: 1500000, stellar: 3000000, ethereal: 6000000, eternal: 12000000, infinity: 40000000, absolute: 200000000, omega: 900000000, stihiya: 3000000000, sing: 15000000000 };
+const UP_BASE = { common: 40, uncommon: 90, rare: 200, epic: 450, legend: 1000, gold: 2600, mythic: 30000, relic: 300000, divine: 1500000, stellar: 3000000, ethereal: 6000000, eternal: 12000000, infinity: 40000000, absolute: 200000000, omega: 900000000, stihiya: 3000000000, sing: 15000000000, err: 1000000000000 };
 const UP_GUN = { knife: 1.5, ak: 1.2, m4: 1.2, sniper: 1.25, deagle: 1.1, minigun: 1.15, egg: 1.1, scout: 1.0, auto12: 1.0, galil: 0.95, p90: 0.95, shotgun: 0.9, smg: 0.9, mac: 0.85, tec: 0.85, pistol: 0.8 };
 const UP_EDGE = 0.9;   // a 50% try aims at a skin worth 1.8× yours
 // what a skin is worth in coins (rarity × gun, ★ knives extra, a little spread so prices differ)
@@ -25616,7 +25944,7 @@ Object.assign(Custom, {
     const eqSet = new Set(Object.values(P.equip || {}));
     $('#shopGrid').innerHTML = owned.map(id => {
       const s = SKINS[id];
-      return `<button class="item sk${id === this.upSel ? ' sel' : ''}" data-s="${id}" style="--rc:${RARITY[s.rar].col}"><canvas class="ic" width="320" height="200" data-i="${id}"></canvas><b>${esc(skinTitle(s))} ${esc(s.name)}</b><small>${RARITY[s.rar].name}${P.skins[id] > 1 ? ', ' + P.skins[id] + ' шт.' : ''}${P.st && id in P.st ? ' <span class="stt">ST</span>' : ''}<br><span class="coin-i"></span>${coinsFmt(this.upValue(id))}</small>${eqSet.has(id) ? '<span class="own eq">Надет</span>' : ''}</button>`;
+      return `<button class="item sk${id === this.upSel ? ' sel' : ''}" data-s="${id}" style="--rc:${RARITY[s.rar].col}"><canvas class="ic" width="320" height="200" data-i="${id}"></canvas><b>${esc(skinTitle(s))} ${s.rar === 'err' ? QQ : esc(s.name)}</b><small>${s.rar === 'err' ? QQ : RARITY[s.rar].name}${P.skins[id] > 1 ? ', ' + P.skins[id] + ' шт.' : ''}${P.st && id in P.st ? ' <span class="stt">ST</span>' : ''}<br><span class="coin-i"></span>${coinsFmt(this.upValue(id))}</small>${eqSet.has(id) ? '<span class="own eq">Надет</span>' : ''}</button>`;
     }).join('');
     $$('#shopGrid canvas.ic').forEach(cv => cv.getContext('2d').drawImage(skinIcon(app, cv.dataset.i), 0, 0));
     $$('#shopGrid .item.sk').forEach(b => b.onclick = () => { if (this.upBusy) return; Sfx.ui(); this.upSel = b.dataset.s; this.upPick = 0; this.upRes = null; this.renderUp(); });
@@ -25762,7 +26090,7 @@ function cutMystery(s) {
   return c;
 }
 function playCut(app, s, done) {
-  try { App.cut = s && s.rar === 'sing' && s.sing ? new SingCut(app, s, done) : s && s.rar === 'stihiya' && s.liq ? new ElemCut(app, s, done) : new CutScene(app, s, done); }
+  try { App.cut = s && s.rar === 'err' ? new ErrCut(app, s, done) : s && s.rar === 'sing' && s.sing ? new SingCut(app, s, done) : s && s.rar === 'stihiya' && s.liq ? new ElemCut(app, s, done) : new CutScene(app, s, done); }
   catch (e) { console.error(e); App.cut = null; done(); }
 }
 class CutScene {
@@ -26799,6 +27127,201 @@ class SingCut {
   }
 }
 
+// ---- 13ft_errcut.js ----
+// ===== the cutscene of the ??? AK (after the player's own video): a chicken alone on an endless tiled field under a
+// blue sky. The camera drops behind her, the sky goes out, a star lights up and stars pour in from everywhere and wind
+// into a galaxy; the galaxy tips over and falls into a black hole that swells until it fills half the sky. Then the
+// rifle is torn out of it. Everything in the sky lives in the camera's own space, so it sits in the frame as filmed. =====
+const EC_T = { drop: 0.98, night: 1.45, star: 2.05, tilt: 6.5, hole: 7.75, burst: 12.0, title: 12.95, off: 16.15, end: 16.75 };
+// tracks: [time, values...], smooth curves through the points
+const EC_CAM = [[0, 0, 1.94, 3.43, -10], [0.9, 0, 1.94, 3.43, -10], [1.5, -1.75, 0.7, 5.6, 17], [2.2, -1.88, 0.62, 5.5, 23], [3.3, -1.92, 0.55, 5.4, 25.4], [6.4, -1.6, 0.5, 5.3, 24.8], [7.3, -1.5, 0.46, 5.3, 20.6], [8.1, -1.44, 0.44, 5.2, 17.4], [12, -1.34, 0.42, 5.05, 17], [17, -1.3, 0.42, 4.95, 17.2]];
+const EC_SKY = [[2, 0.49, 0.485, 42, -30, 0.8, 0], [3.3, 0.495, 0.49, 42, -31, 0.88, 0], [4.4, 0.5, 0.52, 41, -32, 0.98, 0], [5.6, 0.5, 0.525, 41, -32, 1.02, 0], [6.5, 0.5, 0.51, 44, -33, 1.14, 0], [7, 0.5, 0.545, 61, -31, 1.34, 0], [7.45, 0.5, 0.585, 73, -23, 1.62, 0], [8.1, 0.505, 0.575, 79.5, -10, 1.95, 0.75], [8.9, 0.502, 0.535, 78.5, -9, 2.02, 1.5], [9.7, 0.505, 0.505, 78, -9.5, 2.08, 2.1], [10.5, 0.505, 0.485, 77, -10, 2.12, 2.9], [11.6, 0.503, 0.46, 77, -10, 2.16, 3.6], [13, 0.5, 0.445, 77, -10, 2.18, 3.8], [17, 0.5, 0.44, 77, -10, 2.2, 4.0]];
+function ecTrack(K, t) {
+  let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++;
+  const a = K[i], b = K[i + 1], h = b[0] - a[0], u = clamp((t - a[0]) / h, 0, 1), p = K[i - 1], n = K[i + 2], out = [];
+  for (let j = 1; j < a.length; j++) {
+    const dl = (b[j] - a[j]) / h, l0 = p ? (a[j] - p[j]) / (a[0] - p[0]) : dl, l1 = n ? (n[j] - b[j]) / (n[0] - b[0]) : dl;
+    const m0 = l0 * dl <= 0 ? 0 : 2 * l0 * dl / (l0 + dl), m1 = l1 * dl <= 0 ? 0 : 2 * l1 * dl / (l1 + dl), u2 = u * u, u3 = u2 * u;
+    out.push((2 * u3 - 3 * u2 + 1) * a[j] + (u3 - 2 * u2 + u) * h * m0 + (3 * u2 - 2 * u3) * b[j] + (u3 - u2) * h * m1);
+  }
+  return out;
+}
+const EC_D = 60;
+// shared by everything that turns with the galaxy: where it is, its two axes, and how the hole bends light behind it
+const EC_GX = `uniform float uT, uS, uRs, uOm, uOmV, uW, uWv, uSide; uniform vec2 uAsp; uniform vec3 uC, uE1, uE2, uN;
+float ecW(float r) { return 1.7 * pow(9.0 / max(r, 2.0), 1.15); }
+vec3 ecBend(vec3 p) { float zs = -p.z, Dl = -uC.z, ds = zs - Dl; if (ds <= 0.0 || uRs <= 0.0) return p;
+  vec2 ax = uC.xy * (zs / Dl), b = p.xy - ax; float L = length(b) + 1e-4, bl = L * Dl / zs, E = 2.0 * uRs * ds * Dl / zs;
+  return vec3(ax + b / L * 0.5 * (bl + sqrt(bl * bl + 4.0 * E)) * zs / Dl, p.z); }
+`;
+const EC_STREAK_V = EC_GX + `attribute vec4 aA, aB; attribute vec3 aC; varying vec3 vC; varying vec2 vU; varying float vI;
+vec3 at(float b) {   // where this star was b seconds ago (falling in from far out, winding into its arm)
+  float k = clamp((uT - b - aB.y) / (1.5 + aA.w * 1.2), 0.0, 1.0); k = k * k * (3.0 - 2.0 * k); float q = 1.0 - k, f1 = fract(aA.w * 7.31), f2 = fract(aA.w * 13.7);
+  float r = mix(aA.x * 1.25 + 18.0 + 38.0 * f1, aA.x, k), a = aB.x - 3.0 * log(aA.x / 4.0) + aA.y + uOm - uOmV * b + (uW - uWv * b) * ecW(aA.x) - q * (1.3 + 1.7 * f2);
+  return ecBend(uC + uS * (r * (cos(a) * uE1 + sin(a) * uE2) + (aA.z + q * (f2 - 0.5) * 52.0) * uN)); }
+void main() {
+  vec3 p1 = at(0.0), p0 = at(0.075); float ds = uC.z - p1.z;
+  vec4 c1 = projectionMatrix * vec4(p1, 1.0), c0 = projectionMatrix * vec4(p0, 1.0); vec2 s1 = c1.xy / c1.w * uAsp, d = s1 - c0.xy / c0.w * uAsp; float L = length(d); d = L > 1e-5 ? d / L : vec2(1.0, 0.0);
+  L = clamp(L, 0.009, 0.075); vec2 s = s1 - d * L * position.x + vec2(-d.y, d.x) * position.y * aB.w;
+  float rr = uS * aA.x; vU = position.xy; vC = mix(aC, vec3(1.0, 0.5, 0.95), clamp(uRs * 0.28, 0.0, 0.75) * smoothstep(30.0, 9.0, rr) * step(0.45, fract(aA.w * 5.7)));
+  vI = aB.z * smoothstep(aB.y - 0.5, aB.y + 0.3, uT) * (uRs > 0.0 ? smoothstep(2.6 * uRs, 4.6 * uRs, rr) : 1.0);
+  gl_Position = uSide * ds < 0.0 || p1.z > -1.0 ? vec4(2.0, 2.0, 2.0, 1.0) : vec4(s / uAsp, 0.0, 1.0); }`;
+const EC_STREAK_F = `varying vec3 vC; varying vec2 vU; varying float vI; void main() { float y = abs(vU.y); gl_FragColor = vec4(vC * vI * (1.0 - y * y) * smoothstep(1.0, 0.1, vU.x) * smoothstep(0.0, 0.05, vU.x), 1.0); }`;
+// long threads of light that close into rings round the hole
+const EC_RIB_V = EC_GX + `attribute vec4 aA, aB; attribute vec3 aC; varying vec3 vC; varying vec2 vU; varying float vI, vDs;
+vec3 at(float u) { float r = aA.x * (1.0 - aB.w * (u - 0.5)), a = aA.y + aA.z * u + uOm * 0.7 + uW * ecW(aA.x); return ecBend(uC + uS * r * (cos(a) * uE1 + sin(a) * uE2)); }
+void main() {
+  vec3 p1 = at(position.x), p2 = at(position.x + 0.015); vec4 c1 = projectionMatrix * vec4(p1, 1.0), c2 = projectionMatrix * vec4(p2, 1.0); vec2 s1 = c1.xy / c1.w * uAsp, d = c2.xy / c2.w * uAsp - s1; float L = length(d); d = L > 1e-6 ? d / L : vec2(1.0, 0.0);
+  vDs = (uC.z - p1.z) * uSide; float rr = uS * aA.x; vU = vec2(position.x, position.y); vC = aC; vI = aB.y * smoothstep(aB.z, aB.z + 1.3, uT) * smoothstep(2.7 * uRs, 4.2 * uRs, rr) * pow(max(0.0, sin(3.14159 * position.x)), 0.6) * (0.7 + 0.3 * sin(position.x * 31.0 + aA.w * 60.0) * sin(position.x * 13.0 + aA.w * 17.0));
+  gl_Position = p1.z > -1.0 ? vec4(2.0, 2.0, 2.0, 1.0) : vec4((s1 + vec2(-d.y, d.x) * position.y * aB.x) / uAsp, 0.0, 1.0); }`;
+const EC_RIB_F = `varying vec3 vC; varying vec2 vU; varying float vI, vDs; void main() { if (vDs < 0.0) discard; float y = 1.0 - abs(vU.y); gl_FragColor = vec4(vC * vI * y * y, 1.0); }`;
+// blue smoke lying in the arms
+const EC_HAZE_V = EC_GX + `varying vec2 vP; void main() { vP = position.xy * 50.0; gl_Position = projectionMatrix * vec4(uC + uS * (vP.x * uE1 + vP.y * uE2), 1.0); }`;
+const EC_HAZE_F = SC_GL + `uniform float uHz, uOm, uRs, uS, uW; varying vec2 vP; void main() { float r = length(vP) + 1e-3, a = atan(vP.y, vP.x), ph = 2.0 * (a + 3.0 * log(r / 4.0) - uOm - uW * 1.7 * pow(9.0 / max(r, 2.0), 1.15) * 0.4);
+  float arm = pow(0.5 + 0.5 * cos(ph), 2.0), n = sf3(vec3(vP * 0.16, uOm * 0.3)), g = exp(-r / 15.0) * smoothstep(50.0, 34.0, r) * (0.12 + 0.95 * arm) * smoothstep(0.2, 0.75, n) * smoothstep(2.6 * uRs, 7.0 * uRs, r * uS + 0.01);
+  gl_FragColor = vec4((mix(vec3(0.06, 0.10, 1.0), vec3(0.42, 0.16, 1.0), n) + vec3(0.1, 0.3, 0.4) * arm * smoothstep(14.0, 30.0, r)) * g * uHz, 1.0); }`;
+// the star in the middle, before it falls in
+const EC_CORE_V = `uniform float uR; uniform vec3 uC; varying vec2 vP; void main() { vP = position.xy; gl_Position = projectionMatrix * vec4(uC + vec3(position.xy * uR * 7.0, 0.0), 1.0); }`;
+const EC_CORE_F = `uniform float uI; varying vec2 vP; void main() { float r = length(vP) * 7.0, e = smoothstep(1.0, 0.6, length(vP)); vec3 c = vec3(1.0, 0.97, 1.0) * exp(-r * r * 0.9) * 1.7 + vec3(0.55, 0.42, 1.0) * exp(-r * 0.95) * 0.85 + vec3(0.12, 0.12, 0.9) * exp(-r * 0.42) * 0.3; gl_FragColor = vec4(c * uI * e, 1.0); }`;
+// the black hole: light traced round it; its disk is made of the same threads, white-hot inside, pink, then violet
+const EC_BH_V = `uniform float uRs; uniform vec3 uC; varying vec3 vR; void main() { vR = uC + vec3(position.xy * 20.0 * uRs, 0.0); gl_Position = projectionMatrix * vec4(vR, 1.0); }`;
+const EC_BH_F = n => SC_GL + `uniform float uRs, uPh, uI; uniform vec3 uC, uE1, uE2, uN; varying vec3 vR;
+vec3 disc(vec3 q, vec3 v, out float al) {
+  float r = length(q.xz), a = atan(q.z, q.x) - uPh * 2.6 * pow(r, -1.5); vec2 cs = vec2(cos(a), sin(a));
+  float n = sn3(vec3(cs * 1.6, r * 2.4)), s = sn3(vec3(cs * 2.3 + 5.0, r * 7.5)), s2 = sn3(vec3(cs * 3.1 + 9.0, r * 17.0)), f = n * 0.4 + s * 0.5 + s2 * 0.35;
+  float T = pow(2.7 / r, 1.35), I = (0.12 + 2.3 * f * f * f) * T * smoothstep(2.35, 3.0, r) * smoothstep(13.5, 6.5, r);
+  vec3 u = normalize(vec3(-q.z, 0.0, q.x)); float D = 1.0 / (1.0 - 0.42 * sqrt(2.7 / r) * dot(u, -v)); I *= mix(1.0, D * D, 0.75);
+  vec3 c = mix(vec3(0.30, 0.16, 1.0), vec3(1.0, 0.22, 0.86), smoothstep(10.0, 4.6, r) * smoothstep(0.25, 0.75, s + 0.12)); c = mix(c, vec3(1.0, 0.94, 1.0), smoothstep(5.0, 2.9, r) * 0.96);
+  al = clamp(I * 1.5, 0.0, 0.97); return c * I * 3.1; }
+void main() {
+  mat3 M = mat3(uE1, uN, uE2); vec3 d = normalize(vR), c0 = uC; float im = length(cross(d, c0)) / uRs; if (im > 14.8) discard;
+  float tc = dot(c0, d), hs = sqrt(max(0.0, 225.0 * uRs * uRs - im * im * uRs * uRs)); vec3 p = ((d * (tc - hs)) - c0) / uRs, v = d; p = p * M; v = v * M;   // (v * M is the transpose: into the disk's own axes)
+  vec3 hh = cross(p, v), col = vec3(0.0); float h2 = dot(hh, hh), A = 0.0, gl = 0.0; bool cap = false;
+  for (int i = 0; i < ${n}; i++) {
+    float r = length(p); if (r < 1.0) { cap = true; break; } if (r > 15.5 && dot(p, v) > 0.0) break;
+    float dt = clamp(0.13 * r, 0.03, 2.0), r2 = r * r; vec3 pp = p; v -= 1.5 * h2 * p / (r2 * r2 * r) * dt; p += v * dt; float g = (r - 1.55) * 3.2; gl += exp(-g * g) * dt;
+    if (pp.y * p.y < 0.0) { vec3 q = mix(pp, p, pp.y / (pp.y - p.y)); float rq = length(q.xz); if (rq > 2.35 && rq < 13.5) { float al; vec3 c = disc(q, normalize(v), al); col += (1.0 - A) * c; A += (1.0 - A) * al; if (A > 0.97) break; } }
+    if (i == ${n - 1} && r < 4.0) cap = true;
+  }
+  col += (1.0 - A * 0.6) * vec3(0.92, 0.84, 1.0) * gl * (cap ? 0.05 : 0.2); float e = smoothstep(14.6, 9.0, im);
+  col = 1.0 - exp(-col * uI * e * 1.15); gl_FragColor = vec4(col, cap ? 1.0 : clamp(A * e * uI, 0.0, 1.0)); }`;
+// the sky by day and by night (the blue clouds are painted once into a picture), the field by day and by night
+const EC_NEB_F = SC_GL + `varying vec2 vU; float fb(vec2 p, float z) { float a = 0.5, s = 0.0; for (int i = 0; i < 6; i++) { s += a * sn3(vec3(p, z + float(i) * 3.7)); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= 0.5; } return s; }
+void main() { vec2 p = (vU * 2.0 - 1.0) * vec2(1.5, 0.95), w = vec2(fb(p * 1.5 + 3.1, 1.0), fb(p * 1.5 + 8.7, 2.0)), w2 = vec2(fb(p * 2.0 + w * 2.6, 3.0), fb(p * 2.0 + w * 2.6 + 9.2, 4.0)); float n = fb(p * 1.6 + w2 * 2.3, 5.0), n2 = fb(p * 4.0 + w2 * 3.4, 6.0);
+  vec2 a = (p - vec2(0.82, 0.25)) * vec2(1.9, 2.3), b = (p - vec2(-0.78, -0.33)) * vec2(1.7, 4.4), c = (p - vec2(-0.25, -0.1)) * vec2(2.2, 2.2); float m = exp(-dot(a, a)) * 1.25 + exp(-dot(b, b)) * 1.5 + exp(-dot(c, c)) * 0.16 + 0.03;
+  float d = smoothstep(0.44, 0.74, n + 0.05 * step(p.x, 0.0)) * m, f = pow(smoothstep(0.42, 0.75, n2), 2.0) * d; gl_FragColor = vec4(vec3(0.01, 0.03, 0.34) * d + vec3(0.01, 0.13, 0.46) * d * d * 0.9 + vec3(0.10, 0.36, 0.72) * f * 0.8, 1.0); }`;
+const EC_SKY_F = SC_GL + `uniform sampler2D uNb; uniform float uNi, uT; uniform mat3 uCam; varying vec3 vV; void main() { vec3 d = normalize(uCam * vV);
+  float e = clamp(d.y, 0.0, 1.0); vec3 day = mix(vec3(0.80, 0.92, 0.96), vec3(0.40, 0.70, 0.90), smoothstep(0.0, 0.16, e)); day = mix(day, vec3(0.10, 0.36, 0.80), smoothstep(0.12, 0.62, e)); if (d.y < 0.0) day = vec3(0.55, 0.58, 0.64);
+  float c = cos(0.384), s = sin(0.384); vec3 q = vec3(d.x, d.y * c + d.z * s, -d.y * s + d.z * c); vec2 g = q.xy / max(0.05, -q.z) / vec2(1.5, 0.95); vec3 nb = texture2D(uNb, g * 0.5 + 0.5).rgb * smoothstep(1.0, 0.85, max(abs(g.x), abs(g.y)));
+  vec3 sp = floor(d * 190.0), sf = fract(d * 190.0) - 0.5; float h = sh3(sp), st = step(0.9925, h) * smoothstep(0.3, 0.0, length(sf)) * (0.35 + 0.65 * fract(h * 911.0)) * (0.75 + 0.25 * sin(uT * 3.0 + h * 900.0));
+  gl_FragColor = vec4(mix(day, nb * (0.9 + 0.1 * sin(uT * 0.7)) * mix(1.0, 0.42, smoothstep(7.0, 9.5, uT)) + vec3(0.75, 0.8, 1.0) * st, uNi), 1.0); }`;
+const EC_FLOOR_F = SC_GL + `uniform float uNi, uLn, uRf, uT; uniform vec3 uCp, uDir; varying vec3 vW;
+float hexE(vec2 p, out vec2 id) { const vec2 s = vec2(1.0, 1.7320508); vec4 hC = floor(vec4(p, p - vec2(0.5, 1.0)) / s.xyxy) + 0.5, h = vec4(p - hC.xy * s, p - (hC.zw + 0.5) * s); vec2 q; if (dot(h.xy, h.xy) < dot(h.zw, h.zw)) { q = h.xy; id = hC.xy; } else { q = h.zw; id = hC.zw + 9.4; } q = abs(q); return 0.5 - max(dot(q, s * 0.5), q.x); }
+void main() { vec2 p = vW.xz; float ds = length(vW - uCp), far = 1.0 - exp(-ds * 0.035);
+  vec2 c = floor(p / 1.1), f = fract(p / 1.1), g = abs(fract(p / 0.55) - 0.5); float fw = clamp(ds * 0.004, 0.004, 0.2), ln = smoothstep(0.5 - 0.012 - fw, 0.5, max(g.x, g.y)) * exp(-ds * 0.1);
+  vec3 day = mix(vec3(0.42, 0.42, 0.47), vec3(0.50, 0.50, 0.55), mod(c.x + c.y, 2.0) * exp(-ds * 0.03) + (1.0 - exp(-ds * 0.03)) * 0.5) * (0.94 + 0.1 * sn3(vec3(p * 5.0, 1.0))) * (1.0 - ln * 0.35); day = mix(day, vec3(0.55, 0.58, 0.64), far);
+  vec3 v = normalize(vW - uCp), r = vec3(v.x, -v.y, v.z); float da = atan(r.x, -r.z) - atan(uDir.x, -uDir.z), de = asin(clamp(r.y, -1.0, 1.0)) - asin(uDir.y), rough = sn3(vec3(p * vec2(1.3, 9.0), 4.0)) * 0.5 + 0.6;
+  float rf = exp(-da * da * 13.0) * exp(-de * de * 3.2) * rough; vec3 ni = vec3(0.012, 0.012, 0.03) + (vec3(0.62, 0.56, 0.95) * rf * 0.62 + vec3(0.16, 0.10, 0.5) * exp(-da * da * 1.6) * exp(-de * de * 5.0) * 0.55) * uRf;
+  vec2 id; float hx = hexE(p / 1.9 + vec2(0.3, 0.12), id), on = step(0.35, sh3(vec3(id, 3.0))), w = 0.008 + fw * 0.6; float hl = (smoothstep(w, 0.0, hx) + 0.22 * exp(-hx * 26.0)) * (0.25 + 0.75 * on) * (0.7 + 0.3 * sin(uT * 2.0 + id.x * 2.0 + id.y)) * exp(-ds * 0.075);
+  float rr = length(p), ring = smoothstep(0.022, 0.004, abs(rr - 0.62)) + smoothstep(0.012, 0.002, abs(rr - 0.74)) * step(0.0, sin(atan(p.y, p.x) * 3.0 + uT)) + 0.25 * exp(-abs(rr - 0.62) * 14.0);
+  ni += vec3(0.42, 0.36, 1.0) * (hl * 0.9 + ring * 0.9) * uLn; gl_FragColor = vec4(mix(day, ni, uNi), 1.0); }`;
+class ErrCut {
+  constructor(app, s, done) {
+    this.app = app; this.s = s; this.done = done; this.t = 0; this.junk = []; this.over = false; this.glT = 0; this.shake = 0; this.ev = 0;
+    const S = this.scene = new THREE.Scene(), J = o => { this.junk.push(o); return o; }, lo = app.qualityLevel() === 0; this.cam = new THREE.PerspectiveCamera(50, 1, 0.05, 400); this.cam.rotation.order = 'YXZ';
+    const v = x => ({ value: x }), U = this.U = { uT: v(0), uS: v(1), uRs: v(0), uOm: v(0), uOmV: v(0), uW: v(0), uWv: v(0), uAsp: v(new THREE.Vector2(2, 1)), uC: v(new V3(0, 0, -EC_D)), uE1: v(new V3(1, 0, 0)), uE2: v(new V3(0, 1, 0)), uN: v(new V3(0, 0, 1)),
+      uHz: v(0), uR: v(1), uI: v(0), uPh: v(0), uNi: v(0), uLn: v(0), uRf: v(0), uCp: v(new V3()), uDir: v(new V3(0, 0.25, -1)), uCam: v(new THREE.Matrix3()), uTh: v(0.466), uNb: v(null) };
+    const mat = (vs, fs, o = {}) => J(new THREE.ShaderMaterial(Object.assign({ uniforms: Object.assign({}, U, o.u || {}), vertexShader: vs, fragmentShader: fs, transparent: false, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending }, o.m || {})));
+    const add = (geo, m, ord) => { const o = new THREE.Mesh(geo, m); o.frustumCulled = false; o.renderOrder = ord; S.add(o); return o; }, quad = J(new THREE.PlaneGeometry(2, 2));
+    // the clouds, painted once
+    const rt = this.rt = new THREE.WebGLRenderTarget(1024, 648, { depthBuffer: false }), nm = new THREE.Mesh(quad, new THREE.ShaderMaterial({ vertexShader: 'varying vec2 vU; void main() { vU = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: EC_NEB_F, depthTest: false })), ns = new THREE.Scene(); nm.frustumCulled = false; ns.add(nm);
+    app.renderer.setRenderTarget(rt); app.renderer.render(ns, this.cam); app.renderer.setRenderTarget(null); nm.material.dispose(); U.uNb.value = rt.texture;
+    add(quad, mat('uniform vec2 uAsp; uniform float uTh; varying vec3 vV; void main() { vV = vec3(position.x * uAsp.x * uTh, position.y * uTh, -1.0); gl_Position = vec4(position.xy, 0.0, 1.0); }', EC_SKY_F, { m: { blending: THREE.NoBlending } }), -20);
+    this.haze = add(quad, mat(EC_HAZE_V, EC_HAZE_F, { m: { side: THREE.DoubleSide } }), -12);
+    // stars: two arms (and some between them), each knows when it sets off and where it belongs
+    const N = lo ? 3200 : 7600, gs = J(new THREE.InstancedBufferGeometry()); gs.setAttribute('position', new THREE.Float32BufferAttribute([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0], 3)); gs.setIndex([0, 1, 2, 0, 2, 3]);
+    const A = new Float32Array(N * 4), B = new Float32Array(N * 4), C = new Float32Array(N * 3), pal = [[1, 1, 1], [0.78, 0.72, 1], [0.5, 0.45, 1], [0.32, 0.4, 1], [0.35, 0.72, 1], [0.62, 0.32, 1]], g3 = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+    for (let i = 0; i < N; i++) {
+      const arm = Math.random() < 0.8, r = 2.2 + 44 * Math.pow(Math.random(), 1.45), big = Math.random() < 0.12, c = pal[Math.random() < 0.34 ? 0 : Math.random() < 0.4 ? 1 : 2 + Math.floor(Math.random() * 4)];
+      A.set([r, arm ? g3() * (0.95 - r * 0.009) : rand(-1.6, 1.6), g3() * (0.5 + r * 0.03), Math.random()], i * 4); B.set([Math.random() < 0.5 ? 0 : Math.PI, 2.1 + r / 46 * 1.7 + Math.random() * 0.9, (arm ? 1.15 : 0.5) * rand(0.4, 1.25) * (big ? 1.5 : 1), big ? rand(0.004, 0.0062) : rand(0.0019, 0.0036)], i * 4); C.set(c, i * 3);
+    }
+    gs.setAttribute('aA', new THREE.InstancedBufferAttribute(A, 4)); gs.setAttribute('aB', new THREE.InstancedBufferAttribute(B, 4)); gs.setAttribute('aC', new THREE.InstancedBufferAttribute(C, 3)); gs.instanceCount = N;
+    this.sky = [add(gs, mat(EC_STREAK_V, EC_STREAK_F, { u: { uSide: v(1) }, m: { side: THREE.DoubleSide } }), -10), add(gs, mat(EC_STREAK_V, EC_STREAK_F, { u: { uSide: v(-1) }, m: { side: THREE.DoubleSide } }), -5)];
+    const M = lo ? 260 : 620, K = 26, gr = J(new THREE.InstancedBufferGeometry()), rp = [], ri = []; for (let i = 0; i <= K; i++) rp.push(i / K, -1, 0, i / K, 1, 0); for (let i = 0; i < K; i++) ri.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); gr.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); gr.setIndex(ri);
+    const A2 = new Float32Array(M * 4), B2 = new Float32Array(M * 4), C2 = new Float32Array(M * 3), hot = [[1, 0.32, 0.85], [0.95, 0.5, 1], [0.6, 0.25, 1], [1, 0.85, 1]], cold = [[0.25, 0.3, 1], [0.2, 0.62, 1], [0.45, 0.25, 1], [0.7, 0.68, 1]];
+    for (let i = 0; i < M; i++) { const r = 4 + 40 * Math.pow(Math.random(), 1.5), c = (Math.random() < clamp(1.25 - r / 15, 0.05, 0.9) ? hot : cold)[Math.floor(Math.random() * 4)]; A2.set([r, rand(0, TAU), rand(0.5, 2.6), Math.random()], i * 4); B2.set([Math.random() < 0.12 ? rand(0.006, 0.014) : rand(0.0014, 0.0045), rand(0.12, 0.62), 6.3 + Math.random() * 2.6 + (r < 14 ? 0.9 : 0), rand(0.02, 0.14)], i * 4); C2.set(c, i * 3); }
+    gr.setAttribute('aA', new THREE.InstancedBufferAttribute(A2, 4)); gr.setAttribute('aB', new THREE.InstancedBufferAttribute(B2, 4)); gr.setAttribute('aC', new THREE.InstancedBufferAttribute(C2, 3)); gr.instanceCount = M;
+    this.rib = [add(gr, mat(EC_RIB_V, EC_RIB_F, { u: { uSide: v(1) }, m: { side: THREE.DoubleSide } }), -10), add(gr, mat(EC_RIB_V, EC_RIB_F, { u: { uSide: v(-1) }, m: { side: THREE.DoubleSide } }), -5)];
+    this.coreI = v(0); this.core = add(quad, mat(EC_CORE_V, EC_CORE_F, { u: { uI: this.coreI } }), -9);
+    this.hole = add(quad, mat(EC_BH_V, EC_BH_F(lo ? 64 : 92), { m: { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor } }), -8);
+    // the field, her shadow on it, and stones that lift off when the hole pulls
+    const fl = add(J(new THREE.PlaneGeometry(500, 500)), mat('varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }', EC_FLOOR_F, { m: { blending: THREE.NoBlending, depthTest: true, depthWrite: true } }), -4); fl.rotation.x = -Math.PI / 2;
+    const sh = this.shd = add(J(new THREE.PlaneGeometry(14, 14)), J(new THREE.ShadowMaterial({ opacity: 0.5 })), -3); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.004; sh.receiveShadow = true;
+    this.hemi = new THREE.HemisphereLight(0xffffff, 0x8c8c98, 0.75); S.add(this.hemi); const sun = this.sun = new THREE.DirectionalLight(0xfff4e0, 0.75); sun.position.set(-2.6, 3.2, 2.2); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); { const c = sun.shadow.camera; c.left = c.bottom = -2.5; c.right = c.top = 2.5; c.near = 0.5; c.far = 9; } sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.02; S.add(sun);
+    this.rim = new THREE.DirectionalLight(0xc9b4ff, 0); this.rim.position.set(-1.2, 1.6, -3); S.add(this.rim);
+    const rig = this.rig = new ChickenRig({ hat: app.profile.hat }); rig.root.rotation.y = Math.PI; rig.root.traverse(o => { if (o.isMesh) o.castShadow = true; }); S.add(rig.root);
+    const rg = J(new THREE.IcosahedronGeometry(1, 0)), pa = rg.attributes.position, sd = {}; for (let i = 0; i < pa.count; i++) { const k = [pa.getX(i), pa.getY(i), pa.getZ(i)].map(x => x.toFixed(2)).join(), m = sd[k] || (sd[k] = rand(0.6, 1.25)); pa.setXYZ(i, pa.getX(i) * m, pa.getY(i) * m, pa.getZ(i) * m); } rg.computeVertexNormals();
+    this.rock = new THREE.InstancedMesh(rg, J(new THREE.MeshStandardMaterial({ color: 0x17151f, roughness: 0.85, metalness: 0.1, flatShading: true })), 40); this.rock.frustumCulled = false; S.add(this.rock); this.junk.push(this.rock);
+    this.rocks = Array.from({ length: 40 }, () => ({ x: rand(-9, 7), z: rand(-16, -4), y: rand(-0.4, 2.6), s: rand(0.03, 0.16) * (Math.random() < 0.15 ? 2 : 1), w: rand(-2, 2), ph: rand(0, TAU), t: rand(9, 10.6) }));
+    // the rifle, in a scene of its own drawn last
+    const W = this.wS = new THREE.Scene(); W.add(new THREE.HemisphereLight(0xd8c8ff, 0x201030, 0.6)); const dl = new THREE.DirectionalLight(0xffffff, 0.9); dl.position.set(0.5, 1, 1); W.add(dl);
+    const kG = this.kG = new THREE.Group(), kR = this.kR = new THREE.Group(), kO = new THREE.Group(); W.add(kG); kG.add(kR); kR.add(kO); kR.rotation.order = 'YZX'; const g = this.g = makeGunInstance('ak', s.id); kO.rotation.y = -Math.PI / 2; kO.add(g.root);
+    const bb = new THREE.Box3(), tb = new THREE.Box3(); gunTemplate('ak', s.id).traverse(o => { if (o.isMesh && !o.material.isMeshBasicMaterial) bb.union(tb.setFromObject(o)); }); const bs = bb.getSize(new V3()), mx = Math.max(bs.x, bs.y, bs.z); g.root.position.copy(bb.getCenter(new V3())).multiplyScalar(-1); kO.scale.setScalar(2.75 / mx); kG.visible = false;
+    this.lS = new THREE.Scene(); this.lens = SingLens.quad(); this.lens.material.depthTest = false; this.lens.material.uniforms.uSafe.value = 0; this.lS.add(this.lens); this.junk.push(this.lens.geometry, this.lens.material);
+    const fx = this.fx = $('#cutFx'); $('#cutRar').textContent = '???'; $('#cutRar').classList.add('qq'); $('#cutName').innerHTML = 'AK-47 ' + QQ; $('#cutVal').textContent = 'Цена ' + coinsShort(s.val) + ' монет';
+    fx.className = 'er'; fx.hidden = false; this.flash = $('#cutFlash'); this.flash.style.background = '#fff'; this.flash.style.opacity = '1'; document.body.classList.add('cut');
+    this.block = ev => { if (ev.cancelable) ev.preventDefault(); ev.stopPropagation(); }; this.evs = ['keydown', 'keyup', 'pointerdown', 'pointerup', 'click', 'touchstart', 'touchend', 'wheel', 'contextmenu']; for (const ev of this.evs) window.addEventListener(ev, this.block, { capture: true, passive: false });
+    Sfx.resume(); Sfx.cineErr && Sfx.cineErr();
+  }
+  glitch(d) { this.glT = Math.max(this.glT, d); }
+  update(dt) {
+    if (this.over) return; const t = (this.t += dt), T = EC_T, U = this.U, cam = this.cam, asp = cam.aspect || 2;
+    const c = ecTrack(EC_CAM, t), k = clamp(asp / 2.16, 0.62, 1.1); cam.fov = asp < 1.5 ? 2 * Math.atan(0.466 * 1.5 / asp) / DEG : 50; cam.position.set(c[0] * (0.35 + 0.65 * Math.min(1, k)), c[1], c[2]); cam.rotation.set(c[3] * DEG, 0, 0);
+    // a slow phone: a coarser picture for the hole, so it still runs smoothly
+    if (t > 3.2 && t < 6.6) { this.fN = (this.fN | 0) + 1; this.fS = (this.fS || 0) + dt; } else if (t >= 6.6 && this.fN && !this.pr) { if (this.fS / this.fN > 0.034) { const r = this.app.renderer; this.pr = r.getPixelRatio(); r.setPixelRatio(this.pr * 0.62); } this.fN = 0; }
+    this.shake = Math.max(0, this.shake - dt * 0.9); const pull = cutSeg(t, 9.5, T.burst) * 0.012 + this.shake * 0.1; if (pull > 0) { cam.position.x += rand(-pull, pull); cam.position.y += rand(-pull, pull); }
+    // night falls; the floor turns to dark glass and its lines light up
+    const ni = U.uNi.value = cutIO(cutSeg(t, T.night - 0.15, T.night + 0.55)); U.uT.value = t; U.uLn.value = cutSeg(t, 7.2, 8.3); U.uRf.value = cutSeg(t, 6.9, 8.4) * (0.55 + 0.6 * cutSeg(t, 8.4, 11.6));
+    this.shd.material.opacity = 0.5 * (1 - ni); this.shd.visible = ni < 0.98; this.sun.intensity = 0.75 * (1 - ni); this.sun.castShadow = ni < 0.98; this.hemi.intensity = lerp(0.75, 0.42, ni); this.hemi.color.setRGB(lerp(1, 0.62, ni), lerp(1, 0.6, ni), 1); this.hemi.groundColor.setRGB(lerp(0.55, 0.22, ni), lerp(0.55, 0.18, ni), lerp(0.6, 0.5, ni)); this.rim.intensity = ni * (0.3 + 1.1 * cutSeg(t, 8, 11.5));
+    // where the galaxy hangs in the frame, how it is tipped, how big, and the size of the hole in it
+    const g = ecTrack(EC_SKY, Math.max(2, t)), th = Math.tan(cam.fov * DEG / 2), H = 2 * EC_D * th, a = g[2] * DEG, r = g[3] * DEG, ca = Math.cos(a), sa = Math.sin(a), cr = Math.cos(r), sr = Math.sin(r), late = cutSeg(t, T.off - 0.4, T.end);
+    U.uC.value.set((g[0] - 0.5) * H * asp, (0.5 - g[1]) * H, -EC_D); U.uE1.value.set(cr, sr, 0); U.uE2.value.set(-sr * ca, cr * ca, -sa); U.uN.value.set(-sr * sa, cr * sa, ca); U.uS.value = g[4] * k; const rs = U.uRs.value = Math.max(0, g[5]) * Math.max(0.75, k) * (1 + 0.012 * Math.sin(t * 9) * cutSeg(t, 9, 11) + late * late * 0.5);
+    const om = 0.42 + 0.16 * cutSeg(t, 5, 7), wv = 0.55 * cutSeg(t, 6.6, 8.4) + 0.5 * cutSeg(t, 9, 11.5); U.uOmV.value = om; U.uWv.value = wv; U.uOm.value += om * dt; U.uW.value += wv * dt; U.uPh.value += dt * (1.6 + 2.4 * cutSeg(t, 9, 12));
+    const on = t > T.star - 0.2; for (const o of [...this.sky, ...this.rib]) o.visible = on; this.rib[0].visible = this.rib[1].visible = t > 6.2; this.haze.visible = t > 2.9; U.uHz.value = cutSeg(t, 3, 5.6) * 1.9 * (1 - 0.6 * cutSeg(t, 8, 9.6));
+    const grow = cutSeg(t, T.star, 6.5), fall = cutSeg(t, 7.2, 8.0); this.core.visible = on && fall < 1; U.uR.value = (0.35 + 2.6 * Math.pow(grow, 1.4)) * k * (1 - 0.9 * fall); this.coreI.value = Math.min(1, (t - T.star) * 3) * (1 + 0.07 * Math.sin(t * 11)) * (1 - cutSeg(t, 7.65, 8.0)) * (1 + fall * 0.8);
+    this.hole.visible = rs > 0.02 && t > T.hole - 0.3; U.uI.value = 0.5 + 0.65 * cutSeg(t, 8, 10.6);
+    cam.updateMatrixWorld(); U.uCam.value.setFromMatrix4(cam.matrixWorld); U.uTh.value = th; U.uAsp.value.set(asp, 1); U.uCp.value.copy(cam.position); U.uDir.value.copy(U.uC.value).normalize().transformDirection(cam.matrixWorld);
+    // she looks up, and lifts a wing towards it
+    const rig = this.rig, lift = cutIO(cutSeg(t, 2.3, 2.9)) * (1 - cutIO(cutSeg(t, 7.2, 7.8))) + cutIO(cutSeg(t, 12.1, 12.6)); rig.update(dt, { speed: 0, grounded: true, pitch: lerp(0, 0.75, cutSeg(t, 1.2, 2.2)) }); if (lift > 0) rig.setBone('wingR', lerp(0, -0.5, lift), 0, lerp(0.1, 2.1, lift) + Math.sin(t * 5) * 0.05); if (t > T.burst && !this.jmp) { this.jmp = 1; rig.doFlap(); }
+    // stones
+    this.rock.visible = t > 9; if (this.rock.visible) { this.rocks.forEach((q, i) => { const e = Math.max(0, t - q.t), y = -0.3 + Math.min(q.y + 0.3, e * 0.9 + e * e * 0.12) + Math.sin(t * 0.8 + q.ph) * 0.08; _sgm.compose(_sgv.set(q.x * (1 - 0.02 * e), y, q.z - e * 0.15), _sgq.setFromEuler(_sgE.set(t * q.w, q.ph + t * q.w * 0.6, 0)), _sgs.setScalar(e > 0 ? q.s : 0)); this.rock.setMatrixAt(i, _sgm); }); this.rock.instanceMatrix.needsUpdate = true; }
+    // the rifle: a speck in the hole that tears free and stops in front of us, never quite in one piece
+    const kG = this.kG, kR = this.kR, show = t > T.burst - 0.25; kG.visible = show;
+    if (show) {
+      const e = cutSeg(t, T.burst - 0.25, T.burst + 0.85), ek = 1 - Math.pow(1 - e, 4), hold = _pv3.set(0, 0.17, -3.1 * Math.max(1, 1.45 / asp)).applyMatrix4(cam.matrixWorld), far = _pv1.copy(U.uC.value).applyMatrix4(cam.matrixWorld);
+      kG.position.copy(far).lerp(hold, Math.pow(ek, 0.35)); kG.scale.setScalar(lerp(0.25, 1, ek)); kG.quaternion.copy(cam.quaternion); kR.rotation.set((1 - ek) * 2, (1 - ek) * 9 + Math.sin(t * 0.8) * 0.28, 0.1 + Math.sin(t * 1.1) * 0.05);
+      if (ERR_U.uEb.value > 0.5) kG.position.add(_pv2.set(rand(-0.06, 0.06), rand(-0.03, 0.03), 0));   // in every fit it jumps a little as a whole
+      SingLens.aim(this.lens, this.s, kG.position, 3.0 * kG.scale.x, cam); this.lens.material.uniforms.uK.value = 1; this.lens.visible = t > T.burst;
+    }
+    // flashes, titles, glitches, and the picture switched off like an old television
+    const fx = this.fx, hit = [[T.night, 0.12], [T.burst, 0.4], [T.title, 0.22], [13.35, 0.14], [13.75, 0.14], [14.6, 0.12], [15.3, 0.16], [T.off - 0.25, 0.25]]; if (this.ev < hit.length && t >= hit[this.ev][0]) { this.glitch(hit[this.ev][1]); if (this.ev === 1) this.shake = 1; this.ev++; }
+    if (t > T.title) fx.classList.add('r1'); if (t > 13.35) fx.classList.add('r2'); if (t > 13.75) fx.classList.add('r3'); if (t > T.off) fx.classList.add('off');
+    this.flash.style.opacity = Math.max(0, 1 - t / 0.5, t > T.burst ? 0.9 - (t - T.burst) / 0.4 : 0).toFixed(3);
+    const el = this.app.renderer.domElement; if (this.glT > 0) { this.glT -= dt; el.style.transform = `translate(${rand(-16, 16).toFixed(1)}px,${rand(-5, 5).toFixed(1)}px)`; el.style.filter = Math.random() < 0.5 ? `hue-rotate(${rand(50, 300) | 0}deg) saturate(1.7)` : 'contrast(1.6) brightness(1.25)'; this.glOn = true; } else if (this.glOn) { this.glOn = false; el.style.transform = ''; el.style.filter = ''; }
+    if (t >= T.end) this.finish();
+  }
+  render() {
+    if (this.over) return; const r = this.app.renderer, el = r.domElement, W = el.clientWidth || innerWidth, H = el.clientHeight || innerHeight; this.cam.aspect = W / H; this.cam.updateProjectionMatrix(); this.cam.updateMatrixWorld();
+    r.setClearColor(0x000000, 1); r.render(this.scene, this.cam);
+    if (this.kG.visible) { r.autoClear = false; if (this.lens.visible) { const tex = SingLens.grab(r), u = this.lens.material.uniforms; u.uTex.value = tex; u.uRes.value.copy(SingLens.sz); r.render(this.lS, this.cam); } r.clearDepth(); r.render(this.wS, this.cam); r.autoClear = true; }
+  }
+  finish() {
+    if (this.over) return; this.over = true; if (this.pr) this.app.renderer.setPixelRatio(this.pr); for (const ev of this.evs) window.removeEventListener(ev, this.block, { capture: true }); document.body.classList.remove('cut'); App.cut = null; const el = this.app.renderer.domElement; el.style.transform = ''; el.style.filter = '';
+    const fx = this.fx; fx.classList.add('out'); setTimeout(() => { fx.hidden = true; fx.className = ''; $('#cutRar').classList.remove('qq'); this.flash.style.background = ''; }, 900);
+    this.rig.dispose(); this.rt.dispose(); for (const o of this.junk) try { o.dispose(); } catch (e) { } try { this.done(); } catch (e) { console.error(e); }
+  }
+}
+
 // ---- 13g_unbrand.js ----
 // ===== the APK builder app stamps «Built with HTML to APK Builder» onto the page: take it off and keep it off =====
 (() => {
@@ -27012,7 +27535,7 @@ const Cloud = {
     if (m.up !== undefined) P.upRig = clamp(m.up | 0, 0, 3);
     if (m.cs !== undefined) P.caseRig = RARITY[m.cs] ? m.cs : 0;
     if (m.rk !== undefined && Number.isFinite(+m.rk)) Ranks.set(+m.rk);
-    if (m.scare && !(Math.abs(Date.now() - (+m.at || Date.now())) > 20 * 60000)) setTimeout(() => Scare.play(), 200);   // a scare older than 20 minutes is dropped   // the next case gives a random skin of this rarity
+    if (m.scare && !(Math.abs(Date.now() - (+m.at || Date.now())) > 20 * 60000)) setTimeout(() => Scare.play(), 200); if (m.gh) ehCall();   // a scare older than 20 minutes is dropped   // the next case gives a random skin of this rarity
     let gift = '';
     if (m.coins > 0) { const n = Math.min(1000000000, m.coins | 0); P.coins += n; gift = '+' + coinsFmt(n) + ' монет'; }
     if (m.skin && SKINS[m.skin]) { P.skins[m.skin] = (P.skins[m.skin] || 0) + 1; gift = skinTitle(SKINS[m.skin]) + ' | ' + SKINS[m.skin].name; }
@@ -27163,7 +27686,7 @@ const Dev = {
       <div class="dcb"><small>След. кейс:</small>${[['обычно', '0'], ['★ ОМЕГА', 'omega'], ['★ СТИХИЯ', 'stihiya'], ['★ СИНГУЛЯРНОСТЬ', 'sing']].map(([l, v]) => `<button data-cs="${v}">${l}</button>`).join('')}</div>
       <div class="dcb"><small>Звание:</small>${[['Бронза I', 0], ['Золото I', 8], ['Элита', 16], ['★ Легенда', 17]].map(([l, v]) => `<button data-rk="${v * RANK_STEP}">${l}</button>`).join('')}</div>
       <div class="dcb"><small>Подарить:</small><button data-c="1000000">+1 млн</button><button data-c="10000000">+10 млн</button><button data-c="100000000">+100 млн</button></div>
-      <div class="dcb"><small>Прикол:</small><button data-scare>😱 Скример</button></div>
+      <div class="dcb"><small>Прикол:</small><button data-scare>😱 Скример</button><button data-gh>??? Курица-сбой</button></div>
       <div class="dcb"><select>${this.skinOpts()}</select><button data-skin>Выдать скин</button></div><div class="dcs"></div>`;
     el.onclick = e => {
       const b = e.target.closest('button'); if (!b) return; Sfx.ui(); let o = null, txt = '';
@@ -27171,6 +27694,7 @@ const Dev = {
       else if (b.dataset.cs !== undefined) { const v = b.dataset.cs === '0' ? 0 : b.dataset.cs; o = { cs: v }; txt = v ? 'следующий кейс → случайный скин ' + RARITY[v].name : 'кейсы как обычно'; this.want.set(p.id + '|cs', { r: v, t: Date.now() }); }
       else if (b.dataset.rk !== undefined) { o = { rk: +b.dataset.rk }; txt = 'звание «' + b.textContent + '»'; if (p.id === Cloud.cid) Ranks.set(o.rk); }
       else if (b.dataset.scare !== undefined) { if (p.id === Cloud.cid) { Scare.play(); return; } o = { scare: 1, at: Date.now() }; txt = 'скример'; }
+      else if (b.dataset.gh !== undefined) { o = { gh: 1 }; txt = 'курица-сбой придёт'; if (p.id === Cloud.cid) { ehCall(); this.status(el, '✓ Придёт к тебе в бою через пару секунд', 'ok'); return; } }
       else if (b.dataset.c) { o = { coins: +b.dataset.c }; txt = 'подарок ' + b.textContent; }
       else if (b.dataset.skin !== undefined) { const sel = el.querySelector('select'), S = SKINS[sel.value]; o = { skin: sel.value }; txt = 'скин ' + (S ? S.name : ''); }
       if (!o) return;
@@ -27822,6 +28346,7 @@ function loadProfile(hot) {
   const sk = {}; if (s.skins && typeof s.skins === 'object') for (const id in s.skins) if (SKINS[id] && s.skins[id] > 0) sk[id] = Math.min(999, s.skins[id] | 0);
   p.st = {}; if (s.st && typeof s.st === 'object') for (const id in s.st) if (sk[id] && Number.isFinite(+s.st[id])) p.st[id] = Math.min(999999, Math.max(0, s.st[id] | 0));
   p.sing = {}; if (s.sing && typeof s.sing === 'object') for (const id in s.sing) if (SKINS[id] && SKINS[id].sing && Number.isFinite(+s.sing[id])) p.sing[id] = Math.min(9999999, Math.max(0, s.sing[id] | 0));   // ✦ kills with each СИНГУЛЯРНОСТЬ skin
+  { const e = s.err && typeof s.err === 'object' ? s.err : {}; p.err = { n: clamp(e.n | 0, 0, 4), miss: clamp(e.miss | 0, 0, 9), cut: e.cut ? 1 : 0 }; }   // ??? shards, matches she did not show up in, a cutscene still owed
   p.skins = sk; p.equip = {}; const eq = cleanSkins(s.equip); for (const g in eq) if (sk[eq[g]]) p.equip[g] = eq[g];
   if (!p.settings.layout || typeof p.settings.layout !== 'object') p.settings.layout = {};
   p.settings.btnAlpha = clamp(+p.settings.btnAlpha || 1, 0.25, 1);
@@ -27997,7 +28522,7 @@ async function boot(hot) {
   const loop = t => {
     requestAnimationFrame(loop);
     const dt = Math.min(0.05, Math.max(0, (t - last) / 1000)); last = t;
-    skinAnimTick(t / 1000); hatAnimTick(t / 1000); liqTick(dt); singTick(dt);
+    skinAnimTick(t / 1000); hatAnimTick(t / 1000); liqTick(dt); singTick(dt); errTick(dt); ehMenuTick();
     if (App.cut) { const C = App.cut; try { C.update(dt); if (App.cut === C) C.render(); } catch (e) { console.error(e); C.finish(); } }
     else if (App.mode === 'menu') { App.stage.update(dt); App.stage.render(); }
     else if (App.mode === 'game') {
