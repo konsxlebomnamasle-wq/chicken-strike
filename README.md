@@ -4,7 +4,7 @@
 
 ## Скачать на Android
 
-**[Chicken-Strike.apk](https://github.com/konsxlebomnamasle-wq/chicken-strike/raw/apk/Chicken-Strike.apk)**, 16 МБ, Android 7 и новее.
+**[Chicken-Strike.apk](https://github.com/konsxlebomnamasle-wq/chicken-strike/raw/apk/Chicken-Strike.apk)**, 20 МБ, Android 7 и новее.
 
 1. Открой ссылку с телефона и скачай файл.
 2. Открой его и разреши установку из этого источника.
@@ -12,6 +12,6 @@
 
 Чтобы найти, с кем поиграть, нажми в меню «Все лобби».
 
-Текущая версия: **79**
+Текущая версия: **80**
 
 В папке `game/` и файле `latest.json` лежат обновления, игра скачивает их сама.
