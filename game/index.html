@@ -1208,6 +1208,7 @@ body.short #score .sb b{font-size:22px}
 /* ???: a name that keeps falling apart, the strip over the match, and the titles of its cutscene */
 .qq{font-style:normal;display:inline-block;min-width:1.35em;white-space:nowrap;text-shadow:-.07em 0 #ff2a4d,.07em 0 #19e3ff}
 .rar.rr-err{background:#000!important;color:#fff!important}
+.cres.ux.r-err b,.cres.ux.r-err span{background:none;color:#fff;animation:none;filter:none}.cres.ux.r-err b{font-size:40px}.cres.ux.r-err canvas{animation:none}
 #errHud{position:absolute;left:0;right:0;top:calc(var(--sat) + 25%);display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:4}#errHud[hidden]{display:none}
 #errHud.pc{top:calc(var(--sat) + 19%)}#errHud canvas{width:min(290px,calc(var(--vw)*30));margin:calc(var(--vw)*-5) 0}#errHud canvas[hidden]{display:none}
 #errHud b{background:#000;color:#fff;font:900 clamp(22px,calc(var(--vh)*6.4),34px)/1 var(--mh);padding:.22em .6em .3em}
@@ -11005,7 +11006,8 @@ function errTick(dt) {
   Err.st -= dt; if (Err.st <= 0) { Err.st = Err.on ? 0.055 : 0.12; const u = ERR_U; u.uEs.value = Math.random() * 90 + 1; u.uEb.value = Err.on ? rand(0.35, 1) : 0; u.uGo.value = Err.on ? rand(0.008, 0.03) * (Math.random() < 0.5 ? -1 : 1) : 0.0035; u.uGy.value = Err.on ? rand(-0.008, 0.008) : 0; }
   Err.tx -= dt; if (Err.tx <= 0) { Err.tx = 0.09;
     for (const e of document.getElementsByClassName('qq')) e.textContent = errWord();
-    if (App.mode === 'menu' && !App.cut) for (const c of document.querySelectorAll('canvas[data-i="ak_err"]')) if (c.offsetParent && Math.random() < 0.6) { const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.drawImage(errIcon(Math.random() < 0.5 ? 0 : Math.floor(Math.random() * 5)), 0, 0); }
+    if (App.mode === 'menu' && !App.cut) for (const c of document.querySelectorAll('canvas[data-i="ak_err"]')) if (c.offsetParent && Math.random() < 0.6) { const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.drawImage(errIcon(Math.random() < 0.5 ? 0 : Math.floor(Math.random() * 5)), 0, 0, c.width, c.height); }
+    for (const c of document.querySelectorAll('canvas[data-qq]')) if (c.offsetParent) cutGlitch(c);
     for (const c of document.querySelectorAll('canvas[data-shard]')) if (c.offsetParent) errPieces(c, +c.dataset.shard, c.dataset.blank || '#c9c9c4'); }
 }
 
@@ -13931,32 +13933,33 @@ MAPS.sandstone = {
   desc: 'Песчаный город из Standoff 2, как в «Союзниках»: точка A во дворе, кишка, фонтан и дом с балконом. Лишние улицы закрыты.',
   modes: ['allies', 'bomb', 'tdm', 'ffa'], bots: [1, 7],
   prepare: (gl, r) => prepareSandstone(gl, r),
-  // the bombsite is the raised courtyard behind the boxes; bots plant in one of the covered spots of it
-  sites: [{ n: 'A', p: [-18.9, 27.7], r: 4.3, spots: [[-17.4, 25.5], [-21, 26.6], [-18.8, 29.4], [-16.7, 28.1], [-20.3, 25.4]] }],
+  // the bombsite is the raised courtyard behind the boxes, a short run from the attackers' yard: they are there first, and the
+  // defenders come round from the far side through the square, the fountain or the house. Bots plant in one of the covered spots
+  sites: [{ n: 'A', p: [-18.9, 27.7], r: 4.3, spots: [[-17.4, 25.5], [-21, 26.6], [-18.8, 29.4], [-22.3, 29.5], [-20.3, 25.4]] }],
   paint: [['A', -23.6, 2.25, 26.95, 90, 1.7], ['A', -17.9, 1.75, 23.96, 180, 1.05], ['A>', -9.35, 1.75, 21, 90, 0.95]],
   zones: [
-    { n: 'респе Т', p: [28, 5], side: 't' }, { n: 'арке', p: [11, 9], side: 't' }, { n: 'улице', p: [10, 19], side: 't' }, { n: 'миде', p: [0, 6], side: 't' },
-    { n: 'площади', p: [2.5, 25.5], side: 'mid' }, { n: 'фонтане', p: [-3, 20.5], side: 'mid' }, { n: 'кишке', p: [-10.5, 14], side: 'mid' },
-    { n: 'дворе', p: [-18.5, 19], side: 'ct' }, { n: 'точке A', p: [-18.9, 27.7], side: 'ct' }, { n: 'проходе', p: [-25, 20], side: 'ct' },
-    { n: 'переулке', p: [-16, 8], side: 'ct' }, { n: 'воротах', p: [-31, 8], side: 'ct' }, { n: 'респе КТ', p: [-27, 4], side: 'ct' },
+    { n: 'респе Т', p: [-27, 4], side: 't' }, { n: 'воротах', p: [-31, 8], side: 't' }, { n: 'переулке', p: [-16, 8], side: 't' }, { n: 'проходе', p: [-25, 20], side: 't' },
+    { n: 'дворе', p: [-18.5, 19], side: 'mid' }, { n: 'точке A', p: [-18.9, 27.7], side: 'mid' }, { n: 'кишке', p: [-10.5, 14], side: 'mid' }, { n: 'фонтане', p: [-3, 20.5], side: 'mid' },
+    { n: 'площади', p: [2.5, 25.5], side: 'ct' }, { n: 'улице', p: [10, 19], side: 'ct' }, { n: 'арке', p: [11, 9], side: 'ct' }, { n: 'миде', p: [0, 6], side: 'ct' }, { n: 'респе КТ', p: [28, 5], side: 'ct' },
     { n: 'балконе', p: [-13.2, 27], y: 2.8, side: 'mid' }, { n: 'доме', p: [-8.6, 28.6], y: 2.8, side: 'mid' }, { n: 'доме', p: [-1.6, 16.9], y: 2.8, side: 'mid' },
   ],
-  spawns: { red: [28, 5, 4.5], blue: [-27, 4, 4.5] },
-  face: { red: [22, 8.6], blue: [-25.8, 14], any: [0, 15] },
-  // where each attacker waits before going in, and which way it looks: the fountain, the back stairs of the house, the corner of the yard
-  stages: [[-3, 21.3, -9, 19.5], [-4, 27.8, -4, 22], [-8.4, 18.9, -13, 17.3]],
-  // the defenders' places on the site and what each of them watches [x, y, z, look x, y, z]
+  spawns: { red: [-27, 4, 4.5], blue: [28, 5, 4.5] },
+  face: { red: [-25.8, 14], blue: [22, 8.6], any: [0, 15] },
+  // where each attacker waits before going in, and which way it looks: the passage, the top of the kishka, the near side of the yard;
+  // in some rounds (rush) nobody waits: straight onto the site, before the defenders are there
+  stages: [[-25.4, 17, -24.4, 25], [-12.5, 9.9, -11.2, 17.5], [-21.4, 17.8, -14.3, 18.6]], rush: 0.35,
+  // the defenders' places and what each of them watches [x, y, z, look x, y, z]: on the site, in the yard, and further back by the fountain
   posts: [
-    [-20.2, 0.7, 25.3, -14.4, 0.9, 19.2], [-21.6, 0.7, 25.3, -14.6, 0.9, 19.3], [-22.3, 0.8, 29.5, -19.5, 1.3, 23.4],
-    [-24.4, 0.1, 25.3, -18.5, 1.3, 25.4], [-17.4, 0.7, 26, -13.2, 3.4, 27.2], [-21.6, 0, 17.6, -14.3, 0.9, 18.4], [-16.7, 0.7, 29.5, -13.4, 3.4, 26],
+    [-17.4, 0.7, 26, -24.2, 1, 25.2], [-18.8, 0.7, 29.5, -24.2, 1, 25.2], [-16.7, 0, 22.5, -24.2, 1.1, 25.2],
+    [-13.9, 0, 18.3, -12, 0.9, 10], [-9.7, 0, 17.6, -12, 0.9, 9.8], [-6.2, 0, 19.7, -11.2, 0.9, 13.5],
   ],
-  guard: [[-24.1, 1, 25.2], [-14.6, 0.9, 19.3]],   // with the bomb down, the attackers watch the ways back in: the passage and the yard
+  guard: [[-14.6, 0.9, 19.3], [-13.2, 3.4, 27.2]],   // with the bomb down, the attackers watch the ways back in: the yard and the balcony
   // the house between the square and the site: where a chicken of each side waits in it, and what it watches
-  // (attackers: come in from the street or the square and go down on the site from the balcony; defenders: come in from the site)
+  // (attackers: come in from the site over the balcony; defenders: from the street or the square, and look down on the site)
   house: {
-    red: [[-8.9, 2.8, 30.2, -12.4, 3.4, 28.9], [-6.2, 2.8, 28.1, -12.4, 3.4, 28.9], [-11.1, 2.8, 25.3, -11.8, 3.4, 28.9], [-13.2, 2.8, 26.2, -19.2, 1.3, 26.6], [-4.1, 2.8, 20.4, -6.6, 3.4, 24.6]],
-    blue: [[-11, 2.8, 30.2, -5.6, 2.8, 30.9], [-11, 2.8, 25.3, -6.4, 3.4, 24.4], [-13.2, 2.8, 25.3, -14.4, 1, 19.3], [-4.1, 2.8, 19.8, -3, 3.4, 17]],
-    back: [-12.5, 0, 16.5],   // for a retake: round through the alley and the kishka
+    red: [[-8.9, 2.8, 30.2, -4.6, 2.8, 30.7], [-7.6, 2.8, 25.4, -4.6, 3.4, 22], [-4.1, 2.8, 19.8, -3, 3.4, 17], [-11, 2.8, 30.2, -5.6, 2.8, 30.9]],
+    blue: [[-13.2, 2.8, 26.6, -23.8, 1.2, 25.5], [-11.1, 2.8, 25.3, -11.8, 3.4, 28.9], [-6.2, 2.8, 28.1, -12.4, 3.4, 28.9], [-4.1, 2.8, 20.4, -6.6, 3.4, 24.6]],
+    back: [-11.6, 2.8, 28.9],   // for a retake: through the house and down from the balcony
   },
   pickups: { n: 4, gap: 9, seed: 41, degree: 8, avoid: [[-27, 4, 7], [28, 5, 7]] },
   radar: { y0: -0.8, y1: 2.6, lo: 0xa77a45, hi: 0xf6e2b6, edge: '#201a0e' },
@@ -21954,7 +21957,7 @@ let FLASH_SPR_TEX = null;
     this.lob = null; this.blindT = 0; this.sitPref = Math.random() < 0.7 + 0.25 * cf; this.push = false; this.holdT = 0; this.pushTo = null; this.post = null;
     if (G.mode !== 'bomb' || !R || !this.plan) return;
     // Союзники: a longer wait before going in (time for the grenades; careful bots wait longer), and the map's own routes
-    if (G.allies && R.tExecNo !== R.no) { R.tExecNo = R.no; R.tExec = R.len - rand(26 + 10 * cf, 46 + 10 * cf); }
+    if (G.allies && R.tExecNo !== R.no) { R.tExecNo = R.no; R.tExec = Math.random() < (G.world.def.rush || 0) ? R.len + 1 : R.len - rand(26 + 10 * cf, 46 + 10 * cf); }
     const st = G.world.def.stages;
     if (a.team === 'red' && st && st.length) {
       const reds = G.actors.filter(o => o.team === 'red' && o.brain), i = reds.indexOf(a), s = st[(Math.max(0, i) + R.no) % st.length], n = G.nav.nearestXZ(s[0], s[1]);
@@ -25627,8 +25630,8 @@ const Custom = {
     const pr = casePrice(c);
     if (P.coins < pr || this.spinning) return;
     // the prize is decided and saved right away — closing the game mid-spin loses nothing
-    const rg = P.caseRig && RARITY[P.caseRig] ? Object.values(SKINS).filter(q => q.rar === P.caseRig && !q.prize) : null; if (P.caseRig) { P.caseRig = 0; this.app.save(); }
-    const win = (rg && rg.length ? pick(rg) : null) || rollCase(c), N = 48, at = 42, items = [], st = Math.random() < 0.15 && !(P.st && win.id in P.st), dup = (P.skins[win.id] || 0) > 0 && !st, back = dup ? Math.round(pr * 0.4) : 0;
+    const rg = P.caseRig && RARITY[P.caseRig] ? Object.values(SKINS).filter(q => q.rar === P.caseRig && (!q.prize || q.rar === 'err')) : null; if (P.caseRig) { P.caseRig = 0; this.app.save(); }
+    const win = (rg && rg.length ? pick(rg) : null) || rollCase(c), N = 48, at = 42, items = [], st = win.rar !== 'err' && Math.random() < 0.15 && !(P.st && win.id in P.st), dup = (P.skins[win.id] || 0) > 0 && !st, back = dup ? Math.round(pr * 0.4) : 0;
     if (st) { P.st = P.st || {}; P.st[win.id] = 0; }   // StatTrak™: counts your kills with this skin
     P.coins -= pr - back; P.skins[win.id] = (P.skins[win.id] || 0) + 1; app.save(); UI.updateWallet();
     for (let i = 0; i < N; i++) items.push(i === at ? win : rollCase(c));
@@ -25636,7 +25639,7 @@ const Custom = {
     const scr = $('#caseOpen'); scr.hidden = false; $('#caseFx').innerHTML = ''; $('#caseTitle').textContent = c.name; $('#caseRes').hidden = true; $('#caseClose').hidden = true; $('#caseWin').hidden = false;
     const strip = $('#caseStrip');
     strip.style.transform = 'none';
-    strip.innerHTML = items.map((s, i) => i === at && cut ? `<div class="ci rr-infinity" style="--rc:#ffd34d"><canvas width="320" height="200"></canvas><b>★ ${s.gun === 'knife' ? 'Особый нож' : 'Особый предмет'}</b><span>???</span></div>` : `<div class="ci" style="--rc:${RARITY[s.rar].col}"><canvas width="320" height="200"></canvas><b>${esc(skinTitle(s))}</b><span>${esc(s.name)}</span></div>`).join('');
+    strip.innerHTML = items.map((s, i) => i === at && s.rar === 'err' ? `<div class="ci" style="--rc:#fff;background:#000"><canvas width="320" height="200" data-qq></canvas><b>${QQ}</b><span>${QQ}</span></div>` : i === at && cut ? `<div class="ci rr-infinity" style="--rc:#ffd34d"><canvas width="320" height="200"></canvas><b>★ ${s.gun === 'knife' ? 'Особый нож' : 'Особый предмет'}</b><span>???</span></div>` : `<div class="ci" style="--rc:${RARITY[s.rar].col}"><canvas width="320" height="200"></canvas><b>${esc(skinTitle(s))}</b><span>${esc(s.name)}</span></div>`).join('');
     const cvs = $$('#caseStrip canvas');
     items.forEach((s, i) => { if (i === at && cut) { cvs[i].getContext('2d').drawImage(cutMystery(s), 0, 0); return; } cvs[i].getContext('2d').drawImage(skinIcon(app, s.id), 0, 0); if (s.div) cvs[i].parentNode.classList.add('dv'); if (s.ultra) cvs[i].parentNode.classList.add('rr-' + s.rar); });
     const itemW = strip.firstElementChild.getBoundingClientRect().width + 8, box = $('#caseWin').getBoundingClientRect().width;
@@ -25650,7 +25653,7 @@ const Custom = {
       const t = clamp((performance.now() - t0) / T, 0, 1), x = target * ease(t);
       strip.style.transform = `translateX(${-x}px)`;
       const ci = Math.floor((x + box / 2) / itemW); if (ci !== lastI) { lastI = ci; Sfx.click(null, 0.25 + 0.2 * (1 - t)); }
-      if (t < 1) requestAnimationFrame(step); else setTimeout(() => cut ? playCut(app, win, () => this.caseDone(c, win, back, st)) : this.caseDone(c, win, back, st), cut ? 700 : 350);
+      if (t < 1) requestAnimationFrame(step); else if (cut && win.rar === 'err') { for (const d of [0, 130, 420, 560]) setTimeout(() => Sfx.errS('blip'), d); setTimeout(() => playCut(app, win, () => this.caseDone(c, win, back, st)), 900); } else setTimeout(() => cut ? playCut(app, win, () => this.caseDone(c, win, back, st)) : this.caseDone(c, win, back, st), cut ? 700 : 350);
     };
     requestAnimationFrame(step);
   },
@@ -25659,8 +25662,8 @@ const Custom = {
     this.spinning = false;
     const extra = back ? `Повтор — вернули ${back} монет` : '';
     // the rarer, the louder: every tier from epic up adds a sound
-    const rk = RAR_ORDER.indexOf(s.rar), at = r => rk >= RAR_ORDER.indexOf(r);
-    if (at('epic')) Sfx.roundEnd(true); else Sfx.buy();
+    const er = s.rar === 'err', rk = er ? -1 : RAR_ORDER.indexOf(s.rar), at = r => rk >= RAR_ORDER.indexOf(r);
+    if (er) Sfx.errS('full'); else if (at('epic')) Sfx.roundEnd(true); else Sfx.buy();
     if (at('gold')) setTimeout(() => Sfx.defused(), 450);
     if (at('relic')) setTimeout(() => Sfx.roundEnd(true), 1100);
     if (at('divine')) { setTimeout(() => Sfx.lap && Sfx.lap(true), 1700); setTimeout(() => Sfx.boost && Sfx.boost(2), 200); }
@@ -25669,9 +25672,11 @@ const Custom = {
     if (s.rar === 'infinity' || s.rar === 'absolute' || s.rar === 'omega' || s.rar === 'stihiya' || s.rar === 'sing') { for (const d of [1500, 2200, 3800]) setTimeout(() => Sfx.lap && Sfx.lap(true), d); const sc = $('#caseOpen'); sc.classList.remove('shake'); void sc.offsetWidth; sc.classList.add('shake'); }
     $('#caseWin').hidden = true;
     const res = $('#caseRes'); res.hidden = false; res.style.setProperty('--rc', RARITY[s.rar].col); res.className = 'cres r-' + s.rar + (s.div ? ' dv' : '') + (s.ultra ? ' ux' : '');
+    if (er) { this.caseBurst(s); setTimeout(() => { if (!$('#caseRes').hidden) this.caseBurst(s, true); }, 700); }
     if (at('mythic')) { this.caseBurst(s); if (s.rar === 'infinity' || s.rar === 'eternal' || s.rar === 'absolute' || s.rar === 'omega' || s.rar === 'stihiya' || s.rar === 'sing') setTimeout(() => { if (!$('#caseRes').hidden) this.caseBurst(s, true); }, 900); if (s.rar === 'absolute' || s.rar === 'omega' || s.rar === 'stihiya' || s.rar === 'sing') setTimeout(() => { if (!$('#caseRes').hidden) this.caseBurst(s, true); }, 1800); if (s.rar === 'omega' || s.rar === 'sing') setTimeout(() => { if (!$('#caseRes').hidden) this.caseBurst(s, true); }, 2700); }
     const pc = $('#caseResPic').getContext('2d'); pc.clearRect(0, 0, 640, 400); pc.drawImage(skinIcon(app, s.id, null, 640, 400), 0, 0);
     $('#caseResName').textContent = (st ? 'StatTrak™ ' : '') + skinTitle(s) + ' | ' + s.name; $('#caseResRar').textContent = RARITY[s.rar].name + (extra ? ' · ' + extra : '');
+    if (er) { $('#caseResPic').dataset.i = s.id; $('#caseResName').innerHTML = 'AK-47 ' + QQ; $('#caseResRar').innerHTML = QQ + (extra ? ' ' + extra : ''); } else delete $('#caseResPic').dataset.i;   // (its picture and its name never stand still)
     const eq = (P.equip || {})[s.gun] === s.id;
     $('#caseEquip').textContent = eq ? 'Уже надет' : 'Надеть'; $('#caseEquip').disabled = eq;
     $('#caseEquip').onclick = () => { Sfx.ui(); P.equip[s.gun] = s.id; app.save(); $('#caseEquip').textContent = 'Надет!'; $('#caseEquip').disabled = true; if (Net.status === 'connected') Net.send(Net.hello()); };
@@ -25683,7 +25688,7 @@ const Custom = {
   caseBurst(s, again) {
     const box = $('#caseFx'), div = s.rar === 'divine', ux = !!s.ultra, inf = s.rar === 'infinity' || s.rar === 'absolute' || s.rar === 'omega' || s.rar === 'stihiya' || s.rar === 'sing';
     const n = inf ? 130 : ux ? 90 : div ? 64 : s.rar === 'relic' ? 40 : 26;
-    const UXC = { stellar: ['#5ad1ff', '#ffffff', '#9fe4ff', '#2f8dff'], ethereal: ['#c084ff', '#ff9ef0', '#7ef1ff', '#ffffff'], eternal: ['#ffd86b', '#ff8a1a', '#fff3c4', '#ffffff'], infinity: ['#ff2d75', '#ff9a1a', '#ffe27a', '#4dff8a', '#2dd6ff', '#7b5cff', '#ffffff'], absolute: ['#ffffff', '#fff2a6', '#ffd36a', '#ff7ad9', '#7dfff0', '#b28bff'], stihiya: ['#ff4a00', '#ffd36b', '#1a8cff', '#bff6ff', '#6dff1a', '#ffffff'], sing: ['#b266ff', '#ff7a1a', '#fff2c8', '#00e5ff', '#ff2df0', '#ffffff'], omega: ['#3dfff2', '#ff3df0', '#ffffff', '#7d5cff', '#00e5ff'] };
+    const UXC = { err: ['#ffffff', '#ff2a4d', '#19e3ff', '#8c8c8c'], stellar: ['#5ad1ff', '#ffffff', '#9fe4ff', '#2f8dff'], ethereal: ['#c084ff', '#ff9ef0', '#7ef1ff', '#ffffff'], eternal: ['#ffd86b', '#ff8a1a', '#fff3c4', '#ffffff'], infinity: ['#ff2d75', '#ff9a1a', '#ffe27a', '#4dff8a', '#2dd6ff', '#7b5cff', '#ffffff'], absolute: ['#ffffff', '#fff2a6', '#ffd36a', '#ff7ad9', '#7dfff0', '#b28bff'], stihiya: ['#ff4a00', '#ffd36b', '#1a8cff', '#bff6ff', '#6dff1a', '#ffffff'], sing: ['#b266ff', '#ff7a1a', '#fff2c8', '#00e5ff', '#ff2df0', '#ffffff'], omega: ['#3dfff2', '#ff3df0', '#ffffff', '#7d5cff', '#00e5ff'] };
     const cols = UXC[s.rar] || (div ? ['#ff6bf2', '#6bf0ff', '#ffe27a', '#ffffff', '#a37bff', '#7dff9a'] : [RARITY[s.rar].col, '#ffffff', '#ffe27a']);
     let h = again ? '' : '<i class="flash"></i>';
     for (let i = 0; i < n; i++) { const a = Math.random() * TAU, d = 120 + Math.random() * (div ? 380 : 260), sz = 4 + Math.random() * (div ? 9 : 6); h += `<b style="--x:${(Math.cos(a) * d).toFixed(0)}px;--y:${(Math.sin(a) * d * 0.7).toFixed(0)}px;--r:${(Math.random() * 720 - 360).toFixed(0)}deg;--s:${sz.toFixed(1)}px;--c:${pick(cols)};--d:${(0.9 + Math.random() * 1.1).toFixed(2)}s;--w:${(Math.random() * 0.25).toFixed(2)}s"></b>`; }
@@ -25925,7 +25930,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 78;
+const GAME_BUILD = 79;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/house.glb": "5b4bba0df615", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "models/sandstone.glb": "8d0e20086148", "models/sounds.glb": "7ec5789c9a02", "maps/dust2.jpg": "e80caf88e48c", "maps/sandyards.jpg": "bb01296a8408", "maps/mirage.jpg": "6b380b6db2a6", "maps/arena.jpg": "d2133aa18260", "maps/island.jpg": "4bf684e5784f", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "6fa56167ce49", "maps/sandstone.jpg": "2dd388256e51", "maps/bank.jpg": "8c7d00377035", "maps/hop.jpg": "93b73d595f6c", "maps/ny.jpg": "23ef27a6ace0", "maps/yard.jpg": "2a3b372a755d", "maps/house.jpg": "a670d21b7149"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -26209,12 +26214,19 @@ Object.assign(Custom, {
 // ===== the cutscene for the very best knives out of the Case of Eternity — it can't be skipped =====
 // a dark void, the case shakes and cracks with light, the lid blows off, the knife rises spinning and flips open under the rays
 const CUT_T = { burst: 4.0, title: 6.1, name: 6.7, val: 7.3, flash: 9.75, end: 10.35 };
-const cutWants = (c, s) => !!(c && s && ((c.id === 'eternal' || c.id === 'absolute') && s.gun === 'knife' && (s.rar === 'infinity' || s.rar === 'eternal') || s.rar === 'omega' || s.rar === 'stihiya' || s.rar === 'sing'));
+const cutWants = (c, s) => !!(c && s && ((c.id === 'eternal' || c.id === 'absolute') && s.gun === 'knife' && (s.rar === 'infinity' || s.rar === 'eternal') || s.rar === 'omega' || s.rar === 'stihiya' || s.rar === 'sing' || s.rar === 'err'));
 const _pv1 = new V3(), _pv2 = new V3(), _pv3 = new V3(), _pv4 = new V3();
 const cutSeg = (t, a, b) => clamp((t - a) / (b - a), 0, 1), cutIO = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, cutO = k => 1 - Math.pow(1 - k, 3);
 function cutTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return new THREE.CanvasTexture(c); }
 // the strip tile that hides the prize until the cutscene shows it
+// (??? hides behind a black tile that never holds its picture: redrawn by errTick)
+function cutGlitch(c) {
+  const x = c.getContext('2d'), W = c.width, H = c.height; x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.font = '900 112px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  const w = errWord(), j = Math.random() < 0.4 ? rand(-16, 16) : 4; for (const [o, col] of [[-j, '#ff2a4d'], [j, '#19e3ff'], [0, '#ffffff']]) { x.fillStyle = col; x.fillText(w, W / 2 + o, H / 2 + 6); }
+  for (let i = 0; i < 4; i++) { const y = Math.random() * H | 0, h = 6 + Math.random() * 22 | 0; x.drawImage(c, 0, y, W, h, rand(-34, 34), y, W, h); }
+}
 function cutMystery(s) {
+  if (s.rar === 'err') { const c = document.createElement('canvas'); c.width = 320; c.height = 200; cutGlitch(c); return c; }
   const c = document.createElement('canvas'); c.width = 320; c.height = 200; const x = c.getContext('2d'), col = RARITY[s.rar].col;
   const g = x.createRadialGradient(160, 100, 4, 160, 100, 190); g.addColorStop(0, '#3a1030'); g.addColorStop(0.55, '#12051c'); g.addColorStop(1, '#05020a'); x.fillStyle = g; x.fillRect(0, 0, 320, 200);
   x.save(); x.translate(160, 96); x.globalCompositeOperation = 'lighter';
@@ -27877,7 +27889,7 @@ const Dev = {
     const el = document.createElement('div'); el.className = 'dcr'; el.dataset.id = p.id;
     el.innerHTML = `<div class="dci"><b></b><span></span></div>
       <div class="dcb"><small>Апгрейд:</small>${[['обычно', 0], ['шанс ×2', 1], ['100% залетит', 2], ['★ золотая карта', 3]].map(([l, v]) => `<button data-up="${v}">${l}</button>`).join('')}</div>
-      <div class="dcb"><small>След. кейс:</small>${[['обычно', '0'], ['★ ОМЕГА', 'omega'], ['★ СТИХИЯ', 'stihiya'], ['★ СИНГУЛЯРНОСТЬ', 'sing']].map(([l, v]) => `<button data-cs="${v}">${l}</button>`).join('')}</div>
+      <div class="dcb"><small>След. кейс:</small>${[['обычно', '0'], ['★ ОМЕГА', 'omega'], ['★ СТИХИЯ', 'stihiya'], ['★ СИНГУЛЯРНОСТЬ', 'sing'], ['??? Калаш', 'err']].map(([l, v]) => `<button data-cs="${v}">${l}</button>`).join('')}</div>
       <div class="dcb"><small>Звание:</small>${[['Бронза I', 0], ['Золото I', 8], ['Элита', 16], ['★ Легенда', 17]].map(([l, v]) => `<button data-rk="${v * RANK_STEP}">${l}</button>`).join('')}</div>
       <div class="dcb"><small>Подарить:</small><button data-c="1000000">+1 млн</button><button data-c="10000000">+10 млн</button><button data-c="100000000">+100 млн</button></div>
       <div class="dcb"><small>Прикол:</small><button data-scare>😱 Скример</button><button data-gh>??? Курица-сбой</button></div>
@@ -27885,7 +27897,7 @@ const Dev = {
     el.onclick = e => {
       const b = e.target.closest('button'); if (!b) return; Sfx.ui(); let o = null, txt = '';
       if (b.dataset.up !== undefined) { o = { up: +b.dataset.up }; txt = 'удача в апгрейде «' + b.textContent + '»'; this.want.set(p.id, { r: o.up, t: Date.now() }); }
-      else if (b.dataset.cs !== undefined) { const v = b.dataset.cs === '0' ? 0 : b.dataset.cs; o = { cs: v }; txt = v ? 'следующий кейс → случайный скин ' + RARITY[v].name : 'кейсы как обычно'; this.want.set(p.id + '|cs', { r: v, t: Date.now() }); }
+      else if (b.dataset.cs !== undefined) { const v = b.dataset.cs === '0' ? 0 : b.dataset.cs; if (v === 'err' && p.id !== Cloud.cid && ((Cloud.on.get(p.id) || p).v | 0) < 79) { this.status(el, 'У игрока старая версия: пусть сначала обновит игру до 79', 'bad'); return; } o = { cs: v }; txt = v === 'err' ? 'следующий кейс → калаш ???' : v ? 'следующий кейс → случайный скин ' + RARITY[v].name : 'кейсы как обычно'; this.want.set(p.id + '|cs', { r: v, t: Date.now() }); }
       else if (b.dataset.rk !== undefined) { o = { rk: +b.dataset.rk }; txt = 'звание «' + b.textContent + '»'; if (p.id === Cloud.cid) Ranks.set(o.rk); }
       else if (b.dataset.scare !== undefined) { if (p.id === Cloud.cid) { Scare.play(); return; } o = { scare: 1, at: Date.now() }; txt = 'скример'; }
       else if (b.dataset.gh !== undefined) { o = { gh: 1 }; txt = 'курица-сбой придёт'; if (p.id === Cloud.cid) { ehCall(); this.status(el, '✓ Придёт к тебе в бою через пару секунд', 'ok'); return; } }
