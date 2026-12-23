@@ -314,6 +314,7 @@ html::before,html::after,body::before,body::after{content:none!important;display
 .dcb button{background:#162b1a;color:#c9f7d0;border:1px solid #2ea043;border-radius:7px;padding:4px 8px;font:inherit;font-size:12px;cursor:pointer}.dcb button.on{background:#2ea043;color:#06140a;font-weight:800}
 .dcb select{flex:1;min-width:160px;max-width:100%;background:#0d1117;color:#c9f7d0;border:1px solid #2ea043;border-radius:7px;padding:4px;font:inherit;font-size:12px}
 .dcEmpty{opacity:.75;font-size:13px}
+.dcAcc{padding:0 14px}.dcAcc input{background:#0d1117;color:#c9f7d0;border:1px solid #2ea043;border-radius:7px;padding:4px 8px;font:inherit;font-size:12px;width:150px;user-select:text;-webkit-user-select:text}.dcAcc span{font-size:13px;user-select:text;-webkit-user-select:text}
 #dcNet{font-size:11px;opacity:.75;padding:6px 14px 0;line-height:1.5}
 #flashFx{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:40}
 .dcr.off{opacity:.55}.dcs{font-size:12px;margin-top:6px}.dcs:empty{display:none}.dcs.ok{color:#56d364}.dcs.bad{color:#ff7b72}.dcs.wait{color:#e3b341}
@@ -906,6 +907,8 @@ input[type=range][disabled]{opacity:.4}
 input::placeholder{color:#80807c;opacity:1}
 .accF{display:flex;gap:6px;margin-bottom:6px}
 .accIn{margin:0 0 6px}
+#accMore{margin-top:8px}.accF .btn{flex:none}.accCode{display:block;width:max-content;max-width:100%;margin:2px 0 8px;padding:.2em .5em .3em;background:#000;color:#fff;font:900 34px/1 var(--mh);letter-spacing:.05em;white-space:nowrap;user-select:all;-webkit-user-select:all}
+#accKey{text-transform:uppercase}#accKey::placeholder{text-transform:none}#updInfo{font-variant-numeric:tabular-nums}
 #codeInfo.good{color:#177a35;font-weight:700}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:14px}
 .keys kbd{font:700 14px/1.4 var(--mb);white-space:nowrap}
@@ -25852,7 +25855,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 75;
+const GAME_BUILD = 76;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/house.glb": "5b4bba0df615", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "models/sandstone.glb": "8d0e20086148", "models/sounds.glb": "7ec5789c9a02", "maps/dust2.jpg": "e80caf88e48c", "maps/sandyards.jpg": "bb01296a8408", "maps/mirage.jpg": "6b380b6db2a6", "maps/arena.jpg": "d2133aa18260", "maps/island.jpg": "4bf684e5784f", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "6fa56167ce49", "maps/sandstone.jpg": "2dd388256e51", "maps/bank.jpg": "8c7d00377035", "maps/hop.jpg": "93b73d595f6c", "maps/ny.jpg": "23ef27a6ace0", "maps/yard.jpg": "2a3b372a755d", "maps/house.jpg": "a670d21b7149"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -25915,12 +25918,14 @@ const Updater = {
     const j = this.info; if (!j || this.busy) return;
     this.busy = true;
     const go = $('#bUpdGo'), later = $('#bUpdLater'), bar = $('#updBar'), barI = $('#updBarI'), info = $('#updInfo');
-    go.disabled = later.disabled = true; bar.hidden = false;
+    go.disabled = later.disabled = true; bar.hidden = false; let spd = 0;
     try {
       try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { }
       const { todo, have, bytes } = await this.plan(j);
-      let done = 0;
-      const show = (extra = 0) => { const k = bytes ? Math.min(1, (done + extra) / bytes) : 1; barI.style.width = Math.round(4 + k * 92) + '%'; info.textContent = 'Скачиваем… ' + Math.round(k * 100) + '%'; };
+      let done = 0, cur = 0, say = ''; const pts = [[performance.now(), 0]], mbs = b => (b / 1e6).toFixed(b < 1e7 ? 1 : 0).replace('.', ',');
+      // how fast it comes: over the last three seconds, looked at every 0.4 s (so a stalled download is seen to stand still)
+      spd = setInterval(() => { const now = performance.now(); pts.push([now, cur]); while (pts.length > 2 && now - pts[0][0] > 3000) pts.shift(); const v = (cur - pts[0][1]) / Math.max(0.2, (now - pts[0][0]) / 1000); say = v >= 1e6 ? mbs(v) + ' МБ/с' : Math.round(v / 1000) + ' КБ/с'; show(cur - done); }, 400);
+      const show = (extra = 0) => { cur = done + extra; const k = bytes ? Math.min(1, (done + extra) / bytes) : 1; barI.style.width = Math.round(4 + k * 92) + '%'; info.textContent = 'Скачиваем… ' + Math.round(k * 100) + '%' + (bytes ? ', ' + mbs(Math.min(cur, bytes)) + ' из ' + mbs(bytes) + ' МБ' : '') + (say ? ', ' + say : ''); };
       show();
       // everything but the game page itself first; the page goes last, so a cut-off download never starts half a version
       for (const t of todo.filter(t => t.p !== 'index.html').concat(todo.filter(t => t.p === 'index.html'))) {
@@ -25940,11 +25945,11 @@ const Updater = {
       // (or that our phone app carries itself in the same version)
       for (const k of await CSU.keys()) if (k !== 'meta' && (!j.files[k] || k !== 'index.html' && inApk(k, j.files[k].h))) { await CSU.del(k); delete have[k]; }
       await CSU.put('meta', { data: have });
-      CSU.setState({ build: j.build, ok: 0, tries: 0 });
+      clearInterval(spd); CSU.setState({ build: j.build, ok: 0, tries: 0 });
       barI.style.width = '100%'; info.textContent = 'Готово! Перезапускаем игру…';
       setTimeout(() => location.reload(), 700);
     } catch (e) {
-      this.busy = false; go.disabled = later.disabled = false; bar.hidden = true;
+      clearInterval(spd); this.busy = false; go.disabled = later.disabled = false; bar.hidden = true;
       info.textContent = 'Не получилось: ' + (e.message || e) + '. Проверь интернет и нажми ещё раз.';
     }
   },
@@ -27547,7 +27552,7 @@ const Cloud = {
   peek(t, ms) { this.watch(t, true); const P = this.pk || (this.pk = {}); clearTimeout(P[t]); P[t] = setTimeout(() => { delete P[t]; this.unwatch(t); }, ms); },
   rollCall() { this.pub('rc', { id: this.cid, t: Date.now() }); },
   pub(t, m, retain) { let n = 0; for (const c of this.conns) if (c.pub(t, m, retain)) n++; return n; },
-  up() { setTimeout(() => this.beat(), 800); Account.render(); Dev.redo(); if (Dev.open) setTimeout(() => this.rollCall(), 1200); },
+  up() { setTimeout(() => this.beat(), 800); if (!Account.seen) setTimeout(() => Account.check(true), 300); Account.render(true); Dev.redo(); if (Dev.open) setTimeout(() => this.rollCall(), 1200); },
   msg(t, m, ret) {
     if (t.startsWith('on/')) {
       if (!m.id || m.id === this.cid) return; const now = Date.now(), o = this.on.get(m.id);
@@ -27616,42 +27621,77 @@ const Cloud = {
 };
 const Account = {
   hash(login, pass) { return sha256(login.toLowerCase() + '\u0001' + pass + '\u0001chickstrike'); },
+  // the recovery code: made with the account, kept on the phone that made it; the servers hold only its fingerprint (m.r).
+  // Whoever has the code may set a new password. pt = when the password was set: the newer one always wins
+  newCode() { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', u = crypto.getRandomValues(new Uint32Array(12)); let s = ''; for (let i = 0; i < 12; i++) s += (i && i % 4 === 0 ? '-' : '') + A[u[i] % A.length]; return s; },
+  norm: c => String(c || '').toUpperCase().replace(/[АВЕКМНРСТУХ]/g, x => 'ABEKMHPCTYX'['АВЕКМНРСТУХ'.indexOf(x)]).replace(/[^A-Z0-9]/g, ''),   // (typed on a Russian keyboard is fine too)
+  rhash(login, code) { return sha256(login.toLowerCase() + '\u0001' + this.norm(code) + '\u0001chickrecover'); },
+  mine(login, code) { const o = Store.get('chickenStrike.accCodes', null) || {}, k = login.toLowerCase(); if (code) { o[k] = code; Store.set('chickenStrike.accCodes', o); } return o[k] || ''; },
+  // the code of the account you are in (accounts made before there were codes get theirs here)
+  code() {
+    const A = App.profile.acc; if (!A) return ''; const c = A.c || this.mine(A.n); if (c && A.r === this.rhash(A.n, c)) return c;
+    A.c = this.newCode(); A.r = this.rhash(A.n, A.c); this.mine(A.n, A.c); App.save(); this.flush(true); return A.c;
+  },
+  // you are in on this phone, so it is yours: a new password without the old one
+  change(pass) {
+    const A = App.profile.acc; if (!A) return ''; if (pass.length < 4) return 'Пароль: минимум 4 символа'; if (!Cloud.live()) return 'Нет связи с сервером, проверь интернет';
+    A.h = this.hash(A.n, pass); A.pt = Date.now(); App.save(); this.flush(true); return '';
+  },
+  put(m, pass) { const t = Date.now(), o = { v: 1, n: m.n, h: this.hash(m.n, pass), t, pt: t, r: m.r || '', dev: Cloud.cid, d: m.d }; return Cloud.pub('acc/' + m.n.toLowerCase(), o, true) ? o : null; },
+  async reset(login, code, pass) {
+    if (!this.valid(login)) return 'Введи ник аккаунта'; if (this.norm(code).length !== 12) return 'Введи код восстановления: 12 букв и цифр'; if (pass.length < 4) return 'Новый пароль: минимум 4 символа'; if (!Cloud.live()) return 'Нет связи с сервером, проверь интернет';
+    const m = await this.fetch(login); if (!m) return 'Аккаунт не найден'; if (!m.d || typeof m.d !== 'object') return 'Аккаунт повреждён';
+    if (!m.r) return 'У этого аккаунта ещё нет кода. Его можно получить на телефоне, где ты в него вошёл: Настройки, «Код восстановления»'; if (m.r !== this.rhash(m.n, code)) return 'Код не подходит';
+    const o = this.put(m, pass); if (!o) return 'Нет связи с сервером, попробуй ещё раз';
+    const d = m.d; d.acc = { n: o.n, h: o.h, t: o.t, pt: o.pt, r: o.r, c: this.mine(o.n) }; Store.set(SAVE_KEY, d); this.leaving = true; setTimeout(() => location.reload(), 900); return '';
+  },
+  // from the console: a new password for somebody who has lost both the password and the code
+  async give(login) {
+    if (!this.valid(login)) return { e: 'Введи ник аккаунта' }; if (!Cloud.live()) return { e: 'Нет связи с сервером' }; const m = await this.fetch(login); if (!m) return { e: 'Аккаунт не найден' };
+    const p = String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000), o = this.put(m, p), A = App.profile.acc; if (!o) return { e: 'Нет связи с сервером' }; if (A && A.n.toLowerCase() === m.n.toLowerCase()) { A.h = o.h; A.pt = o.pt; A.t = o.t; Store.set(SAVE_KEY, App.profile); } return { n: m.n, p };
+  },
   valid: login => /^[A-Za-z0-9_\u0400-\u04FF]{3,16}$/.test(login),
   // ask the servers for an account: the newest copy among those that answer within a few seconds
   fetch(login) {
     const key = login.toLowerCase();
-    return new Promise(res => { let best = null; this.wait = { key, on: m => { if (!best || (m.t || 0) > (best.t || 0)) best = m; } }; Cloud.peek('acc/' + key, 4000); setTimeout(() => { this.wait = null; res(best); }, 3500); });
+    return new Promise(res => { let best = null; this.wait = { key, on: m => { if (!best || (m.pt || 0) > (best.pt || 0) || ((m.pt || 0) === (best.pt || 0) && (m.t || 0) > (best.t || 0))) best = m; } }; Cloud.peek('acc/' + key, 4000); setTimeout(() => { this.wait = null; res(best); }, 3500); });
   },
   msg(key, m) {
     if (this.wait && this.wait.key === key) this.wait.on(m);
-    const A = App.profile.acc; if (!A || A.n.toLowerCase() !== key || m.h !== A.h) return;
+    const A = App.profile.acc; if (!A || A.n.toLowerCase() !== key || this.leaving) return; this.seen = true;
+    if (m.h !== A.h) {   // the password was changed on another phone: this one has to come in again. Or ours is the newer one: send it
+      if ((m.pt || 0) > (A.pt || 0)) { delete App.profile.acc; Store.set(SAVE_KEY, App.profile); this.render(); Updater.toast('Пароль аккаунта ' + m.n + ' поменяли. Войди с новым паролем'); } else if ((A.pt || 0) > (m.pt || 0)) this.soon();
+      return;
+    }
+    if (m.r && m.r !== A.r) { A.r = m.r; delete A.c; }
     // the same account was saved on another phone more recently: take that progress; ours is newer: send ours
     if (m.dev !== Cloud.cid && (m.t || 0) > (A.t || 0) + 1000) this.adopt(m);
     else if ((m.t || 0) < (A.t || 0)) this.soon();
   },
   // was the account saved on another phone meanwhile? (looked at on start and every 2 minutes in the menu)
-  check() { const A = App.profile.acc; if (A && A.n && App.mode === 'menu' && !document.hidden) Cloud.peek('acc/' + A.n.toLowerCase(), 6000); },
+  check(any) { const A = App.profile.acc; if (A && A.n && (any || App.mode === 'menu') && !document.hidden) { Cloud.peek('acc/' + A.n.toLowerCase(), 6000); if (!this.seen) setTimeout(() => { if (Cloud.live()) this.seen = true; }, 6500); } },
   adopt(m) {
     if (App.mode !== 'menu' || App.cut || Custom.spinning || Custom.upBusy || Dev.open) { this.pending = m; return; }
     this.pending = null; const d = m.d; if (!d || typeof d !== 'object') return;
-    d.acc = { n: m.n, h: m.h, t: m.t }; Store.set(SAVE_KEY, d); Updater.toast('Загружаю прогресс аккаунта…'); setTimeout(() => location.reload(), 700);
+    const A = App.profile.acc || {}; d.acc = { n: m.n, h: m.h, t: m.t, pt: m.pt || A.pt || 0, r: m.r || A.r || '', c: m.r && m.r !== A.r ? '' : A.c || '' }; Store.set(SAVE_KEY, d); this.leaving = true; Updater.toast('Загружаю прогресс аккаунта…'); setTimeout(() => location.reload(), 700);
   },
   pack() { const d = JSON.parse(JSON.stringify(App.profile)); delete d.acc; delete d.cmdSeen; delete d.upRig; return d; },
   // every save goes up a few seconds later (bundled)
   saved() { if (App.profile.acc) this.soon(); },
   soon() { clearTimeout(this.st); this.st = setTimeout(() => this.flush(), 4000); },
-  flush() {
-    clearTimeout(this.st); const P = App.profile, A = P.acc; if (!A || !Cloud.live()) return;
+  flush(now) {
+    clearTimeout(this.st); const P = App.profile, A = P.acc; if (!A || !Cloud.live() || this.leaving) return;
+    if (!this.seen && !now) { if (!document.hidden) this.soon(); return; }   // first look at what lies there: a phone with an old password must not write over a new one
     const t = Date.now();
-    if (Cloud.pub('acc/' + A.n.toLowerCase(), { v: 1, n: A.n, h: A.h, t, dev: Cloud.cid, d: this.pack() }, true)) { A.t = t; Store.set(SAVE_KEY, P); this.render(true); }
+    if (Cloud.pub('acc/' + A.n.toLowerCase(), { v: 1, n: A.n, h: A.h, t, pt: A.pt || 0, r: A.r || '', dev: Cloud.cid, d: this.pack() }, true)) { A.t = t; Store.set(SAVE_KEY, P); this.render(true); }
   },
   async register(login, pass) {
     if (!this.valid(login)) return 'Ник: 3–16 букв или цифр, без пробелов';
     if (pass.length < 4) return 'Пароль: минимум 4 символа';
     if (!Cloud.live()) return 'Нет связи с сервером — проверь интернет';
     if (await this.fetch(login)) return 'Такой ник уже занят';
-    const P = App.profile; P.acc = { n: login, h: this.hash(login, pass), t: 0 };
-    App.save(); this.flush(); return '';
+    const P = App.profile, c = this.newCode(); P.acc = { n: login, h: this.hash(login, pass), t: 0, pt: Date.now(), r: this.rhash(login, c), c }; this.mine(login, c);
+    App.save(); this.flush(true); return '';
   },
   async login(login, pass) {
     if (!this.valid(login) || !pass) return 'Введи ник и пароль';
@@ -27660,28 +27700,50 @@ const Account = {
     if (!m) return 'Аккаунт не найден';
     if (m.h !== this.hash(login, pass)) return 'Неверный пароль';
     const d = m.d; if (!d || typeof d !== 'object') return 'Аккаунт повреждён';
-    d.acc = { n: m.n, h: m.h, t: m.t }; Store.set(SAVE_KEY, d); setTimeout(() => location.reload(), 900); return '';
+    d.acc = { n: m.n, h: m.h, t: m.t, pt: m.pt || 0, r: m.r || '', c: m.r && this.rhash(m.n, this.mine(m.n)) === m.r ? this.mine(m.n) : '' }; Store.set(SAVE_KEY, d); this.leaving = true; setTimeout(() => location.reload(), 900); return '';
   },
   logout() { this.flush(); delete App.profile.acc; Store.set(SAVE_KEY, App.profile); this.render(); },
   render(quiet) {
     const box = $('#accBody'); if (!box) return; const A = App.profile.acc;
     if (A) {
-      if (quiet && $('#accSync')) { $('#accSync').textContent = 'сохранено в ' + new Date(A.t || Date.now()).toTimeString().slice(0, 5); return; }
-      box.innerHTML = `<p class="accIn">Ты в аккаунте <b>${esc(A.n)}</b>, <span id="accSync">${A.t ? 'сохранено в ' + new Date(A.t).toTimeString().slice(0, 5) : Cloud.live() ? 'сохраняю…' : 'нет связи'}</span></p><p class="note sm">Скины и монеты сохраняются в аккаунт сами. На другом телефоне просто войди с тем же ником и паролем.</p><button class="btn white sm" id="accOut">Выйти из аккаунта</button>`;
-      $('#accOut').onclick = () => { Sfx.ui(); this.logout(); };
+      if (quiet && $('#accSync')) { $('#accSync').textContent = A.t ? 'сохранено в ' + new Date(A.t).toTimeString().slice(0, 5) : 'сохраняю…'; return; }
+      box.innerHTML = `<p class="accIn">Ты в аккаунте <b>${esc(A.n)}</b>, <span id="accSync">${A.t ? 'сохранено в ' + new Date(A.t).toTimeString().slice(0, 5) : Cloud.live() ? 'сохраняю…' : 'нет связи'}</span></p><p class="note sm">Скины и монеты сохраняются в аккаунт сами. На другом телефоне просто войди с тем же ником и паролем.</p><div class="row2"><button class="btn white sm" id="accNew">Сменить пароль</button><button class="btn white sm" id="accCode">Код восстановления</button><button class="btn white sm" id="accOut">Выйти</button></div><div id="accMore"></div>`;
+      $('#accOut').onclick = () => { Sfx.ui(); this.logout(); }; const more = $('#accMore'); if (this.showCode) { this.showCode = false; this.codeBox(more, true); }
+      $('#accCode').onclick = () => { Sfx.ui(); if (more.dataset.v === 'c') { more.innerHTML = more.dataset.v = ''; return; } this.codeBox(more); };
+      $('#accNew').onclick = () => {
+        Sfx.ui(); if (more.dataset.v === 'p') { more.innerHTML = more.dataset.v = ''; return; } more.dataset.v = 'p';
+        more.innerHTML = `<div class="accF"><input id="accPw" type="password" maxlength="32" placeholder="Новый пароль" autocomplete="new-password"><button class="btn sm" id="accPwGo">Сохранить</button></div><p class="note sm" id="accPwM">Старый пароль не нужен. На других телефонах надо будет войти заново.</p>`;
+        $('#accPwGo').onclick = () => { Sfx.ui(); const e = this.change($('#accPw').value), q = $('#accPwM'); if (e) { q.textContent = e; q.className = 'note sm bad'; return; } more.innerHTML = more.dataset.v = ''; Updater.toast('Пароль изменён'); };
+      };
       return;
     }
+    if (quiet && $('#accLogin')) return;   // (somebody may be typing there)
     box.innerHTML = `<div class="accF"><input id="accLogin" maxlength="16" placeholder="Ник для входа" autocomplete="username"><input id="accPass" type="password" maxlength="32" placeholder="Пароль" autocomplete="current-password"></div>
-      <div class="row2"><button class="btn sm" id="accGo">Войти</button><button class="btn white sm" id="accReg">Зарегистрироваться</button></div>
+      <div class="row2"><button class="btn sm" id="accGo">Войти</button><button class="btn white sm" id="accReg">Зарегистрироваться</button><button class="btn white sm" id="accLost">Забыл пароль?</button></div>
       <p class="note sm" id="accMsg">Зарегистрируйся — и скины с монетами будут с тобой на любом телефоне. Придумай отдельный пароль только для игры.</p>`;
     const go = async reg => {
       const l = $('#accLogin').value.trim(), p = $('#accPass').value, msg = $('#accMsg'); Sfx.ui();
       msg.textContent = reg ? 'Создаю аккаунт…' : 'Вхожу…'; msg.className = 'note sm';
       const err = await (reg ? this.register(l, p) : this.login(l, p));
       if (err) { msg.textContent = err; msg.className = 'note sm bad'; return; }
-      if (reg) { Updater.toast('Аккаунт ' + l + ' создан!'); this.render(); } else msg.textContent = 'Вход выполнен! Загружаю твой прогресс…';
+      if (reg) { Updater.toast('Аккаунт ' + l + ' создан!'); this.showCode = true; this.render(); } else msg.textContent = 'Вход выполнен! Загружаю твой прогресс…';
     };
-    $('#accGo').onclick = () => go(false); $('#accReg').onclick = () => go(true);
+    $('#accGo').onclick = () => go(false); $('#accReg').onclick = () => go(true); $('#accLost').onclick = () => { Sfx.ui(); this.lostForm($('#accLogin').value.trim()); };
+  },
+  // big, to be photographed or copied
+  codeBox(box, fresh) {
+    const c = this.code(); box.dataset.v = 'c';
+    box.innerHTML = `<b class="accCode">${c}</b><div class="row2"><button class="btn white sm" id="accCopy">Скопировать</button></div><p class="note sm">${fresh ? 'Аккаунт создан. ' : ''}Сфотографируй или запиши этот код и никому не показывай. Если забудешь пароль, с ним можно поставить новый.${Cloud.live() ? '' : ' Сейчас нет связи: код заработает, когда появится интернет.'}</p>`;
+    $('#accCopy').onclick = async () => { Sfx.ui(); let ok = false; try { await navigator.clipboard.writeText(c); ok = true; } catch (e) { try { const r = document.createRange(); r.selectNodeContents(box.querySelector('.accCode')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); ok = document.execCommand('copy'); s.removeAllRanges(); } catch (er) { } } $('#accCopy').textContent = ok ? 'Скопировано' : 'Не вышло, запиши'; };
+  },
+  lostForm(login) {
+    const box = $('#accBody'); box.innerHTML = `<div class="accF"><input id="accLogin" maxlength="16" placeholder="Ник аккаунта" autocomplete="username"><input id="accKey" maxlength="20" placeholder="Код восстановления" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+      <div class="accF"><input id="accPass" type="password" maxlength="32" placeholder="Новый пароль" autocomplete="new-password"></div>
+      <div class="row2"><button class="btn sm" id="accSet">Сохранить и войти</button><button class="btn white sm" id="accBack">Назад</button></div>
+      <p class="note sm" id="accMsg">Код показали, когда ты создавал аккаунт. Ещё он есть на телефоне, где ты уже вошёл: Настройки, «Код восстановления».</p>`;
+    const L = $('#accLogin'), K = $('#accKey'), M = $('#accMsg'), fill = () => { const c = this.mine(L.value.trim()); if (c && !K.value) { K.value = c; M.textContent = 'Этот аккаунт создан на этом телефоне, код уже здесь. Придумай новый пароль.'; M.className = 'note sm'; } };
+    L.value = login; fill(); L.oninput = fill; $('#accBack').onclick = () => { Sfx.ui(); this.render(); };
+    $('#accSet').onclick = async () => { Sfx.ui(); const b = $('#accSet'); b.disabled = true; M.textContent = 'Проверяю код…'; M.className = 'note sm'; const e = await this.reset(L.value.trim(), K.value, $('#accPass').value); if (!document.body.contains(M)) return; b.disabled = false; M.textContent = e || 'Готово! Новый пароль сохранён, загружаю твой прогресс…'; M.className = 'note sm' + (e ? ' bad' : ''); };
   },
 };
 // ===== the developer console: 20 taps on the version number. Who is playing right now, their luck in the upgrader, gifts =====
@@ -27693,6 +27755,8 @@ const Dev = {
     const tap = e => { if (e.target.closest && e.target.closest('#setVer, .credits .ver')) this.tap(); };
     document.addEventListener(window.PointerEvent ? 'pointerdown' : 'click', tap, true);
     $('#dcX').onclick = () => { Sfx.ui(); this.hide(); };
+    const row = document.createElement('div'); row.className = 'dcb dcAcc'; row.innerHTML = '<small>Забыл пароль:</small><input id="dcAccN" maxlength="16" placeholder="Ник аккаунта"><button id="dcAccB">Дать новый пароль</button><span id="dcAccS"></span>'; $('#dcList').parentNode.insertBefore(row, $('#dcList'));
+    $('#dcAccB').onclick = async () => { Sfx.ui(); const s = $('#dcAccS'), b = $('#dcAccB'); b.disabled = true; s.textContent = 'Ищу аккаунт…'; const r = await Account.give($('#dcAccN').value.trim()); b.disabled = false; s.textContent = r.e || 'Новый пароль для ' + r.n + ': ' + r.p; };
   },
   tap() { const now = Date.now(); if (now - (this.t0 || 0) > 3000) this.taps = 0; this.t0 = now; if (++this.taps >= 20) { this.taps = 0; this.show(); } },
   show() {
@@ -28522,7 +28586,7 @@ const App = {
     job.catch(() => { delete this.mapLoads[id]; });
     return job;
   },
-  save() { Store.set(SAVE_KEY, this.profile); Account.saved(); },
+  save() { if (Account.leaving) return; Store.set(SAVE_KEY, this.profile); Account.saved(); },
   qualityLevel() { const q = this.profile.settings.quality; return q === 'low' ? 0 : q === 'medium' ? 1 : q === 'high' ? 2 : (isTouch ? 1 : 2); },
   applyQuality() {
     const q = this.qualityLevel(), r = this.renderer;
