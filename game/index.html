@@ -1084,7 +1084,10 @@ body.editing:not(.hrmode) #touch #tTorch,body.editing:not(.hrmode) #touch #tBook
 
 /* pause and the end of a match */
 #pause{background:rgba(0,0,0,.5);pointer-events:auto}
-#pause.sheet .comb,#pause.sheet #pauseNet{display:none}
+#pause.sheet .comb,#pause.sheet #pauseNet{display:none}#pause.sheet.lit{background:none}
+#hdFpF small{margin:0 0 9px}
+#pHands{width:min(calc(var(--cw) + 440px),max(calc(var(--cw) + 250px),calc(var(--vw)*54)))}body.portrait #pHands{width:100%}
+body.nomouse,body.nomouse *{cursor:none!important}body.nomouse #hud,body.nomouse #hud *{pointer-events:none!important}
 #pause .comb{--row:clamp(48px,calc(var(--vh)*17),92px)}
 #pauseNet{position:absolute;right:0;bottom:0;margin:0;padding:11px max(18px,var(--sar)) calc(var(--sab) + 12px) 18px;background:#000;color:#fff;font:500 14px/1.3 var(--mb);pointer-events:none}
 #endScreen{display:grid;place-items:center;background:rgba(0,0,0,.6);pointer-events:auto;padding:10px;overflow:auto}
@@ -1351,6 +1354,22 @@ body.short #score .sb b{font-size:22px}
   </div>
 </section>
 
+<section id="pHands" class="panel" hidden>
+  <div class="ph"><h2>Руки</h2><button class="x" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path stroke="#173b1c" stroke-width="3.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="pb">
+    <div class="field" id="hdFpF"><small>Руки видно только в камере от 1-го лица, а у тебя сейчас от 3-го.</small><button class="btn white sm" id="hdFp">Включить от 1-го лица</button></div>
+    <div class="field"><span>Положение</span><div class="seg" id="segHdPre"><button data-v="desk">Рабочий стол</button><button data-v="couch">Диван</button><button data-v="classic">Классика</button></div></div>
+    <div class="field"><span>В какой руке</span><div class="seg" id="segHdSide"><button data-v="0">В правой</button><button data-v="1">В левой</button></div><small id="hdKey">В бою руку меняет клавиша H.</small></div>
+    <div class="field"><span>Влево и вправо, X <b id="hdv_x"></b></span><input type="range" id="hd_x" step="0.5"></div>
+    <div class="field"><span>Ближе и дальше, Y <b id="hdv_y"></b></span><input type="range" id="hd_y" step="0.5"></div>
+    <div class="field"><span>Ниже и выше, Z <b id="hdv_z"></b></span><input type="range" id="hd_z" step="0.5"></div>
+    <div class="field"><span>Угол обзора рук <b id="hdv_fov"></b></span><input type="range" id="hd_fov" step="1"></div>
+    <div class="field"><span>Покачивание <b id="hdv_bob"></b></span><input type="range" id="hd_bob" step="10"></div>
+    <div class="field" id="hdGunF"><span>Показать</span><div class="seg" id="segHdGun"><button data-v="ak">Автомат</button><button data-v="deagle">Пистолет</button><button data-v="knife">Нож</button></div></div>
+    <button class="btn white" id="hdReset">Сбросить</button>
+  </div>
+</section>
+
 <section id="pSettings" class="panel" hidden>
   <div class="ph"><h2>Настройки</h2><button class="x" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path stroke="#173b1c" stroke-width="3.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="pb">
@@ -1362,7 +1381,7 @@ body.short #score .sb b{font-size:22px}
     <div class="field"><span>Графика</span><div class="seg" id="segQ"><button data-v="auto">Авто</button><button data-v="low">Низкая</button><button data-v="medium">Средняя</button><button data-v="high">Высокая</button></div></div>
     <div class="toggle">Новогоднее меню<button id="nyT" aria-label="Новогоднее меню"></button></div>
     <div class="field" id="rotField"><span>Экран на телефоне</span><div class="seg" id="segRot"><button data-v="left">Поворот влево</button><button data-v="right">Поворот вправо</button><button data-v="off">Без поворота</button></div><small>Игра всегда горизонтальная. Если картинка вверх ногами — выбери другую сторону.</small></div>
-    <div class="field"><span>Прицел и кнопки</span><div class="row2"><button class="btn white sm" id="bXh"><span class="xhmini"></span>Настроить прицел</button><button class="btn white sm" id="bLayout">Расположение кнопок</button></div><small>Кнопки на экране телефона можно двигать и менять их размер.</small></div>
+    <div class="field"><span>Прицел, руки и кнопки</span><div class="row2"><button class="btn white sm" id="bXh"><span class="xhmini"></span>Настроить прицел</button><button class="btn white sm" id="bHands">Настроить руки</button><button class="btn white sm" id="bLayout">Расположение кнопок</button></div><small>Кнопки на экране телефона можно двигать и менять их размер.</small></div>
     <div class="field"><span>Камера</span><div class="seg" id="segView"><button data-v="tp">От 3-го лица</button><button data-v="fp">От 1-го лица</button></div></div>
     <div class="toggle">Инверсия по вертикали<button id="tInv" aria-label="Инверсия по вертикали"></button></div>
     <div class="toggle">Помощь в прицеливании на телефоне<button id="tAssist" aria-label="Помощь в прицеливании"></button></div>
@@ -12828,6 +12847,7 @@ class Actor {
     const gun = this.rig.gun;
     if (gun) { gun.root.updateWorldMatrix(true, false); gun.muzzle.getWorldPosition(_mz); }
     else _mz.copy(origin);
+    if (this.isPlayer && Hands.hs < 0 && G.isFP()) { const r = rightFromYaw(this.yaw, _tmp), k = (_mz.x - origin.x) * r.x + (_mz.z - origin.z) * r.z; _mz.x -= 2 * k * r.x; _mz.z -= 2 * k * r.z; }   // the gun is in the left hand: so are its flash and tracers
     if (def.proj) {
       randomInCone(dir, spread, _d2);
       G.spawnEgg(this, _mz.clone().lerp(origin, 0.35), _d2.clone());
@@ -15590,7 +15610,8 @@ class Game {
     this.vmHemi = new THREE.HemisphereLight(0xfff6e8, 0xb08a5a, 0.85); this.vmScene.add(this.vmHemi);
     const vd = new THREE.DirectionalLight(0xfff0d6, 0.85); vd.position.set(-1, 2, 1.5); this.vmScene.add(vd); this.vmDir = vd;
     const vr = new THREE.DirectionalLight(0xcfe0ff, 0.5); vr.position.set(1.6, 1.0, -2.2); this.vmScene.add(vr);   // a rim from behind: edges of the gun catch the light
-    this.vm = new THREE.Group(); this.vmScene.add(this.vm); this.vmGun = null; this.vmGunId = null;
+    this.vm = new THREE.Group(); this.vmHand = new THREE.Group(); this.vmHand.add(this.vm); this.vmScene.add(this.vmHand);   // (vmHand is mirrored for the left hand)
+    this.vmGun = null; this.vmGunId = null;
     this.vmWings = this.makeWings(); this.vm.add(this.vmWings);
     this.actors = []; this.eggs = []; this.events = []; this.lastRadio = {};
     this.time = 0; this.state = 'idle'; this.mode = 'tdm'; this.teamMode = true; this.quality = 2; this.net = null; this.isClient = false;
@@ -16044,6 +16065,7 @@ class Game {
     return this.spec;
   }
   updateViewmodel(dt, show) {
+    Hands.tick(dt); this.vmHand.scale.x = Hands.hs;
     if (this.hr) { this.hrViewmodel(dt, show); return; }
     const P = this.player; this.vm.visible = show;
     if (!show) return;
@@ -16071,7 +16093,9 @@ class Game {
     const ads = this.aimBlend * (1 - rl.k);
     const fpPos = def.fp;
     const actK = P.act ? 1 : 0, type = actK ? Math.sin(this.time * 16) * 0.008 : 0;
-    this.vm.position.set(lerp(fpPos[0], 0.0, ads * 0.85) + M.x + rg[0], lerp(fpPos[1], -0.085, ads * 0.85) + M.y + rg[1] - sw * 0.25 - actK * 0.07 + type, lerp(fpPos[2], -0.22, ads * 0.6) + this.vmKick * 0.05 + M.z + rg[2]);
+    const hn = Hands.o, hk = 1 - ads;   // where you set your hands to be (aiming down the sights is always in the middle)
+    if (g.stm) for (const m of g.stm) m.scale.x = Math.abs(m.scale.x) * Hands.hs;   // the counter on the gun stays readable in the left hand
+    this.vm.position.set(lerp(fpPos[0], 0.0, ads * 0.85) + hn.x * hk + M.x + rg[0], lerp(fpPos[1], -0.085, ads * 0.85) + hn.y * hk + M.y + rg[1] - sw * 0.25 - actK * 0.07 + type - Hands.dip * 0.3, lerp(fpPos[2], -0.22, ads * 0.6) + hn.z * hk + this.vmKick * 0.05 + M.z + rg[2]);
     this.vm.rotation.set(this.vmKick * 0.08 + rg[3] + actK * 0.35 + M.rx, M.ry + rg[4], rg[5] + M.rz);
     const gr = g.root; gr.position.set(0, 0, 0); gr.rotation.set(0, Math.PI, 0);
     if (g.blade) g.blade.rotation.set(0, 0, 0); if (g.h1) g.h1.rotation.set(0, 0, 0); if (g.h2) g.h2.rotation.set(0, 0, 0);
@@ -16140,7 +16164,7 @@ class Game {
       m.position.set(knife ? sd * 0.0035 : (sd > 0 ? box.max.x + 0.004 : box.min.x - 0.004), knife ? 0.0 : box.max.y - 0.03, knife ? 0.12 : (box.min.z + box.max.z) / 2 + 0.03);
       // tipped up a little so you can read it from behind the gun
       m.quaternion.setFromAxisAngle(_AZ, knife ? 0 : sd * 0.55).multiply(_insQ2.setFromAxisAngle(_AYV, sd * Math.PI / 2)); m.scale.setScalar(knife ? 0.8 : 1.35);
-      g.root.add(m);
+      g.root.add(m); (g.stm || (g.stm = [])).push(m);
     }
     g.stc = { draw };
   }
@@ -21908,12 +21932,12 @@ Object.assign(Game.prototype, {
     let V = this.vmMo;
     if (!V || V.p !== P) V = this.vmMo = { p: P, x: new Float32Array(6), v: new Float32Array(6), tg: new Float32Array(6), ly: P.yaw, lp: P.pitch, lf: 0, af: 0, air: !P.grounded, vy: 0, cr: P.crouchK || 0, t: 0, o: { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0 } };
     const h = Math.min(Math.max(dt, 1e-4), 1 / 30); V.t += h;
-    const bk = this.bobAmp || 0, ph = this.bobPh || 0, s1 = Math.sin(ph), a1 = Math.abs(s1), s2 = Math.sin(2 * ph), c2 = Math.cos(2 * ph);
+    const bk = (this.bobAmp || 0) * Hands.bob, hs = Hands.hs, ph = this.bobPh || 0, s1 = Math.sin(ph), a1 = Math.abs(s1), s2 = Math.sin(2 * ph), c2 = Math.cos(2 * ph);
     // how fast the view turns, how you move relative to it
-    const yr = clamp(wrapAng(P.yaw - V.ly) / h, -12, 12), pr = clamp((P.pitch - V.lp) / h, -12, 12); V.ly = P.yaw; V.lp = P.pitch;
+    const yr = clamp(wrapAng(P.yaw - V.ly) / h, -12, 12) * hs, pr = clamp((P.pitch - V.lp) / h, -12, 12); V.ly = P.yaw; V.lp = P.pitch;
     const rx = -Math.cos(P.yaw), rz = Math.sin(P.yaw), lat = P.vel.x * rx + P.vel.z * rz, fwd = P.vel.x * Math.sin(P.yaw) + P.vel.z * Math.cos(P.yaw);
     V.af = damp(V.af, clamp((fwd - V.lf) / h, -40, 40), 10, h); V.lf = fwd;
-    const T = V.tg, lean = clamp(lat / 5, -1, 1) * sk, ck = P.crouchK || 0;
+    const T = V.tg, lean = clamp(lat / 5, -1, 1) * sk * hs, ck = P.crouchK || 0;
     T[0] = clamp(yr * 0.0042, -0.04, 0.04) * sk + lean * 0.01;                              // lags behind a turn, slides against a strafe
     T[1] = -clamp(pr * 0.0035, -0.03, 0.03) * sk + (P.grounded ? 0 : clamp(-P.vel.y * 0.004, -0.03, 0.03)) - ck * 0.012;
     T[2] = clamp(V.af * 0.0011, -0.02, 0.02) * sk + ck * 0.012;                               // pushed back when you speed up
@@ -22111,7 +22135,7 @@ Object.assign(Game.prototype, {
     const tex = SingLens.grab(r); r.autoClear = false;
     for (const q of [this.lensTP, this.lensVM]) if (q.visible) { q.material.uniforms.uTex.value = tex; q.material.uniforms.uRes.value.copy(SingLens.sz); }
     if (this.lensTP.visible) r.render(this.lensScene, this.camera);
-    if (this.lensVM.visible) { this.vmCam.aspect = this.camera.aspect; this.vmCam.fov = 62; this.vmCam.updateProjectionMatrix(); r.render(this.lensVMScene, this.vmCam); }
+    if (this.lensVM.visible) { this.vmCam.aspect = this.camera.aspect; this.vmCam.fov = Hands.vf; this.vmCam.updateProjectionMatrix(); r.render(this.lensVMScene, this.vmCam); }
     r.autoClear = true;
   },
 });
@@ -24578,11 +24602,12 @@ const UI = {
     else if (menu) { B.style.setProperty('--cw', '24px'); this.comb.measure() && this.comb.draw(); }
     else B.style.setProperty('--cw', 'max(24px,var(--sal))');
     const col = $('#menu .go').offsetWidth || parseFloat(getComputedStyle($('#menu .who')).width) || W * 0.33;
-    if (narrow) { YARD.low = 1; YARD.half = 0; st.alone(true); if (!P) st.setFocus(0.70, 0.47, 0.86); else st.setFocus(0.5, 0.2, 0.6); return; }
+    if (narrow) { YARD.low = 1; YARD.half = 0; st.alone(P !== 'pHands'); if (!P) st.setFocus(0.70, 0.47, 0.86); else st.setFocus(0.5, 0.2, 0.6); return; }
     const cw = this.comb.tip || W * 0.2;
     // she stands on the ground 0.27 of a screen under her middle and is 0.68 of a screen tall with the hat (at size 1)
     const over = el => { const f = 1 - el.offsetHeight / H; st.alone(f > 0.3); const s = clamp((f - 0.07) / 0.68, 0.3, 0.9); YARD.low = f + 0.02; YARD.half = el.offsetWidth / 2; st.setFocus(1 - el.offsetWidth / 2 / W, f - 0.03 - 0.275 * s, s); };   // on top of the block at the right
     YARD.low = 1; YARD.half = 0; st.alone(true);
+    if (P === 'pHands') { st.alone(false); return; }   // (the little window with the gun is there)
     if (!P) { const s = clamp((W - col - cw) / (H * 0.66), 0.5, 0.98); st.setFocus((cw + W - col) / 2 / W, 0.84 - 0.275 * s, s); }
     else if (P === 'pShop') over($('#shopDetail'));
     else if (P === 'pPlay') over($('#menu .go'));
@@ -24605,12 +24630,13 @@ const UI = {
   // which word of the comb is lit, and a class on the menu that says what is open
   mark() {
     const M = $('#menu'), P = this.panel; M.className = M.className.replace(/\bon-\w+/g, '').trim(); if (P) M.classList.add('on-' + P); M.classList.toggle('t-up', P === 'pShop' && this.shopTab === 'up');
-    this.comb.active = !P ? null : $({ pShop: { cases: '#bCases', skins: '#bSkins', up: '#bUp' }[this.shopTab] || '#bShop', pNet: '#bFriend', pDaily: '#bDaily', pSettings: '#bSettings', pCross: '#bSettings' }[P] || '#none');
+    this.comb.active = !P ? null : $({ pShop: { cases: '#bCases', skins: '#bSkins', up: '#bUp' }[this.shopTab] || '#bShop', pNet: '#bFriend', pDaily: '#bDaily', pSettings: '#bSettings', pCross: '#bSettings', pHands: '#bSettings' }[P] || '#none');
   },
   openPanel(id) {
     if (this.panel) { $('#' + this.panel).hidden = true; if (this.panel === 'pShop' && id !== 'pShop') { this.panel = id; this.app.stage.preview(MENU_GUN, this.app.profile.hat); } }
     this.panel = id; $('#' + id).hidden = false;
-    if (this.app.mode === 'game' && this.isPaused()) { $('#pause').hidden = false; $('#pause').classList.add('sheet'); }
+    if (this.app.mode === 'game' && this.isPaused()) { $('#pause').hidden = false; $('#pause').classList.add('sheet'); $('#pause').classList.toggle('lit', id === 'pHands'); }
+    if (id === 'pHands') Hands.paint();
     if (this.app.mode === 'menu') { $('#menu').classList.add('paneled'); this.mark(); }
     if (id === 'pCode') { $('#codeInfo').textContent = 'Секретная курица слушает…'; $('#codeInfo').className = ''; setTimeout(() => { try { $('#codeIn').focus(); } catch (e) { } }, 60); }
     if (id === 'pShop') { this.sel = { hats: this.app.profile.hat }; Custom.tab(this.shopTab || 'hats'); }
@@ -24627,7 +24653,7 @@ const UI = {
     if (this.app.mode === 'menu') { this.app.stage.preview(MENU_GUN, this.app.profile.hat); this.layout(); }
     $('#pause').classList.remove('sheet');
     // (in a match the crosshair goes back to the settings, everything else to the pause: a stopped match must never be left without a way on)
-    if (!silent && this.app.mode === 'game') { if (was === 'pCross') this.openPanel('pSettings'); else this.pauseShow(); }
+    if (!silent && this.app.mode === 'game') { if (was === 'pCross' || was === 'pHands') this.openPanel('pSettings'); else this.pauseShow(); }
   },
   renderShop() {
     const P = this.app.profile, icons = this.app.icons, items = HATS.filter(h => !h.secret || P.hats.includes(h.id));
@@ -24690,11 +24716,11 @@ const UI = {
     if (this.starting) return;
     const map = MAPS[L.map] ? L.map : 'dust2', mode = this.curMode();
     const o = { map, mode, bots: mode === 'duel' ? 1 : clamp(L.botsBy[map] || MAPS[map].bots[0], ...MAPS[map].bots), diff: L.diff, time: L.time, rounds: L.rounds };
-    Sfx.resume();
+    Sfx.resume(); this.lock();   // (taken at the click itself: after the loading it would be too late to ask)
     this.starting = true;
     this.showLoad(map, mode);
     try { await this.withLoader(map); await new Promise(r => setTimeout(r, this.loadLeft())); }
-    catch (e) { this.starting = false; this.hideLoad(); $('#mapInfo').textContent = 'Не удалось загрузить карту: ' + e.message; return; }
+    catch (e) { this.starting = false; if (document.pointerLockElement) document.exitPointerLock(); this.hideLoad(); $('#mapInfo').textContent = 'Не удалось загрузить карту: ' + e.message; return; }
     this.starting = false;
     this.enterGame(o);
   },
@@ -24868,12 +24894,36 @@ const UI = {
     Net.send({ t: 'rd' });
   },
   netEnter() { if (!this.netStarted) return; this.netStarted = false; this.enterGame(null); },
-  lock() {
-    if (isTouch) return;
-    const c = this.app.renderer.domElement;
-    try { const p = c.requestPointerLock(); if (p && p.catch) p.catch(() => this.noLock()); } catch (e) { this.noLock(); }
+  // the mouse is taken by the game (then it can turn the view for ever). The browser may say "not now" — for a second after
+  // Esc, or when the click was long ago — so that is asked again, and the next click takes it; only a page that may not
+  // take the mouse at all (a frame without that right) is left with the other way: see mouseTick
+  lock(click) {
+    if (isTouch || this.noCapture || document.pointerLockElement) return;
+    const c = this.app.renderer.domElement; let told = false; const no = e => { if (!told) { told = true; this.lockNo(e, click); } }; this.lockNoT = no;
+    try {
+      const p = this.rawOff ? c.requestPointerLock() : c.requestPointerLock({ unadjustedMovement: true });   // (the mouse as it is, without the system's acceleration)
+      if (p && p.catch) p.catch(e => { if (!this.rawOff && e && e.name === 'NotSupportedError') { this.rawOff = true; this.lock(click); } else no(e); });
+    } catch (e) { no(e); }
   },
-  noLock() { this.lockFailed = true; const h = $('#lockHint'); h.textContent = 'Захват мыши недоступен — смотри, двигая мышь'; h.hidden = false; setTimeout(() => h.hidden = true, 3500); },
+  lockNo(e, click) {
+    const m = e ? (e.name || '') + ' ' + (e.message || '') : ''; clearTimeout(this.lockTm);
+    if (/sandbox|allow-pointer-lock|WrongDocument|not valid for pointer/i.test(m) || (click && !m && (this.lockBad = (this.lockBad | 0) + 1) >= 3)) { this.noCapture = true; this.mT = 0; return; }
+    const ua = navigator.userActivation; if (this.playing() && (!ua || ua.isActive) && (this.lockN = (this.lockN | 0) + 1) < 12) this.lockTm = setTimeout(() => { if (this.playing()) this.lock(); }, 260);
+  },
+  playing() { const a = this.app; return a.mode === 'game' && !a.paused && !a.overlay && a.game.state === 'play' && !BuyUI.open && !a.cut && !(a.game.brs && a.game.hud.mapOpen); },
+  // every frame on a computer: no arrow on the screen while you play; and as long as the mouse is not taken, the view goes
+  // on turning while it stands at the edge of the window (or has left it there)
+  mouseTick(dt) {
+    if (isTouch) return; const on = this.playing(); if (on !== this.mOn) { this.mOn = on; document.body.classList.toggle('nomouse', on); this.mT = 0; this.lockN = 0; this.mOut = null; }
+    const h = $('#lockHint'), free = on && !this.locked; this.mT = free ? (this.mT || 0) + dt : 0;
+    const say = !free || this.mT < 0.7 ? '' : !this.noCapture ? 'Кликни по экрану, чтобы захватить мышь' : (this.mTold = (this.mTold || 0) + dt) < 8 ? 'Здесь мышь не захватывается. Доведи её до края экрана, и камера повернётся дальше' : '';
+    if (this.mSay !== say) { this.mSay = say; if (say) h.textContent = say; h.hidden = !say; }
+    const m = this.mPos; if (!free || !m || !document.hasFocus()) return;
+    const W = window.innerWidth, H = window.innerHeight, bx = Math.max(14, W * 0.035), by = Math.max(10, H * 0.03); let x = 0, y = 0;
+    if (this.mOut) { this.mOut.t += dt; if (this.mOut.t < 4) { x = this.mOut.x; y = this.mOut.y; } }
+    else { x = m.x > W - bx ? (m.x - W + bx) / bx : m.x < bx ? (m.x - bx) / bx : 0; y = m.y > H - by ? (m.y - H + by) / by : m.y < by ? (m.y - by) / by : 0; }
+    const k = dt / Math.max(0.2, this.app.profile.settings.sens); Input.mdx += clamp(x, -1, 1) * 1500 * k; Input.mdy += clamp(y, -1, 1) * 420 * k;
+  },
   isPaused() { return this.app.paused || this.app.overlay; },
   pauseShow() { if (this.app.mode !== 'game' || !this.isPaused() || this.panel || BuyUI.open || Custom.editing || this.app.game.state !== 'play') return; $('#pause').hidden = false; this.pauseComb.measure(); this.pauseComb.draw(); },
   pause() {
@@ -24905,31 +24955,39 @@ const UI = {
     const app = this.app, cv = app.renderer.domElement, I = Input;
     const inGame = () => app.mode === 'game' && !app.paused && !app.overlay && app.game.state === 'play';
     document.addEventListener('pointerlockchange', () => {
-      this.locked = document.pointerLockElement === cv;
-      if (!this.locked && inGame() && !this.lockFailed && !BuyUI.open) this.pause();
+      this.locked = document.pointerLockElement === cv; if (this.locked) { this.lockN = this.lockBad = 0; clearTimeout(this.lockTm); }
+      if (!this.locked && inGame() && !BuyUI.open) this.pause();
     });
-    document.addEventListener('pointerlockerror', () => this.noLock());
+    document.addEventListener('pointerlockerror', () => setTimeout(() => this.lockNoT && this.lockNoT(null), 30));
+    // the arrow left the window: which way
+    document.addEventListener('mouseout', e => { if (e.relatedTarget || isTouch || this.locked) return; const m = this.mPos || {}, W = window.innerWidth, H = window.innerHeight; let x = e.clientX <= 2 ? -1 : e.clientX >= W - 3 ? 1 : 0, y = e.clientY <= 2 ? -1 : e.clientY >= H - 3 ? 1 : 0; if (!x && !y) { if (Math.abs(m.dx || 0) >= Math.abs(m.dy || 0)) x = Math.sign(m.dx || 0); else y = Math.sign(m.dy || 0); } this.mOut = { x, y, t: 0 }; });
     window.addEventListener('mousemove', e => {
       if (!inGame() || isTouch || BuyUI.open) return;
-      if (!this.locked && !this.lockFailed) return;
-      const mx = clamp(e.movementX || 0, -250, 250), my = clamp(e.movementY || 0, -250, 250);
-      I.mdx += mx; I.mdy += my;
+      let mx = e.movementX || 0, my = e.movementY || 0; if (!this.locked) { this.mPos = { x: e.clientX, y: e.clientY, dx: mx, dy: my }; this.mOut = null; }
+      // now and then a browser reports one huge jump out of nowhere: it is thrown away (a real flick speeds up over a few events)
+      const a = this.mAv || 0, b = Math.abs(mx) + Math.abs(my); this.mAv = a * 0.7 + Math.min(b, 400) * 0.3; if (b > 260 && b > a * 12 + 60 && !(this.locked && !this.rawOff)) return;
+      I.mdx += clamp(mx, -1600, 1600); I.mdy += clamp(my, -1600, 1600);
     });
     cv.addEventListener('mousedown', e => {
       if (app.mode === 'menu') return;
       if (!inGame() || isTouch) return;
-      if (!this.locked && !this.lockFailed) { this.lock(); return; }
+      if (e.button !== 0) e.preventDefault(); if (!this.locked && !this.noCapture) { this.lockN = 0; this.lock(true); return; }
       if (e.button === 0) I.fire = true; else if (e.button === 2) I.aim = true;
       Sfx.resume();
     });
     window.addEventListener('mouseup', e => { if (e.button === 0) I.fire = false; else if (e.button === 2) I.aim = false; });
     cv.addEventListener('contextmenu', e => e.preventDefault());
     window.addEventListener('wheel', e => { if (inGame()) { I.wheel = Math.sign(e.deltaY); } }, { passive: true });
-    window.addEventListener('blur', () => { for (const k in I.keys) I.keys[k] = false; I.fire = false; I.aim = false; });
+    // the side buttons of the mouse go back a page, the wheel button scrolls: not in a match
+    for (const n of ['mousedown', 'mouseup', 'auxclick']) window.addEventListener(n, e => { if (app.mode === 'game' && e.button) e.preventDefault(); });
+    // Ctrl is «присесть»: Ctrl+W would close the page in the middle of a match, so it asks first
+    window.addEventListener('beforeunload', e => { if (!isTouch && inGame()) { e.preventDefault(); e.returnValue = ''; } });
+    window.addEventListener('blur', () => { if (!isTouch && inGame() && !this.locked) this.pause(); for (const k in I.keys) I.keys[k] = false; I.fire = false; I.aim = false; });
     window.addEventListener('keydown', e => {
       if (app.mode !== 'game') return;
       const c = e.code;
       if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(c)) e.preventDefault();
+      if (inGame() && !/^F\d+$/.test(c) && c !== 'Escape') e.preventDefault();   // (Ctrl+R, Ctrl+S, Ctrl+D while crouching must not reload, save or bookmark the page)
       if (c === 'Escape' && BuyUI.open) { BuyUI.close(); return; }
       if ((c === 'Escape' || c === 'KeyM') && app.game.brs && app.game.hud.mapOpen) { app.game.hud.toggleMap(false); if (c === 'Escape') this.lock(); return; }
       if (c === 'Escape' && this.panel) { this.closePanel(); return; }
@@ -24940,7 +24998,7 @@ const UI = {
       if (c === 'Space') I.jump = true;
       else if (c === 'KeyR') I.reload = true;
       else if (c === 'KeyQ') { if (app.game.brs) I.build = true; else I.lastWeapon = true; }
-      else if (c === 'KeyH') I.heal = true;
+      else if (c === 'KeyH') { if (app.game.brs) I.heal = true; else if (app.game.isFP() && !e.repeat) { Hands.flip(); Sfx.click(null, 0.4); } }
       else if (c === 'KeyM') I.map = true;
       else if (c === 'KeyF') I.quickWall = true;
       else if (c === 'KeyT') I.edit = true;
@@ -25373,6 +25431,7 @@ const Custom = {
     S.xh = Object.assign({}, XH_DEFAULT, S.xh || {});
     applyXH($('#xh'), S.xh);
     $('#bXh').onclick = () => { Sfx.ui(); UI.openPanel('pCross'); };
+    Hands.init();
     $('#bLayout').onclick = () => { Sfx.ui(); this.openLayout(); };
     this.initCross(); this.initLayout(); this.applyLayout();
     // shop tabs
@@ -25793,7 +25852,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 74;
+const GAME_BUILD = 75;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/house.glb": "5b4bba0df615", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "models/sandstone.glb": "8d0e20086148", "models/sounds.glb": "7ec5789c9a02", "maps/dust2.jpg": "e80caf88e48c", "maps/sandyards.jpg": "bb01296a8408", "maps/mirage.jpg": "6b380b6db2a6", "maps/arena.jpg": "d2133aa18260", "maps/island.jpg": "4bf684e5784f", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "6fa56167ce49", "maps/sandstone.jpg": "2dd388256e51", "maps/bank.jpg": "8c7d00377035", "maps/hop.jpg": "93b73d595f6c", "maps/ny.jpg": "23ef27a6ace0", "maps/yard.jpg": "2a3b372a755d", "maps/house.jpg": "a670d21b7149"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -28309,6 +28368,67 @@ class Comb {
   }
 }
 
+// ---- 13p_hands.js ----
+// ===== «Руки»: where the gun sits in your hands, as in CS2 — the same numbers (viewmodel_offset_x/y/z, viewmodel_fov),
+// the same three presets, the left or the right hand (H switches in a match), and how much it swings when you walk.
+// The panel shows it live in a little window beside the sheet. =====
+const HANDS_DEF = { x: 1, y: 1, z: -1, fov: 60, bob: 100, left: 0 };
+const HANDS_PRE = { desk: [1, 1, -1, 60], couch: [0, 0, -1.5, 54], classic: [2.5, 0, -1.5, 68] };
+const HANDS_LIM = { x: [-2.5, 2.5], y: [-2, 2], z: [-2, 2], fov: [54, 68], bob: [0, 150] };
+function handsClean(h) {
+  const o = Object.assign({}, HANDS_DEF); if (h && typeof h === 'object') { for (const k in HANDS_LIM) if (Number.isFinite(+h[k]) && h[k] !== null && h[k] !== '') o[k] = clamp(+h[k], ...HANDS_LIM[k]); o.left = h.left ? 1 : 0; } return o;
+}
+const Hands = {
+  o: { x: 0, y: 0, z: 0 }, vf: 62, hs: 1, dip: 0, show: 'ak',
+  get v() { const S = App.profile.settings; return S.hands || (S.hands = handsClean()); },
+  // one unit there is an inch; our gun is seen a little wider, so it moves a little more. The usual preset is where the gun always was
+  calc() { const h = this.v, k = 0.033; this.o.x = (h.x - 1) * k; this.o.y = (h.z + 1) * k; this.o.z = -(h.y - 1) * k; this.vf = 2 * Math.atan(Math.tan(31 * DEG) * Math.tan(h.fov * DEG / 2) / Math.tan(30 * DEG)) / DEG; this.bob = h.bob / 100; },
+  flip() { const h = this.v; h.left = h.left ? 0 : 1; App.save(); this.paint(); },
+  // switching hands: the gun goes down, comes up on the other side
+  tick(dt) { const w = this.v.left ? -1 : 1; if (this.hs !== w) { this.dip += dt * 8; if (this.dip >= 1) { this.dip = 1; this.hs = w; } } else if (this.dip > 0) this.dip = Math.max(0, this.dip - dt * 8); },
+  init() {
+    const S = App.profile.settings; S.hands = handsClean(S.hands); this.hs = S.hands.left ? -1 : 1; this.calc();
+    $('#bHands').onclick = () => { Sfx.ui(); UI.openPanel('pHands'); };
+    $$('#segHdPre button').forEach(b => b.onclick = () => { Sfx.ui(); const p = HANDS_PRE[b.dataset.v], h = this.v; [h.x, h.y, h.z, h.fov] = p; this.changed(); });
+    $$('#segHdSide button').forEach(b => b.onclick = () => { Sfx.ui(); this.v.left = +b.dataset.v; this.changed(); });
+    $$('#segHdGun button').forEach(b => b.onclick = () => { Sfx.ui(); this.show = b.dataset.v; this.paint(); });
+    for (const k in HANDS_LIM) { const r = $('#hd_' + k); [r.min, r.max] = HANDS_LIM[k]; r.oninput = () => { this.v[k] = +r.value; this.changed(); }; }
+    $('#hdReset').onclick = () => { Sfx.ui(); App.profile.settings.hands = handsClean(); this.changed(); };
+    $('#hdFp').onclick = () => { Sfx.ui(); const b = $('#segView [data-v=fp]'); if (b) b.click(); this.paint(); };
+    if (isTouch) $('#hdKey').hidden = true; this.paint();
+  },
+  changed() { this.calc(); App.save(); this.paint(); },
+  paint() {
+    const h = this.v, f = v => String(v).replace('.', ',').replace('-', '−'); if (!$('#pHands')) return;
+    for (const k in HANDS_LIM) { $('#hd_' + k).value = h[k]; $('#hdv_' + k).textContent = f(h[k]) + (k === 'bob' ? '%' : k === 'fov' ? '°' : ''); }
+    $$('#segHdPre button').forEach(b => { const p = HANDS_PRE[b.dataset.v]; b.classList.toggle('on', p[0] === h.x && p[1] === h.y && p[2] === h.z && p[3] === h.fov); });
+    $$('#segHdSide button').forEach(b => b.classList.toggle('on', +b.dataset.v === h.left)); $$('#segHdGun button').forEach(b => b.classList.toggle('on', b.dataset.v === this.show));
+    $('#hdGunF').hidden = App.mode === 'game'; $('#hdFpF').hidden = App.profile.settings.view === 'fp';
+  },
+  // in the menu there is no player: one that only holds a gun
+  fake() {
+    const G = App.game, eq = App.profile.equip || {}, key = JSON.stringify(eq); if (this.fk && this.fkey === key) { if (this.fk.w.id !== this.show) this.fk.select(this.show, true); return this.fk; }
+    const P = this.fk = new Actor(G, { id: 0, name: '', team: 'red', guns: ['knife', 'deagle', 'ak'], hat: 'none', local: true, sk: eq }); this.fkey = key; G.scene.remove(P.rig.root); P.alive = true; P.grounded = true; P.select(this.show, true); return P;
+  },
+  // the little window: the part of the screen the sheet leaves free, in the shape of the whole screen
+  box() {
+    const W = View.w, H = View.h, p = $('#pHands'), wide = W > H, x = wide ? p.offsetWidth : 0, w = W - x, h = wide ? H : H - p.offsetHeight, m = Math.min(26, w * 0.05), A = Math.max(W / H, 1.6); let bw = w - m * 2, bh = bw / A; if (bh > h - m * 2) { bh = h - m * 2; bw = bh * A; }
+    return bw < 60 ? null : { x: Math.round(x + (w - bw) / 2), y: Math.round(H - (h + bh) / 2), w: Math.round(bw), h: Math.round(bh) };
+  },
+  draw(dt) {
+    const G = App.game, r = App.renderer, b = this.box(); if (!b) return; const real = App.mode === 'game' && G.player && G.player.alive && !G.hr, P = real ? G.player : this.fake(), old = G.player, vis = G.vm.visible, hr = G.hr;
+    if (!this.bg) { this.bg = new THREE.Scene(); this.bc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 2); this.bm = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ color: 0x8fa3b0, toneMapped: false })); this.bm.position.z = -1; this.bg.add(this.bm); this.bx = new THREE.Group(); this.bg.add(this.bx); const cm = new THREE.MeshBasicMaterial({ color: 0x00ff66, toneMapped: false }); for (let i = 0; i < 4; i++) { const q = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), cm); this.bx.add(q); } }
+    const map = App.mode === 'game' ? G.worldId : App.profile.last.map, im = App.pics[map] || App.pics.dust2; if (im && this.pic !== im) { this.pic = im; const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; cv.getContext('2d').drawImage(im, 0, 0); const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; if (this.bm.material.map) this.bm.material.map.dispose(); this.bm.material.map = t; this.bm.material.color.set(0xffffff); this.bm.material.needsUpdate = true; }
+    if (im) { const ia = im.width / im.height, ba = b.w / b.h; this.bm.scale.set(ia > ba ? ia / ba : 1, ia > ba ? 1 : ba / ia, 1); }
+    const px = 2 / b.w, py = 2 / b.h, L = Math.max(4, b.h * 0.022), g = L * 0.6; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, c], i) => { const q = this.bx.children[i]; q.position.set(a * (g + L / 2) * px, c * (g + L / 2) * py, 0); q.scale.set((a ? L : 1.6) * px, (c ? L : 1.6) * py, 1); });
+    const cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha(); G.player = P; if (!real) G.hr = null;
+    try {
+      G.updateViewmodel(dt, true); r.autoClear = false; r.setScissorTest(true); r.setScissor(b.x - 3, b.y - 3, b.w + 6, b.h + 6); r.setViewport(b.x, b.y, b.w, b.h); r.setClearColor(0xffffff, 1); r.clear(true, true, true); r.setScissor(b.x, b.y, b.w, b.h);
+      r.render(this.bg, this.bc); r.clearDepth(); G.vmCam.aspect = b.w / b.h; G.vmCam.fov = this.vf; G.vmCam.updateProjectionMatrix(); r.render(G.vmScene, G.vmCam);
+    } finally { r.setScissorTest(false); r.setViewport(0, 0, View.w, View.h); r.autoClear = true; r.setClearColor(cc, ca); G.player = old; G.hr = hr; G.vm.visible = vis; }
+  },
+};
+
 // ---- 14_main.js ----
 // ===== app boot =====
 Game.prototype.render = function () {
@@ -28318,7 +28438,7 @@ Game.prototype.render = function () {
   if (SING_LIVE.size) try { this.singLensDraw(); } catch (e) { console.error(e); SING_LIVE.clear(); }
   if (this.vm.visible) {
     r.autoClear = false; r.clearDepth();
-    this.vmCam.aspect = this.camera.aspect; this.vmCam.fov = 62; this.vmCam.updateProjectionMatrix();
+    this.vmCam.aspect = this.camera.aspect; this.vmCam.fov = this.hr ? 62 : Hands.vf; this.vmCam.updateProjectionMatrix();
     r.render(this.vmScene, this.vmCam); r.autoClear = true;
   }
 };
@@ -28348,6 +28468,7 @@ function loadProfile(hot) {
   { const e = s.err && typeof s.err === 'object' ? s.err : {}; p.err = { n: clamp(e.n | 0, 0, 4), miss: clamp(e.miss | 0, 0, 9), cut: e.cut ? 1 : 0 }; }   // ??? shards, matches she did not show up in, a cutscene still owed
   p.skins = sk; p.equip = {}; const eq = cleanSkins(s.equip); for (const g in eq) if (sk[eq[g]]) p.equip[g] = eq[g];
   if (!p.settings.layout || typeof p.settings.layout !== 'object') p.settings.layout = {};
+  p.settings.hands = handsClean(p.settings.hands);
   p.settings.btnAlpha = clamp(+p.settings.btnAlpha || 1, 0.25, 1);
   // older saves had one mode/bots per map in separate fields
   L.modes = Object.assign(D.last.modes, typeof L.modes === 'object' && L.modes ? L.modes : {});
@@ -28521,13 +28642,14 @@ async function boot(hot) {
   const loop = t => {
     requestAnimationFrame(loop);
     const dt = Math.min(0.05, Math.max(0, (t - last) / 1000)); last = t;
-    skinAnimTick(t / 1000); hatAnimTick(t / 1000); liqTick(dt); singTick(dt); errTick(dt); ehMenuTick();
+    UI.mouseTick(dt); skinAnimTick(t / 1000); hatAnimTick(t / 1000); liqTick(dt); singTick(dt); errTick(dt); ehMenuTick();
     if (App.cut) { const C = App.cut; try { C.update(dt); if (App.cut === C) C.render(); } catch (e) { console.error(e); C.finish(); } }
     else if (App.mode === 'menu') { App.stage.update(dt); App.stage.render(); }
     else if (App.mode === 'game') {
       try { if (!App.paused) { App.game.update(dt); BuyUI.update(dt); } if (!BuyUI.open) App.game.render(); }   // (the shop covers the whole screen)
       catch (e) { if (App.lastErr !== e.message) { App.lastErr = e.message; console.error(e); UI.errToast((e.message || e) + ' @ ' + String(e.stack || '').split('\n')[1]); } }
     }
+    if (UI.panel === 'pHands' && !App.cut) try { Hands.draw(dt); } catch (e) { if (App.lastErr !== e.message) { App.lastErr = e.message; console.error(e); } }
   };
   requestAnimationFrame(loop);
   // any other crash shows up as a red note instead of silently breaking things
