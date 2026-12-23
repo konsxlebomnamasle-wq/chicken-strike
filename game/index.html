@@ -11812,39 +11812,14 @@ const Sfx = (() => {
     if (ctx) return true;
     try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ctx = null; return false; }
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.knee.value = 8; comp.ratio.value = 5; comp.attack.value = 0.003; comp.release.value = 0.2;
-    master = ctx.createGain(); master.gain.value = vol; master.connect(comp); comp.connect(ctx.destination);
+    master = ctx.createGain(); master.gain.value = vol; master.connect(comp);
+    // when everything bangs at once the very top is rounded off instead of torn
+    const half = ctx.createGain(), sh = ctx.createWaveShaper(), cv = new Float32Array(2049); half.gain.value = 0.5; for (let i = 0; i < 2049; i++) { const x = (i / 1024 - 1) * 2, v = Math.abs(x); cv[i] = Math.sign(x) * (v < 0.72 ? v : 0.72 + 0.27 * Math.tanh((v - 0.72) / 0.27)); } sh.curve = cv; comp.connect(half); half.connect(sh); sh.connect(ctx.destination);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    loadSamples();
+    setTimeout(() => GunSnd.dec(), 0);
     return true;
   }
-  // recorded shots (decoded once the sound is unlocked)
-  const BUF = {};
-  function loadSamples() {
-    if (typeof SND_B64 === 'undefined') return;
-    for (const k in SND_B64) {
-      try { const bin = atob(SND_B64[k]), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); ctx.decodeAudioData(a.buffer).then(b => { BUF[k] = b; }).catch(() => { }); } catch (e) { }
-    }
-  }
-  function sample(dst, name, rate, gain, lp, dur) {
-    const s = ctx.createBufferSource(); s.buffer = BUF[name]; s.playbackRate.value = rate * (0.97 + Math.random() * 0.06);
-    const g = ctx.createGain(); g.gain.value = gain; let n = s;
-    if (lp) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; s.connect(f); n = f; }
-    n.connect(g); g.connect(dst); const t = ctx.currentTime; s.start(t);
-    if (dur) { g.gain.setValueAtTime(gain, t + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.stop(t + dur + 0.02); }
-  }
-  // which gun uses which recording: pitch, loudness, muffling, a synth punch underneath for the big ones
-  const SAMPLED = {
-    pistol: ['pistol', 1, 1],
-    deagle: ['pistol', 0.78, 1.25, 0, 0, d => tone(d, ctx.currentTime, 0.2, { wave: 'sine', f0: 125, f1: 36, gain: 0.9 })],
-    smg: ['rifle', 1.22, 0.78],
-    minigun: ['rifle', 1.38, 0.55, 0, 0.13],
-    ak: ['rifle', 1, 1],
-    m4: ['rifle', 1.1, 0.92, 7000],
-    shotgun: ['rifle', 0.68, 1.3, 5000, 0, d => { const t = ctx.currentTime; tone(d, t, 0.28, { wave: 'sine', f0: 105, f1: 30, gain: 1.1 }); noise(d, t, 0.32, { type: 'lowpass', f0: 2200, f1: 160, gain: 0.8 }); }],
-    sniper: ['rifle', 0.6, 1.35, 0, 0, d => { const t = ctx.currentTime; tone(d, t, 0.3, { wave: 'sine', f0: 120, f1: 28, gain: 1 }); noise(d, t + 0.25, 0.7, { type: 'lowpass', f0: 900, f1: 150, gain: 0.3, att: 0.08 }); }],
-    scout: ['rifle', 0.74, 1.15, 0, 0, d => { const t = ctx.currentTime; noise(d, t + 0.2, 0.5, { type: 'lowpass', f0: 1100, f1: 160, gain: 0.22, att: 0.06 }); }],
-  };
   function suspend() { if (ctx && ctx.state === 'running') ctx.suspend().catch(() => { }); }
   function resume() { if (!ctx) init(); if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => { }); }
   function setVolume(v) { vol = v; if (master) master.gain.value = v; }
@@ -11902,11 +11877,10 @@ const Sfx = (() => {
     throw: d => { const t = ctx.currentTime; noise(d, t, 0.22, { type: 'bandpass', f0: 600, f1: 1800, q: 1.2, gain: 0.5, att: 0.05 }); click_(d, t); },
   };
   function click_(d, t) { noise(d, t, 0.02, { type: 'highpass', f0: 3500, gain: 0.5 }); }
+  // the simple synthesized shot: only while the real sounds (GunSnd) have not arrived yet
   function shot(kind, pos, gain = 1) {
-    const d = out(pos, gain, 120); if (!d) return;
-    const S = SAMPLED[kind];
-    if (S && BUF[S[0]]) { sample(d, S[0], S[1], S[2], S[3], S[4]); if (S[5]) S[5](d); }
-    else (SHOTS[kind] || SHOTS.pistol)(d);
+    if (kind === 'throw' && GunSnd.throwing(pos)) return;
+    const d = out(pos, gain, 120); if (d) (SHOTS[kind] || SHOTS.pistol)(d);
   }
   function click(pos, g = 0.4) { const d = out(pos, g); if (!d) return; const t = ctx.currentTime; noise(d, t, 0.03, { type: 'highpass', f0: 3000, gain: 0.8 }); tone(d, t, 0.02, { wave: 'square', f0: 1800, f1: 1200, gain: 0.15 }); }
   function reload(kind, pos, dur) {
@@ -11928,12 +11902,13 @@ const Sfx = (() => {
     tone(d, t, dur * 0.8, { wave: 'square', f0: 1300 * p, f1: 900 * p, gain: 0.12, filt: 2400, fq: 2 });
   }
   function explosion(pos) {
+    if (GunSnd.boom(pos)) return;
     const d = out(pos, 1.4, 150); if (!d) return; const t = ctx.currentTime;
     noise(d, t, 1.4, { type: 'lowpass', f0: 3500, f1: 70, gain: 1.8, att: 0.004 });
     tone(d, t, 0.8, { wave: 'sine', f0: 80, f1: 24, gain: 1.4 });
     noise(d, t + 0.05, 0.25, { type: 'bandpass', f0: 600, f1: 200, q: 1, gain: 0.8 });
   }
-  function hit(head) { const d = out(null, head ? 0.5 : 0.35); if (!d) return; const t = ctx.currentTime; tone(d, t, 0.06, { wave: 'square', f0: head ? 1900 : 1500, f1: head ? 2600 : 1200, gain: 0.25 }); if (head) tone(d, t + 0.05, 0.08, { wave: 'sine', f0: 2600, f1: 3200, gain: 0.2 }); }
+  function hit(head) { if (GunSnd.hit(head)) return; const d = out(null, head ? 0.5 : 0.35); if (!d) return; const t = ctx.currentTime; tone(d, t, 0.06, { wave: 'square', f0: head ? 1900 : 1500, f1: head ? 2600 : 1200, gain: 0.25 }); if (head) tone(d, t + 0.05, 0.08, { wave: 'sine', f0: 2600, f1: 3200, gain: 0.2 }); }
   function kill() { const d = out(null, 0.5); if (!d) return; const t = ctx.currentTime; tone(d, t, 0.12, { wave: 'triangle', f0: 880, gain: 0.5 }); tone(d, t + 0.1, 0.22, { wave: 'triangle', f0: 1320, gain: 0.5 }); }
   function hurt() { const d = out(null, 0.5); if (!d) return; const t = ctx.currentTime; noise(d, t, 0.12, { type: 'lowpass', f0: 900, f1: 200, gain: 0.9 }); tone(d, t, 0.1, { wave: 'sine', f0: 140, f1: 60, gain: 0.6 }); }
   function pickup() { const d = out(null, 0.4); if (!d) return; const t = ctx.currentTime;[660, 880, 1320].forEach((f, i) => tone(d, t + i * 0.07, 0.1, { wave: 'triangle', f0: f, gain: 0.45 })); }
@@ -11945,11 +11920,11 @@ const Sfx = (() => {
   function land(pos) { const d = out(pos, 0.3, 25); if (!d) return; const t = ctx.currentTime; noise(d, t, 0.12, { type: 'lowpass', f0: 600, f1: 120, gain: 0.9 }); }
   function flap(pos) { const d = out(pos, 0.35, 25); if (!d) return; const t = ctx.currentTime; for (let i = 0; i < 3; i++) noise(d, t + i * 0.07, 0.06, { type: 'bandpass', f0: 700, f1: 400, q: 1.2, gain: 0.7 }); }
   function empty(pos) { click(pos, 0.3); }
-  function stab(pos) { const d = out(pos, 0.7, 30); if (!d) return; const t = ctx.currentTime; noise(d, t, 0.09, { type: 'lowpass', f0: 1400, f1: 300, gain: 1 }); tone(d, t, 0.07, { wave: 'sine', f0: 220, f1: 90, gain: 0.5 }); }
-  function bounce(pos) { const d = out(pos, 0.35, 30); if (!d) return; const t = ctx.currentTime; tone(d, t, 0.05, { wave: 'triangle', f0: 1100, f1: 700, gain: 0.35 }); noise(d, t, 0.03, { type: 'bandpass', f0: 2500, q: 2, gain: 0.4 }); }
-  function smoke(pos) { const d = out(pos, 0.6, 50); if (!d) return; const t = ctx.currentTime; noise(d, t, 2.2, { type: 'bandpass', f0: 2600, f1: 900, q: 0.7, gain: 0.7, att: 0.08 }); }
+  function stab(pos) { if (pos && GunSnd.stab(pos)) return; const d = out(pos, 0.7, 30); if (!d) return; const t = ctx.currentTime; noise(d, t, 0.09, { type: 'lowpass', f0: 1400, f1: 300, gain: 1 }); tone(d, t, 0.07, { wave: 'sine', f0: 220, f1: 90, gain: 0.5 }); }
+  function bounce(pos) { if (pos && GunSnd.bounce(pos)) return; const d = out(pos, 0.35, 30); if (!d) return; const t = ctx.currentTime; tone(d, t, 0.05, { wave: 'triangle', f0: 1100, f1: 700, gain: 0.35 }); noise(d, t, 0.03, { type: 'bandpass', f0: 2500, q: 2, gain: 0.4 }); }
+  function smoke(pos) { if (pos && GunSnd.smoke(pos)) return; const d = out(pos, 0.6, 50); if (!d) return; const t = ctx.currentTime; noise(d, t, 2.2, { type: 'bandpass', f0: 2600, f1: 900, q: 0.7, gain: 0.7, att: 0.08 }); }
   // flashbang: a sharp crack where it pops, and for the one who saw it a high ringing that fades
-  function flashbang(pos) { const d = out(pos, 0.9, 70); if (!d) return; const t = ctx.currentTime; noise(d, t, 0.25, { type: 'highpass', f0: 1800, f1: 600, gain: 1.1 }); noise(d, t, 0.5, { type: 'lowpass', f0: 500, f1: 90, gain: 0.8 }); }
+  function flashbang(pos) { if (pos && GunSnd.flash(pos)) return; const d = out(pos, 0.9, 70); if (!d) return; const t = ctx.currentTime; noise(d, t, 0.25, { type: 'highpass', f0: 1800, f1: 600, gain: 1.1 }); noise(d, t, 0.5, { type: 'lowpass', f0: 500, f1: 90, gain: 0.8 }); }
   function ring(k) { const d = out(null, 0.32 * k); if (!d) return; const t = ctx.currentTime; tone(d, t, 2.2 * k + 0.4, { wave: 'sine', f0: 3550, f1: 3400, gain: 0.5, att: 0.01 }); }
   function money() { const d = out(null, 0.22); if (!d) return; const t = ctx.currentTime; tone(d, t, 0.06, { wave: 'triangle', f0: 1568, gain: 0.4 }); tone(d, t + 0.06, 0.12, { wave: 'triangle', f0: 2093, gain: 0.4 }); }
   // the C4
@@ -12005,7 +11980,7 @@ const Sfx = (() => {
     if (storm.s) storm.g.gain.setTargetAtTime(on ? 0.16 : 0.0001, ctx.currentTime, 0.25);
   }
   function spin(on) { // minigun whine for the local player
-    if (!ctx) return;
+    if (!ctx) return; if (!spin.o && (on || GunSnd.mo) && GunSnd.motor(on)) return;
     if (on && !spin.o) {
       const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 60; const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900; const g = ctx.createGain(); g.gain.value = 0.0001;
       o.connect(f); f.connect(g); g.connect(master); o.start(); spin.o = o; spin.g = g;
@@ -12170,6 +12145,7 @@ const Sfx = (() => {
   function singStage() { const d = out(null, 0.7); if (!d) return; const t = ctx.currentTime; [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((fq, i) => tone(d, t + i * 0.08, 0.7, { wave: 'triangle', f0: fq, gain: 0.2 })); tone(d, t, 0.8, { wave: 'sine', f0: 110, f1: 55, gain: 0.6 }); }
   // knife tricks: c = the butterfly's handles clack together, w = a whoosh, s = a switchblade snaps open, g = steel rings
   function kfx(s, k = 1) {
+    if (GunSnd.kfx(s, k)) return;
     const d = out(null, 0.42 * k); if (!d) return; const t = ctx.currentTime;
     if (s === 'c') { noise(d, t, 0.035, { type: 'bandpass', f0: 4300, q: 5, gain: 1.1 }); tone(d, t, 0.05, { wave: 'triangle', f0: 3150, f1: 2650, gain: 0.32 }); tone(d, t + 0.006, 0.04, { wave: 'square', f0: 1650, gain: 0.1, filt: 1700, fq: 5 }); noise(d, t + 0.03, 0.03, { type: 'bandpass', f0: 3600, q: 6, gain: 0.45 }); }
     else if (s === 's') { noise(d, t, 0.03, { type: 'highpass', f0: 3800, gain: 1.2 }); tone(d, t, 0.07, { wave: 'triangle', f0: 2300, f1: 1700, gain: 0.35 }); tone(d, t + 0.01, 0.12, { wave: 'sine', f0: 5200, f1: 4800, gain: 0.08 }); }
@@ -12191,12 +12167,8 @@ const Sfx = (() => {
   }
   function stopWind() { siren(false); engine(0); skid(0); if (wind) { try { wind.s.stop(); wind.lfo.stop(); } catch (e) { } wind = null; } spin(0); storm(0); }
   return { init, resume, suspend, setVolume, setListener, shot, click, reload, pump, bolt, cluck, squawk, explosion, hit, kill, hurt, pickup, ui, bell, buy, step, land, flap, empty, spin, startWind, stopWind,
-    stab, bounce, smoke, flashbang, ring, money, beep, keypad, plantStart, defuseStart, planted, defused, bigBoom, roundStart, roundGo, roundEnd, chestHum, chestOpen, build, woodBreak, chop, shield, storm, engine, horn, skid, boost, count, lap, cine, cineAbs, cineEl, cineSing, siren, note, buzz, unlock, hopS, singShot, singKill, singStage, kfx, get ready() { return !!ctx && ctx.state === 'running'; }, get ac() { return ctx; }, get bus() { return master; } };
+    stab, bounce, smoke, flashbang, ring, money, beep, keypad, plantStart, defuseStart, planted, defused, bigBoom, roundStart, roundGo, roundEnd, chestHum, chestOpen, build, woodBreak, chop, shield, storm, engine, horn, skid, boost, count, lap, cine, cineAbs, cineEl, cineSing, siren, note, buzz, unlock, hopS, singShot, singKill, singStage, kfx, get ready() { return !!ctx && ctx.state === 'running'; }, get ac() { return ctx; }, get bus() { return master; }, get ear() { return lp; } };
 })();
-
-// ---- 07a_sounds.js ----
-// ===== recorded gun sounds (the player's own files, trimmed to one shot) =====
-const SND_B64 = { pistol: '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gWiKJJQUpaAdBR6B5A8w8wo8wsos4046aRSRSRWtS0LQsyyYIDiBYgDAhIkUaSIkiJIaNHBg//tyxOuDk/zTDC1hkUH5mCFBrDGw4YeMHkCBMgTIEzBYgCAwIScacRJEiKSKSK1JpoJoEyBMgeeY9NMEGBgYGUWWDAwDAyNNFQMDAwSsskDy2opcqZOnMSkM4ISEtE8J2dCjYF89jNM1EK94/gSty5X2B/E3NyqdnaTjRQoWQTjc3/zJllperKGCgwjpZZQccjJr/kasoKWcsoIEJH4qkyEhfFRUWbULiplzeKijcWFWfWKtxYXFdYtrZqFhXWKN/FhdmK1MQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+3DE7oMecaT+TLzWydCbXQDzDpBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV', rifle: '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5r/VY9pV1U114uhQEUHzmDs1IYFZJj3wQHAk8xNI0Ck1i8XGE2Mzp9W4w4wVMhQykIOEQskLcmudixk5JwSXHFGcIxrjLXeZUhIKjaQASlPUQNoavqOmAo5LRoNeajS7gUcYAKuZXAL1RFlMhl0Sv6kcpl0NQ9yzjZzl0TCwdUkFCwPRLqI/2+/vLShSKZACF9h14Rmo4a9BogeXLKChk4dwz7w1L4MVnXEXqHVjqNBhKlZXaCGACIIUTmTODEfFYQUPGoqQJGKgrEnoJBO+JAigKXgQcz1dLptZirvLKLjKDLDLujzPXveWUyGUUcRnYw4spf2PBP/7cMS1A4+s3Sxs6QvB/pIkBb1keEzixP//92SadDu+nV2KR6BCUzgQ2pI0FE6kUfJM8ZjIqIaoBkQmUEcbghVO681gTKlBTZyRmYGDhSEA1YjdQNOw5eA2QtNYwANCSXpC4IwoYBDlBl0pbAoE66wqgKAVdKGKurUuWitWAnKYcxKch6Iy2w/027M5hGqa7Z3S0uHMdd/v/VbN/IJqTEFNRTMuMTAwqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqAADoAMtgcNRAVRLzAwcEqAyMdqHIjS8IwTPIgiQgEkywAnRB0LT/+3LEyIPPYKsUDWUNwekUYIGs6LGAKQMQMWURBVjM0KyHWCEaAhKtQBY7EHLbg2AA4cDRVAfFJZQ+SoipZdiesokKyZw6Hg8RsPyXissvDYyurTga/URBZpphqKiokkxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqv/7cMSlg834ptJs4SmAAAA0gAAABKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqo=' };
 
 // ---- 07b_hrsnd.js ----
 // ===== sounds of the haunted house: made by tools/house/snd.py, packed with the map, played from where they happen =====
@@ -12233,6 +12205,122 @@ const HrSnd = {
   tv(g, pos) {
     const ac = Sfx.ac; if (!ac || ac.state !== 'running') return; if (!this.st) { if (g <= 0) return; const b = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = b.getChannelData(0); let q = 0; for (let i = 0; i < d.length; i++) { q = q * 0.6 + (Math.random() * 2 - 1) * 0.4; d[i] = q * (0.7 + 0.3 * Math.sin(i / 47)); } const s = ac.createBufferSource(); s.buffer = b; s.loop = true; const a = ac.createGain(); a.gain.value = 0; const p = ac.createPanner(); p.distanceModel = 'inverse'; p.refDistance = 1.3; p.rolloffFactor = 1.5; this.put(p, pos); s.connect(a); a.connect(p); p.connect(Sfx.bus); s.start(); this.st = { s, a }; }
     this.st.a.gain.setTargetAtTime(g, ac.currentTime, 0.05); if (g <= 0) { const T = this.st; this.st = null; try { T.s.stop(ac.currentTime + 0.4); } catch (e) { } }
+  }
+};
+
+// ---- 07c_gunsnd.js ----
+// ===== weapon sounds: made by tools/guns, kept in one file (models/sounds), put together at the moment of the shot =====
+// class of the echo, how loud in the hand, and what the hands do: [part, when (share of the reload), sound, loudness]
+const GS_GUN = {
+  pistol: ['s', 0.92], deagle: ['b', 0.84], tec: ['s', 0.88], mac: ['s', 0.9], smg: ['s', 0.88], p90: ['s', 0.86], shotgun: ['b', 0.9], auto12: ['m', 0.86], galil: ['m', 0.86], ak: ['m', 0.9], m4: ['m', 0.86], scout: ['b', 0.86], sniper: ['b', 0.95], egg: ['s', 0.9], minigun: ['m', 0.74]
+};
+const GS_TAIL = { s: 0.42, m: 0.46, b: 0.52 }, GS_REL = { egg: [[0.05, 'brk'], [0.34, 'gin'], [0.47, 'gin'], [0.6, 'gin'], [0.85, 'cls']], minigun: [[0.05, 'brk'], [0.3, 'belt'], [0.84, 'cls']] };
+const GunSnd = {
+  B: {}, L: null, ab: null, E: new Map(), n: 0, tIm: 0, tWz: 0, mo: null,
+  load(ab) {
+    const d = new DataView(ab); if (d.getUint32(0, false) !== 0x43534e44) return; const l = d.getUint32(4, true);
+    this.L = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 8, l))).s; this.o0 = 8 + l; this.ab = ab; this.dec();
+  },
+  // unpacked as soon as sound is allowed. Every decoder puts its own bit of silence in front, so the real start of the bang is looked up
+  dec() {
+    const ac = Sfx.ac, ab = this.ab; if (!ac || !ab) return; this.ab = null;
+    for (const k in this.L) {
+      const [o, n, g, hard] = this.L[k];
+      ac.decodeAudioData(ab.slice(this.o0 + o, this.o0 + o + n)).then(b => {
+        const x = b.getChannelData(0), N = Math.min(x.length, b.sampleRate * 0.4 | 0); let m = 0, i = 0; for (let j = 0; j < N; j++) { const v = Math.abs(x[j]); if (v > m) m = v; }
+        const th = m * (hard ? 0.13 : 0.012); while (i < N && Math.abs(x[i]) < th) i++;
+        this.B[k] = { b, g, o: Math.max(0, (i < N ? i : 0) / b.sampleRate - (hard ? 0.0007 : 0.004)) };
+      }).catch(() => { });
+    }
+  },
+  get on() { const ac = Sfx.ac; return !!ac && ac.state === 'running' && !!this.B.s_ak0; },
+  at(id) { let e = this.E.get(id); if (!e) this.E.set(id, e = { i: 0, rel: [] }); return e; },
+  // o: g loudness, rate, pos (where in the world), ref/roll (how far it carries), pan (−1…1 or [from, to, seconds]), lp (muffled), at (later, s)
+  play(k, o = {}) {
+    const ac = Sfx.ac, q = this.B[k]; if (!q || !ac || ac.state !== 'running' || this.n > (o.pos ? 40 : 60)) return null;   // (your own gun is never left out)
+    const t = ac.currentTime + (o.at || 0), s = ac.createBufferSource(), g = ac.createGain(); s.buffer = q.b; s.playbackRate.value = o.rate || 1; g.gain.value = q.g * (o.g === undefined ? 1 : o.g); let n = s;
+    if (o.lp && o.lp < 16000) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; f.Q.value = 0.3; n.connect(f); n = f; }
+    n.connect(g); n = g;
+    if (o.pos) {
+      const p = ac.createPanner(), v = o.pos; p.panningModel = 'equalpower'; p.distanceModel = 'inverse'; p.refDistance = o.ref || 3; p.maxDistance = 400; p.rolloffFactor = o.roll || 1;
+      if (p.positionX) { p.positionX.value = v.x; p.positionY.value = v.y; p.positionZ.value = v.z; } else p.setPosition(v.x, v.y, v.z); n.connect(p); n = p;
+    } else if (o.pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); if (o.pan.length) { p.pan.setValueAtTime(o.pan[0], t); p.pan.linearRampToValueAtTime(o.pan[1], t + o.pan[2]); } else p.pan.value = o.pan; n.connect(p); n = p; }
+    n.connect(Sfx.bus); s.start(t, q.o); this.n++; s.onended = () => { this.n--; }; return { s, g, t };
+  },
+  fade(v, len = 0.06) { if (!v) return; const ac = Sfx.ac, t = ac.currentTime; try { if (v.t > t) { v.s.stop(); return; } v.g.gain.setValueAtTime(v.g.gain.value, t); v.g.gain.linearRampToValueAtTime(0, t + len); v.s.stop(t + len + 0.01); } catch (e) { } },
+  // is there a roof over this chicken? 0 — the open air, 1 — a room
+  room(G, a) {
+    const e = this.at(a.id); if (e.rt !== undefined && Math.abs(G.time - e.rt) < 0.35) return e.room; e.rt = G.time; let k = G.world && G.world.id === 'bank' ? 0.7 : 0; const p = a.pos;
+    for (const [x, z] of [[0, 0], [0.5, 0.2], [-0.3, 0.5], [-0.2, -0.5]]) { const L = Math.hypot(x, 1, z); if (G.grid.raycast(p.x, p.y + 0.8, p.z, x / L, 1 / L, z / L, 8) < 8) k += x || z ? 0.14 : 0.6; }   // (straight up counts most: near a wall outside there is only a little of the room)
+    return e.room = Math.min(1, k);
+  },
+  // one shot: the bang (never the same one twice running), the answer of the street or the room; from afar only the roll of it, and it comes later
+  shot(G, a, def, pos) {
+    const C = GS_GUN[def.id], id = 's_' + def.id; if (!C || !this.on || !this.B[id + '0']) return false;
+    const e = this.at(a.id), ac = Sfx.ac, now = ac.currentTime, me = !pos, ear = Sfx.ear, d = me ? 0 : pos.distanceTo(ear), fast = def.interval < 0.3; if (d > 170) return true;
+    const vol = me ? 0.84 : 1.05, est = me ? 1 : 9 / (9 + 0.75 * Math.max(0, d - 9)); if (!me && this.n > 26 && est < 0.22) return true;
+    const blind = !me && d < 90 && !G.grid.los(ear.x, ear.y, ear.z, pos.x, pos.y + 0.12, pos.z), near = 1 - fxs(34, 100, d), far = fxs(16, 60, d), at = d > 24 ? Math.min(0.35, d / 340) : 0;
+    e.i = (e.i + 1 + (Math.random() < 0.5 ? 1 : 0)) % 3; const rate = 1 + (Math.random() - 0.5) * 0.05, o = { pos, ref: 9, roll: 0.75, at, rate }, lp = me ? 0 : Math.max(650, 21000 * Math.exp(-d / 40) * (blind ? 0.2 : 1)), room = this.room(G, a), L = e.s, dt = L ? now - L.t : 9;
+    if (L && dt < 1.6) { if (fast && dt < 0.5) this.fade(L.b, 0.05); if (dt >= 0.075) { this.fade(L.o, 0.09); this.fade(L.r, 0.09); } this.fade(L.f, 0.12); }
+    const V = e.s = { t: now, o: L && L.o, r: L && L.r }, g = vol * C[1] * (blind ? 0.75 : 1), T = GS_TAIL[C[0]] * vol * (1 + Math.min(1, d / 40)) * (blind ? 0.7 : 1), k = e.i % 2;
+    if (near > 0.03) V.b = this.play(id + e.i, Object.assign({ g: g * near, lp }, o));
+    if (dt >= 0.075) { V.o = room < 0.95 ? this.play('t_' + C[0] + 'o' + k, Object.assign({ g: T * (1 - room), lp }, o)) : null; V.r = room > 0.05 ? this.play('t_' + C[0] + 'i' + k, Object.assign({ g: T * room * 0.9, lp }, o)) : null; }
+    if (far > 0.05) V.f = this.play('f_' + C[0] + k, Object.assign({ g: g * 1.35 * far, lp: blind ? 700 : 0 }, o, { ref: 14 }));
+    // what the hands do after it, and the case on the floor
+    const w = me ? {} : { pos: a.pos, ref: 2.2 }; if (!me && d > 18) return true;
+    if (def.id === 'shotgun') this.keep(e, this.play('b_shotgun', Object.assign({ at: 0.3 }, w)));
+    else if (def.cat === 'sniper') this.keep(e, this.play('b_' + def.id, Object.assign({ at: 0.34 }, w)));
+    if (me && def.id !== 'egg' && now - (e.br || -9) > 0.13) { e.br = now; const h = def.cat === 'shotgun'; this.play(h ? 'hull' : 'case' + randi(0, 2), { at: (def.cat === 'sniper' || def.id === 'shotgun' ? 0.95 : 0.4) + Math.random() * 0.12, pan: 0.3 + Math.random() * 0.25, g: 0.75 + Math.random() * 0.4, rate: (def.cat === 'pistol' || def.cat === 'smg' ? 1.12 : 0.9) + Math.random() * 0.08 }); }
+    return true;
+  },
+  keep(e, v) { if (v) { e.rel.push(v); if (e.rel.length > 12) e.rel.shift(); } },
+  // the gun is put away, or its owner is gone: what was still to come stays silent
+  cancel(a) { const e = this.E.get(a.id); if (e) { for (const v of e.rel) if (Sfx.ac && v.t > Sfx.ac.currentTime - 0.02) this.fade(v, 0.03); e.rel.length = 0; } },
+  reload(a, def) {
+    if (!this.on) return false; const e = this.at(a.id), me = a.isPlayer, w = me ? {} : { pos: a.pos.clone(), ref: 2.2 }, D = def.reload, put = (t, k, g = 1) => this.keep(e, this.play(k, Object.assign({ at: t, g, rate: 1 + (Math.random() - 0.5) * 0.04 }, w)));
+    if (!me && a.pos.distanceTo(Sfx.ear) > 20) return true;
+    if (def.shellReload) { put(0.06, 'shell' + (e.sh = ((e.sh | 0) + 1) % 3)); return true; }
+    this.cancel(a); const R = GS_REL[def.id] || [[0.13, 'o_' + def.id], [0.5, 'i_' + def.id], [0.8, 'b_' + def.id]]; for (const [t, k] of R) put(t * D, k); return true;
+  },
+  // the last shell is in: the pump, or the bolt of the automatic one
+  ready(a, def) { if (!this.on) return false; this.play(def.id === 'auto12' ? 'b_auto12' : 'b_shotgun', a.isPlayer ? {} : { pos: a.pos, ref: 2.2 }); return true; },
+  dry(def, pos) { if (!this.on) return false; this.play('dry_' + (!def || def.cat === 'pistol' ? 'p' : def.cat === 'shotgun' || def.cat === 'heavy' ? 's' : 'r'), pos ? { pos, ref: 1.6 } : {}); return true; },
+  draw(def, model) { if (!this.on) return; this.play(def.id === 'knife' ? 'kd_' + (this.B['kd_' + model] ? model : 'knife') : def.throwable || def.isBomb ? 'd_n' : def.cat === 'pistol' ? 'd_p' : def.cat === 'heavy' ? 'd_h' : 'd_r'); },
+  // ---- knives ----
+  swing(a, heavy, side) { if (!this.on) return false; const me = a.isPlayer; this.play(heavy ? 'swh' + randi(0, 1) : 'sw' + randi(0, 2), Object.assign({ rate: 0.95 + Math.random() * 0.12 }, me ? { pan: heavy ? 0 : [side * 0.55, -side * 0.55, 0.24] } : { pos: a.pos, ref: 2 })); return true; },
+  stab(pos, heavy, me) { if (!this.on) return false; this.play(heavy ? 'khh' + randi(0, 1) : 'kh' + randi(0, 2), Object.assign({ at: 0.05, rate: 0.94 + Math.random() * 0.12 }, me ? {} : { pos, ref: 2.6 })); return true; },
+  // a point or a bullet meets a wall
+  wall(kind, pos, knife, n) {
+    if (!this.on) return false; const now = Sfx.ac.currentTime, d = pos.distanceTo(Sfx.ear); if (!knife && (d > 26 || now - this.tIm < 0.045 || this.n > 30)) return true; if (!knife) this.tIm = now;
+    const k = kind === 'metal' || kind === 'wood' || kind === 'glass' ? kind : kind === 'grass' || kind === 'leaf' || (n && n.y > 0.7) ? 'dust' : 'stone';   // (walls are stone, the ground is sand)
+    this.play('w_' + k + randi(0, 1), { pos, ref: knife ? 2.2 : 2.6, g: knife ? 0.9 : 0.75, rate: (knife ? 0.92 : 1.12) + Math.random() * 0.16, at: knife ? 0.05 : Math.min(0.1, d / 340), lp: 15000 * Math.exp(-d / 26) }); if (!knife && (k === 'metal' || k === 'stone') && Math.random() < 0.14) this.play('rico' + randi(0, 2), { pos, ref: 3, rate: 0.9 + Math.random() * 0.3 }); return true;
+  },
+  // a bullet that went past your ear
+  pass(a, from, to) {
+    if (!this.on) return; const e = Sfx.ear, now = Sfx.ac.currentTime; if (now - this.tWz < 0.06) return; const dx = to.x - from.x, dy = to.y - from.y, dz = to.z - from.z, L = Math.hypot(dx, dy, dz) || 1, t = ((e.x - from.x) * dx + (e.y - from.y) * dy + (e.z - from.z) * dz) / L; if (t < 3 || t > L - 0.2) return;
+    const x = from.x + dx / L * t, y = from.y + dy / L * t, z = from.z + dz / L * t, q = Math.hypot(x - e.x, y - e.y, z - e.z); if (q > 1.5) return; this.tWz = now; this.play('whiz' + randi(0, 2), { pos: new V3(x, y, z), ref: 1, g: 1 - q * 0.35, rate: 0.9 + Math.random() * 0.25 });
+  },
+  // the moves of a knife in the hand: c — a click, s — a snap, g — the edge sings, w — the air
+  kfx(s, k) { if (!this.on) return false; this.play(s === 'c' ? 'kc' + randi(0, 3) : s === 's' ? 'ks' + randi(0, 1) : s === 'g' ? 'kg' + randi(0, 1) : 'kw' + randi(0, 1), { g: k, rate: 0.95 + Math.random() * 0.1 }); return true; },
+  hit(head) { if (!this.on) return false; this.play((head ? 'head' : 'hit') + randi(0, 1), { at: 0.03, rate: 0.97 + Math.random() * 0.06 }); return true; },
+  // ---- what flies and bangs ----
+  boom(pos) {
+    if (!this.on) return false; const d = pos.distanceTo(Sfx.ear); if (d > 260) return true; const at = d > 24 ? Math.min(0.5, d / 340) : 0, near = 1 - fxs(40, 130, d), far = fxs(24, 90, d), r = 0.93 + Math.random() * 0.14;
+    if (near > 0.03) this.play('boom' + randi(0, 1), { pos, ref: 9, g: 1.3 * near, at, rate: r, lp: 21000 * Math.exp(-d / 45) }); if (far > 0.05) this.play('boomf', { pos, ref: 16, g: 1.5 * far, at, rate: r }); return true;
+  },
+  throwing(pos) { if (!this.on) return false; this.play('thr', pos ? { pos, ref: 2 } : {}); return true; },
+  bounce(pos) { if (!this.on) return false; this.play('bnc' + randi(0, 1), { pos, ref: 2.4, rate: 0.95 + Math.random() * 0.12 }); return true; },
+  flash(pos) { if (!this.on) return false; this.play('flashb', { pos, ref: 7, g: 1.1 }); return true; },
+  smoke(pos) { if (!this.on) return false; this.play('smk', { pos, ref: 3.5 }); return true; },
+  // the motor of the minigun: a loop with a whole number of waves in it, so it has no seam
+  motor(k) {
+    const ac = Sfx.ac; if (!ac || !this.on) return false;
+    if (k > 0.01 && !this.mo) {
+      const sr = ac.sampleRate, b = ac.createBuffer(1, sr, sr), x = b.getChannelData(0), P = []; for (const [f, a, w, n] of [[96, 1, 3, 7], [192, 0.7, 4, 7], [288, 0.4, 5, 5], [611, 0.34, 9, 9], [1222, 0.22, 14, 9], [1833, 0.12, 18, 7], [2470, 0.07, 60, 14]]) for (let i = 0; i < n; i++) P.push([Math.round(f + (i - (n - 1) / 2) * w * (0.7 + Math.random() * 0.6)), a / n * (0.6 + Math.random() * 0.8), Math.random() * TAU]);
+      for (const [f, a, p] of P) { const c = TAU * f / sr; for (let i = 0; i < sr; i++) x[i] += a * Math.sin(c * i + p); } let m = 0; for (let i = 0; i < sr; i++) m = Math.max(m, Math.abs(x[i])); for (let i = 0; i < sr; i++) x[i] = Math.tanh(x[i] / m * 1.8) * 0.8;
+      const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(Sfx.bus); s.start(); this.mo = { s, g };
+    }
+    if (this.mo) { const t = ac.currentTime; this.mo.g.gain.setTargetAtTime(0.17 * k, t, 0.05); this.mo.s.playbackRate.setTargetAtTime(0.35 + 0.85 * k, t, 0.05); if (k <= 0.01) { const M = this.mo; this.mo = null; try { M.s.stop(t + 0.3); } catch (e) { } } } return true;
   }
 };
 
@@ -12380,7 +12468,7 @@ class Actor {
     if (i < 0 || i >= this.weapons.length || i === this.wi || !this.alive || this.act) return;
     this.prevId = this.w.id; this.wi = i; this.reloadT = 0; this.rig.reload = 0; this.switchT = 0.35; this.spin = 0; this.trigHeld = true; this.throwT = 0;
     this.scoped = false; this.equipVisual();
-    if (this.isPlayer) Sfx.click(null, 0.3);
+    GunSnd.cancel(this); if (this.isPlayer) { if (GunSnd.on) GunSnd.draw(this.w.def, this.rig.gun && this.rig.gun.model); else Sfx.click(null, 0.3); }
   }
   switchSlot(s) {
     const list = []; this.weapons.forEach((w, i) => { if (w.def.slot === s) list.push(i); });
@@ -12393,7 +12481,7 @@ class Actor {
     const w = this.w, def = w.def;
     if (this.reloadT > 0 || def.mag <= 0 || w.mag >= def.mag || w.reserve <= 0) return;
     this.reloadT = this.reloadDur = def.reload; this.scoped = false;
-    Sfx.reload(def.shellReload ? 'shotgun' : 'mag', this.pos, def.reload);
+    if (!GunSnd.reload(this, def)) Sfx.reload(def.shellReload ? 'shotgun' : 'mag', this.pos, def.reload);
   }
   // how fast this chicken may run right now
   maxSpeed() {
@@ -12593,7 +12681,7 @@ class Actor {
   weapon(dt) {
     const w = this.w, def = w.def;
     if (!this.fire) this.trigHeld = false;
-    this.cool -= dt;
+    this.cool -= dt; if (this.g.hr) return;   // (in the fox's house there is only a torch in your hand)
     this.bloom = Math.max(0, this.bloom - def.bloomRec * dt);
     if (def.spinUp) { this.spin = clamp(this.spin + (this.fire && this.reloadT <= 0 ? dt / def.spinUp : -dt / 1.1), 0, 1); if (this.isPlayer) Sfx.spin(this.spin); }
     if (this.switchT > 0) { this.switchT -= dt; if (!this.aim) this.aimHeld = false; return; }
@@ -12616,8 +12704,8 @@ class Actor {
       else if (this.reloadT <= 0) {
         if (def.shellReload) {
           const take = Math.min(1, w.reserve); w.mag += take; w.reserve -= take;
-          if (w.mag < def.mag && w.reserve > 0) { this.reloadT = this.reloadDur = def.reload; Sfx.reload('shotgun', this.pos, def.reload); }
-          else { this.rig.reload = 0; Sfx.pump(this.pos); }
+          if (w.mag < def.mag && w.reserve > 0) { this.reloadT = this.reloadDur = def.reload; if (!GunSnd.reload(this, def)) Sfx.reload('shotgun', this.pos, def.reload); }
+          else { this.rig.reload = 0; if (!GunSnd.ready(this, def)) Sfx.pump(this.pos); }
         } else { const take = Math.min(def.mag - w.mag, w.reserve); w.mag += take; w.reserve -= take; this.rig.reload = 0; }
         if (this.rig.gun && this.rig.gun.drum) this.drumAngle = 0;
         return;
@@ -12628,7 +12716,7 @@ class Actor {
       if (!def.auto && this.trigHeld) return;
       if (def.spinUp && this.spin < 0.92) return;
       if (w.mag <= 0) {
-        if (!this.trigHeld) { Sfx.empty(this.pos); this.trigHeld = true; }
+        if (!this.trigHeld) { if (!GunSnd.dry(def, this.isPlayer ? null : this.pos)) Sfx.empty(this.pos); this.trigHeld = true; }
         if (w.reserve > 0) this.startReload();
         else if (this.isBot) this.brain && this.brain.outOfAmmo();
         return;
@@ -12667,6 +12755,7 @@ class Actor {
         randomInCone(dir, spread, _d2);
         const hit = G.trace(origin, _d2, def.range, this);
         if (p < 4 || this.isPlayer) G.fx.tracer(_mz, hit.point, def.pellets > 1 ? 160 : 230, def.pellets > 1 ? 0.012 : (big ? 0.035 : 0.02));
+        if (p < 3 && !this.isPlayer) GunSnd.pass(this, _mz, hit.point);
         if (hit.actor) {
           anyHit = true; let f = 1; if (hit.t > def.falloff) f = Math.max(def.minFrac, 1 - (hit.t - def.falloff) / Math.max(1, def.range - def.falloff) * (1 - def.minFrac));
           hit.actor.takeDamage(def.dmg * f * (hit.head ? def.head : 1) * (w.rar ? BR_RAR[w.rar].k : 1), this, _d2, hit.head, def.id, hit.point);
@@ -12679,9 +12768,8 @@ class Actor {
     const loud = def.pellets > 1 || def.cat === 'sniper' || def.id === 'deagle';
     if (G.quality > 0 || this.isPlayer) G.fx.flash(_mz, loud ? 2.4 : 1.4);
     if (Math.random() < 0.5) G.fx.muzzleSmoke(_mz, dir);
-    Sfx.shot(def.snd, this.isPlayer ? null : _mz, this.isPlayer ? 0.75 : 1);
-    if (def.id === 'shotgun') Sfx.pump(this.isPlayer ? null : this.pos);
-    if (def.cat === 'sniper') { Sfx.bolt(this.isPlayer ? null : this.pos); this.scopeBounce = 1; }
+    if (!GunSnd.shot(G, this, def, this.isPlayer ? null : _mz)) { Sfx.shot(def.snd, this.isPlayer ? null : _mz, this.isPlayer ? 0.75 : 1); if (def.id === 'shotgun') Sfx.pump(this.isPlayer ? null : this.pos); if (def.cat === 'sniper') Sfx.bolt(this.isPlayer ? null : this.pos); }
+    if (def.cat === 'sniper') this.scopeBounce = 1;
     this.rig.fire();
     G.noise(origin, def.noise, this);
     if (G.net) G.net.send({ t: 'f', i: this.id, y: +Math.atan2(dir.x, dir.z).toFixed(3), p: +Math.asin(clamp(dir.y, -1, 1)).toFixed(3) });
@@ -12707,12 +12795,12 @@ class Actor {
       const back = Math.cos(angDiff(best.yaw, toV)) > 0.45;
       const dmg = back ? (heavy ? 180 : def.back) : (heavy ? 65 : def.dmg);
       best.takeDamage(dmg, this, dir, false, 'knife', best.body(_c));
-      Sfx.stab(best.pos);
+      if (!GunSnd.stab(best.pos, heavy || back, this.isPlayer)) Sfx.stab(best.pos);
     } else {
       const hit = G.trace(origin, dir, def.range + 0.3, this);
-      if (hit.world) { G.impact(hit.point, hit.normal, hit.tri); Sfx.click(hit.point, 0.5); if (hit.obj && G.meleeObj) G.meleeObj(hit.obj, this, heavy, hit.point, hit.normal); }
+      if (hit.world) { G.impact(hit.point, hit.normal, hit.tri, true); if (!GunSnd.wall(G.matKind(hit.tri) || 'dust', hit.point, true, hit.normal)) Sfx.click(hit.point, 0.5); if (hit.obj && G.meleeObj) G.meleeObj(hit.obj, this, heavy, hit.point, hit.normal); }
     }
-    Sfx.shot('knife', this.isPlayer ? null : this.pos, 0.8);
+    if (!GunSnd.swing(this, heavy, -(G.vmSide || -1))) Sfx.shot('knife', this.isPlayer ? null : this.pos, 0.8);
     G.noise(origin, def.noise, this);
     if (G.net) G.net.send({ t: 'f', i: this.id, y: +Math.atan2(dir.x, dir.z).toFixed(3), p: +Math.asin(clamp(dir.y, -1, 1)).toFixed(3), m: heavy ? 2 : 1 });
     if (this.isPlayer) G.onPlayerMelee(heavy);
@@ -12793,7 +12881,7 @@ class Actor {
     G.fx.featherBurst(this.body(_tmp), 26, 0, 0.5, 0, FEATHER_COLS, this.pos.y, 1.3);
     Sfx.squawk(this.pos, 1, true);
     if (this.rig.gun) this.rig.gun.flash.visible = false;
-    if (this.isPlayer) Sfx.spin(0);
+    GunSnd.cancel(this); if (this.isPlayer) Sfx.spin(0);
   }
   // network-driven chicken: position comes from snapshots, everything else from events
   puppetUpdate(dt, rt) {
@@ -12811,14 +12899,15 @@ class Actor {
       const j = (f >> 6) & 3; if (j === 2 && this.jumps !== 2) { this.rig.doFlap(); Sfx.flap(this.pos); G.fx.featherBurst(this.body(_tmp), 3, 0, -1, 0, FEATHER_COLS, this.pos.y - 3, 0.5); }
       this.jumps = j;
       this.spin = clamp(this.spin + ((f & 16) ? dt / 0.5 : -dt / 1.1), 0, 1);
-      this.rig.reload = s.rl || 0;
+      const r0 = this.rig.reload, r1 = this.rig.reload = s.rl || 0;
       const id = GUN_ORDER[s.w];
       if (id && id !== this.w.id) {
         let k = this.weapons.findIndex(w => w.id === id);
         // on the client other chickens' pockets are only for show: add what they hold
         if (k < 0 && G.isClient) { this.weapons.push(this.newWeapon(id)); this.sortWeapons(); k = this.weapons.findIndex(w => w.id === id); }
-        if (k >= 0) { this.wi = k; this.equipVisual(); }
+        if (k >= 0) { this.wi = k; this.equipVisual(); GunSnd.cancel(this); }
       }
+      if (r1 > 0 && r1 < 0.6 && (r0 === 0 || r1 < r0 - 0.3)) GunSnd.reload(this, this.w.def);   // a friend's (or on the client a bot's) hands are heard too
     }
     this.crouchK = damp(this.crouchK, this.crouch || this.act ? 1 : 0, 16, dt);
     this.visY = this.visY < this.pos.y ? damp(this.visY, this.pos.y, 18, dt) : this.pos.y;
@@ -15973,7 +16062,7 @@ class Game {
     const m = g.model || 'knife';
     this.vmInspN = (this.vmInspN | 0) + 1; const A = (this.vmInspN % 2 ? KA.insp : KA.insp2)[m] || KA.insp.knife;   // two inspects that take turns
     this.vmInsp = { t: 0, m, A, dur: A.dur }; this.vmDraw = null;
-    Sfx.click(null, 0.22);
+    if (GunSnd.on) GunSnd.play('d_n', { g: 0.55 }); else Sfx.click(null, 0.22);
   }
   updateTags() {
     const P = this.player; if (!P) return;
@@ -16023,8 +16112,8 @@ class Game {
     return R;
   }
   matKind(tri) { if (tri < 0) return 'metal'; if (tri >= this.grid.n) return 'wood'; const m = this.grid.M[tri]; if (m === 255) return null; return (this.world && this.world.kinds[m]) || 'dust'; }
-  impact(p, n, tri) {
-    const kind = this.matKind(tri); if (!kind) return;
+  impact(p, n, tri, quiet) {
+    const kind = this.matKind(tri); if (!kind) return; if (!quiet) GunSnd.wall(kind, p, false, n);
     this.fx.impact(p, n, IMPACT_COL[kind] || IMPACT_COL.dust, kind === 'glass');
   }
   noise(pos, radius, src, step) {
@@ -16035,7 +16124,7 @@ class Game {
   // a shot seen from the network: muzzle flash, sound, tracers — no damage
   fakeShot(a, yaw, pitch, melee) {
     if (!a || !a.alive) return;
-    if (melee) { a.rig.swing(melee === 2); a.lastShot = this.time; Sfx.shot('knife', a.pos, 0.8); if (!this.isClient) this.noise(a.eye(_g3), 8, a); return; }
+    if (melee) { a.rig.swing(melee === 2); a.lastShot = this.time; if (!GunSnd.swing(a, melee === 2, 1)) Sfx.shot('knife', a.pos, 0.8); if (!this.isClient) this.noise(a.eye(_g3), 8, a); return; }
     const def = a.w.def, gun = a.rig.gun, origin = a.eye(_g3);
     if (def.melee || def.throwable || def.isBomb) return;
     a.lastShot = this.time; a.rig.fire();
@@ -16047,15 +16136,13 @@ class Game {
         const d = randomInCone(dir, def.spread + 0.012, _g2);
         const hit = this.trace(origin, d, def.range, a);
         this.fx.tracer(mz, hit.point, def.pellets > 1 ? 160 : 230, def.pellets > 1 ? 0.012 : (def.cat === 'sniper' ? 0.035 : 0.02));
-        if (hit.world) this.impact(hit.point, hit.normal, hit.tri);
+        GunSnd.pass(a, mz, hit.point); if (hit.world) this.impact(hit.point, hit.normal, hit.tri);
       }
     } else if (gun && gun.drum) a.drumAngle = (a.drumAngle || 0) + TAU / 6;
     if (gun) { gun.flash.visible = true; gun.flash.rotation.z = Math.random() * TAU; a.flashT = 0.045; }
     if (this.quality > 0) this.fx.flash(_g4, def.pellets > 1 || def.cat === 'sniper' ? 2.4 : 1.4);
     if (Math.random() < 0.5) this.fx.muzzleSmoke(_g4, dir);
-    Sfx.shot(def.snd, _g4, 1);
-    if (def.id === 'shotgun') Sfx.pump(a.pos);
-    if (def.cat === 'sniper') Sfx.bolt(a.pos);
+    if (!GunSnd.shot(this, a, def, _g4)) { Sfx.shot(def.snd, _g4, 1); if (def.id === 'shotgun') Sfx.pump(a.pos); if (def.cat === 'sniper') Sfx.bolt(a.pos); }
     if (!this.isClient) this.noise(origin, def.noise, a);
   }
   spawnEgg(owner, pos, dir, vel, id, visual) {
@@ -24929,8 +25016,8 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 68;
-const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/house.glb": "5b4bba0df615", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "models/sandstone.glb": "8d0e20086148", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a", "maps/sandstone.jpg": "c45e3510f1f5", "maps/bank.jpg": "e7721fe78f09", "maps/hop.jpg": "8b2fb538e1f4", "maps/ny.jpg": "f5c7ba93ac08", "maps/house.jpg": "b68bae286050"};
+const GAME_BUILD = 69;
+const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/house.glb": "5b4bba0df615", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "models/sandstone.glb": "8d0e20086148", "models/sounds.glb": "7ec5789c9a02", "maps/dust2.jpg": "df706cef8203", "maps/sandyards.jpg": "6b886579c64f", "maps/mirage.jpg": "29dede78d415", "maps/arena.jpg": "45ff27dc75df", "maps/island.jpg": "b447671e4dd9", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "b5544c1fb37a", "maps/sandstone.jpg": "c45e3510f1f5", "maps/bank.jpg": "e7721fe78f09", "maps/hop.jpg": "8b2fb538e1f4", "maps/ny.jpg": "f5c7ba93ac08", "maps/house.jpg": "b68bae286050"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
   info: null, busy: false,
@@ -27640,6 +27727,7 @@ async function boot(hot) {
   const upd = () => setLoad(0.05 + 0.6 * (prog[0] * 0.3 + prog[1] * 0.7), `Загружаем курятник… ${Math.round((prog[0] * 0.3 + prog[1] * 0.7) * 100)}%`);
   let bufs;
   const denBuf = fetchModel('models/den19k.txt', 1167300, () => { }).catch(() => null);
+  fetchModel('models/sounds.txt', 1597000, () => { }).then(b => GunSnd.load(b)).catch(() => { });
   const appleBuf = fetchModel('models/apple.txt', 884200, () => { }).catch(() => null);
   try { bufs = await Promise.all([fetchModel('models/chicken.txt', 928300, p => { prog[0] = p; upd(); }), fetchModel('models/dust2.txt', 2003900, p => { prog[1] = p; upd(); })]); }
   catch (e) { setLoad(0, 'Не удалось загрузить модели: ' + e.message); return; }
@@ -27687,7 +27775,7 @@ async function boot(hot) {
   const away = () => { try { Sfx.suspend(); if (App.mode === 'game' && App.game && !App.game.net && App.game.state === 'play' && UI.pause) UI.pause(); } catch (e) { } };
   document.addEventListener('visibilitychange', () => { if (document.hidden) away(); else Sfx.resume(); });
   window.addEventListener('pagehide', away); window.addEventListener('blur', () => { if (document.hidden) away(); });
-  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { hop: { hopPose, hopCourse, HOP_PATH, HOP_MEDALS, HopBrain, PH }, HrSnd, SingLens, SING_LIVE, SingState, singStage, Ranks, Daily, Medal, RANKS, rankDiff, GUN_MAT_KEY, makeGunInstance, liqTick, MAPS, Levels, lvXPFor, HEIST, Cloud, Account, Dev, sha256, ka: { KA, SHOW, kaInspect, kaDraw }, cut: (id, cb) => playCut(App, SKINS[id], cb || (() => { })), cutWants, KnifeTrail, GOLD, SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, GB: id => GUN_BUILD[id] || KNIFE_BUILD[id], Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null };
+  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { hop: { hopPose, hopCourse, HOP_PATH, HOP_MEDALS, HopBrain, PH }, HrSnd, GunSnd, SingLens, SING_LIVE, SingState, singStage, Ranks, Daily, Medal, RANKS, rankDiff, GUN_MAT_KEY, makeGunInstance, liqTick, MAPS, Levels, lvXPFor, HEIST, Cloud, Account, Dev, sha256, ka: { KA, SHOW, kaInspect, kaDraw }, cut: (id, cb) => playCut(App, SKINS[id], cb || (() => { })), cutWants, KnifeTrail, GOLD, SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, GB: id => GUN_BUILD[id] || KNIFE_BUILD[id], Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null };
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 
