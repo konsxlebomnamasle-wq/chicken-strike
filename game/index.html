@@ -13240,15 +13240,17 @@ class BotBrain {
         const st = this.plan.stage, near = Math.hypot(a.pos.x - st.x, a.pos.z - st.z) < 9;
         a.walk = near;                       // creep up quietly near the spot
         this.anchored = true;
-        return this.holdNear(st, 4, { x: site.x, y: site.y + 0.6, z: site.z });
+        return this.holdNear(st, 4, st.look || { x: site.x, y: site.y + 0.6, z: site.z });
       }
       a.walk = false;
       if (this.plan.via && !rush && Math.hypot(a.pos.x - this.plan.via.x, a.pos.z - this.plan.via.z) > 4) { a.use = false; this.state = 'obj'; this.setGoal(this.plan.via.x, this.plan.via.y, this.plan.via.z, 3); return true; }
       if (this.plan.via) this.plan.via = null;
       if (a.has('bomb')) {
-        const here = G.siteAt(a.pos);
-        if (here) { this.state = 'plant'; a.use = !this.targetVis; this.path = null; this.goalPos = null; return true; }
-        a.use = false; this.state = 'obj'; this.setGoal(site.x, site.y, site.z, 1.0); return true;
+        // (a map can name covered spots on its site: the bomb goes down there, or anywhere on the site when time is short)
+        if (this.spotNo !== R.no) { this.spotNo = R.no; this.spot = site.spots && site.spots.length ? pick(site.spots) : null; }
+        const here = G.siteAt(a.pos), sp = R.t < 14 ? null : this.spot;
+        if (here && (!sp || this.state === 'plant' || Math.hypot(a.pos.x - sp.x, a.pos.z - sp.z) < 1.1)) { this.state = 'plant'; a.use = !this.targetVis; this.path = null; this.goalPos = null; return true; }
+        const q = sp || site; a.use = false; this.state = 'obj'; this.setGoal(q.x, q.y, q.z, sp ? 0.5 : 1.0); return true;
       }
       a.use = false; this.state = 'obj';
       if (Math.hypot(a.pos.x - site.x, a.pos.z - site.z) < site.r + 3) return this.holdNear(site, 6, { x: csp[0], y: site.y + 0.6, z: csp[1] });
@@ -13926,26 +13928,35 @@ MAPS.chalo = {
 };
 MAPS.sandstone = {
   id: 'sandstone', name: 'Sandstone', file: 'models/sandstone.txt', parts: 2, size: 29850000, loading: 'Строим Sandstone…',
-  desc: 'Песчаный город из Standoff 2, как в «Союзниках»: площадь с фонтаном, кишка, двор и мид. Лишние улицы закрыты.',
+  desc: 'Песчаный город из Standoff 2, как в «Союзниках»: точка A во дворе, кишка, фонтан и дом с балконом. Лишние улицы закрыты.',
   modes: ['allies', 'bomb', 'tdm', 'ffa'], bots: [1, 7],
   prepare: (gl, r) => prepareSandstone(gl, r),
-  sites: [{ n: 'A', p: [1.5, 25.5], r: 4.8 }],
+  // the bombsite is the raised courtyard behind the boxes; bots plant in one of the covered spots of it
+  sites: [{ n: 'A', p: [-18.9, 27.7], r: 4.3, spots: [[-17.4, 25.5], [-21, 26.6], [-18.8, 29.4], [-16.7, 28.1], [-20.3, 25.4]] }],
+  paint: [['A', -23.6, 2.25, 26.95, 90, 1.7], ['A', -17.9, 1.75, 23.96, 180, 1.05], ['A>', -9.35, 1.75, 21, 90, 0.95]],
   zones: [
-    { n: 'респе Т', p: [-27, 4], side: 't' }, { n: 'воротах', p: [-31, 8], side: 't' }, { n: 'переулке', p: [-16, 8], side: 't' },
-    { n: 'дворе', p: [-21, 21], side: 'mid' }, { n: 'рынке', p: [-20, 29], side: 'mid' }, { n: 'кишке', p: [-8, 15], side: 'mid' },
-    { n: 'миде', p: [0, 6], side: 'mid' }, { n: 'арке', p: [11, 9], side: 'ct' }, { n: 'улице', p: [10, 19], side: 'ct' },
-    { n: 'площади', p: [1.5, 25.5], side: 'ct' }, { n: 'фонтане', p: [-3, 20], side: 'ct' }, { n: 'респе КТ', p: [28, 5], side: 'ct' },
-    { n: 'доме', p: [-8.6, 28.6], y: 2.8, side: 'mid' }, { n: 'доме', p: [-1.6, 16.9], y: 2.8, side: 'mid' },
+    { n: 'респе Т', p: [28, 5], side: 't' }, { n: 'арке', p: [11, 9], side: 't' }, { n: 'улице', p: [10, 19], side: 't' }, { n: 'миде', p: [0, 6], side: 't' },
+    { n: 'площади', p: [2.5, 25.5], side: 'mid' }, { n: 'фонтане', p: [-3, 20.5], side: 'mid' }, { n: 'кишке', p: [-10.5, 14], side: 'mid' },
+    { n: 'дворе', p: [-18.5, 19], side: 'ct' }, { n: 'точке A', p: [-18.9, 27.7], side: 'ct' }, { n: 'проходе', p: [-25, 20], side: 'ct' },
+    { n: 'переулке', p: [-16, 8], side: 'ct' }, { n: 'воротах', p: [-31, 8], side: 'ct' }, { n: 'респе КТ', p: [-27, 4], side: 'ct' },
+    { n: 'балконе', p: [-13.2, 27], y: 2.8, side: 'mid' }, { n: 'доме', p: [-8.6, 28.6], y: 2.8, side: 'mid' }, { n: 'доме', p: [-1.6, 16.9], y: 2.8, side: 'mid' },
   ],
-  spawns: { red: [-27, 4, 4.5], blue: [28, 5, 4.5] },
-  face: { red: [-12, 9], blue: [12, 9], any: [0, 15] },
-  // where each side waits before going for the square (Союзники: the two attackers take different routes)
-  stages: [[-21, 20], [-11, 12.5]],
-  // the house over the square: where a chicken of each side waits in it, and what it watches [x, y, z, look x, y, z]
-  // (attackers: come in from the market and go down on the bombsite; defenders: come in from the street)
+  spawns: { red: [28, 5, 4.5], blue: [-27, 4, 4.5] },
+  face: { red: [22, 8.6], blue: [-25.8, 14], any: [0, 15] },
+  // where each attacker waits before going in, and which way it looks: the fountain, the back stairs of the house, the corner of the yard
+  stages: [[-3, 21.3, -9, 19.5], [-4, 27.8, -4, 22], [-8.4, 18.9, -13, 17.3]],
+  // the defenders' places on the site and what each of them watches [x, y, z, look x, y, z]
+  posts: [
+    [-20.2, 0.7, 25.3, -14.4, 0.9, 19.2], [-21.6, 0.7, 25.3, -14.6, 0.9, 19.3], [-22.3, 0.8, 29.5, -19.5, 1.3, 23.4],
+    [-24.4, 0.1, 25.3, -18.5, 1.3, 25.4], [-17.4, 0.7, 26, -13.2, 3.4, 27.2], [-21.6, 0, 17.6, -14.3, 0.9, 18.4], [-16.7, 0.7, 29.5, -13.4, 3.4, 26],
+  ],
+  guard: [[-24.1, 1, 25.2], [-14.6, 0.9, 19.3]],   // with the bomb down, the attackers watch the ways back in: the passage and the yard
+  // the house between the square and the site: where a chicken of each side waits in it, and what it watches
+  // (attackers: come in from the street or the square and go down on the site from the balcony; defenders: come in from the site)
   house: {
-    red: [[-8.9, 2.8, 30.2, -4.6, 2.8, 30.7], [-7.6, 2.8, 25.4, -4.6, 3.4, 22], [-4.1, 2.8, 19.8, -3, 3.4, 17], [0.8, 2.8, 16.9, 3.4, 3, 14]],
-    blue: [[-6.9, 2.8, 30.2, -12.4, 3.4, 28.9], [-6.2, 2.8, 28.1, -12.4, 3.4, 28.9], [-11.1, 2.8, 25.3, -11.8, 3.4, 28.9], [-4.1, 2.8, 20.4, -6.6, 3.4, 24.6], [1.5, 2.8, 16.9, -4.2, 3.4, 18.5]],
+    red: [[-8.9, 2.8, 30.2, -12.4, 3.4, 28.9], [-6.2, 2.8, 28.1, -12.4, 3.4, 28.9], [-11.1, 2.8, 25.3, -11.8, 3.4, 28.9], [-13.2, 2.8, 26.2, -19.2, 1.3, 26.6], [-4.1, 2.8, 20.4, -6.6, 3.4, 24.6]],
+    blue: [[-11, 2.8, 30.2, -5.6, 2.8, 30.9], [-11, 2.8, 25.3, -6.4, 3.4, 24.4], [-13.2, 2.8, 25.3, -14.4, 1, 19.3], [-4.1, 2.8, 19.8, -3, 3.4, 17]],
+    back: [-12.5, 0, 16.5],   // for a retake: round through the alley and the kishka
   },
   pickups: { n: 4, gap: 9, seed: 41, degree: 8, avoid: [[-27, 4, 7], [28, 5, 7]] },
   radar: { y0: -0.8, y1: 2.6, lo: 0xa77a45, hi: 0xf6e2b6, edge: '#201a0e' },
@@ -13963,6 +13974,23 @@ const MODE_INFO = {
 // online: which maps each mode can be played on
 const NET_MAPS = { coop: ['dust2', 'sandyards'], versus: ['dust2', 'sandyards', 'mirage'], bomb: ['dust2', 'sandyards', 'mirage'], duel: ['arena', 'sandyards', 'mirage'], br: ['island'] };
 
+// a letter sprayed on a wall (with an arrow when the text ends in >): where, which way the wall faces (degrees), how big
+const PAINT_TEX = {};
+function wallPaint(txt, px, py, pz, yaw, size) {
+  const w = txt.length; let t = PAINT_TEX[txt];
+  if (!t) {
+    const N = 256, c = document.createElement('canvas'), rng = mulberry32(77); c.width = N * w; c.height = N; const x = c.getContext('2d');
+    x.fillStyle = '#a81f17'; x.font = '700 236px "Russo One", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt[0], N / 2, N / 2 + 14);
+    if (w > 1) { x.beginPath(); for (const [a, b] of [[270, 104], [385, 104], [385, 52], [486, 130], [385, 208], [385, 156], [270, 156]]) x.lineTo(a, b); x.fill(); }
+    // old paint: rubbed off in specks and in a few long scratches
+    x.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < 900 * w; i++) { x.globalAlpha = 0.25 + rng() * 0.6; const r = 0.45 + rng() ** 9 * 4.5; x.beginPath(); x.ellipse(rng() * N * w, rng() * N, r * (1 + rng()), r, rng() * 3, 0, TAU); x.fill(); }
+    for (let i = 0; i < 9 * w; i++) { x.globalAlpha = 0.35 + rng() * 0.4; x.lineWidth = 1 + rng() * 2.5; x.beginPath(); const a = rng() * N * w, b = rng() * N; x.moveTo(a, b); x.lineTo(a + (rng() - 0.5) * 60, b + 30 + rng() * 90); x.stroke(); }
+    t = PAINT_TEX[txt] = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
+  }
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(size * w, size), new THREE.MeshStandardMaterial({ map: t, transparent: true, opacity: 0.9, depthWrite: false, roughness: 0.95, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  m.position.set(px, py, pz); m.rotation.y = yaw * Math.PI / 180; m.receiveShadow = true; return m;
+}
 // Everything the match needs to know about one loaded map.
 function buildWorld(def, data) {
   if (def.br) return buildIslandWorld(def, data);
@@ -13992,7 +14020,8 @@ function buildWorld(def, data) {
     W.spawnNodes = { red: near(s.red[0], s.red[1], s.red[2]), blue: near(s.blue[0], s.blue[1], s.blue[2]) };
   }
   W.spawnAll = W.spawnNodes.red.concat(W.spawnNodes.blue);
-  W.sites = (def.sites || []).map(st => { const n = nav.nearestXZ(st.p[0], st.p[1]); return { name: st.n, x: st.p[0], z: st.p[1], y: nav.py[n], r: st.r, node: n }; });
+  W.sites = (def.sites || []).map(st => { const at = p => { const n = nav.nearestXZ(p[0], p[1]); return { x: p[0], y: nav.py[n], z: p[1], node: n }; }; return Object.assign(at(st.p), { name: st.n, r: st.r, spots: (st.spots || []).map(at) }); });
+  for (const p of def.paint || []) W.group.add(wallPaint(...p));
   W.kinds = (grid.meshNames || []).map((name, i) => def.kindOf(i, name));
   // pickups: spread out, away from spawns, on open ground
   const pk = def.pickups, rng = mulberry32(pk.seed);
@@ -21777,7 +21806,8 @@ let FLASH_SPR_TEX = null;
     if (!P || this.push || !G.world.def.house) return false;
     // the bomb is down: sometimes back in through the house instead of straight over the square
     if (P.back && a.team === 'blue' && R.phase === 'planted') {
-      const q = P.back; if (Bm.timer < 20 || (a.pos.y > 2 && Math.hypot(a.pos.x - q[0], a.pos.z - q[2]) < 2.5)) { P.back = null; return false; }
+      // (not from right next to the bomb: that one goes straight for it)
+      const q = P.back; if (Bm.timer < 20 || (Math.abs(a.pos.y - q[1]) < 1.5 && Math.hypot(a.pos.x - q[0], a.pos.z - q[2]) < 2.5) || (this.state !== 'obj' && Math.hypot(a.pos.x - Bm.pos.x, a.pos.z - Bm.pos.z) < 13)) { P.back = null; return false; }
       a.use = false; a.walk = false; this.state = 'obj'; this.anchored = false; this.setGoal(q[0], q[1], q[2], 1.5); return true;
     }
     if (!P.hs || P.hs.away > G.time) return false;
@@ -21786,6 +21816,16 @@ let FLASH_SPR_TEX = null;
       return this.houseHold('red');
     }
     return R.phase === 'live' ? this.houseHold('blue') : false;
+  };
+  // the map's own places for the defenders around the site: each stands at one for a while, then takes another free one
+  B.postHold = function (PP) {
+    const G = this.g, a = this.a;
+    if (!this.post || G.time > this.post.until) {
+      const busy = new Set(G.actors.filter(o => o !== a && o.alive && o.brain && o.team === a.team && o.brain.post).map(o => o.brain.post.q)), L = PP.filter(q => !busy.has(q) && !(this.post && this.post.q === q)), q = pick(L.length ? L : PP);
+      this.post = { q, until: G.time + rand(13, 26), c: { x: q[0], y: q[1], z: q[2] }, look: { x: q[3], y: q[4], z: q[5] } };
+    }
+    a.use = false; this.state = 'hold'; this.anchored = true;
+    return this.holdNear(this.post.c, 0.8, this.post.look);
   };
   B.objective = function () {
     const G = this.g, R = G.rd, a = this.a, Bm = G.bomb;
@@ -21807,9 +21847,9 @@ let FLASH_SPR_TEX = null;
         a.use = false; a.walk = false; this.state = 'push'; this.anchored = false;
         if (m) { this.setGoal(m.x, m.y, m.z, 1.5); return true; }
         if (site) {
-          // nobody in sight: look for them on the square, then in the house, then on their side
+          // nobody in sight: look for them on the site, at their places round it, in the house, then on their side
           const H = G.world.def.house, csp = G.world.spawnPts[1], L = [[site.x, site.y, site.z]];
-          if (H) for (const q of H.red) L.push(q); L.push([csp[0], site.y, csp[1]]);
+          for (const q of G.world.def.posts || []) L.push(q); if (H) for (const q of H.blue) L.push(q); L.push([csp[0], site.y, csp[1]]);
           if (this.seekI === undefined) this.seekI = 0;
           const q = L[this.seekI % L.length]; if (Math.hypot(a.pos.x - q[0], a.pos.z - q[2]) < 3 && Math.abs(a.pos.y - q[1]) < 2) this.seekI = this.seekI ? this.seekI + 1 : 1 + Math.floor(Math.random() * (L.length - 1));
           this.setGoal(q[0], q[1], q[2], 2); return true;
@@ -21831,6 +21871,9 @@ let FLASH_SPR_TEX = null;
         return this.holdNear(dr.pos, 4, { x: tsp[0], y: dr.pos.y + 0.6, z: tsp[1] });
       }
     }
+    const D = G.world.def;
+    if (R && this.plan && a.team === 'blue' && R.phase === 'live' && D.posts) return this.postHold(D.posts);
+    if (R && this.plan && a.team === 'red' && R.phase === 'planted' && D.guard) { const q = D.guard[(a.id + R.no) % D.guard.length]; a.use = false; this.anchored = false; this.state = 'guard'; return this.holdNear(Bm.pos, 7, { x: q[0], y: q[1], z: q[2] }); }
     return _obj.call(this);
   };
   B.steer = function (dt) {
@@ -21908,14 +21951,14 @@ let FLASH_SPR_TEX = null;
     _rs.call(this);
     const a = this.a, G = this.g, R = G.rd;
     const cf = this.k.careful || 0;
-    this.lob = null; this.blindT = 0; this.sitPref = Math.random() < 0.7 + 0.25 * cf; this.push = false; this.holdT = 0; this.pushTo = null;
+    this.lob = null; this.blindT = 0; this.sitPref = Math.random() < 0.7 + 0.25 * cf; this.push = false; this.holdT = 0; this.pushTo = null; this.post = null;
     if (G.mode !== 'bomb' || !R || !this.plan) return;
     // Союзники: a longer wait before going in (time for the grenades; careful bots wait longer), and the map's own routes
     if (G.allies && R.tExecNo !== R.no) { R.tExecNo = R.no; R.tExec = R.len - rand(26 + 10 * cf, 46 + 10 * cf); }
     const st = G.world.def.stages;
     if (a.team === 'red' && st && st.length) {
       const reds = G.actors.filter(o => o.team === 'red' && o.brain), i = reds.indexOf(a), s = st[(Math.max(0, i) + R.no) % st.length], n = G.nav.nearestXZ(s[0], s[1]);
-      this.plan.stage = { x: s[0] + rand(-1.2, 1.2), y: G.nav.py[n], z: s[1] + rand(-1.2, 1.2) }; this.plan.via = null;
+      this.plan.stage = { x: s[0] + rand(-1.2, 1.2), y: G.nav.py[n], z: s[1] + rand(-1.2, 1.2), look: s.length > 2 ? { x: s[2], y: G.nav.py[n] + 0.7, z: s[3] } : null }; this.plan.via = null;
     }
     // «дом»: most rounds somebody of each side goes through it (the bots you play against more often than your own)
     const H = G.world.def.house; this.seekI = undefined;
@@ -21930,7 +21973,7 @@ let FLASH_SPR_TEX = null;
         }
       }
       if (R.hs[a.team] && R.hs[a.team].includes(a)) this.plan.hs = { k: Math.floor(Math.random() * H[a.team].length), c: null, until: 0 };
-      if (a.team === 'blue' && Math.random() < 0.4) this.plan.back = H.blue[0];
+      if (a.team === 'blue' && Math.random() < 0.4) this.plan.back = H.back || H.blue[0];
     }
   };
 }
@@ -25882,7 +25925,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 77;
+const GAME_BUILD = 78;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/house.glb": "5b4bba0df615", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "models/sandstone.glb": "8d0e20086148", "models/sounds.glb": "7ec5789c9a02", "maps/dust2.jpg": "e80caf88e48c", "maps/sandyards.jpg": "bb01296a8408", "maps/mirage.jpg": "6b380b6db2a6", "maps/arena.jpg": "d2133aa18260", "maps/island.jpg": "4bf684e5784f", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "6fa56167ce49", "maps/sandstone.jpg": "2dd388256e51", "maps/bank.jpg": "8c7d00377035", "maps/hop.jpg": "93b73d595f6c", "maps/ny.jpg": "23ef27a6ace0", "maps/yard.jpg": "2a3b372a755d", "maps/house.jpg": "a670d21b7149"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
