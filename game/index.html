@@ -10708,7 +10708,7 @@ const SingState = { shot: 0, pulse: 0, heat: 0 };   // the player's own: a shot 
 const singKills = id => ((App.profile && App.profile.sing) || {})[id] | 0;
 const singStage = id => { if (id === 'ak_err') return 4; const k = singKills(id); let s = 0; for (let i = 0; i < SING_STAGES.length; i++) if (k >= SING_STAGES[i]) s = i; return s; };
 // how hard each one bends space around it: [swirl, pull, ring]
-const SING_LENS = { hole: [1.0, 0.45, 1.0], ice: [0.25, 0.12, 0.35], nova: [0.35, -0.18, 0.6], storm: [0.3, 0.1, 0.45], midas: [0.2, 0.15, 0.3], glitch: [0.15, 0.05, 0.25], err: [0, 0, 0] };
+const SING_LENS = { hole: [1.0, 0.45, 1.0], ice: [0.25, 0.12, 0.35], nova: [0.35, -0.18, 0.6], storm: [0.3, 0.1, 0.45], midas: [0.2, 0.15, 0.3], glitch: [0.15, 0.05, 0.25] };
 const SG_HEAD = `uniform float uSgT, uSgEvo, uSgPulse, uSgHeat, uSgShot, uSgL; uniform vec3 uSgC0, uSgC1, uSgC2, uSgC3, uSgCtr, uSgAx; varying vec3 vSgO, vSgW;
 float sgH(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float sgN(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -10829,8 +10829,7 @@ function singTick(dt) {
   }
 }
 // ---- the lens: a quad round the weapon that shows the picture already drawn behind it, pulled and twisted ----
-const SG_LENS_F = `uniform sampler2D uTex; uniform vec2 uRes; uniform float uK, uSw, uPull, uT, uRing, uSafe, uErr, uEb, uEs; uniform vec3 uC; varying vec2 vUv;
-float h2(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+const SG_LENS_F = `uniform sampler2D uTex; uniform vec2 uRes; uniform float uK, uSw, uPull, uT, uRing, uSafe; uniform vec3 uC; varying vec2 vUv;
 void main() {
   vec2 d = vUv - 0.5; float r = length(d) * 2.0; if (r > 1.0) discard;
   vec2 sc = gl_FragCoord.xy / uRes - 0.5; sc.x *= uRes.x / uRes.y;
@@ -10838,10 +10837,6 @@ void main() {
   vec2 dd = mat2(cos(ang), sin(ang), -sin(ang), cos(ang)) * d * (1.0 - uPull * k2);
   dd += vec2(sin(vUv.y * 40.0 + uT * 6.0), cos(vUv.x * 36.0 - uT * 5.0)) * 0.006 * k;
   vec2 pxu = vec2(1.0 / max(abs(dFdx(vUv.x)), 1e-6), 1.0 / max(abs(dFdy(vUv.y)), 1e-6));
-  if (uErr > 0.5) {   // ???: it does not bend space, it breaks the picture round it (rows slip sideways, the colours come apart)
-    float row = floor(vUv.y * 24.0), kk = smoothstep(1.0, 0.3, r) * min(1.0, k * 4.0), on = step(mix(0.93 - 0.55 * uEb, 0.96 - 0.3 * uEb, uSafe), h2(vec2(row, uEs))), sh = (h2(vec2(row, uEs + 7.0)) - 0.5) * mix(0.45, 0.16, uSafe) * on * kk;   // (gentler in a match)
-    vec2 u0 = (gl_FragCoord.xy + vec2(sh * pxu.x, 0.0)) / uRes, sp = vec2(0.004 * kk * (0.5 + 1.5 * uEb), 0.0);
-    gl_FragColor = vec4(texture2D(uTex, clamp(u0 + sp, 0.001, 0.999)).r, texture2D(uTex, clamp(u0, 0.001, 0.999)).g, texture2D(uTex, clamp(u0 - sp, 0.001, 0.999)).b, 1.0); return; }
   vec2 uv = (gl_FragCoord.xy + (dd - d) * pxu) / uRes;
   vec3 c = texture2D(uTex, clamp(uv, vec2(0.001), vec2(0.999))).rgb + uC * exp(-(((r - 0.42) * 14.0) * ((r - 0.42) * 14.0))) * uRing;
   gl_FragColor = vec4(c, 1.0); }`;
@@ -10849,7 +10844,7 @@ const SingLens = {
   tex: null, sz: new THREE.Vector2(), _v0: new THREE.Vector2(0, 0),
   quad() {
     const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: true, extensions: { derivatives: true },
-      uniforms: { uTex: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uSafe: { value: 1 }, uK: { value: 1 }, uSw: { value: 1 }, uPull: { value: 0.3 }, uRing: { value: 0.5 }, uErr: { value: 0 }, uEb: ERR_U.uEb, uEs: ERR_U.uEs, uT: SING_T, uC: { value: new THREE.Color(1, 1, 1) } },
+      uniforms: { uTex: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uSafe: { value: 1 }, uK: { value: 1 }, uSw: { value: 1 }, uPull: { value: 0.3 }, uRing: { value: 0.5 }, uT: SING_T, uC: { value: new THREE.Color(1, 1, 1) } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: SG_LENS_F });
     const q = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); q.renderOrder = -3; q.frustumCulled = false; q.visible = false; return q;
   },
@@ -10863,7 +10858,7 @@ const SingLens = {
   aim(q, S, center, size, cam) {
     const L = SING_LENS[S.sing] || SING_LENS.hole, st = singStage(S.id), k = 0.45 + st * 0.14 + SingState.heat * 0.2;
     q.position.copy(center); q.quaternion.copy(cam.quaternion); q.scale.setScalar(size * (1.6 + st * 0.12));
-    const u = q.material.uniforms; u.uK.value = Math.min(1.1, k); u.uSw.value = L[0]; u.uPull.value = L[1]; u.uRing.value = L[2] * (0.12 + st * 0.07); u.uC.value.set(S.cols[2]); u.uErr.value = S.sing === 'err' ? 1 : 0;
+    const u = q.material.uniforms; u.uK.value = Math.min(1.1, k); u.uSw.value = L[0]; u.uPull.value = L[1]; u.uRing.value = L[2] * (0.12 + st * 0.07); u.uC.value.set(S.cols[2]);
     u.uTex.value = this.tex; u.uRes.value.copy(this.sz); q.visible = true;
   },
 };
@@ -10878,7 +10873,7 @@ const QQ = '<i class="qq">???</i>';   // the name on the page: it keeps falling 
 const ERR_CH = '?????????????????????????????#%&@$=+</01ЖФЯЪЩЮЫ§¶¤Ξ7Ч4ЙЦ8Э!*';
 // calm for a moment, then a fit of glitching; everything that is ??? shares one rhythm
 const ERR_U = { uGly: { value: null }, uEb: { value: 0 }, uEs: { value: 1 }, uGo: { value: 0.004 }, uGy: { value: 0 } };
-const Err = { t: 0, next: 0.6, on: false, st: 0, tx: 0, jolt: 0, jOn: false, ic: [] };
+const Err = { t: 0, next: 0.6, on: false, st: 0, tx: 0, ic: [] };
 function errGlyphs() {
   const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 512, 512);
   x.fillStyle = '#fff'; x.font = '400 54px "Russo One", Arial'; x.textAlign = 'center'; x.textBaseline = 'middle';
@@ -10965,8 +10960,6 @@ function errPieces(cv, n, blank) {
     if (!have) { x.font = '900 34px ' + getComputedStyle(document.documentElement).getPropertyValue('--mh'); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText('?', 22 + 276 * (i + 0.5) / k + (i - 2) * 5, 101); }
   }
 }
-// the game's own picture jumps (she has just come, or gone)
-function errJolt(d) { Err.jolt = Math.max(Err.jolt, d); }
 function errTick(dt) {
   Err.t += dt; if (Err.t > Err.next) { Err.on = !Err.on; Err.next = Err.t + (Err.on ? rand(0.12, 0.5) : rand(0.25, 1.2)); }
   Err.st -= dt; if (Err.st <= 0) { Err.st = Err.on ? 0.055 : 0.12; const u = ERR_U; u.uEs.value = Math.random() * 90 + 1; u.uEb.value = Err.on ? rand(0.35, 1) : 0; u.uGo.value = Err.on ? rand(0.008, 0.03) * (Math.random() < 0.5 ? -1 : 1) : 0.0035; u.uGy.value = Err.on ? rand(-0.008, 0.008) : 0; }
@@ -10974,8 +10967,6 @@ function errTick(dt) {
     for (const e of document.getElementsByClassName('qq')) e.textContent = errWord();
     if (App.mode === 'menu' && !App.cut) for (const c of document.querySelectorAll('canvas[data-i="ak_err"]')) if (c.offsetParent && Math.random() < 0.6) { const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.drawImage(errIcon(Math.random() < 0.5 ? 0 : Math.floor(Math.random() * 5)), 0, 0); }
     for (const c of document.querySelectorAll('canvas[data-shard]')) if (c.offsetParent) errPieces(c, +c.dataset.shard, c.dataset.blank || '#c9c9c4'); }
-  if (Err.jolt > 0 && !App.cut) { Err.jolt -= dt; const el = App.renderer.domElement; el.style.transform = `translate(${rand(-13, 13).toFixed(1)}px,${rand(-4, 4).toFixed(1)}px)`; el.style.filter = Math.random() < 0.5 ? `hue-rotate(${rand(60, 300) | 0}deg) saturate(1.7)` : 'contrast(1.7) brightness(1.2)'; Err.jOn = true; if (Err.jolt <= 0) Err.jolt = 0; }
-  else if (Err.jOn) { Err.jOn = false; const el = App.renderer.domElement; el.style.transform = ''; el.style.filter = ''; }
 }
 
 // ---- 05_chicken.js ----
@@ -22106,11 +22097,11 @@ Object.assign(Game.prototype, {
   singLensPrep() {
     const P = this.player; let any = false;
     if (!this.lensVM) { this.lensVMScene = new THREE.Scene(); this.lensVM = SingLens.quad(); this.lensVM.material.depthTest = false; this.lensVMScene.add(this.lensVM); this.lensScene = new THREE.Scene(); this.lensTP = SingLens.quad(); this.lensScene.add(this.lensTP); }
-    const g = this.vmGun, e = this.vm.visible && g && g.root.userData.sing;
+    const g = this.vmGun, e0 = this.vm.visible && g && g.root.userData.sing, e = e0 && e0.S.sing !== 'err' ? e0 : null;   // (??? glitches by itself, the picture round it stays whole)
     if (e) { const c = g.root.localToWorld(_sgv.copy(e.U.uSgCtr.value)), sc = _sgs.setFromMatrixScale(g.root.matrixWorld).x; SingLens.aim(this.lensVM, e.S, c, e.U.uSgL.value * 2 * sc * (GUNS[e.S.gun].melee ? 1 : 0.55), this.vmCam); if (!GUNS[e.S.gun].melee) this.lensVM.material.uniforms.uK.value *= 0.7; any = true; }
     else this.lensVM.visible = false;
     const rg = !this.vm.visible && P && P.alive && P.rig.root.visible && P.rig.gun && P.rig.gun.root.userData.sing;
-    if (rg) { const gr = P.rig.gun.root, c = gr.localToWorld(_sgv.copy(rg.U.uSgCtr.value)), sc = _sgs.setFromMatrixScale(gr.matrixWorld).x; SingLens.aim(this.lensTP, rg.S, c, rg.U.uSgL.value * 2 * sc, this.camera); this.lensTP.material.uniforms.uK.value *= 0.6; any = true; }
+    if (rg && rg.S.sing !== 'err') { const gr = P.rig.gun.root, c = gr.localToWorld(_sgv.copy(rg.U.uSgCtr.value)), sc = _sgs.setFromMatrixScale(gr.matrixWorld).x; SingLens.aim(this.lensTP, rg.S, c, rg.U.uSgL.value * 2 * sc, this.camera); this.lensTP.material.uniforms.uK.value *= 0.6; any = true; }
     else this.lensTP.visible = false;
     return any;
   },
@@ -23515,7 +23506,7 @@ class ErrHen {
     const G = this.g, p = ErrHen.spot(G, 5, 15); this.tp = rand(1.5, 2.6); if (!p) return;
     ehPix(G, sgRigPoints(this.rig.root, 90), 34, 0.07, 0.5); this.pos.copy(p);
     let w = Math.random() * EH_POSE.reduce((s, q) => s + q.w, 0); this.pose = EH_POSE.find(q => (w -= q.w) <= 0) || EH_POSE[0]; this.yaw = this.dir = rand(0, TAU); this.sp = 0; this.place();
-    ehPix(G, sgRigPoints(this.rig.root, 90), 22, 0.07, 0.4); Sfx.errS('blip', this.body(_eh1)); if (Math.random() < 0.35) errJolt(0.1);
+    ehPix(G, sgRigPoints(this.rig.root, 90), 22, 0.07, 0.4); Sfx.errS('blip', this.body(_eh1));
   }
   update(dt) {
     this.left -= dt; this.st -= dt; this.tp -= dt; this.snd -= dt; const U = this.U.uSgShot; U.value = Math.max(0, U.value - dt * 7);
@@ -23540,11 +23531,11 @@ class ErrHen {
   }
   die() {
     const G = this.g; this.alive = false; try { G.singKill(this, SKINS.ak_err); } catch (e) { console.error(e); }
-    ehPix(G, sgRigPoints(this.rig.root, 200), 70, 0.08, 1.1); Sfx.errS('die', this.body(_eh1)); errJolt(0.35);
+    ehPix(G, sgRigPoints(this.rig.root, 200), 70, 0.08, 1.1); Sfx.errS('die', this.body(_eh1));
     const g = new THREE.Group(), m = new THREE.Mesh(new THREE.OctahedronGeometry(0.17, 0).scale(0.6, 1.35, 0.4)); g.add(m); const U = errDress(g, 0, 0.2); g.position.copy(this.body(_eh1)); G.scene.add(g); G.eh.shard = { g, U, t: 0, v: 0 };
     this.drop();
   }
-  gone() { this.alive = false; ehPix(this.g, sgRigPoints(this.rig.root, 120), 44, 0.07, 0.6); Sfx.errS('gone', this.body(_eh1)); errSay(QQ + ' отключилась от игры'); errJolt(0.15); this.drop(); }
+  gone() { this.alive = false; ehPix(this.g, sgRigPoints(this.rig.root, 120), 44, 0.07, 0.6); Sfx.errS('gone', this.body(_eh1)); errSay(QQ + ' отключилась от игры'); this.drop(); }
   drop() { this.g.scene.remove(this.rig.root); ehFree(this.rig.root); }
 }
 function ehFree(root) { const ms = new Set(); root.traverse(o => { if (o.isMesh && o.material) ms.add(o.material); }); setTimeout(() => ms.forEach(m => m.dispose()), 4000); }
@@ -23576,7 +23567,7 @@ function errSay(html, pieces) {
     if (!E.go) { E.done = true; if (!ehHas()) { ehP().miss = Math.min(9, ehP().miss + 1); this.app.save(); } return; }
     const s = ErrHen.spot(this, 7, 16); if (!s) { E.at = E.t + 0.7; return; }
     E.done = true; ehWant = false; ehP().miss = 0; this.app.save(); E.hen = new ErrHen(this, s);
-    errJolt(0.45); Sfx.errS('join'); errSay(QQ + ' подключилась к игре'); ehPix(this, sgRigPoints(E.hen.rig.root, 120), 50, 0.08, 0.7);
+    Sfx.errS('join'); errSay(QQ + ' подключилась к игре'); ehPix(this, sgRigPoints(E.hen.rig.root, 120), 50, 0.08, 0.7);
   };
   // the shard hangs where she was, then flies to the player
   G.ehShard = function (E, dt) {
@@ -25605,7 +25596,7 @@ const Custom = {
     const eq = P.equip[g] || null;
     const gunTabs = `<div class="gtabs">${guns.map(x => `<button data-g="${x}" class="${x === g ? 'on' : ''}">${esc(GUNS[x].name)}</button>`).join('')}</div>`;
     $('#shopGrid').innerHTML = gunTabs + list.map(id => { const s = id && SKINS[id]; return `<button class="item sk" data-s="${id || ''}" style="--rc:${s ? RARITY[s.rar].col : '#9aa7a0'}"><canvas class="ic" width="320" height="200" data-i="${id || ''}"></canvas><b>${s ? (s.rar === 'err' ? QQ : esc(s.title ? s.title.slice(2) + ' ' + s.name : s.name)) : 'Стандарт'}</b><small>${s ? (s.rar === 'err' ? QQ : RARITY[s.rar].name) + (P.skins[id] > 1 ? ', ' + P.skins[id] + ' шт.' : '') + (P.st && id in P.st ? ' <span class="stt">ST ' + P.st[id] + '</span>' : '') + (s.sing && s.rar !== 'err' ? ' ✦ ' + (singStage(id) + 1) + '/5' : '') : 'Без скина'}</small>${eq === id ? '<span class="own eq">Надет</span>' : ''}</button>`; }).join('') + (g === 'ak' && shN ? `<button class="item" id="shTile"><canvas class="ic" width="320" height="200" data-shard="${shN}"></canvas><b>${QQ}</b><small>Осколки ${shN} из ${EH.need}</small></button>` : '');
-    if ($('#shTile')) $('#shTile').onclick = () => { Sfx.errS('blip'); errJolt(0.2); };
+    if ($('#shTile')) $('#shTile').onclick = () => { Sfx.errS('blip'); };
     $$('#shopGrid canvas.ic[data-i]').forEach(cv => { cv.getContext('2d').drawImage(skinIcon(app, cv.dataset.i || null, g), 0, 0); if (SKINS[cv.dataset.i] && SKINS[cv.dataset.i].div) cv.classList.add('dv'); });
     $$('#shopGrid .gtabs button').forEach(b => b.onclick = () => { Sfx.ui(); this.selGun = b.dataset.g; this.renderSkins(); });
     $$('#shopGrid .item.sk').forEach(b => b.onclick = () => { Sfx.ui(); const id = b.dataset.s || null; if (id) P.equip[g] = id; else delete P.equip[g]; app.save(); this.renderSkins(); if (Net.status === 'connected') Net.send(Net.hello()); });
@@ -25802,7 +25793,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 73;
+const GAME_BUILD = 74;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/house.glb": "5b4bba0df615", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "models/sandstone.glb": "8d0e20086148", "models/sounds.glb": "7ec5789c9a02", "maps/dust2.jpg": "e80caf88e48c", "maps/sandyards.jpg": "bb01296a8408", "maps/mirage.jpg": "6b380b6db2a6", "maps/arena.jpg": "d2133aa18260", "maps/island.jpg": "4bf684e5784f", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "6fa56167ce49", "maps/sandstone.jpg": "2dd388256e51", "maps/bank.jpg": "8c7d00377035", "maps/hop.jpg": "93b73d595f6c", "maps/ny.jpg": "23ef27a6ace0", "maps/yard.jpg": "2a3b372a755d", "maps/house.jpg": "a670d21b7149"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -27238,7 +27229,7 @@ void main() { vec2 p = vW.xz; float ds = length(vW - uCp), far = 1.0 - exp(-ds *
   ni += vec3(0.42, 0.36, 1.0) * (hl * 0.9 + ring * 0.9) * uLn; gl_FragColor = vec4(mix(day, ni, uNi), 1.0); }`;
 class ErrCut {
   constructor(app, s, done) {
-    this.app = app; this.s = s; this.done = done; this.t = 0; this.junk = []; this.over = false; this.glT = 0; this.shake = 0; this.ev = 0;
+    this.app = app; this.s = s; this.done = done; this.t = 0; this.junk = []; this.over = false; this.shake = 0; this.ev = 0;
     const S = this.scene = new THREE.Scene(), J = o => { this.junk.push(o); return o; }, lo = app.qualityLevel() === 0; this.cam = new THREE.PerspectiveCamera(50, 1, 0.05, 400); this.cam.rotation.order = 'YXZ';
     const v = x => ({ value: x }), U = this.U = { uT: v(0), uS: v(1), uRs: v(0), uOm: v(0), uOmV: v(0), uW: v(0), uWv: v(0), uAsp: v(new THREE.Vector2(2, 1)), uC: v(new V3(0, 0, -EC_D)), uE1: v(new V3(1, 0, 0)), uE2: v(new V3(0, 1, 0)), uN: v(new V3(0, 0, 1)),
       uHz: v(0), uR: v(1), uI: v(0), uPh: v(0), uNi: v(0), uLn: v(0), uRf: v(0), uCp: v(new V3()), uDir: v(new V3(0, 0.25, -1)), uCam: v(new THREE.Matrix3()), uTh: v(0.466), uNb: v(null) };
@@ -27278,13 +27269,11 @@ class ErrCut {
     const W = this.wS = new THREE.Scene(); W.add(new THREE.HemisphereLight(0xd8c8ff, 0x201030, 0.6)); const dl = new THREE.DirectionalLight(0xffffff, 0.9); dl.position.set(0.5, 1, 1); W.add(dl);
     const kG = this.kG = new THREE.Group(), kR = this.kR = new THREE.Group(), kO = new THREE.Group(); W.add(kG); kG.add(kR); kR.add(kO); kR.rotation.order = 'YZX'; const g = this.g = makeGunInstance('ak', s.id); kO.rotation.y = -Math.PI / 2; kO.add(g.root);
     const bb = new THREE.Box3(), tb = new THREE.Box3(); gunTemplate('ak', s.id).traverse(o => { if (o.isMesh && !o.material.isMeshBasicMaterial) bb.union(tb.setFromObject(o)); }); const bs = bb.getSize(new V3()), mx = Math.max(bs.x, bs.y, bs.z); g.root.position.copy(bb.getCenter(new V3())).multiplyScalar(-1); kO.scale.setScalar(2.75 / mx); kG.visible = false;
-    this.lS = new THREE.Scene(); this.lens = SingLens.quad(); this.lens.material.depthTest = false; this.lens.material.uniforms.uSafe.value = 0; this.lS.add(this.lens); this.junk.push(this.lens.geometry, this.lens.material);
     const fx = this.fx = $('#cutFx'); $('#cutRar').textContent = '???'; $('#cutRar').classList.add('qq'); $('#cutName').innerHTML = 'AK-47 ' + QQ; $('#cutVal').textContent = 'Цена ' + coinsShort(s.val) + ' монет';
     fx.className = 'er'; fx.hidden = false; this.flash = $('#cutFlash'); this.flash.style.background = '#fff'; this.flash.style.opacity = '1'; document.body.classList.add('cut');
     this.block = ev => { if (ev.cancelable) ev.preventDefault(); ev.stopPropagation(); }; this.evs = ['keydown', 'keyup', 'pointerdown', 'pointerup', 'click', 'touchstart', 'touchend', 'wheel', 'contextmenu']; for (const ev of this.evs) window.addEventListener(ev, this.block, { capture: true, passive: false });
     Sfx.resume(); Sfx.cineErr && Sfx.cineErr();
   }
-  glitch(d) { this.glT = Math.max(this.glT, d); }
   update(dt) {
     if (this.over) return; const t = (this.t += dt), T = EC_T, U = this.U, cam = this.cam, asp = cam.aspect || 2;
     const c = ecTrack(EC_CAM, t), k = clamp(asp / 2.16, 0.62, 1.1); cam.fov = asp < 1.5 ? 2 * Math.atan(0.466 * 1.5 / asp) / DEG : 50; cam.position.set(c[0] * (0.35 + 0.65 * Math.min(1, k)), c[1], c[2]); cam.rotation.set(c[3] * DEG, 0, 0);
@@ -27312,22 +27301,20 @@ class ErrCut {
       const e = cutSeg(t, T.burst - 0.25, T.burst + 0.85), ek = 1 - Math.pow(1 - e, 4), hold = _pv3.set(0, 0.17, -3.1 * Math.max(1, 1.45 / asp)).applyMatrix4(cam.matrixWorld), far = _pv1.copy(U.uC.value).applyMatrix4(cam.matrixWorld);
       kG.position.copy(far).lerp(hold, Math.pow(ek, 0.35)); kG.scale.setScalar(lerp(0.25, 1, ek)); kG.quaternion.copy(cam.quaternion); kR.rotation.set((1 - ek) * 2, (1 - ek) * 9 + Math.sin(t * 0.8) * 0.28, 0.1 + Math.sin(t * 1.1) * 0.05);
       if (ERR_U.uEb.value > 0.5) kG.position.add(_pv2.set(rand(-0.06, 0.06), rand(-0.03, 0.03), 0));   // in every fit it jumps a little as a whole
-      SingLens.aim(this.lens, this.s, kG.position, 3.0 * kG.scale.x, cam); this.lens.material.uniforms.uK.value = 1; this.lens.visible = t > T.burst;
     }
-    // flashes, titles, glitches, and the picture switched off like an old television
-    const fx = this.fx, hit = [[T.night, 0.12], [T.burst, 0.4], [T.title, 0.22], [13.35, 0.14], [13.75, 0.14], [14.6, 0.12], [15.3, 0.16], [T.off - 0.25, 0.25]]; if (this.ev < hit.length && t >= hit[this.ev][0]) { this.glitch(hit[this.ev][1]); if (this.ev === 1) this.shake = 1; this.ev++; }
+    // flashes, titles, and the picture switched off like an old television
+    const fx = this.fx; if (t > T.burst && !this.ev) { this.ev = 1; this.shake = 1; }
     if (t > T.title) fx.classList.add('r1'); if (t > 13.35) fx.classList.add('r2'); if (t > 13.75) fx.classList.add('r3'); if (t > T.off) fx.classList.add('off');
     this.flash.style.opacity = Math.max(0, 1 - t / 0.5, t > T.burst ? 0.9 - (t - T.burst) / 0.4 : 0).toFixed(3);
-    const el = this.app.renderer.domElement; if (this.glT > 0) { this.glT -= dt; el.style.transform = `translate(${rand(-16, 16).toFixed(1)}px,${rand(-5, 5).toFixed(1)}px)`; el.style.filter = Math.random() < 0.5 ? `hue-rotate(${rand(50, 300) | 0}deg) saturate(1.7)` : 'contrast(1.6) brightness(1.25)'; this.glOn = true; } else if (this.glOn) { this.glOn = false; el.style.transform = ''; el.style.filter = ''; }
     if (t >= T.end) this.finish();
   }
   render() {
     if (this.over) return; const r = this.app.renderer, el = r.domElement, W = el.clientWidth || innerWidth, H = el.clientHeight || innerHeight; this.cam.aspect = W / H; this.cam.updateProjectionMatrix(); this.cam.updateMatrixWorld();
     r.setClearColor(0x000000, 1); r.render(this.scene, this.cam);
-    if (this.kG.visible) { r.autoClear = false; if (this.lens.visible) { const tex = SingLens.grab(r), u = this.lens.material.uniforms; u.uTex.value = tex; u.uRes.value.copy(SingLens.sz); r.render(this.lS, this.cam); } r.clearDepth(); r.render(this.wS, this.cam); r.autoClear = true; }
+    if (this.kG.visible) { r.autoClear = false; r.clearDepth(); r.render(this.wS, this.cam); r.autoClear = true; }
   }
   finish() {
-    if (this.over) return; this.over = true; if (this.pr) this.app.renderer.setPixelRatio(this.pr); for (const ev of this.evs) window.removeEventListener(ev, this.block, { capture: true }); document.body.classList.remove('cut'); App.cut = null; const el = this.app.renderer.domElement; el.style.transform = ''; el.style.filter = '';
+    if (this.over) return; this.over = true; if (this.pr) this.app.renderer.setPixelRatio(this.pr); for (const ev of this.evs) window.removeEventListener(ev, this.block, { capture: true }); document.body.classList.remove('cut'); App.cut = null;
     const fx = this.fx; fx.classList.add('out'); setTimeout(() => { fx.hidden = true; fx.className = ''; $('#cutRar').classList.remove('qq'); this.flash.style.background = ''; }, 900);
     this.rig.dispose(); this.rt.dispose(); for (const o of this.junk) try { o.dispose(); } catch (e) { } try { this.done(); } catch (e) { console.error(e); }
   }
