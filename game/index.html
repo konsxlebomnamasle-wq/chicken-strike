@@ -809,13 +809,13 @@ button:focus-visible,input:focus-visible{outline:3px solid #000;outline-offset:-
 
 /* the comb */
 #menu{z-index:3}
-.comb{position:absolute;left:0;top:0;bottom:0;z-index:3;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:var(--sat) 0 var(--sab);pointer-events:none!important;--row:clamp(38px,calc((var(--vh)*100 - var(--sat) - var(--sab) - 14px)/7),92px)}
+.comb{position:absolute;left:0;top:0;bottom:0;z-index:3;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:var(--sat) 0 var(--sab);pointer-events:none!important;--row:clamp(38px,calc((var(--vh)*100 - var(--sat) - var(--sab) - 14px)/8),92px)}
 .comb .cb{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .comb .cb path{fill:var(--comb)}
 .comb button{position:relative;flex:none;height:var(--row);min-width:calc(var(--cw) - 14px);padding:0 14px 0 max(20px,calc(var(--sal) + 10px));border:0;background:none;color:#fff;text-align:left;white-space:nowrap;font:900 calc(var(--row)*.6)/1 var(--mh);pointer-events:auto}
 .comb button span{position:relative;display:inline-block}
 .comb button[aria-current=true]{color:var(--yolk)}
-#dailyDot{display:inline-block;margin-left:.6em;width:1.5em;height:1.86em;border-radius:50%/60% 60% 40% 40%;background:#fff;color:#000;font:700 .44em/2em var(--mb);text-align:center;vertical-align:.28em}
+.comb .dot{display:inline-block;margin-left:.6em;width:1.5em;height:1.86em;border-radius:50%/60% 60% 40% 40%;background:#fff;color:#000;font:700 .44em/2em var(--mb);text-align:center;vertical-align:.28em}
 
 /* who you are: top right */
 .who{position:absolute;right:0;top:0;width:var(--col);--ic:clamp(40px,min(calc(var(--vh)*11.7),calc(var(--vw)*5.6)),70px);padding:calc(var(--sat) + 10px) max(16px,calc(var(--sar) + 8px)) 0 0;color:#fff;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:2px;align-items:center;pointer-events:none!important;font:500 13px/1.25 var(--mb)}
@@ -1089,6 +1089,13 @@ body.editing:not(.hrmode) #touch #tTorch,body.editing:not(.hrmode) #touch #tBook
 #pause{background:rgba(0,0,0,.5);pointer-events:auto}
 #pause.sheet .comb,#pause.sheet #pauseNet{display:none}#pause.sheet.lit{background:none}
 #hdFpF small{margin:0 0 9px}
+.lobN{margin:0 0 12px;font:900 24px/1 var(--mh);font-variant-numeric:tabular-nums}
+.lob{display:grid;grid-template-columns:104px minmax(0,1fr) auto;align-items:stretch;width:100%;min-height:62px;margin:0 0 6px;padding:0;border:0;background:var(--grit);color:#000;text-align:left}
+.lob canvas{width:104px;height:62px;display:block;object-fit:cover}.lob>span{padding:10px 12px;min-width:0}
+.lob b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:900 24px/1.05 var(--mh)}.lob small{display:block;margin-top:4px;font:500 13px/1.25 var(--mb);color:var(--mut)}
+.lob em{display:grid;place-items:center;min-width:84px;padding:0 14px;background:var(--yolk);font:900 22px/1 var(--mh)}.lob em:active{background:#e6b000}
+.lob.full em{background:#d3d3d0;color:#5b5b58;font-size:18px}.lob[data-id=me] em{background:var(--comb);color:#fff}
+#lobList .note{margin:0 0 12px}#lobNew{margin-top:8px}
 #pHands{width:min(calc(var(--cw) + 440px),max(calc(var(--cw) + 250px),calc(var(--vw)*54)))}body.portrait #pHands{width:100%}
 body.nomouse,body.nomouse *{cursor:none!important}body.nomouse #hud,body.nomouse #hud *{pointer-events:none!important}
 #pause .comb{--row:clamp(48px,calc(var(--vh)*17),92px)}
@@ -1133,6 +1140,7 @@ body.nomouse,body.nomouse *{cursor:none!important}body.nomouse #hud,body.nomouse
 /* the picture before a match: the block from the menu grown to the whole screen, the yellow bar is the loading */
 #loadScr{font-family:var(--mb)}
 #loadScr::after{display:none}
+#loadStop{margin-top:12px;min-height:46px;padding:0 20px 3px;border:0;background:#fff;color:#000;font:900 24px/1 var(--mh)}#loadStop[hidden]{display:none}#loadSub{font-variant-numeric:tabular-nums}
 .lsTop{position:static;text-shadow:none}
 .lsHead{position:absolute;z-index:2;left:max(24px,calc(var(--sal) + 14px));bottom:calc(var(--sab) + var(--vh)*7.4 + 12px)}
 .lsTop h1{margin:0;font:900 clamp(34px,calc(var(--vh)*12),76px)/.95 var(--mh);text-transform:none;color:#fff}
@@ -1233,8 +1241,9 @@ body.short #score .sb b{font-size:22px}
     <button id="bSkins"><span>Мои скины</span></button>
     <button id="bUp"><span>Апгрейд</span></button>
     <button id="bShop"><span>Шапки</span></button>
+    <button id="bLobs"><span>Все лобби<i class="dot" id="lobDot" hidden></i></span></button>
     <button id="bFriend"><span>С другом</span></button>
-    <button id="bDaily"><span>Задания<i id="dailyDot" hidden></i></span></button>
+    <button id="bDaily"><span>Задания<i class="dot" id="dailyDot" hidden></i></span></button>
     <button id="bSettings"><span>Настройки</span></button>
   </nav>
   <div class="who">
@@ -1284,6 +1293,14 @@ body.short #score .sb b{font-size:22px}
   </div>
 </section>
 
+<section id="pLobs" class="panel" hidden>
+  <div class="ph"><h2>Все лобби</h2><button class="x" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path stroke="#173b1c" stroke-width="3.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="pb">
+    <p class="lobN" id="lobN" role="status"></p>
+    <div id="lobList"></div>
+    <button class="btn big" id="lobNew">Создать лобби</button>
+  </div>
+</section>
 <section id="pNet" class="panel" hidden>
   <div class="ph"><h2>С другом</h2><button class="x" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path stroke="#173b1c" stroke-width="3.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="pb">
@@ -1297,6 +1314,7 @@ body.short #score .sb b{font-size:22px}
     <div id="netRoom" hidden>
       <div class="code-box"><small>Код комнаты</small><b id="roomCode">····</b><span id="roomHint"></span></div>
       <div class="players" id="netPlayers"></div>
+      <div class="field" id="netOpenField"><span>Кто может зайти</span><div class="seg" id="segNetOpen"><button data-v="1">Все</button><button data-v="0">Только по коду</button></div></div>
       <div class="field"><span>Режим</span><div class="seg" id="segNetMode"><button data-v="coop">Вместе против ботов</button><button data-v="versus">Друг против друга</button><button data-v="bomb">Закладка бомбы</button><button data-v="duel">Дуэль</button><button data-v="br">Королевская битва</button><button data-v="gg">Гонка вооружений</button><button data-v="zombie">Зомби</button><button data-v="hide">Прятки</button><button data-v="race">Гонки</button><button data-v="hop">Банихоп</button><button data-v="heist">Ограбление</button><button data-v="horror">Хоррор</button></div><small id="netModeInfo"></small></div>
       <div class="field"><span>Карта</span><div class="seg" id="segNetMap"></div></div>
       <div class="field" id="netBotsField"><span>Боты <b id="netBotsV">6</b></span><input type="range" id="netBots" min="2" max="12" step="1"><small id="netBotsInfo"></small></div>
@@ -1499,7 +1517,7 @@ body.short #score .sb b{font-size:22px}
 
 <section id="loadScr" class="screen" hidden>
   <canvas id="loadPic" width="1280" height="720"></canvas>
-  <div class="lsTop"><div class="lsHead"><small id="loadMap">Dust II</small><h1 id="loadMode">Закладка бомбы</h1><p id="loadSub"></p></div><div class="lsNet"><i>Интернет</i><em id="loadNetQ" class="wait"></em><b id="loadNetV">Проверяем интернет…</b><span id="loadNetS"></span></div></div>
+  <div class="lsTop"><div class="lsHead"><small id="loadMap">Dust II</small><h1 id="loadMode">Закладка бомбы</h1><p id="loadSub"></p><button id="loadStop" hidden>Отмена</button></div><div class="lsNet"><i>Интернет</i><em id="loadNetQ" class="wait"></em><b id="loadNetV">Проверяем интернет…</b><span id="loadNetS"></span></div></div>
   <div class="lsBot"><div class="lsTip"><b>Совет</b><span id="loadTip"></span></div><div class="lsBar"><i id="loadBar"></i></div><div class="lsPct"><span class="egg"></span><span id="loadPct">0%</span></div></div>
 </section>
 
@@ -23953,7 +23971,7 @@ const Net = {
         return;
       case 'lb': this.lobby = m; this.emit('lobby'); return;
       case 'bye': return this.lost('Друг вышел из комнаты');
-      case 'st': case 'rd': case 'go': this.emit(m.t, m); return;
+      case 'st': case 'rd': case 'go': case 'ld': this.emit(m.t, m); return;
       default: { const G = App.game; if (G && G.net === this && G.state !== 'idle') G.netMsg(m); }
     }
   },
@@ -24383,7 +24401,7 @@ const UI = {
     // the words on the comb: a second press on the open one closes it
     this.comb = new Comb($('#nav')); this.pauseComb = new Comb($('#pauseNav'));
     const go = (b, id, tab) => { $(b).onclick = () => { Sfx.resume(); Sfx.ui(); if (this.panel === id && (!tab || this.shopTab === tab)) { this.closePanel(); return; } if (tab) this.shopTab = tab; this.openPanel(id); }; };
-    go('#bPlay', 'pPlay'); go('#bFriend', 'pNet'); go('#bSettings', 'pSettings'); go('#bDaily', 'pDaily');
+    go('#bPlay', 'pPlay'); go('#bFriend', 'pNet'); go('#bLobs', 'pLobs'); go('#bSettings', 'pSettings'); go('#bDaily', 'pDaily');
     go('#bCases', 'pShop', 'cases'); go('#bSkins', 'pShop', 'skins'); go('#bUp', 'pShop', 'up'); go('#bShop', 'pShop', 'hats');
     $$('[data-close]').forEach(b => b.onclick = () => { Sfx.ui(); this.closePanel(); });
     // nickname: the pill in the menu corner opens a small panel
@@ -24467,7 +24485,7 @@ const UI = {
   playInfo() {
     const app = this.app, L = app.profile.last, map = MAPS[L.map] || MAPS.dust2;
     $$('#mapPick .mapc').forEach(b => b.classList.toggle('on', b.dataset.v === map.id));
-    $('#mapInfo').textContent = map.desc;
+    const lz = Lazy.mb(map.id); $('#mapInfo').textContent = map.desc + (lz ? ' Скачается один раз, ' + lz + ' МБ.' : '');
     const mode = this.curMode();
     $('#segMode').innerHTML = map.modes.map(m => `<button data-v="${m}">${MODE_INFO[m].name}</button>`).join('');
     this.seg('#segMode', mode, v => { L.modes[map.id] = v; app.save(); this.playInfo(); });
@@ -24633,7 +24651,7 @@ const UI = {
   // which word of the comb is lit, and a class on the menu that says what is open
   mark() {
     const M = $('#menu'), P = this.panel; M.className = M.className.replace(/\bon-\w+/g, '').trim(); if (P) M.classList.add('on-' + P); M.classList.toggle('t-up', P === 'pShop' && this.shopTab === 'up');
-    this.comb.active = !P ? null : $({ pShop: { cases: '#bCases', skins: '#bSkins', up: '#bUp' }[this.shopTab] || '#bShop', pNet: '#bFriend', pDaily: '#bDaily', pSettings: '#bSettings', pCross: '#bSettings', pHands: '#bSettings' }[P] || '#none');
+    this.comb.active = !P ? null : $({ pShop: { cases: '#bCases', skins: '#bSkins', up: '#bUp' }[this.shopTab] || '#bShop', pNet: '#bFriend', pLobs: '#bLobs', pDaily: '#bDaily', pSettings: '#bSettings', pCross: '#bSettings', pHands: '#bSettings' }[P] || '#none');
   },
   openPanel(id) {
     if (this.panel) { $('#' + this.panel).hidden = true; if (this.panel === 'pShop' && id !== 'pShop') { this.panel = id; this.app.stage.preview(MENU_GUN, this.app.profile.hat); } }
@@ -24646,6 +24664,7 @@ const UI = {
     if (id === 'pNick') { $('#nick').value = this.app.profile.name; this.nickCheck(); this.updateWallet(); Levels.paint(); }
     if (id === 'pPlay') this.playInfo();
     if (id === 'pNet') this.netRender();
+    if (id === 'pLobs') Lob.open();
     this.layout();
   },
   closePanel(silent) {
@@ -24699,18 +24718,20 @@ const UI = {
     $('#loadSub').textContent = sub || M.desc;
     const tips = LOAD_TIPS[mode === 'heist' && map === 'bank' ? 'bank' : mode] || [], all = mode === 'horror' ? tips : tips.concat(LOAD_TIPS.any);
     $('#loadTip').textContent = pick(tips.length && Math.random() < 0.6 ? tips : all);
-    this.loadT0 = performance.now(); this.loadP = this.app.game.worlds[map] ? 1 : 0;
+    this.lzS = ''; $('#loadStop').hidden = true; this.loadT0 = performance.now(); this.loadP = this.app.game.worlds[map] ? 1 : 0;
     scr.hidden = false; $('#mapLoad').hidden = true;
     this.netShow();
     cancelAnimationFrame(this.loadRaf);
     const tick = () => {
       if (scr.hidden) return;
+      const z = Lazy.on && Lazy.on.p === Lazy.of(map) ? Lazy.text() : ''; if (z !== this.lzS) { this.lzS = z; $('#loadSub').textContent = z || sub || M.desc; $('#loadStop').hidden = !z || !this.starting; }
       const t = clamp((performance.now() - this.loadT0) / LOAD_MS, 0, 1), k = Math.min(t, 0.15 + 0.85 * (this.loadP || 0));
       $('#loadBar').style.width = (k * 100).toFixed(1) + '%'; $('#loadPct').textContent = Math.floor(k * 100) + '%';
       this.loadRaf = requestAnimationFrame(tick);
     };
     tick();
   },
+  loadStop() { this.loadTok++; this.starting = false; if (document.pointerLockElement) document.exitPointerLock(); this.hideLoad(); Updater.toast('Карта докачается сама'); },
   hideLoad() { $('#loadScr').hidden = true; cancelAnimationFrame(this.loadRaf); },
   loadLeft() { return Math.max(0, LOAD_MS - (performance.now() - (this.loadT0 || 0))); },
   async startGame() {
@@ -24720,10 +24741,11 @@ const UI = {
     const map = MAPS[L.map] ? L.map : 'dust2', mode = this.curMode();
     const o = { map, mode, bots: mode === 'duel' ? 1 : clamp(L.botsBy[map] || MAPS[map].bots[0], ...MAPS[map].bots), diff: L.diff, time: L.time, rounds: L.rounds };
     Sfx.resume(); this.lock();   // (taken at the click itself: after the loading it would be too late to ask)
-    this.starting = true;
+    this.starting = true; const tok = this.loadTok = (this.loadTok | 0) + 1;
     this.showLoad(map, mode);
     try { await this.withLoader(map); await new Promise(r => setTimeout(r, this.loadLeft())); }
-    catch (e) { this.starting = false; if (document.pointerLockElement) document.exitPointerLock(); this.hideLoad(); $('#mapInfo').textContent = 'Не удалось загрузить карту: ' + e.message; return; }
+    catch (e) { if (tok !== this.loadTok) return; this.starting = false; if (document.pointerLockElement) document.exitPointerLock(); this.hideLoad(); const t = 'Не удалось загрузить карту: ' + e.message; $('#mapInfo').textContent = t; if (this.panel !== 'pPlay') Updater.toast(t); return; }
+    if (tok !== this.loadTok) return;   // («Отмена»: the map goes on coming down by itself)
     this.starting = false;
     this.enterGame(o);
   },
@@ -24769,8 +24791,9 @@ const UI = {
     this.seg('#segNetRounds', String(N.rounds), v => { N.rounds = +v; upd(); });
     $('#segNetMap').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled || !Net.host) return; Sfx.ui(); N.maps[N.mode] = b.dataset.v; upd(); };
     const nb = $('#netBots'); nb.value = N.bots; nb.oninput = () => { if (N.mode === 'bomb') N.bbots = +nb.value; else if (N.mode === 'race' || N.mode === 'hop') N.rbots = +nb.value; else N.bots = +nb.value; upd(); };
+    $('#loadStop').onclick = () => { Sfx.ui(); this.loadStop(); };
     $('#bNetGo').onclick = () => { Sfx.ui(); this.netGo(); };
-    Net.on.status = () => this.netRender();
+    Lob.init(app); Net.on.status = () => this.netRender();
     Net.on.relays = () => this.netRenderRelays();
     Net.on.friend = () => { this.netRender(); if (app.mode === 'menu') Sfx.cluck(null, 0.6); };
     Net.on.lobbyNeeded = () => this.netSendLobby();
@@ -24778,7 +24801,7 @@ const UI = {
     Net.on.ping = () => { if (this.panel === 'pNet') this.netRenderPlayers(); };
     Net.on.path = () => { this.netRenderRelays(); if (this.panel === 'pNet') this.netRenderPlayers(); };
     Net.on.st = m => this.netPrepare(m);
-    Net.on.rd = () => this.netReady();
+    Net.on.rd = () => this.netReady(); Net.on.ld = m => { if (!this.netBusy || !this.netPending) return; this.netArm(); $('#loadSub').textContent = 'Друг загружает карту: ' + clamp(+m.k || 0, 0, 100) + '%'; };
     Net.on.go = () => this.netEnter();
     Net.on.lost = why => {
       this.netBusy = false; this.netPending = null; this.netStarted = false;
@@ -24808,10 +24831,10 @@ const UI = {
     if ($('#netStatus').textContent !== err) { $('#netStatus').textContent = err; if (err) $('#pNet .pb').scrollTop = 0; }
     this.netRenderRelays();
     if (!inRoom) return;
-    const host = Net.host, conn = st === 'connected', S = this.netSettings();
+    const host = Net.host, conn = st === 'connected', S = this.netSettings(), N0 = this.app.profile.net; $('#netOpenField').hidden = !host || conn;
     $('#roomCode').innerHTML = [...(Net.code || '····')].map(c => `<i>${esc(c)}</i>`).join('');
     const dots = '<span class="dots"></span>';
-    $('#roomHint').innerHTML = st === 'opening' ? 'Создаём комнату' + dots : st === 'waiting' ? (Net.step ? esc(Net.step) + dots : 'Скажи этот код другу') :
+    $('#roomHint').innerHTML = st === 'opening' ? 'Создаём комнату' + dots : st === 'waiting' ? (Net.step ? esc(Net.step) + dots : N0.open ? 'Лобби видно всем. Или скажи код другу' : 'Скажи этот код другу') :
       st === 'connecting' ? esc(Net.step || 'Подключаемся') + dots : host ? 'Друг в комнате!' : 'Ты в комнате друга';
     const segSet = (sel, v) => $$(sel + ' button').forEach(b => { b.classList.toggle('on', b.dataset.v === String(v)); b.disabled = !host; });
     $('#segNetMap').innerHTML = (NET_MAPS[S.mode] || []).map(m => `<button data-v="${m}">${esc(MAPS[m].name)}</button>`).join('');
@@ -24869,8 +24892,10 @@ const UI = {
     this.netPending = o;
     Net.send({ t: 'st', map, mode: o.mode, diff: o.diff, time: o.time, rounds: o.rounds, roster: o.roster, me: 1, seed: o.seed });
     clearTimeout(this.netBusyT);
-    this.netBusyT = setTimeout(() => { if (this.netBusy) { this.netBusy = false; this.netPending = null; this.hideLoad(); this.netRender(); $('#netStatus').textContent = 'Друг не ответил. Попробуй ещё раз.'; if (app.game.state === 'end') this.endButtons(app.game); } }, 60000);
+    this.netArm();
   },
+  // a friend who is still loading says so every few seconds: only silence for a minute means he is gone
+  netArm() { const app = this.app; clearTimeout(this.netBusyT); this.netBusyT = setTimeout(() => { if (this.netBusy) { this.netBusy = false; this.netPending = null; this.hideLoad(); this.netRender(); $('#netStatus').textContent = 'Друг не ответил. Попробуй ещё раз.'; if (app.game.state === 'end') this.endButtons(app.game); } }, 60000); },
   netReady() {
     const o = this.netPending; if (!Net.host || !o) return;
     this.netPending = null; clearTimeout(this.netBusyT);
@@ -24887,8 +24912,10 @@ const UI = {
     if (Net.host) return;
     if (!MAPS[m.map] || !MODE_INFO[m.mode]) { $('#netStatus').textContent = 'У друга другая версия игры — скачайте одинаковый файл'; return; }
     this.showLoad(m.map, m.mode, 'Играешь с другом: ' + (Net.friend ? Net.friend.n : 'друг'));
+    const hb = setInterval(() => Net.send({ t: 'ld', k: Math.round((this.loadP || 0) * 100) }), 2500);
     try { await this.withLoader(m.map); }
-    catch (e) { this.hideLoad(); $('#netStatus').textContent = 'Не удалось загрузить карту'; return; }
+    catch (e) { this.hideLoad(); $('#netStatus').textContent = 'Не удалось загрузить карту: ' + e.message; return; }
+    finally { clearInterval(hb); }
     if (Net.status !== 'connected') { this.hideLoad(); return; }
     if (app.mode === 'game' && app.game.state === 'play') app.game.stop();
     if (!MAPS[m.map] || !MODE_INFO[m.mode]) { $('#netStatus').textContent = 'У друга другая версия игры'; return; }
@@ -25855,7 +25882,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 76;
+const GAME_BUILD = 77;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/house.glb": "5b4bba0df615", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "models/sandstone.glb": "8d0e20086148", "models/sounds.glb": "7ec5789c9a02", "maps/dust2.jpg": "e80caf88e48c", "maps/sandyards.jpg": "bb01296a8408", "maps/mirage.jpg": "6b380b6db2a6", "maps/arena.jpg": "d2133aa18260", "maps/island.jpg": "4bf684e5784f", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "6fa56167ce49", "maps/sandstone.jpg": "2dd388256e51", "maps/bank.jpg": "8c7d00377035", "maps/hop.jpg": "93b73d595f6c", "maps/ny.jpg": "23ef27a6ace0", "maps/yard.jpg": "2a3b372a755d", "maps/house.jpg": "a670d21b7149"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -25866,7 +25893,7 @@ const Updater = {
     const cr = $('#menu .credits') || $('.credits');
     if (cr && !cr.querySelector('.ver')) cr.insertAdjacentHTML('beforeend', ' <b class="ver">Версия ' + this.running() + '</b>');
     if (!window.CSU) return;          // the claude.ai page is always the newest anyway
-    this.started = true;
+    this.started = true; if (window.__APK) Lazy.load();
     const st = CSU.state();
     if (window.__updGet && st && !st.ok) setTimeout(() => this.toast('Игра обновлена до версии ' + this.running() + '!'), 900);
     CSU.ok();
@@ -25908,7 +25935,7 @@ const Updater = {
     const have = ((await CSU.get('meta').catch(() => null)) || {}).data || {}, todo = []; let bytes = 0;
     for (const p in j.files) {
       const f = j.files[p];
-      if (p !== 'index.html' && (have[p] === f.h || inApk(p, f.h))) continue;
+      if (p !== 'index.html' && (have[p] === f.h || inApk(p, f.h) || (lazyFile(p) && !have[p]))) continue;   // (a big map nobody has chosen yet is not fetched with an update)
       const emb = p !== 'index.html' && GAME_FILES[p] === f.h ? embedded(p) : null;
       todo.push({ p, f, emb }); if (!emb) bytes += f.n;
     }
@@ -25938,7 +25965,7 @@ const Updater = {
         }
         if (t.p === 'index.html') data = new TextDecoder('utf-8').decode(data);
         await CSU.put(t.p, { h: t.f.h, data });
-        have[t.p] = t.f.h; await CSU.put('meta', { data: have });
+        have[t.p] = t.f.h; if (Lazy.have) Lazy.have[t.p] = t.f.h; await CSU.put('meta', { data: have });
         show();
       }
       // drop files the new version no longer uses
@@ -25960,7 +25987,7 @@ const Updater = {
     const s = CSU.state();
     if (s && s.build <= GAME_BUILD) {
       CSU.setState(null);
-      try { for (const k of await CSU.keys()) await CSU.del(k); } catch (e) { }
+      try { const have = await Lazy.load(), keep = k => lazyFile(k) && GAME_FILES[k] && have[k] === GAME_FILES[k]; for (const k of await CSU.keys()) if (k !== 'meta' && !keep(k)) await CSU.del(k); for (const k in have) if (!keep(k)) delete have[k]; await CSU.put('meta', { data: have }); } catch (e) { }   // (the big maps that were downloaded stay)
     }
   },
 };
@@ -27566,6 +27593,8 @@ const Cloud = {
     else if (t === 'cmd/' + this.cid) this.command(m);
     else if (t === 'ack/' + this.cid) Dev.ack(m);
     else if (t.startsWith('acc/')) Account.msg(t.slice(4), m);
+    else if (t.startsWith('lob/')) Lob.msg(m);
+    else if (t === 'lrc') { if (m.id !== this.cid) Lob.roll(); }
   },
   where() {
     const G = this.app.game;
@@ -27763,7 +27792,7 @@ const Dev = {
     this.open = true; Cloud.watch('on/+', true); for (const c of Cloud.conns) c.kick(); Cloud.beat(); Cloud.rollCall(); $('#devCon').hidden = false; this.render();
     clearInterval(this.iv); this.iv = setInterval(() => this.render(), 1000); clearInterval(this.rcIv); this.rcIv = setInterval(() => Cloud.rollCall(), 15000); Sfx.buy && Sfx.buy();
   },
-  hide() { this.open = false; $('#devCon').hidden = true; clearInterval(this.iv); clearInterval(this.rcIv); Cloud.unwatch('on/+'); },
+  hide() { this.open = false; $('#devCon').hidden = true; clearInterval(this.iv); clearInterval(this.rcIv); if (UI.panel !== 'pLobs') Cloud.unwatch('on/+'); },
   soon() { if (!this.rq) this.rq = setTimeout(() => { this.rq = 0; this.render(); }, 300); },
   // a server came back: send again whatever has not been confirmed yet
   redo() { const ids = new Set([...this.wait.values()].map(w => w.id)); for (const id of ids) Cloud.flushQ(id); },
@@ -28245,6 +28274,26 @@ const Scare = {
 // ===== our own phone app (tools/apk): the page runs inside it with window.__APK = { build, files: { path: hash } } —
 // the models and pictures lie in the app as plain files, so they are never downloaded or stored a second time =====
 const inApk = (p, h) => !!(window.__APK && window.__APK.files && window.__APK.files[p] === h);
+// The app on GitHub is a light one: the big maps are not in it, each comes down once, when it is first chosen, and stays
+// in the phone (next to the files of an update).
+const lazyFile = p => !!(window.__APK && window.__APK.files && /^models\//.test(p) && !window.__APK.files[p]);
+const Lazy = {
+  on: null, have: null,
+  async load() { if (!this.have) this.have = window.CSU ? ((await CSU.get('meta').catch(() => null)) || {}).data || {} : {}; return this.have; },
+  of: map => { const M = MAPS[map]; return M && M.file ? M.file.replace(/\.txt$/, '.glb') : ''; },
+  // does this map still have to come down (and how much is it)?
+  mb(map) { const p = this.of(map); return p && lazyFile(p) && !App.game.worlds[map] && (this.have || {})[p] !== GAME_FILES[p] ? Math.round(MAPS[map].size * 0.75 / 1e6) : 0; },
+  text() { const z = this.on; if (!z) return ''; const f = b => (b / 1e6).toFixed(b < 1e7 ? 1 : 0).replace('.', ','), v = z.v; return 'Скачиваю карту, это нужно один раз: ' + f(z.got) + ' из ' + f(z.n) + ' МБ' + (v ? ', ' + (v >= 1e6 ? f(v) + ' МБ/с' : Math.round(v / 1000) + ' КБ/с') : ''); },
+  async get(p, onp, approx) {
+    const h = GAME_FILES[p], have = await this.load(); let s = null; if (have[p] === h) try { s = await CSU.get(p); } catch (e) { } if (s && s.h === h && s.data) { onp(1); return s.data; }
+    if (navigator.onLine === false) throw new Error('её надо один раз скачать, а интернета нет');
+    const z = this.on = { p, got: 0, n: approx, v: 0 }, pts = [[performance.now(), 0]], iv = setInterval(() => { const now = performance.now(); pts.push([now, z.got]); while (pts.length > 2 && now - pts[0][0] > 3000) pts.shift(); z.v = (z.got - pts[0][1]) / Math.max(0.2, (now - pts[0][0]) / 1000); }, 400); let data;
+    try { data = await fetchBuf(UPD_URL + 'game/' + p + '?v=' + h, (k, got) => { z.got = got || z.got; if (z.got > z.n) z.n = z.got; onp(k); }, approx); } finally { clearInterval(iv); if (this.on === z) this.on = null; }
+    if (data.byteLength < approx * 0.9) throw new Error('она скачалась не целиком, попробуй ещё раз');
+    try { await CSU.put(p, { h, data }); have[p] = h; await CSU.put('meta', { data: have }); } catch (e) { }   // (no room in the phone: next time it comes down again)
+    return data;
+  },
+};
 // the phone's Back button: closes what is open, pauses a match; false = nothing left to close (the app then asks to leave)
 window.__appBack = () => {
   const shown = s => { const e = $(s); return e && !e.hidden; }, press = s => { const b = $(s); if (b && !b.disabled) b.click(); return true; };
@@ -28493,6 +28542,60 @@ const Hands = {
   },
 };
 
+// ---- 13q_lobby.js ----
+// ===== «Все лобби»: every open room, live. A room is told to everybody who has the game open (through the same servers
+// the accounts use), and one tap joins it, without a code. The host can close it to «только по коду». =====
+const Lob = {
+  list: new Map(), sig: '', n: 0,
+  init(app) {
+    this.app = app; const N = app.profile.net; N.open = N.open === 0 ? 0 : 1;
+    UI.seg('#segNetOpen', String(N.open), v => { N.open = +v; app.save(); if (N.open) this.say(); else this.off(); UI.netRender(); });
+    $('#lobNew').onclick = () => { Sfx.resume(); Sfx.ui(); N.open = 1; app.save(); $$('#segNetOpen button').forEach(b => b.classList.toggle('on', b.dataset.v === '1')); if (!this.room()) Net.create(); UI.openPanel('pNet'); this.say(); };
+    $('#lobList').onclick = e => { const b = e.target.closest('[data-id]'); if (b) this.join(b.dataset.id); };
+    setInterval(() => this.tick(), 1000); addEventListener('pagehide', () => this.off());
+  },
+  room() { return Net.host && Net.code && (Net.status === 'waiting' || Net.status === 'connecting' || Net.status === 'connected'); },
+  mine() { return this.room() && !!this.app.profile.net.open; },
+  say() {
+    if (!this.mine() || document.hidden) return; const S = UI.netSettings(); this.said = Date.now();
+    Cloud.pub('lob/' + Cloud.cid, { id: Cloud.cid, c: Net.code, n: String(this.app.profile.name || '').slice(0, 24), m: S.mode, p: S.map, k: Net.status === 'connected' ? 2 : 1, f: Net.friend ? String(Net.friend.n).slice(0, 24) : '', g: this.app.mode === 'game' ? 1 : 0, v: NET_VER, t: Date.now() });
+  },
+  off() { if (!this.said) return; this.said = 0; Cloud.pub('lob/' + Cloud.cid, { id: Cloud.cid, off: 1 }); },
+  // what comes in is somebody else's text: only what makes sense is kept
+  msg(m) {
+    if (!m || typeof m.id !== 'string' || m.id === Cloud.cid) return; if (m.off) { if (this.list.delete(m.id)) this.paint(); return; }
+    if (!/^[A-Z]{4}$/.test(m.c) || !NET_MAPS[m.m] || !MAPS[m.p] || Math.abs(Date.now() - (this.list.get(m.id) || {}).t0) < 300) return;
+    this.list.set(m.id, { id: m.id, c: m.c, n: String(m.n || 'Курочка').slice(0, 24), m: m.m, p: m.p, k: m.k === 2 ? 2 : 1, f: String(m.f || '').slice(0, 24), g: m.g ? 1 : 0, v: m.v, t0: Date.now() }); if (this.list.size > 60) this.list.delete(this.list.keys().next().value); this.paint();
+  },
+  // somebody has just opened the list: answer at once
+  roll() { clearTimeout(this.rt); this.rt = setTimeout(() => this.say(), 60 + Math.random() * 300); },
+  open() { this.sig = ''; this.t0 = Date.now(); Cloud.pub('lrc', { id: Cloud.cid }); Cloud.rollCall(); this.tick(); },
+  tick() {
+    const menu = this.app.mode === 'menu' && !document.hidden, pan = menu && UI.panel === 'pLobs', now = Date.now(); this.n++;
+    if (menu !== this.wM) { this.wM = menu; if (menu) Cloud.watch('lob/+'); else { Cloud.unwatch('lob/+'); this.list.clear(); } }
+    if (pan !== this.wP) { this.wP = pan; if (pan) Cloud.watch('on/+'); else if (!Dev.open) Cloud.unwatch('on/+'); }
+    const own = this.mine(); if (own !== this.wR) { this.wR = own; if (own) { Cloud.watch('lrc'); this.say(); } else { Cloud.unwatch('lrc'); this.off(); } } else if (own && now - (this.said || 0) > 2800) this.say();
+    for (const [k, L] of this.list) if (now - L.t0 > 11000) this.list.delete(k);
+    if (menu) this.paint();
+  },
+  can: L => L.k < 2 && !L.g && L.v === NET_VER,
+  online() { const now = Date.now(); let n = 1; for (const p of Cloud.on.values()) if (p.id !== Cloud.cid && !p.off && now - p.seen < 16000) n++; return n; },
+  paint() {
+    const L = [...this.list.values()].sort((a, b) => this.can(b) - this.can(a) || a.n.localeCompare(b.n)), w = L.filter(this.can).length, dot = $('#lobDot'); if (dot) { dot.hidden = !w; dot.textContent = w; }
+    if (UI.panel !== 'pLobs') return; const live = Cloud.live(), own = this.room(), on = this.online(), n = !live ? 'Подключаюсь к серверам…' : on < 2 && Date.now() - this.t0 < 1800 ? 'Смотрю, кто в игре…' : 'Сейчас в игре: ' + on; if ($('#lobN').textContent !== n) $('#lobN').textContent = n;
+    const sig = JSON.stringify([live, own ? [Net.code, Net.status, this.mine()] : 0, L.map(q => [q.id, q.c, q.n, q.m, q.p, q.k, q.g, q.v, q.f])]); if (sig === this.sig) return; this.sig = sig;
+    const row = (q, me) => `<button class="lob${me || this.can(q) ? '' : ' full'}" ${me ? 'data-id="me"' : 'data-id="' + esc(q.id) + '"'}><canvas width="208" height="124" data-p="${q.p}"></canvas><span><b>${esc(q.n)}${q.f ? ' и ' + esc(q.f) : ''}</b><small>${esc(MODE_INFO[q.m].name)}, ${esc(MAPS[q.p].name)}</small></span><em>${me ? 'Твоё' : q.v !== NET_VER ? 'Другая версия' : this.can(q) ? 'Зайти' : 'Играют'}</em></button>`;
+    const S = own && UI.netSettings(); $('#lobList').innerHTML = (own ? row({ n: this.app.profile.name, f: Net.friend ? Net.friend.n : '', m: S.mode, p: S.map }, true) : '') + L.map(q => row(q)).join('') + (!L.length && live ? `<p class="note">${own ? 'Других лобби пока нет. Твоё ' + (this.mine() ? 'видят все, у кого открыта игра.' : 'открыто только по коду.') : 'Сейчас никто не ждёт. Создай лобби, и его увидят все, у кого открыта игра.'}</p>` : '');
+    $$('#lobList canvas').forEach(c => { const im = App.pics[c.dataset.p]; if (im) { const s = Math.max(208 / im.width, 124 / im.height); c.getContext('2d').drawImage(im, (208 - im.width * s) / 2, (124 - im.height * s) / 2, im.width * s, im.height * s); } });
+    $('#lobNew').hidden = !!own;
+  },
+  join(id) {
+    Sfx.resume(); Sfx.ui(); if (id === 'me') { UI.openPanel('pNet'); return; } const L = this.list.get(id); if (!L) return;
+    if (L.v !== NET_VER) { Updater.toast('У него другая версия игры. Обновите игру оба'); return; } if (!this.can(L)) { Updater.toast('Там уже играют двое'); return; }
+    this.off(); Net.join(L.c); UI.openPanel('pNet'); UI.netRender();
+  },
+};
+
 // ---- 14_main.js ----
 // ===== app boot =====
 Game.prototype.render = function () {
@@ -28614,7 +28717,7 @@ async function fetchModel(url, approx, onp, parts) {
   // a version updated from inside the game keeps its files in the phone's storage
   if (window.__updGet) { const b = await window.__updGet('models/' + name + '.glb').catch(() => null); if (b) { onp(1); return b; } }
   const emb = document.getElementById('model-' + name);
-  if (!emb && window.__APK) return fetchBuf('models/' + name + '.glb', onp, approx * 0.75);   // our own phone app: the file itself, not a text copy
+  if (!emb && window.__APK) { const p = 'models/' + name + '.glb'; return lazyFile(p) && GAME_FILES[p] ? Lazy.get(p, onp, approx * 0.75) : fetchBuf(p, onp, approx * 0.75); }   // our own phone app: the file itself, not a text copy
   const clean = t => /\s/.test(t.slice(0, 64)) || /\s/.test(t.slice(-64)) || t.length < 4e6 ? t.replace(/\s+/g, '') : t;
   let txt;
   if (emb) { txt = clean(emb.textContent); onp(1); }
