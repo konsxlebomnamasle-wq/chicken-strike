@@ -27261,7 +27261,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 89;
+const GAME_BUILD = 90;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/house.glb": "5b4bba0df615", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "models/huggy.glb": "1cb6479771fd", "models/sandstone.glb": "8d0e20086148", "models/sounds.glb": "7ec5789c9a02", "models/lm-dust2.glb": "596d7fd1b94f", "models/lm-mirage.glb": "cb06678d5d71", "models/lm-sandyards.glb": "929a32d0db2e", "models/lm-sandstone.glb": "a6a953a9de7d", "models/lm-arena.glb": "e2dee5988c7e", "maps/dust2.jpg": "e80caf88e48c", "maps/sandyards.jpg": "bb01296a8408", "maps/mirage.jpg": "6b380b6db2a6", "maps/arena.jpg": "d2133aa18260", "maps/island.jpg": "4bf684e5784f", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "6fa56167ce49", "maps/sandstone.jpg": "2dd388256e51", "maps/bank.jpg": "8c7d00377035", "maps/hop.jpg": "93b73d595f6c", "maps/ny.jpg": "23ef27a6ace0", "maps/yard.jpg": "2a3b372a755d", "maps/house.jpg": "a670d21b7149"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -31084,7 +31084,9 @@ async function boot(hot) {
   prepareChicken(await parseGLB(bufs[0]));
   try { const db = await denBuf; if (db) prepareDen(await parseGLB(db)); } catch (e) { }
   try { const ab = await appleBuf; if (ab) prepareApple(await parseGLB(ab)); } catch (e) { }
-  try { const hb = await hugBuf; if (hb) prepareHuggy(await parseGLB(hb)); } catch (e) { console.error(e); }
+  // (on a phone with an older app he still has to come down once: the menu does not wait for that, he is put on as soon as he is there)
+  const hug = hugBuf.then(async hb => { if (!hb) return; prepareHuggy(await parseGLB(hb)); for (const r of [App.stage && App.stage.rig, ...(App.game ? App.game.actors.map(a => a.rig) : [])]) if (r && r.hatId === 'huggy' && !r.hug) r.setHat('huggy'); if (App.stage) App.stage.preview(undefined, undefined); }).catch(e => console.error(e));
+  await Promise.race([hug, frWait(1500)]);
   setLoad(0.8, 'Строим двор…'); await nextFrame();
   App.game = new Game(App);   // (no map yet: the one you choose is made ready behind the loading screen)
   await pics;
