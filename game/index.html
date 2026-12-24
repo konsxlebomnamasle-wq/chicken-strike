@@ -1091,11 +1091,24 @@ body.editing:not(.hrmode) #touch #tTorch,body.editing:not(.hrmode) #touch #tBook
 #hdFpF small{margin:0 0 9px}
 .lobN{margin:0 0 12px;font:900 24px/1 var(--mh);font-variant-numeric:tabular-nums}
 .lob{display:grid;grid-template-columns:104px minmax(0,1fr) auto;align-items:stretch;width:100%;min-height:62px;margin:0 0 6px;padding:0;border:0;background:var(--grit);color:#000;text-align:left}
-.lob canvas{width:104px;height:62px;display:block;object-fit:cover}.lob>span{padding:10px 12px;min-width:0}
+.lob canvas{width:104px;height:100%;min-height:62px;display:block;object-fit:cover}.lob>span{padding:10px 12px;min-width:0}
 .lob b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:900 24px/1.05 var(--mh)}.lob small{display:block;margin-top:4px;font:500 13px/1.25 var(--mb);color:var(--mut)}
 .lob em{display:grid;place-items:center;min-width:84px;padding:0 14px;background:var(--yolk);font:900 22px/1 var(--mh)}.lob em:active{background:#e6b000}
 .lob.full em{background:#d3d3d0;color:#5b5b58;font-size:18px}.lob[data-id=me] em{background:var(--comb);color:#fff}
 #lobList .note{margin:0 0 12px}#lobNew{margin-top:8px}
+/* coming into a running match: whose it is, and the two sides as two sheets */
+#pSide .pb{gap:12px}
+.sdTop{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}
+.sdTop canvas{display:block;width:120px;height:71px}
+.sdTop b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:900 34px/1 var(--mh)}.sdTop small{display:block;margin-top:4px;font:500 14px/1.3 var(--mb);color:var(--mut)}
+#sdErr:empty,#sdWait:empty{display:none}#sdWait{margin:0}
+#sdSides{display:grid;grid-template-columns:1fr 1fr;gap:6px}#sdSides[hidden]{display:none}
+.sd{display:flex;flex-direction:column;min-width:0;min-height:150px;padding:0;border:0;color:#fff;text-align:left;font:500 14px/1.36 var(--mb)}
+.sd.red{background:#c62828}.sd.blue{background:#1565c0}
+.sd .h{display:flex;justify-content:space-between;gap:8px;padding:9px 12px 0;font:900 27px/1 var(--mh)}
+.sd .l{flex:1;padding:6px 12px 10px}.sd .l i{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal}.sd .l i.me{font-weight:700}
+.sd em{padding:10px 12px 11px;background:#000;font:900 23px/1 var(--mh)}
+.sd:active:not(:disabled) em{background:#2b2b2b}.sd:disabled{opacity:.42}.sd.on,.sd.on:disabled{opacity:1}
 #pHands{width:min(calc(var(--cw) + 440px),max(calc(var(--cw) + 250px),calc(var(--vw)*54)))}body.portrait #pHands{width:100%}
 body.nomouse,body.nomouse *{cursor:none!important}body.nomouse #hud,body.nomouse #hud *{pointer-events:none!important}
 #pause .comb{--row:clamp(48px,calc(var(--vh)*17),92px)}
@@ -1320,9 +1333,20 @@ body.short #score .sb b{font-size:22px}
     <div class="field"><span>Сложность ботов</span><div class="seg" id="segDiff"><button data-v="easy">Лёгкий</button><button data-v="normal">Нормальный</button><button data-v="hard">Сложный</button><button data-v="insane">Безумный</button></div><small id="diffInfo"></small></div>
     <div class="field" id="timeField"><span>Длительность</span><div class="seg" id="segTime"><button data-v="3">3 мин</button><button data-v="5">5 мин</button><button data-v="10">10 мин</button></div></div>
     <div class="field" id="roundsField"><span>Раунды</span><div class="seg" id="segRounds"><button data-v="3">До 3 побед</button><button data-v="5">До 5 побед</button><button data-v="8">До 8 побед</button></div></div>
+    <div class="field" id="openField"><span>Кто может зайти в бой</span><div class="seg" id="segOpen"><button data-v="1">Все</button><button data-v="0">Никто</button></div><small>Бой видно в «Все лобби». Кто зайдёт, встанет на место бота</small></div>
   </div>
 </section>
 
+<section id="pSide" class="panel" hidden>
+  <div class="ph"><h2>Зайти в бой</h2><button class="x" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path stroke="#173b1c" stroke-width="3.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="pb">
+    <div class="sdTop"><canvas id="sdPic" width="296" height="176"></canvas><div><b id="sdWho"></b><small id="sdWhat"></small></div></div>
+    <p class="status" id="sdErr" role="status"></p>
+    <div id="sdSides"></div>
+    <p class="wait" id="sdWait"></p>
+    <button class="btn big" id="sdBack" hidden>Назад к списку</button>
+  </div>
+</section>
 <section id="pLobs" class="panel" hidden>
   <div class="ph"><h2>Все лобби</h2><button class="x" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path stroke="#173b1c" stroke-width="3.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="pb">
@@ -16674,6 +16698,7 @@ class Game {
   // ---------- match ----------
   // o: { map, mode, bots, diff, time, roster?, me?, net? }
   start(o) {
+    this.baseO = o; this.open = !!o.open; this.startN = (this.startN | 0) + 1; this.joinT = 0; this.joinWas = undefined; this.openId = -1;   // (13t_open.js: somebody may come in while it runs)
     // Союзники: the bomb rounds 2 на 2, to 10 wins (sides swap after round 9)
     const allies = o.mode === 'allies'; if (allies) { DIFF.allies = rankDiff(Ranks.idx()); o = Object.assign({}, o, { mode: 'bomb', bots: 3, rounds: 10, friend: null, diff: 'allies' }); }
     this.stop(); this.allies = allies; this.lastO = o;
@@ -18683,16 +18708,16 @@ Object.assign(Game.prototype, {
     if (k >= 1 && B.phase === 'bus') { B.phase = 'drop'; }
   },
   brCanJump() { const B = this.brs; return B && B.bus && Math.hypot(B.bus.pos.x, B.bus.pos.z) < ISL.half - 20 && B.bus.t > 1.5; },
-  brJump(a) {
+  brJump(a, at) {   // (at: whoever comes in later starts in the sky over there)
     if (a.brs !== 'bus') return;
     const bus = this.brs.bus;
     a.brs = 'fall'; a.alive = true;
     a.pos.set(bus.pos.x + rand(-1.5, 1.5), bus.pos.y - 2, bus.pos.z + rand(-1.5, 1.5));
     a.vel.set(bus.dir.x * BR.busSpeed * 0.6, -4, bus.dir.z * BR.busSpeed * 0.6);
     a.rig.root.visible = true; a.rig.revive(); a.equipVisual();
-    a.jumpBus = false;
+    a.jumpBus = false; if (at) { a.pos.copy(at); a.vel.set(0, -4, 0); }
     if (a.isPlayer) { Sfx.flap(null); this.hud.banner('ПРЫЖОК!', isTouch ? 'Направляй стиком. Зонтик раскроется сам' : 'WASD — лететь. Зонтик раскроется сам', 'good'); }
-    if (this.net && !this.isClient && a.remote && !a.isBot) this.net.send({ t: 'bj', i: a.id });
+    if (this.net && !this.isClient && a.remote && !a.isBot) this.net.send({ t: 'bj', i: a.id, p: at ? [r2(at.x), r2(at.y), r2(at.z)] : undefined });
   },
   // ---------- storm ----------
   brNextCircle() {
@@ -20728,9 +20753,9 @@ Object.assign(Game.prototype, {
   hdRoles(r) {
     const people = this.actors.filter(a => !a.isBot), bots = this.actors.filter(a => a.isBot), out = new Map();
     if (!bots.length) { people.forEach((a, i) => out.set(a, (i + r) % 2 ? 'seek' : 'hide')); return out; }
-    const me = people[0];
-    if (r % 2) { out.set(me, 'seek'); for (const b of bots) out.set(b, 'hide'); }
-    else { out.set(me, 'hide'); const k = Math.max(1, Math.round(bots.length / 3)); bots.forEach((b, i) => out.set(b, i < k ? 'seek' : 'hide')); }
+    const me = people[0], rest = people.slice(1).concat(bots);   // (whoever came in later plays the part of a bot: always on the other side)
+    if (r % 2) { out.set(me, 'seek'); for (const b of rest) out.set(b, 'hide'); }
+    else { out.set(me, 'hide'); const k = Math.max(1, Math.round(rest.length / 3)); rest.forEach((b, i) => out.set(b, i < k ? 'seek' : 'hide')); }
     return out;
   },
   // what can be hidden as on this map: its own objects, or the old hand-made set when the map has too few
@@ -21877,6 +21902,7 @@ Object.assign(Game.prototype, {
     const people = this.actors.filter(a => !a.isBot), bots = this.actors.filter(a => a.isBot), n = this.actors.length;
     const order = bots.slice(), mid = Math.min(order.length, Math.floor(bots.length / 2));
     order.splice(mid, 0, ...people);
+    if (Array.isArray(o.ord)) { const L = o.ord.map(id => this.actorById(id)); if (L.length === n && L.every(Boolean) && new Set(L).size === n) order.splice(0, n, ...L); }   // (coming in while it runs: the cars as they stand on the other phone)
     const slots = raceGrid(T, n);
     this.cars = order.map((a, k) => {
       const s = slots[k], num = this.actors.indexOf(a) + 1, mesh = makeRaceCarMesh(RACE_COLS[k % RACE_COLS.length], num);
@@ -22311,17 +22337,17 @@ Object.assign(Game.prototype, {
       G.bossT2 -= dt; const a = G.boss;
       if (G.bossFx) { G.bossFx.position.copy(a.pos); G.bossFx.visible = a.alive; G.bossFx.children[1].scale.setScalar(2.4 * (1 + Math.sin(t * 6) * 0.15)); }
       if (!a.alive || G.bossT2 <= 0) this.goldUnboss(G.bossT2 <= 0 ? 'Золотая курица убежала…' : '');
-    } else if ((G.bossT -= dt) <= 0) { G.bossT = GOLD.bossEvery; this.goldBoss(); }
+    } else if (!this.isClient && (G.bossT -= dt) <= 0) { G.bossT = GOLD.bossEvery; this.goldBoss(); }
     this.hud.goldUpdate(this.earn, this.goldMult(), G);
   },
   // one chicken turns golden for a while: worth a fortune, takes three times the hits
-  goldBoss() {
+  goldBoss(who, left) {   // (who: the other phone has picked it)
     const P = this.player, c = this.actors.filter(a => a.alive && a.isBot && a !== P), G = this.gold;
     if (!c.length) { G.bossT = 5; return; }
-    const a = pick(c), R = goldRes(), r = a.rig, own = [];
+    if (who && (G.boss || !who.alive)) return; const a = who || pick(c), R = goldRes(), r = a.rig, own = [];
     (function walk(o) { if (o === r.hatAnchor || o === r.bandAnchor) return; if (o.isMesh) own.push(o); for (const k of o.children) walk(k); })(r.model);
     for (const o of own) { o.userData.gm0 = o.material; o.material = R.chick; }
-    a.goldBoss = true; a.hp = 100; G.boss = a; G.bossT2 = GOLD.bossLife;
+    a.goldBoss = true; a.hp = 100; G.boss = a; G.bossT2 = left || GOLD.bossLife; if (this.net && !this.isClient) this.net.send({ t: 'gb', i: a.id, l: G.bossT2 });
     const fx = new THREE.Group(), b = new THREE.Mesh(R.beamGeo, R.beamY); b.scale.set(1.6, 2.4, 1.6); fx.add(b);
     const s = new THREE.Sprite(R.glowY); s.position.y = 1.0; fx.add(s); fx.position.copy(a.pos); this.scene.add(fx); G.bossFx = fx;
     this.hud.banner('ЗОЛОТАЯ КУРИЦА!', `${a.name} — убей её за ${coinsFmt(GOLD.boss)} монет`, 'warn'); Sfx.roundGo();
@@ -24696,7 +24722,7 @@ function ehMenuTick() {
 // Relays only carry the two "handshake" messages; the match itself goes phone-to-phone over the data channel
 // (on one Wi-Fi straight through the router). Positions ride a second, "fire and forget" channel: a lost packet is
 // simply replaced by the next one instead of holding everything up.
-const NET_VER = 13, NET_PREFIX = 'chickstrike-ru-', NET_TOPIC = 'chickstrike/v2/', NET_CHARS = 'ABCDEFGHJKLMNPRSTUVWXYZ';
+const NET_VER = 14, NET_PREFIX = 'chickstrike-ru-', NET_TOPIC = 'chickstrike/v2/', NET_CHARS = 'ABCDEFGHJKLMNPRSTUVWXYZ';
 const netRnd = n => { let s = ''; while (s.length < n) s += Math.random().toString(36).slice(2); return s.slice(0, n); };
 function netRelayList() {
   return window.NET_RELAYS || [
@@ -24990,7 +25016,7 @@ const Net = {
         return;
       case 'lb': this.lobby = m; this.emit('lobby'); return;
       case 'bye': return this.lost('Друг вышел из комнаты');
-      case 'st': case 'rd': case 'go': case 'ld': this.emit(m.t, m); return;
+      case 'st': case 'rd': case 'go': case 'ld': case 'ji': case 'jn': case 'jx': this.emit(m.t, m); return;   // (j…: coming into a running match, 13t_open.js)
       default: { const G = App.game; if (G && G.net === this && G.state !== 'idle') G.netMsg(m); }
     }
   },
@@ -25211,7 +25237,9 @@ Object.assign(Game.prototype, {
         this.end(true);
         return;
       }
-      case 'q': { if (this.state === 'play') this.end(true, 'Друг вышел из боя'); return; }
+      case 'q': { if (this.state === 'play') { if (this.open && !this.isClient) this.friendOut(); else this.end(true, 'Друг вышел из боя'); } return; }
+      case 'js': { if (this.isClient) this.joinState(m); return; }
+      case 'gb': { const a = A(m.i); if (this.isClient && this.gold && this.gold.items && a) this.goldBoss(a, +m.l || 0); return; }
       // ---- buying / pockets ----
       case 'by': { if (this.isClient) return; const x = this.actors.find(q => q.remote && !q.isBot); if (!x) return; const why = this.tryBuy(x, String(m.it)); if (why) this.net.send({ t: 'iv', g: x.ids(), w: x.w.id, mo: x.money, ar: Math.round(x.armor), hm: x.helmet ? 1 : 0, kt: x.kit ? 1 : 0, y: '!' + why }); return; }
       case 'iv': {
@@ -25284,7 +25312,7 @@ Object.assign(Game.prototype, {
       case 'bx': { if (!this.isClient || !this.rd) return; const p = v3(m.p); this.bomb.state = 'exploded'; if (p) this.bombBoomFx(p); return; }
       // ---- royale ----
       case 'bri': { if (this.isClient && this.brs) this.brNetInit(m); return; }
-      case 'bj': { if (!this.isClient || !this.brs) return; const x = A(m.i); if (x === P && P.brs === 'bus') this.brJump(P); return; }
+      case 'bj': { if (!this.isClient || !this.brs) return; const x = A(m.i); if (x === P && P.brs === 'bus') this.brJump(P, v3(m.p)); return; }
       case 'co': { if (!this.isClient || !this.brs) return; const c = this.chests.find(q => q.id === m.i); if (c && !c.open) { c.open = true; Sfx.chestOpen ? Sfx.chestOpen(new V3(c.x, c.y, c.z)) : 0; } return; }
       case 'bn': { if (!this.isClient || !this.brs || !Array.isArray(m.c)) return; if (!this.pieces.has(m.i)) this.placePiece({ type: PIECES[m.y] || 'wall', i: m.c[0], j: m.c[1], L: m.c[2], d: m.c[3] & 3, v: m.v | 0 }, A(m.o), m.i, m.hp, !!m.e); return; }
       case 'be': { if (this.isClient || !this.brs) return; const x = this.actors.find(q => q.remote && !q.isBot), p = this.pieces.get(m.i); if (x && x.alive && p && p.pos.distanceTo(x.pos) < 9) { const o = this.actorById(p.owner); if (p.owner === x.id || (o && o.team === x.team)) this.editPiece(p, x); } return; }
@@ -25449,6 +25477,7 @@ const UI = {
     });
     this.seg('#segDiff', P.last.diff, v => { P.last.diff = v; this.playInfo(); app.save(); });
     this.seg('#segTime', String(P.last.time), v => { P.last.time = +v; app.save(); });
+    this.seg('#segOpen', P.last.open === 0 ? '0' : '1', v => { P.last.open = +v; app.save(); });
     this.seg('#segRounds', String(P.last.rounds), v => { P.last.rounds = +v; app.save(); this.playInfo(); });
     const bots = $('#bots'); bots.oninput = () => { P.last.botsBy[P.last.map] = +bots.value; this.playInfo(); app.save(); };
     $('#bGo').onclick = () => this.startGame();
@@ -25481,6 +25510,7 @@ const UI = {
     };
     $('#bMenu').onclick = () => { $('#endScreen').hidden = true; this.quit(); };
     $('#endPay').onclick = () => Payout.skip();
+    $('#sdSides').onclick = e => { const b = e.target.closest('[data-v]'); if (b && !b.disabled) Join.pick(b.dataset.v); }; $('#sdBack').onclick = () => { Sfx.ui(); this.openPanel('pLobs'); };
     BuyUI.init(app);
     Custom.init(app);
     $('#bigMapX').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); app.game.hud.toggleMap(false); this.lock(); });
@@ -25519,7 +25549,7 @@ const UI = {
     bs.min = mn; bs.max = mx; bs.value = n;
     $('#botsField').hidden = duel;
     $('#botsV').textContent = n;
-    $('#roundsField').hidden = !bomb; $('#timeField').hidden = bomb;
+    $('#roundsField').hidden = !bomb; $('#timeField').hidden = bomb; $('#openField').hidden = mode === 'horror';
     const al = Math.floor(n / 2), en = n - al;
     if (mode === 'zombie') { $('#botsField').hidden = true; $('#timeField').hidden = true; $('#diffInfo').textContent = 'Зомби с каждой волной быстрее и злее'; $('#modeInfo').textContent = 'Волны зелёных куриц-зомби в тёмном туманном городке. Между волнами — передышка, патроны и магазин (B). Зомби бьют вблизи — не давай себя окружить. Вдвоём с другом — через кнопку «С другом».'; return; }
     if (mode === 'hide') { $('#timeField').hidden = true; $('#botsInfo').textContent = `${n} ботов прячутся и ищут вместе с тобой`; $('#diffInfo').textContent = DIFF_INFO[L.diff]; $('#modeInfo').textContent = `Прятки: одни превращаются в ящики, бочки, шины и тыквы и прячутся, другие ищут с дробовиком. ${HD.rounds} раунда, роли меняются. Промах отнимает здоровье, а спрятавшиеся кудахчут каждые ${HD.taunt} с. Кнопка перезарядки (R) — другой предмет.`; return; }
@@ -25674,6 +25704,7 @@ const UI = {
     this.comb.active = !P ? null : $({ pShop: { cases: '#bCases', skins: '#bSkins', up: '#bUp' }[this.shopTab] || '#bShop', pNet: '#bFriend', pLobs: '#bLobs', pDaily: '#bDaily', pSettings: '#bSettings', pCross: '#bSettings', pHands: '#bSettings' }[P] || '#none');
   },
   openPanel(id) {
+    if (this.panel === 'pSide' && id !== 'pSide' && id !== 'pNet') Join.cancel();
     if (this.panel) { $('#' + this.panel).hidden = true; if (this.panel === 'pShop' && id !== 'pShop') { this.panel = id; this.app.stage.preview(MENU_GUN, this.app.profile.hat); } }
     this.panel = id; $('#' + id).hidden = false;
     if (this.app.mode === 'game' && this.isPaused()) { $('#pause').hidden = false; $('#pause').classList.add('sheet'); $('#pause').classList.toggle('lit', id === 'pHands'); }
@@ -25685,11 +25716,12 @@ const UI = {
     if (id === 'pPlay') this.playInfo();
     if (id === 'pNet') this.netRender();
     if (id === 'pLobs') Lob.open();
+    if (id === 'pSide') Join.paint();
     this.layout();
   },
   closePanel(silent) {
     if (this.panel) $('#' + this.panel).hidden = true;
-    const was = this.panel; this.panel = null;
+    const was = this.panel; this.panel = null; if (was === 'pSide' && !silent) Join.cancel();
     $('#menu').classList.remove('paneled'); this.mark();
     if (was === 'pNick') $('#nick').blur();
     if (this.app.mode === 'menu') { this.app.stage.preview(MENU_GUN, this.app.profile.hat); this.layout(); }
@@ -25783,7 +25815,7 @@ const UI = {
     }
     for (const k in Input.keys) Input.keys[k] = false;
     Input.fire = Input.aim = Input.touchFire = false; Input.joy.on = false; Input.board = false; Input.crouchT = false; Input.use = false; Input.drop = false;
-    $('#pauseNet').hidden = !app.game.net;
+    this.pauseNote();
     applyXH($('#xh'), app.profile.settings.xh || XH_DEFAULT); Custom.applyLayout();
     this.lock();
   },
@@ -25813,21 +25845,22 @@ const UI = {
     const nb = $('#netBots'); nb.value = N.bots; nb.oninput = () => { if (N.mode === 'bomb') N.bbots = +nb.value; else if (N.mode === 'race' || N.mode === 'hop') N.rbots = +nb.value; else N.bots = +nb.value; upd(); };
     $('#loadStop').onclick = () => { Sfx.ui(); this.loadStop(); };
     $('#bNetGo').onclick = () => { Sfx.ui(); this.netGo(); };
-    Lob.init(app); Net.on.status = () => this.netRender();
+    Lob.init(app); Net.on.status = () => { this.netRender(); Join.paint(); };
+    Net.on.ji = m => Join.info(m); Net.on.jx = m => Join.no(m); Net.on.jn = m => Open.want(m);
     Net.on.relays = () => this.netRenderRelays();
     Net.on.friend = () => { this.netRender(); if (app.mode === 'menu') Sfx.cluck(null, 0.6); };
-    Net.on.lobbyNeeded = () => this.netSendLobby();
-    Net.on.lobby = () => this.netRender();
+    Net.on.lobbyNeeded = () => { if (!Open.hello()) this.netSendLobby(); };
+    Net.on.lobby = () => { if (this.panel === 'pSide') { Join.I = Join.L = null; this.openPanel('pNet'); } this.netRender(); };
     Net.on.ping = () => { if (this.panel === 'pNet') this.netRenderPlayers(); };
     Net.on.path = () => { this.netRenderRelays(); if (this.panel === 'pNet') this.netRenderPlayers(); };
     Net.on.st = m => this.netPrepare(m);
-    Net.on.rd = () => this.netReady(); Net.on.ld = m => { if (!this.netBusy || !this.netPending) return; this.netArm(); $('#loadSub').textContent = 'Друг загружает карту: ' + clamp(+m.k || 0, 0, 100) + '%'; };
+    Net.on.rd = () => { if (!Open.ready()) this.netReady(); }; Net.on.ld = m => { if (!this.netBusy || !this.netPending) return; this.netArm(); $('#loadSub').textContent = 'Друг загружает карту: ' + clamp(+m.k || 0, 0, 100) + '%'; };
     Net.on.go = () => this.netEnter();
     Net.on.lost = why => {
-      this.netBusy = false; this.netPending = null; this.netStarted = false;
+      this.netBusy = false; this.netPending = null; this.netStarted = false; Open.slot = null;
       const G = app.game;
-      if (G.net && G.state === 'play') G.end(true, why);
-      else if (G.net && G.state === 'end') this.endButtons(G);
+      if (G.net && G.state === 'play') { if (app.mode !== 'game') { G.stop(); G.net = null; this.hideLoad(); } else if (G.open && !G.isClient) G.friendOut(); else G.end(true, why); }
+      else if (G.net && G.state === 'end') { if (G.open && !G.isClient) G.net = null; this.endButtons(G); }
       this.netRender();
     };
   },
@@ -25844,7 +25877,8 @@ const UI = {
     return { mode, map: MAPS[L.map] ? L.map : NET_MAPS[mode][0], bots: +L.bots || 0, diff: DIFF[L.diff] ? L.diff : 'normal', time: +L.time || 5, rounds: +L.rounds || 5 };
   },
   netRender() {
-    if (Net.status !== 'connected' && this.app.mode !== 'game' && !$('#loadScr').hidden) this.hideLoad();
+    if (Net.status !== 'connected' && this.app.mode !== 'game' && !this.starting && !$('#loadScr').hidden) this.hideLoad();
+    if (this.app.mode === 'game' && !this.panel) return;   // (nothing of it can be seen in a match)
     const st = Net.status, inRoom = st === 'opening' || st === 'waiting' || st === 'connecting' || st === 'connected';
     $('#netIdle').hidden = inRoom; $('#netRoom').hidden = !inRoom;
     const err = Net.error || '';
@@ -25900,17 +25934,17 @@ const UI = {
   },
   // host pressed "В бой!": make sure the map is here, send the chicken list, wait for "ready"
   async netGo() {
-    const app = this.app, S = this.netLobby();
     if (!Net.host || Net.status !== 'connected' || this.netBusy) return;
+    const app = this.app, R = app.mode === 'game' && app.game.open && app.game.state === 'end' && app.game.openAgain(), S = R || this.netLobby();
     const map = S.map;
     this.netBusy = true; this.netRender(); if (app.game.state === 'end') this.endButtons(app.game);
     this.showLoad(map, S.mode, 'Играешь с другом: ' + (Net.friend ? Net.friend.n : 'друг'));
     try { await this.withLoader(map); }
     catch (e) { this.netBusy = false; this.hideLoad(); this.netRender(); $('#netStatus').textContent = 'Не удалось загрузить карту'; return; }
     const o = { map, mode: S.mode, bots: S.mode === 'duel' ? 0 : S.mode === 'br' ? 98 : S.mode === 'bomb' ? clamp(S.bots, 0, 8) : S.mode === 'race' || S.mode === 'hop' ? clamp(S.bots, 0, 6) : clamp(S.bots, 2, 12), diff: S.diff, time: S.time, rounds: S.rounds, friend: Net.friend };
-    o.roster = app.game.makeRoster(o); o.seed = (Math.random() * 1e9) | 0;
+    if (R) { o.bots = R.bots; o.open = 1; } o.roster = R ? R.roster : app.game.makeRoster(o); o.seed = (Math.random() * 1e9) | 0;
     this.netPending = o;
-    Net.send({ t: 'st', map, mode: o.mode, diff: o.diff, time: o.time, rounds: o.rounds, roster: o.roster, me: 1, seed: o.seed });
+    Net.send({ t: 'st', map, mode: o.mode, diff: o.diff, time: o.time, rounds: o.rounds, roster: o.roster, me: R ? R.roster.find(r => r.k === 'h' && r.i !== 0).i : 1, seed: o.seed, op: o.open });
     clearTimeout(this.netBusyT);
     this.netArm();
   },
@@ -25931,7 +25965,7 @@ const UI = {
     const app = this.app;
     if (Net.host) return;
     if (!MAPS[m.map] || !MODE_INFO[m.mode]) { $('#netStatus').textContent = 'У друга другая версия игры — скачайте одинаковый файл'; return; }
-    this.showLoad(m.map, m.mode, 'Играешь с другом: ' + (Net.friend ? Net.friend.n : 'друг'));
+    this.showLoad(m.map, m.mode, (m.j ? 'Заходишь в бой: ' : 'Играешь с другом: ') + (Net.friend ? Net.friend.n : 'друг'));
     const hb = setInterval(() => Net.send({ t: 'ld', k: Math.round((this.loadP || 0) * 100) }), 2500);
     try { await this.withLoader(m.map); }
     catch (e) { this.hideLoad(); $('#netStatus').textContent = 'Не удалось загрузить карту: ' + e.message; return; }
@@ -25939,11 +25973,16 @@ const UI = {
     if (Net.status !== 'connected') { this.hideLoad(); return; }
     if (app.mode === 'game' && app.game.state === 'play') app.game.stop();
     if (!MAPS[m.map] || !MODE_INFO[m.mode]) { $('#netStatus').textContent = 'У друга другая версия игры'; return; }
-    app.game.start({ map: m.map, mode: m.mode, diff: m.diff, time: m.time, rounds: m.rounds, roster: m.roster, me: m.me, net: Net, seed: m.seed });
+    app.game.start({ map: m.map, mode: m.mode, diff: m.diff, time: m.time, rounds: m.rounds, roster: m.roster, me: m.me, net: Net, seed: m.seed, bots: m.bots, open: m.j || m.op ? 1 : 0, ord: m.ord });
     this.netStarted = true;
     Net.send({ t: 'rd' });
   },
-  netEnter() { if (!this.netStarted) return; this.netStarted = false; this.enterGame(null); },
+  netEnter() {
+    if (!this.netStarted) return; this.netStarted = false; this.enterGame(null); const G = this.app.game, P = G.player; if (G.joinWas === undefined || !P) return;
+    const w = G.joinWas, two = OPEN_TWO[(G.baseO || {}).mode];
+    G.hud.banner('ТЫ В БОЮ', (two ? 'Ты за ' + OPEN_OF[P.team] + (w ? ', вместо бота ' + w : '') : w ? 'Ты вместо бота ' + w : 'Помоги отбить волну') + (G.rounds && !P.alive ? '. Начнёшь со следующего раунда' : ''), 'good');
+    if (G.rounds && !P.alive) { G.hud.died(null, null); G.hud.r.deathT.textContent = 'Ты начнёшь со следующего раунда'; }
+  },
   // the mouse is taken by the game (then it can turn the view for ever). The browser may say "not now" — for a second after
   // Esc, or when the click was long ago — so that is asked again, and the next click takes it; only a page that may not
   // take the mouse at all (a frame without that right) is left with the other way: see mouseTick
@@ -25975,12 +26014,14 @@ const UI = {
     const k = dt / Math.max(0.2, this.app.profile.settings.sens); Input.mdx += clamp(x, -1, 1) * 1500 * k; Input.mdy += clamp(y, -1, 1) * 420 * k;
   },
   isPaused() { return this.app.paused || this.app.overlay; },
+  // under the pause words: the match goes on without you, or who can come in
+  pauseNote() { const G = this.app.game, e = $('#pauseNet'), room = !G.net && Lob.room() && Open.can(G); e.hidden = !G.net && !room; e.textContent = G.net ? 'Бой не остановился, друг продолжает играть.' : room ? (Lob.mine() ? 'Этот бой видно в «Все лобби». Кто зайдёт, встанет на место бота. Код ' : 'Друг может зайти в этот бой по коду ') + Net.code : ''; },
   pauseShow() { if (this.app.mode !== 'game' || !this.isPaused() || this.panel || BuyUI.open || Custom.editing || this.app.game.state !== 'play') return; $('#pause').hidden = false; this.pauseComb.measure(); this.pauseComb.draw(); },
   pause() {
     const app = this.app; if (app.mode !== 'game' || app.game.state !== 'play' || this.isPaused()) return;
     if (BuyUI.open) BuyUI.close();
     if (app.game.net) app.overlay = true; else app.paused = true;   // online matches keep running
-    $('#pause').hidden = false; $('#pauseNet').hidden = !app.game.net; $('#bRestart').hidden = !app.game.hop || !!app.game.net; this.pauseComb.measure(); this.pauseComb.draw(); this.pauseComb.shake(0.6);
+    $('#pause').hidden = false; this.pauseNote(); $('#bRestart').hidden = !app.game.hop || !!app.game.net; this.pauseComb.measure(); this.pauseComb.draw(); this.pauseComb.shake(0.6);
     Input.fire = Input.aim = Input.touchFire = false;
     if (document.pointerLockElement) document.exitPointerLock();
     Sfx.spin(0); if (app.game.hr && !app.game.net) HrSnd.hush();
@@ -25996,10 +26037,12 @@ const UI = {
       const t = $('#menuToast'); t.textContent = (G.hop ? 'Собрано в забеге: +' : 'Банк сохранён: +') + coinsFmt(G.earn) + ' монет'; t.hidden = false; clearTimeout(this._mtT); this._mtT = setTimeout(() => { t.hidden = true; }, 3000);
     }
     if (online && G.state === 'play') Net.send({ t: 'q' });
-    app.paused = false; app.overlay = false; G.stop(); this.netStarted = false;
+    const guest = online && G.open && G.isClient && G.state === 'play'; app.paused = false; app.overlay = false; G.stop(); this.netStarted = false;
     if (document.pointerLockElement) document.exitPointerLock();
-    this.show('menu');
-    if (online && (Net.status === 'connected' || Net.status === 'waiting')) this.openPanel('pNet');
+    if (guest) Net.leave();   // (a bot takes the place back, the host plays on)
+    this.show('menu'); Open.close(); if (Join.late) { Join.info(Join.late); return; }
+    if (!online && Net.host && Net.status === 'connected') { this.openPanel('pNet'); return; }   // (somebody was just about to come in: you are in one room now)
+    if (online && !guest && (Net.status === 'connected' || Net.status === 'waiting')) this.openPanel('pNet');
   },
   bindInput() {
     const app = this.app, cv = app.renderer.domElement, I = Input;
@@ -26904,7 +26947,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 81;
+const GAME_BUILD = 82;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/house.glb": "5b4bba0df615", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "models/sandstone.glb": "8d0e20086148", "models/sounds.glb": "7ec5789c9a02", "models/lm-dust2.glb": "596d7fd1b94f", "models/lm-mirage.glb": "cb06678d5d71", "models/lm-sandyards.glb": "929a32d0db2e", "models/lm-sandstone.glb": "a6a953a9de7d", "models/lm-arena.glb": "e2dee5988c7e", "maps/dust2.jpg": "e80caf88e48c", "maps/sandyards.jpg": "bb01296a8408", "maps/mirage.jpg": "6b380b6db2a6", "maps/arena.jpg": "d2133aa18260", "maps/island.jpg": "4bf684e5784f", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "6fa56167ce49", "maps/sandstone.jpg": "2dd388256e51", "maps/bank.jpg": "8c7d00377035", "maps/hop.jpg": "93b73d595f6c", "maps/ny.jpg": "23ef27a6ace0", "maps/yard.jpg": "2a3b372a755d", "maps/house.jpg": "a670d21b7149"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -28925,7 +28968,7 @@ const LV_TIER = L => L >= 100 ? 'lg' : L >= 75 ? 'dm' : L >= 50 ? 'pt' : L >= 25
 const Levels = {
   lv(P = App.profile) { return lvFromXP(P.xp).L; },
   // XP for a finished match: a little for playing, more for kills, the time spent and a win
-  matchXP(G, win, place) { const P = G.player; let x = 40 + (P.kills | 0) * 12 + Math.round(Math.min(30, (G.matchT || 0) / 60) * 8); if (win) x += 120; if (place === 1 && !G.teamMode) x += 60; if (G.hr) x += Object.keys(G.hr.done).length * 30 + (win ? 150 : 0); return x; },
+  matchXP(G, win, place) { const P = G.player; let x = 40 + (P.kills | 0) * 12 + Math.round(Math.min(30, Math.max(0, (G.matchT || 0) - (G.joinT || 0)) / 60) * 8); if (win) x += 120; if (place === 1 && !G.teamMode) x += 60; if (G.hr) x += Object.keys(G.hr.done).length * 30 + (win ? 150 : 0); return x; },
   add(xp) { const P = App.profile, a = this.lv(); P.xp = (P.xp | 0) + xp; const b = this.lv(); this.paint(); return b > a ? b : 0; },
   paint() {
     // the level is a number stamped on an egg: the colour is the tier, the egg fills up with experience
@@ -29591,44 +29634,44 @@ const Lob = {
     setInterval(() => this.tick(), 1000); addEventListener('pagehide', () => this.off());
   },
   room() { return Net.host && Net.code && (Net.status === 'waiting' || Net.status === 'connecting' || Net.status === 'connected'); },
-  mine() { return this.room() && !!this.app.profile.net.open; },
+  mine() { return this.room() && (Open.auto ? Open.wanted() : !!this.app.profile.net.open); },
   say() {
-    if (!this.mine() || document.hidden) return; const S = UI.netSettings(); this.said = Date.now();
-    Cloud.pub('lob/' + Cloud.cid, { id: Cloud.cid, c: Net.code, n: String(this.app.profile.name || '').slice(0, 24), m: S.mode, p: S.map, k: Net.status === 'connected' ? 2 : 1, f: Net.friend ? String(Net.friend.n).slice(0, 24) : '', g: this.app.mode === 'game' ? 1 : 0, v: NET_VER, t: Date.now() });
+    if (!this.mine() || document.hidden) return; const G = this.app.game, run = this.app.mode === 'game' && G.baseO && G.state !== 'idle', S = run ? { mode: Open.mode(G), map: G.worldId } : UI.netSettings(), j = run && Open.can(G) ? 1 : 0; this.said = Date.now();
+    Cloud.pub('lob/' + Cloud.cid, { id: Cloud.cid, c: Net.code, n: String(this.app.profile.name || '').slice(0, 24), m: S.mode, p: S.map, k: Net.status === 'connected' ? 2 : 1, f: Net.friend ? String(Net.friend.n).slice(0, 24) : '', g: this.app.mode === 'game' ? 1 : 0, j, s: j && OPEN_TWO[S.mode] ? [G.teamScore.red, G.teamScore.blue] : undefined, v: NET_VER, t: Date.now() });
   },
   off() { if (!this.said) return; this.said = 0; Cloud.pub('lob/' + Cloud.cid, { id: Cloud.cid, off: 1 }); },
   // what comes in is somebody else's text: only what makes sense is kept
   msg(m) {
     if (!m || typeof m.id !== 'string' || m.id === Cloud.cid) return; if (m.off) { if (this.list.delete(m.id)) this.paint(); return; }
-    if (!/^[A-Z]{4}$/.test(m.c) || !NET_MAPS[m.m] || !MAPS[m.p] || Math.abs(Date.now() - (this.list.get(m.id) || {}).t0) < 300) return;
-    this.list.set(m.id, { id: m.id, c: m.c, n: String(m.n || 'Курочка').slice(0, 24), m: m.m, p: m.p, k: m.k === 2 ? 2 : 1, f: String(m.f || '').slice(0, 24), g: m.g ? 1 : 0, v: m.v, t0: Date.now() }); if (this.list.size > 60) this.list.delete(this.list.keys().next().value); this.paint();
+    if (!/^[A-Z]{4}$/.test(m.c) || !MODE_INFO[m.m] || !MAPS[m.p] || Math.abs(Date.now() - (this.list.get(m.id) || {}).t0) < 300) return;
+    this.list.set(m.id, { id: m.id, c: m.c, n: String(m.n || 'Курочка').slice(0, 24), m: m.m, p: m.p, k: m.k === 2 ? 2 : 1, f: String(m.f || '').slice(0, 24), g: m.g ? 1 : 0, j: m.j ? 1 : 0, s: Array.isArray(m.s) && m.s.length === 2 && m.s.every(Number.isInteger) ? m.s : null, v: m.v, t0: Date.now() }); if (this.list.size > 60) this.list.delete(this.list.keys().next().value); this.paint();
   },
   // somebody has just opened the list: answer at once
   roll() { clearTimeout(this.rt); this.rt = setTimeout(() => this.say(), 60 + Math.random() * 300); },
   open() { this.sig = ''; this.t0 = Date.now(); Cloud.pub('lrc', { id: Cloud.cid }); Cloud.rollCall(); this.tick(); },
   tick() {
-    const menu = this.app.mode === 'menu' && !document.hidden, pan = menu && UI.panel === 'pLobs', now = Date.now(); this.n++;
+    Open.tick(); const menu = this.app.mode === 'menu' && !document.hidden, pan = menu && UI.panel === 'pLobs', now = Date.now(); this.n++;
     if (menu !== this.wM) { this.wM = menu; if (menu) Cloud.watch('lob/+'); else { Cloud.unwatch('lob/+'); this.list.clear(); } }
     if (pan !== this.wP) { this.wP = pan; if (pan) Cloud.watch('on/+'); else if (!Dev.open) Cloud.unwatch('on/+'); }
     const own = this.mine(); if (own !== this.wR) { this.wR = own; if (own) { Cloud.watch('lrc'); this.say(); } else { Cloud.unwatch('lrc'); this.off(); } } else if (own && now - (this.said || 0) > 2800) this.say();
     for (const [k, L] of this.list) if (now - L.t0 > 11000) this.list.delete(k);
     if (menu) this.paint();
   },
-  can: L => L.k < 2 && !L.g && L.v === NET_VER,
+  can: L => L.k < 2 && (!L.g || !!L.j) && L.v === NET_VER,   // (waiting for somebody, or a match against bots with a place in it)
   online() { const now = Date.now(); let n = 1; for (const p of Cloud.on.values()) if (p.id !== Cloud.cid && !p.off && now - p.seen < 16000) n++; return n; },
   paint() {
-    const L = [...this.list.values()].sort((a, b) => this.can(b) - this.can(a) || a.n.localeCompare(b.n)), w = L.filter(this.can).length, dot = $('#lobDot'); if (dot) { dot.hidden = !w; dot.textContent = w; }
+    const L = [...this.list.values()].sort((a, b) => this.can(b) - this.can(a) || a.g - b.g || a.n.localeCompare(b.n)), w = L.filter(this.can).length, dot = $('#lobDot'); if (dot) { dot.hidden = !w; dot.textContent = w; }
     if (UI.panel !== 'pLobs') return; const live = Cloud.live(), own = this.room(), on = this.online(), n = !live ? 'Подключаюсь к серверам…' : on < 2 && Date.now() - this.t0 < 1800 ? 'Смотрю, кто в игре…' : 'Сейчас в игре: ' + on; if ($('#lobN').textContent !== n) $('#lobN').textContent = n;
-    const sig = JSON.stringify([live, own ? [Net.code, Net.status, this.mine()] : 0, L.map(q => [q.id, q.c, q.n, q.m, q.p, q.k, q.g, q.v, q.f])]); if (sig === this.sig) return; this.sig = sig;
-    const row = (q, me) => `<button class="lob${me || this.can(q) ? '' : ' full'}" ${me ? 'data-id="me"' : 'data-id="' + esc(q.id) + '"'}><canvas width="208" height="124" data-p="${q.p}"></canvas><span><b>${esc(q.n)}${q.f ? ' и ' + esc(q.f) : ''}</b><small>${esc(MODE_INFO[q.m].name)}, ${esc(MAPS[q.p].name)}</small></span><em>${me ? 'Твоё' : q.v !== NET_VER ? 'Другая версия' : this.can(q) ? 'Зайти' : 'Играют'}</em></button>`;
-    const S = own && UI.netSettings(); $('#lobList').innerHTML = (own ? row({ n: this.app.profile.name, f: Net.friend ? Net.friend.n : '', m: S.mode, p: S.map }, true) : '') + L.map(q => row(q)).join('') + (!L.length && live ? `<p class="note">${own ? 'Других лобби пока нет. Твоё ' + (this.mine() ? 'видят все, у кого открыта игра.' : 'открыто только по коду.') : 'Сейчас никто не ждёт. Создай лобби, и его увидят все, у кого открыта игра.'}</p>` : '');
+    const sig = JSON.stringify([live, own ? [Net.code, Net.status, this.mine()] : 0, L.map(q => [q.id, q.c, q.n, q.m, q.p, q.k, q.g, q.v, q.f, q.j, q.s])]); if (sig === this.sig) return; this.sig = sig;
+    const row = (q, me) => `<button class="lob${me || this.can(q) ? '' : ' full'}" ${me ? 'data-id="me"' : 'data-id="' + esc(q.id) + '"'}><canvas width="208" height="124" data-p="${q.p}"></canvas><span><b>${esc(q.n)}${q.f ? ' и ' + esc(q.f) : ''}</b><small>${esc(MODE_INFO[q.m].name)}, ${esc(MAPS[q.p].name)}${q.j ? '. Идёт бой с ботами' + (q.s ? ', ' + q.s[0] + ' : ' + q.s[1] : '') : ''}</small></span><em>${me ? 'Твоё' : q.v !== NET_VER ? 'Другая версия' : this.can(q) ? 'Зайти' : 'Играют'}</em></button>`;
+    const S = own && UI.netSettings(); $('#lobList').innerHTML = (own ? row({ n: this.app.profile.name, f: Net.friend ? Net.friend.n : '', m: S.mode, p: S.map }, true) : '') + L.map(q => row(q)).join('') + (!L.length && live ? `<p class="note">${own ? 'Других лобби пока нет. Твоё ' + (this.mine() ? 'видят все, у кого открыта игра.' : 'открыто только по коду.') : 'Сейчас никто не играет и не ждёт. Начни бой или создай лобби, и тебя увидят все, у кого открыта игра.'}</p>` : '');
     $$('#lobList canvas').forEach(c => { const im = App.pics[c.dataset.p]; if (im) { const s = Math.max(208 / im.width, 124 / im.height); c.getContext('2d').drawImage(im, (208 - im.width * s) / 2, (124 - im.height * s) / 2, im.width * s, im.height * s); } });
     $('#lobNew').hidden = !!own;
   },
   join(id) {
     Sfx.resume(); Sfx.ui(); if (id === 'me') { UI.openPanel('pNet'); return; } const L = this.list.get(id); if (!L) return;
     if (L.v !== NET_VER) { Updater.toast('У него другая версия игры. Обновите игру оба'); return; } if (!this.can(L)) { Updater.toast('Там уже играют двое'); return; }
-    this.off(); Net.join(L.c); UI.openPanel('pNet'); UI.netRender();
+    this.off(); if (L.j) { Join.open(L); return; } Net.join(L.c); UI.openPanel('pNet'); UI.netRender();
   },
 };
 
@@ -29852,6 +29895,198 @@ const Payout = (() => {
   return P;
 })();
 
+// ---- 13t_open.js ----
+// ===== A match against bots is open: it stands in «Все лобби» while it runs. Whoever comes in picks a side, one bot of that
+// side leaves, and the new chicken stands in its place. When the guest leaves, a bot takes the place back and the match goes on. =====
+const OPEN_TWO = { tdm: 1, bomb: 1, allies: 1 };   // here a side can be chosen; elsewhere everybody is on their own, or it is one team
+const OPEN_OF = { red: 'Гребешков', blue: 'Клювов' };
+
+// ---------- the running match ----------
+Object.assign(Game.prototype, {
+  // a chicken gets another name, hat and skins
+  dress(a, name, hat, sk) {
+    a.name = name; a.hat = HATS.some(h => h.id === hat) ? hat : 'none'; a.skins = cleanSkins(sk); a.rig.setHat(a.hat); a.rig.gunId = null; a.equipVisual();
+    if (a.tag) { this.scene.remove(a.tag); a.tag.material.map.dispose(); a.tag.material.dispose(); } this.makeTag(a);
+  },
+  // everybody as they are now, as a list for the other phone; the friend stands where bot `id` was
+  rosterWith(id, f) {
+    const P = this.player, me = f && { i: id, n: f.n === P.name ? f.n + ' 2' : f.n, h: f.h || 'none', k: 'h', s: 1, sk: cleanSkins(f.sk) }, mate = { tm: P.team, b: P.bandColor };
+    const L = this.actors.map(a => { const r = { i: a.id, n: a.name, h: a.hat, k: a.isBot ? 'b' : 'h', tm: a.team, b: a.bandColor, s: a.slot, z: a.zombie ? 1 : 0, sk: a.skins }; return f && a.id === id ? Object.assign(r, me, this.brs ? mate : {}) : r; });
+    if (f && !L.some(r => r.i === id)) L.splice(1, 0, Object.assign({ z: 0 }, mate, me));   // (against the zombies nobody has to leave)
+    return L;
+  },
+  // the friend's phone is ready: the bot goes, the friend stands there
+  friendIn(id, f) {
+    const P = this.player, solo = this.baseO.mode, stay = this.rounds || this.hd, n = f.n === P.name ? f.n + ' 2' : f.n; let a = this.actorById(id); const was = a ? a.name : '';
+    this.net = Net; this.open = true; this.netLatest = this.netRT = undefined; this.netAcc = 0; this.netSnapN = 0; this.gone = null;
+    if (!a) { a = new Actor(this, { id, name: n, team: P.team, guns: START_KIT, hat: f.h, band: P.bandColor, sk: f.sk }); a.money = this.econStart(); a.gg = 0; this.actors.splice(1, 0, a); this.dress(a, n, f.h, f.sk); }
+    else {
+      if (a.alive && !stay && !this.race) this.fx.featherBurst(a.body(new V3()), 22, 0, 0.6, 0, FEATHER_COLS, a.pos.y, 1.2);
+      if (a.vehicle && !this.race) this.carExit(a);
+      this.dress(a, n, f.h, f.sk); a.isBot = false; a.brain = null; a.rail = false; a.far = false; a.kills = a.deaths = a.hs = a.streak = a.bestStreak = 0;
+    }
+    a.remote = true; a.interp = new Interp(); a.lastCT = undefined; a.slot = 1; a.fire = a.use = a.aim = false; a.act = null; a.wish.set(0, 0, 0);
+    // on the island the friend is your mate, and comes down from the sky beside you
+    if (this.brs) { a.team = P.team; a.bandColor = P.bandColor; a.rig.setBand(a.bandColor); a.setLoadout(['axe']); a.shield = 0; a.wood = 0; a.items = { mini: 0, shield: 0, med: 0 }; a.useItem = null; a.card = null; a.knocked = false; a.reviveT = 0; a.rig.setKnocked(false); a.hp = 100; if (!(this.stations || []).length) this.brStationsInit(this.brMakeStations()); }
+    this.friendTell(a, was);
+    if (this.hop) { const g = this.hop.W.P[0]; a.setLoadout(['knife']); a.spawn(hopAt(g, 0, 1.9, new V3()), g.yaw); a.protectT = 0; a.plat = a.platG = g; a.grounded = true; a.buyUntil = 0; a.bhop = 1; a.hopBuf = 0; a.hr = { node: 0, prog: 0, cp: 0, fin: 0, falls: 0, place: 0 }; }
+    else if (this.race) { }
+    else if (this.brs) {
+      if (P.brs === 'bus') { a.brs = 'bus'; a.pos.copy(this.brs.bus.pos); a.rig.root.visible = false; }
+      else { const w = Math.random() * TAU, h = P.alive ? P.pos : (this.spec || P).pos; a.brs = 'bus'; this.brJump(a, new V3(h.x + Math.cos(w) * 14, Math.max(h.y, 0) + 90, h.z + Math.sin(w) * 14)); }
+      this.netInv(a);
+    }
+    // in the rounds and in hide and seek the friend goes on from where the bot stood (or waits for the next round, if it was dead)
+    else if (stay) { if (a.alive) { const hp = a.hp; this.placeActor(a, a.pos.clone(), a.yaw); a.hp = hp; } this.netInv(a); if (this.hd) this.hdSync(); }
+    else if (solo === 'duel') { this.matchT = 0; for (const q of this.actors) { q.kills = q.deaths = q.hs = q.streak = 0; this.respawn(q, true); } }
+    else { a.alive = false; this.respawn(a, true); }
+    // a pause no longer stops anything
+    if (App.paused) { App.paused = false; App.overlay = true; UI.pauseNote(); }
+    this.hud.toast(solo === 'duel' ? 'Дуэль с ' + n + '! Счёт с нуля' : was ? n + ' теперь вместо бота ' + was : n + ' с тобой в бою'); Sfx.cluck(null, 0.7); this.hud.slots();
+  },
+  // how things stand, told with the same words a match uses anyway
+  friendTell(me, was) {
+    const N = this.net, js = { t: 'js', w: was, mt: r2(this.matchT) }, at = p => [r2(p.x), r2(p.y), r2(p.z)];
+    if (this.rounds) N.send({ t: 'rs', n: this.rd.no, ts: [this.teamScore.red, this.teamScore.blue] });
+    if (this.brs) {
+      N.send(this.brInitMsg()); js.co = this.chests.filter(c => c.open).map(c => c.id); js.tr = this.world.island.trees.filter(t => t.gone).map(t => t.id); js.dd = this.actors.filter(a => !a.alive).map(a => a.id);
+      for (const p of this.pieces.values()) N.send({ t: 'bn', i: p.id, y: PIECES.indexOf(p.type), c: [p.i, p.j, p.L, p.d], hp: Math.round(p.hp), o: p.owner, v: p.v, e: 1 });
+    }
+    if (!this.race && !this.hop) for (const a of this.actors) if (a !== me && a.alive && a.brs !== 'bus') N.send({ t: 'sp', i: a.id, p: at(a.pos), y: r3(a.yaw), q: a.spawnSeq });
+    if (!this.brs) for (const d of this.drops) N.send(this.dropMsg(d));
+    for (const s of this.smokes) N.send({ t: 'gx', i: -1, o: -1, g: GUN_ORDER.indexOf('smoke'), p: [r2(s.pos.x), r2(s.pos.y - 1.1), r2(s.pos.z)] });
+    if (this.rounds && this.bomb.state === 'planted') N.send({ t: 'bp', p: at(this.bomb.pos), y: this.bomb.inst ? r2(this.bomb.inst.root.rotation.y) : 0, s: this.bomb.site });
+    if (this.mode === 'gg') js.gg = this.actors.map(a => [a.id, a.gg | 0]);
+    if (this.zm) this.zmSync();
+    if (this.gold && this.gold.boss) N.send({ t: 'gb', i: this.gold.boss.id, l: r2(this.gold.bossT2) });
+    if (this.heist && this.heist.objs) {
+      const S = this.heist;
+      if (S.bank) { S.locks.forEach((L, i) => { if (L.done) this.heistSend({ bl: i }); }); for (const it of S.items) this.heistSend({ bs: [it.id, r2(it.x), r2(it.z), it.k, it.v] }); }
+      else { if (S.open) this.heistSend({ o: 1 }); for (const d of S.drops) this.heistSend({ d: { id: d.id, p: at(d.g.position), v: d.v, gold: d.gold ? 1 : 0 } }); if (S.bag) this.heistSend({ b: S.bag.gold ? 2 : 1 }); }
+    }
+    if (this.race) { const R = this.race, v = me.vehicle, c = v && v.rc; js.cr = this.cars.map(q => [q.id, r2(q.pos.x), r2(q.pos.y), r2(q.pos.z), r3(q.yaw), r3(q.psi ?? q.yaw), r2(q.spd || q.speed || 0)]); js.rt = [R.phase === 'grid' ? 0 : 1, r2(R.t), r2(R.goT)]; if (c) js.rc = [c.idx, c.turns, c.lap, c.laps.map(r2), r2(c.best || 0), r2(c.lapT0 || 0), r2(c.fin || 0)]; }
+    if (this.timeLimit < 3600) js.tl = r2(this.timeLimit);
+    N.send(js);
+  },
+  // the friend's phone: what the usual messages do not say
+  joinState(m) {
+    const num = v => Number.isFinite(v) ? v : 0, L = v => Array.isArray(v) ? v : [];
+    this.joinT = this.matchT = num(m.mt); if (num(m.tl) > 0) this.timeLimit = m.tl; this.joinWas = String(m.w || '').slice(0, 24);
+    if (this.rounds) { this.player.hp = 0; this.specT = 9; }   // (that bot is dead: look over a mate's shoulder at once; if it is not, the next message puts you there)
+    for (const [i, l] of L(m.gg)) { const a = this.actorById(i); if (a) a.gg = l | 0; }
+    if (this.brs) {
+      for (const i of L(m.co)) { const c = this.chests.find(q => q.id === i); if (c) c.open = true; }
+      for (const i of L(m.tr)) { const t = this.world.island.trees[i]; if (!t || t.gone) continue; t.gone = true; t.hp = 0; if (t.tris) { this.grid.removeDyn(t.tris); t.tris = null; } (this.fallingTrees || (this.fallingTrees = [])).push({ t, k: 1 }); }
+      for (const i of L(m.dd)) { const a = this.actorById(i); if (a && a !== this.player) { a.alive = false; a.brs = 'dead'; a.rig.root.visible = false; } }
+    }
+    if (this.race && Array.isArray(m.cr) && Array.isArray(m.rt)) {
+      const R = this.race, P = this.player; if (m.rt[0]) { R.phase = 'race'; R.cd = 0; } R.t = num(m.rt[1]); R.goT = num(m.rt[2]);
+      for (const c of m.cr) { const v = this.cars[c[0]]; if (!v || !c.every(Number.isFinite)) continue; v.pos.set(c[1], c[2], c[3]); v.yaw = c[4]; v.psi = c[5]; v.spd = v.speed = c[6]; v.mesh.position.copy(v.pos); v.mesh.rotation.y = v.yaw; v.hold = !m.rt[0]; v.tgt = null; this.raceLocate(v, -1); }
+      const v = P.vehicle, c = m.rc; if (v && Array.isArray(c) && c.length === 7) { const q = v.rc; q.idx = c[0] | 0; q.turns = c[1] | 0; q.lap = c[2] | 0; q.laps = L(c[3]).filter(Number.isFinite); q.best = num(c[4]); q.lapT0 = num(c[5]); q.fin = num(c[6]); this.raceLocate(v); this.rcYaw = v.yaw; this.rcJump = true; }
+    }
+  },
+  // the friend is gone: a bot takes the place back, and it is a match against bots again
+  friendOut() {
+    const a = this.actors.find(q => q.remote && !q.isBot); this.net = null; if (!a) return;
+    const n = a.name; a.remote = false; a.interp = null; a.isBot = true; a.fire = a.use = a.aim = false; a.act = null; if (this.spec === a) this.spec = null; Open.next = 0;
+    if (this.zm) { a.alive = false; this.scene.remove(a.rig.root); a.rig.dispose(); if (a.tag) { this.scene.remove(a.tag); a.tag.material.map.dispose(); a.tag.material.dispose(); } this.actors.splice(this.actors.indexOf(a), 1); this.hud.toast(n + ' вышел из боя'); return; }
+    if (this.brs) { if (a.vehicle) this.carExit(a); this.hud.toast(n + ' вышел из боя'); if (a.alive) a.die(null, null, false); else this.brCheckEnd(); return; }
+    const free = BOT_NAMES.filter(s => !this.actors.some(q => q.name === s)); this.dress(a, free.length ? pick(free) : 'Цыпа', Math.random() < 0.65 ? pick(HATS.filter(h => !h.secret)).id : 'none', botSkins());
+    for (const w of a.weapons) { w.mag = w.def.mag; w.reserve = w.def.reserve; }
+    a.brain = new (this.brainFor({ z: 0 }, this.mode))(a, this, this.diff); a.brain.reset(); if (this.rounds) a.brain.roundStart();
+    if (this.hop) { const g = this.hop.W.gates[a.hr.cp].p; a.hr.node = g.n; a.hr.prog = g.n; a.brain.place(g, 0, 0); hopAt(g, 0, 0, a.pos); a.visY = a.pos.y; }
+    if (this.race && a.vehicle) a.vehicle.remoteRc = false;
+    this.hud.toast(n + ' вышел, вместо него бот ' + a.name); this.hud.slots();
+  },
+  // one more match with the friend who came in: the same people and bots
+  openAgain() { const o = this.baseO, f = Net.friend, has = this.actors.some(a => a.remote && !a.isBot); return { map: this.worldId, mode: o.mode, bots: o.bots, diff: o.diff, time: o.time, rounds: o.rounds, roster: this.rosterWith(has ? -1 : this.openId, has ? null : f) }; },
+});
+
+// ---------- the host's side: the room behind a match against bots ----------
+const Open = {
+  slot: null, auto: false, next: 0, wait: 40000, told: '',
+  wanted() { return App.profile.last.open !== 0; },
+  mode(G) { return (G.baseO || {}).mode; },
+  // (the horror house is a story for those who began it)
+  can(G) { return G.state === 'play' && !G.isClient && !G.net && !!G.baseO && this.mode(G) !== 'horror' && !(G.brs && G.brs.over) && !(G.race && G.race.phase === 'end') && (!!G.zm || this.free(G).length > 0); },
+  free(G, side) { const P = G.player; return G.actors.filter(a => a.isBot && !a.zombie && !a.goldBoss && (!side || a.team === side) && (!G.brs || (a.alive && a.brs !== 'dead')) && (!G.heist || a.team === P.team)); },
+  pick(G, side) {
+    const L = this.free(G, side), P = G.player, best = f => L.reduce((a, b) => (a === null || f(b) > f(a) ? b : a), null); if (!L.length) return null;
+    if (G.brs) return best(a => Math.hypot(a.pos.x - P.pos.x, a.pos.z - P.pos.z));   // somebody far away
+    if (G.race) return best(a => a.vehicle && P.vehicle && !a.vehicle.rc.fin ? -Math.abs(a.vehicle.rc.prog - P.vehicle.rc.prog) : -1e9);   // the car beside you
+    if (G.rounds || G.hd) return best(a => (a.alive ? 1000 : 0) + a.hp - (a.brain && a.brain.target ? 300 : 0));   // one who lives and is not in the middle of a fight
+    return best(a => -a.kills);
+  },
+  info(G) {
+    const two = !!OPEN_TWO[this.mode(G)], L = t => two ? G.actors.filter(a => a.team === t).map(a => [a.name, a.isBot ? 1 : 0]) : [];
+    this.told = Net.guest + '|' + G.startN; return { t: 'ji', m: this.mode(G), p: G.worldId, n: App.profile.name, two: two ? 1 : 0, s: [G.teamScore.red, G.teamScore.blue], r: L('red'), b: L('blue'), q: two ? [this.free(G, 'red').length, this.free(G, 'blue').length] : [1, 1] };
+  },
+  // somebody has just come into the room: if a match is running, that is what he hears about
+  hello() { const G = App.game; if (App.mode !== 'game' || !this.can(G)) return false; Net.send(this.info(G)); return true; },
+  // once a second
+  tick() {
+    const G = App.game, now = Date.now(); if (App.mode !== 'game') { this.close(); return; } if (Net.status === 'waiting') this.wait = 40000;
+    if (!this.can(G)) return;
+    if (Net.status === 'connected') { if (Net.host && Net.friend && this.slot === null && this.told !== Net.guest + '|' + G.startN) this.hello(); return; }
+    if (this.wanted() && !Lob.room() && Net.status !== 'opening' && now > this.next && G.time > 2.5) { this.next = now + this.wait; this.wait = Math.min(this.wait * 2, 600000); this.auto = true; Net.create(); }
+  },
+  // back in the menu: the room was only there for the match
+  close() { if (!this.auto) return; this.auto = false; this.next = 0; if (Net.host && Net.status !== 'connected') Net.leave(); else if (Net.host) UI.netSendLobby(); },
+  // the friend has chosen (or there is nothing to choose)
+  want(m) {
+    const G = App.game; if (!Net.host || !Net.friend) return; if (!this.can(G)) { Net.send({ t: 'jx', over: 1 }); return; }
+    const md = this.mode(G), s = OPEN_TWO[md] && (m.s === 'red' || m.s === 'blue') ? m.s : '', a = G.zm ? null : this.pick(G, s);
+    if (!a && !G.zm) { Net.send({ t: 'jx', y: 'На этой стороне сейчас нет мест' }); Net.send(this.info(G)); return; }
+    this.mate = !s || s === G.player.team; this.own = G.player.team; this.forN = G.startN; this.slot = a ? a.id : Math.max(...G.actors.map(q => q.id)) + 1; const o = G.baseO;
+    Net.send({ t: 'st', j: 1, map: G.worldId, mode: md, diff: o.diff, time: o.time, rounds: o.rounds, bots: o.bots, roster: G.rosterWith(this.slot, Net.friend), me: this.slot, seed: G.heist ? G.heist.seed : undefined, ord: G.race ? G.cars.map(v => v.seats[0] ? v.seats[0].id : -1) : undefined });
+    if (!m.again) { G.hud.toast(Net.friend.n + ' заходит в бой'); Sfx.cluck(null, 0.5); }
+  },
+  // his phone has the map
+  ready() {
+    if (this.slot === null) return false; const G = App.game, id = this.slot; this.slot = null; if (!Net.friend) return true;
+    if (!this.can(G)) {
+      // it ended while he was loading: he waits in the room, and «Ещё бой» is for both
+      if (App.mode === 'game' && G.state === 'end' && !G.net && !G.isClient) { G.net = Net; G.open = true; G.openId = id; UI.endButtons(G); Updater.toast(Net.friend.n + ' ждёт следующий бой'); }
+      Net.send({ t: 'jx', over: 1 }); return true;
+    }
+    // something changed meanwhile (the sides were swapped, that bot fell on the island, it is another match by now): the same once more
+    const swap = G.rounds && this.own !== G.player.team, a = G.actorById(id); if (swap || this.forN !== G.startN || (!G.zm && (!a || !this.free(G).includes(a)))) { this.want({ s: this.mate ? G.player.team : G.player.team === 'red' ? 'blue' : 'red', again: 1 }); return true; }
+    G.friendIn(id, Net.friend); Net.send({ t: 'go' }); return true;
+  },
+};
+
+// ---------- the guest's side: which match, which side ----------
+const Join = {
+  L: null, I: null, side: '', sent: false, err: '', late: null,
+  open(L) { this.L = L; this.I = null; this.side = this.err = this.sig = ''; this.sent = false; UI.openPanel('pSide'); Net.join(L.c); this.paint(); },
+  info(m) {
+    if (Net.host || !m || !MODE_INFO[m.m] || !MAPS[m.p]) return; if (App.mode !== 'menu') { this.late = m; return; }
+    this.late = null; this.I = m; this.sent = false; if (UI.panel !== 'pSide') { this.side = this.err = this.sig = ''; UI.openPanel('pSide'); } if (!m.two || this.side) this.ask(); this.paint();
+  },
+  pick(s) { Sfx.resume(); Sfx.ui(); this.side = s; this.err = ''; if (this.I && Net.status === 'connected') this.ask(); this.paint(); },
+  ask() { if (this.sent) return; this.sent = true; Net.send({ t: 'jn', s: this.side }); },
+  // the host says no
+  no(m) {
+    const G = App.game; if (App.mode !== 'game' && G.state === 'play') G.stop(); UI.netStarted = false; UI.hideLoad(); this.sent = false; this.side = '';
+    if (m.over) { this.I = this.L = null; Net.error = 'Этот бой уже закончился. Подожди здесь, хозяин может начать следующий'; if (App.mode === 'menu') UI.openPanel('pNet'); return; }
+    this.err = String(m.y || '').slice(0, 80); this.paint();
+  },
+  cancel() { this.L = this.I = this.late = null; this.side = this.err = ''; this.sent = false; if (!Net.host && Net.status !== 'idle') Net.leave(); },
+  paint() {
+    if (UI.panel !== 'pSide') return; const L = this.L, I = this.I, m = I ? I.m : L ? L.m : 'tdm', p = I ? I.p : L ? L.p : 'dust2', two = I ? !!I.two : !!OPEN_TWO[m], st = Net.status, bad = st === 'error' || (st === 'idle' && !I) ? Net.error : this.err, s = I && I.s || L && L.s || [0, 0];
+    const sig = JSON.stringify([I, L && L.id, st, Net.step, this.side, bad]); if (sig === this.sig) return; this.sig = sig;
+    const im = App.pics[p], c = $('#sdPic'), g = c.getContext('2d'); g.fillStyle = '#2a3320'; g.fillRect(0, 0, c.width, c.height); if (im) { const k = Math.max(c.width / im.width, c.height / im.height); g.imageSmoothingQuality = 'high'; g.drawImage(im, (c.width - im.width * k) / 2, (c.height - im.height * k) / 2, im.width * k, im.height * k); }
+    $('#sdWho').textContent = I ? I.n : L ? L.n : ''; $('#sdWhat').textContent = MODE_INFO[m].name + ', ' + MAPS[p].name; $('#sdErr').textContent = bad || '';
+    const box = $('#sdSides'), dots = '<span class="dots"></span>'; box.hidden = !two || st === 'error';
+    if (two) box.innerHTML = ['red', 'blue'].map((t, i) => {
+      const who = I ? (t === 'red' ? I.r : I.b) : null, full = I && Array.isArray(I.q) && !(I.q[i] > 0), on = this.side === t;
+      return `<button class="sd ${t}${on ? ' on' : ''}" data-v="${t}"${full || (this.side && !on) ? ' disabled' : ''}><span class="h">${TEAM_NAMES[t]}<b>${s[i] | 0}</b></span><span class="l">${Array.isArray(who) ? who.slice(0, 8).map(q => `<i${q[1] ? '' : ' class="me"'}>${esc(String(q[0]).slice(0, 16))}${q[1] ? '' : ' (игрок)'}</i>`).join('') : dots}</span><em>${full ? 'Мест нет' : on ? 'Заходим' + dots : 'За ' + OPEN_OF[t]}</em></button>`;
+    }).join('');
+    $('#sdWait').innerHTML = st === 'error' ? '' : !I ? esc(Net.step || 'Подключаемся') + dots : two && !this.side ? 'Выбери сторону. Один бот уйдёт, и ты встанешь на его место' : 'Заходим в бой' + dots;
+    $('#sdBack').hidden = st !== 'error';
+  },
+};
+
 // ---- 14_main.js ----
 // ===== app boot =====
 Game.prototype.render = function () {
@@ -29902,7 +30137,7 @@ function loadProfile(hot) {
   for (const id in MAPS) { if (!MAPS[id].modes.includes(L.modes[id])) L.modes[id] = MAPS[id].modes[0]; L.botsBy[id] = clamp(Math.round(+L.botsBy[id]) || MAPS[id].botsDef || MAPS[id].bots[0], ...MAPS[id].bots); }
   if (!DIFF[L.diff]) L.diff = 'normal';
   if (![3, 5, 10].includes(+L.time)) L.time = 5;
-  if (![3, 5, 8].includes(+L.rounds)) L.rounds = 5;
+  if (![3, 5, 8].includes(+L.rounds)) L.rounds = 5; L.open = L.open === 0 ? 0 : 1;
   if (!NET_MAPS[N.mode]) N.mode = 'coop';
   N.maps = Object.assign(D.net.maps, typeof N.maps === 'object' && N.maps ? N.maps : {});
   for (const m in NET_MAPS) if (!NET_MAPS[m].includes(N.maps[m])) N.maps[m] = NET_MAPS[m][0];
@@ -30084,7 +30319,7 @@ async function boot(hot) {
   const away = () => { try { Sfx.suspend(); if (App.mode === 'game' && App.game && !App.game.net && App.game.state === 'play' && UI.pause) UI.pause(); } catch (e) { } };
   document.addEventListener('visibilitychange', () => { if (document.hidden) away(); else Sfx.resume(); });
   window.addEventListener('pagehide', away); window.addEventListener('blur', () => { if (document.hidden) away(); });
-  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { Payout, GFX, Pack, Pace, Lots, rlLive, makeGunInstance, RL_DEF, rlClip, GUN_META, GS_REL, GS_SHELL, rlShare, rlNum, RL_E, rlPut, rlProp, _rlP6, _rlQ, _rlF, hop: { hopPose, hopCourse, HOP_PATH, HOP_MEDALS, HopBrain, PH }, HrSnd, GunSnd, SingLens, SING_LIVE, SingState, singStage, Ranks, Daily, Medal, RANKS, rankDiff, GUN_MAT_KEY, makeGunInstance, liqTick, MAPS, Levels, lvXPFor, HEIST, Cloud, Account, Dev, sha256, ka: { KA, SHOW, kaInspect, kaDraw }, cut: (id, cb) => playCut(App, SKINS[id], cb || (() => { })), cutWants, KnifeTrail, GOLD, SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, GB: id => GUN_BUILD[id] || KNIFE_BUILD[id], Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null };
+  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { Open, Join, Lob, Payout, GFX, Pack, Pace, Lots, rlLive, makeGunInstance, RL_DEF, rlClip, GUN_META, GS_REL, GS_SHELL, rlShare, rlNum, RL_E, rlPut, rlProp, _rlP6, _rlQ, _rlF, hop: { hopPose, hopCourse, HOP_PATH, HOP_MEDALS, HopBrain, PH }, HrSnd, GunSnd, SingLens, SING_LIVE, SingState, singStage, Ranks, Daily, Medal, RANKS, rankDiff, GUN_MAT_KEY, makeGunInstance, liqTick, MAPS, Levels, lvXPFor, HEIST, Cloud, Account, Dev, sha256, ka: { KA, SHOW, kaInspect, kaDraw }, cut: (id, cb) => playCut(App, SKINS[id], cb || (() => { })), cutWants, KnifeTrail, GOLD, SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, GB: id => GUN_BUILD[id] || KNIFE_BUILD[id], Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null };
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 
