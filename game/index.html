@@ -314,6 +314,7 @@ html::before,html::after,body::before,body::after{content:none!important;display
 .dcb button{background:#162b1a;color:#c9f7d0;border:1px solid #2ea043;border-radius:7px;padding:4px 8px;font:inherit;font-size:12px;cursor:pointer}.dcb button.on{background:#2ea043;color:#06140a;font-weight:800}
 .dcb select{flex:1;min-width:160px;max-width:100%;background:#0d1117;color:#c9f7d0;border:1px solid #2ea043;border-radius:7px;padding:4px;font:inherit;font-size:12px}
 .dcEmpty{opacity:.75;font-size:13px}
+#dcTabs{padding-top:4px}#dcTabs button{font-size:13px;padding:6px 12px}#dcWas{display:none;overflow:auto;padding:8px 12px;flex-direction:column;gap:6px}#devCon.was:not(.locked) #dcWas{display:flex}#devCon.was #dcList,#devCon.was .dcLost{display:none}.dci i{color:#56d364;font-style:normal}
 .dcAcc{padding:0 14px}.dcAcc input{background:#0d1117;color:#c9f7d0;border:1px solid #2ea043;border-radius:7px;padding:4px 8px;font:inherit;font-size:12px;width:150px;user-select:text;-webkit-user-select:text}.dcAcc span{font-size:13px;user-select:text;-webkit-user-select:text}
 #dcNet{font-size:11px;opacity:.75;padding:6px 14px 0;line-height:1.5}
 #flashFx{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:40}
@@ -1627,7 +1628,7 @@ button.frw:active{background:#d5d5d2}
 <div id="rkUp" hidden><b id="rkUpT">Новое звание</b><img id="rkUpI" alt=""><i id="rkUpN"></i><span id="rkUpS"></span></div>
 <div id="lvUp" hidden><b>Новый уровень</b><i class="lvb big" id="lvUpN">2</i><span id="lvUpT"></span></div>
 <div id="frBar" role="status" hidden><span id="frBarT"></span><button id="frBarY">Принять</button><button id="frBarN">Нет</button></div>
-<div id="devCon" hidden><div class="dcp"><div class="dch"><b>Консоль разработчика</b><span id="dcStat"></span><button id="dcX" aria-label="Закрыть">✕</button></div><div class="dcb dcAcc" id="dcGate"><small>Пароль:</small><input id="dcPw" type="password" maxlength="40" autocomplete="off" aria-label="Пароль"><button id="dcGo">Войти</button><span id="dcPwS" role="status"></span></div><div id="dcList"></div></div></div>
+<div id="devCon" hidden><div class="dcp"><div class="dch"><b>Консоль разработчика</b><span id="dcStat"></span><button id="dcX" aria-label="Закрыть">✕</button></div><div class="dcb dcAcc" id="dcGate"><small>Пароль:</small><input id="dcPw" type="password" maxlength="40" autocomplete="off" aria-label="Пароль"><button id="dcGo">Войти</button><span id="dcPwS" role="status"></span></div><div class="dcb dcAcc" id="dcTabs"><button data-t="now" class="on">Сейчас в игре</button><button data-t="was">Кто играл</button></div><div id="dcList"></div><div id="dcWas"></div></div></div>
 <div id="goldRev" hidden><div id="grFx"></div><div class="grCard"><div class="grIn"><div class="grF"><b>?</b></div><div class="grB"><canvas id="grPic" width="640" height="400"></canvas></div></div></div><div class="grT"><b>ЗОЛОТАЯ КАРТА!</b><span id="grName"></span><em id="grRar" class="rar"></em><small>нажми, чтобы забрать</small></div></div>
 <div id="hrPz" class="screen" hidden><div class="hrc"><div class="hrh"><b id="hrPzT"></b><button id="hrPzX" aria-label="Закрыть">✕</button></div><div id="hrPzS"></div><div id="hrPzB"></div></div></div>
 <div id="bzPz" hidden><div class="bzc"><div class="bzh"><b id="bzT">Взлом</b><button id="bzX" aria-label="Закрыть">✕</button></div><small id="bzS"></small><div id="bzB"></div><div id="bzOk">✔ ВЗЛОМАНО</div></div></div>
@@ -27166,7 +27167,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 85;
+const GAME_BUILD = 86;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/house.glb": "5b4bba0df615", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "models/sandstone.glb": "8d0e20086148", "models/sounds.glb": "7ec5789c9a02", "models/lm-dust2.glb": "596d7fd1b94f", "models/lm-mirage.glb": "cb06678d5d71", "models/lm-sandyards.glb": "929a32d0db2e", "models/lm-sandstone.glb": "a6a953a9de7d", "models/lm-arena.glb": "e2dee5988c7e", "maps/dust2.jpg": "e80caf88e48c", "maps/sandyards.jpg": "bb01296a8408", "maps/mirage.jpg": "6b380b6db2a6", "maps/arena.jpg": "d2133aa18260", "maps/island.jpg": "4bf684e5784f", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "6fa56167ce49", "maps/sandstone.jpg": "2dd388256e51", "maps/bank.jpg": "8c7d00377035", "maps/hop.jpg": "93b73d595f6c", "maps/ny.jpg": "23ef27a6ace0", "maps/yard.jpg": "2a3b372a755d", "maps/house.jpg": "a670d21b7149"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -28868,7 +28869,7 @@ const Cloud = {
       else { for (const c of this.conns) c.kick(); this.beat(); setTimeout(() => this.beat(), 1500); }
     });
     addEventListener('pagehide', () => this.beat(true));
-    Account.render(); Dev.hook(); Fr.start(app).catch(e => console.error(e));
+    Account.render(); Dev.hook(); Was.start(); Fr.start(app).catch(e => console.error(e));
   },
   live() { return this.conns.some(c => c.ok); },
   watch(t, again) { const had = this.subs.has(t); this.subs.add(t); if (!had || again) for (const c of this.conns) c.sub(t); },
@@ -28877,21 +28878,22 @@ const Cloud = {
   peek(t, ms) { this.watch(t, true); const P = this.pk || (this.pk = {}); clearTimeout(P[t]); P[t] = setTimeout(() => { delete P[t]; this.unwatch(t); }, ms); },
   rollCall() { this.pub('rc', { id: this.cid, t: Date.now() }); },
   pub(t, m, retain) { let n = 0; for (const c of this.conns) if (c.pub(t, m, retain)) n++; return n; },
-  up() { setTimeout(() => this.beat(), 800); if (!Account.seen) setTimeout(() => Account.check(true), 300); Account.render(true); Dev.redo(); Fr.up(); if (Dev.open) setTimeout(() => this.rollCall(), 1200); },
+  up() { setTimeout(() => this.beat(), 800); if (!Account.seen) setTimeout(() => Account.check(true), 300); Account.render(true); Dev.redo(); Fr.up(); Was.up(); if (Dev.open) setTimeout(() => this.rollCall(), 1200); },
   msg(t, m, ret, conn) {
     if (t[0] === 'f' && t[2] === '/') return Fr.msg(t, m, ret, conn);
     if (t.startsWith('on/')) {
       if (!m.id || m.id === this.cid) return; const now = Date.now(), o = this.on.get(m.id);
       // a kept copy (older versions kept their heartbeat) is the last thing that player said: "seen" is when they said it
       const seen = ret ? Math.min(now, m.t || 0) : now;
-      if ((o && o.seen > seen) || now - seen > 1200000) return;
+      if (Dev.open) Was.live(m, seen); if ((o && o.seen > seen) || now - seen > 1200000) return;
       m.seen = seen; this.on.set(m.id, m); if (Dev.open) Dev.soon();
     }
     // the developer console asks who is here: answer at once (with a little random delay, so not everyone at the same moment)
     else if (t === 'rc') { if (m.id !== this.cid) { clearTimeout(this.rcT); this.rcT = setTimeout(() => this.beat(), 150 + Math.random() * 700); } }
     else if (t === 'cmd/' + this.cid) this.command(m);
     else if (t === 'ack/' + this.cid) Dev.ack(m);
-    else if (t.startsWith('acc/')) Account.msg(t.slice(4), m);
+    else if (t.startsWith('acc/')) { if (Was.on) Was.acc(t.slice(4), m); Account.msg(t.slice(4), m); }
+    else if (t.startsWith('was/')) Was.msg(t.slice(4), m);
     else if (t.startsWith('lob/')) Lob.msg(m);
     else if (t === 'lrc') { if (m.id !== this.cid) Lob.roll(); }
   },
@@ -29085,7 +29087,8 @@ const Dev = {
     document.addEventListener(window.PointerEvent ? 'pointerdown' : 'click', tap, true);
     $('#dcX').onclick = () => { Sfx.ui(); this.hide(); };
     $('#dcGo').onclick = () => { Sfx.ui(); this.enter(); }; $('#dcPw').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); this.enter(); } });
-    const row = document.createElement('div'); row.className = 'dcb dcAcc'; row.innerHTML = '<small>Забыл пароль:</small><input id="dcAccN" maxlength="16" placeholder="Ник аккаунта"><button id="dcAccB">Дать новый пароль</button><span id="dcAccS"></span>'; $('#dcList').parentNode.insertBefore(row, $('#dcList'));
+    const row = document.createElement('div'); row.className = 'dcb dcAcc dcLost'; row.innerHTML = '<small>Забыл пароль:</small><input id="dcAccN" maxlength="16" placeholder="Ник аккаунта"><button id="dcAccB">Дать новый пароль</button><span id="dcAccS"></span>'; $('#dcList').parentNode.insertBefore(row, $('#dcList'));
+    for (const b of $$('#dcTabs button')) b.onclick = () => { Sfx.ui(); this.go(b.dataset.t); };
     $('#dcAccB').onclick = async () => { Sfx.ui(); const s = $('#dcAccS'), b = $('#dcAccB'); b.disabled = true; s.textContent = 'Ищу аккаунт…'; const r = await Account.give($('#dcAccN').value.trim()); b.disabled = false; s.textContent = r.e || 'Новый пароль для ' + r.n + ': ' + r.p; };
   },
   tap() { const now = Date.now(); if (now - (this.t0 || 0) > 3000) this.taps = 0; this.t0 = now; if (++this.taps >= 20) { this.taps = 0; this.show(); } },
@@ -29093,16 +29096,18 @@ const Dev = {
   gate() { const D = $('#devCon'), i = $('#dcPw'); D.classList.add('locked'); D.hidden = false; $('#dcStat').textContent = ''; i.value = ''; $('#dcPwS').textContent = ''; setTimeout(() => { try { i.focus(); } catch (e) { } }, 80); },
   async enter() {
     const s = $('#dcPwS'), b = $('#dcGo'), i = $('#dcPw'), now = Date.now(); if (b.disabled || !i.value) return; if (now < this.stopT) { s.textContent = 'Слишком много попыток, подожди ' + Math.ceil((this.stopT - now) / 1000) + ' с'; return; }
-    b.disabled = true; s.textContent = 'Проверяю…'; await frWait(40); const ok = shaSlow(i.value.trim().toLowerCase(), 'chickstrike/console') === DEV_KEY; b.disabled = false; i.value = '';
+    b.disabled = true; s.textContent = 'Проверяю…'; await frWait(40); const pw = i.value.trim().toLowerCase(), ok = shaSlow(pw, 'chickstrike/console') === DEV_KEY; b.disabled = false; i.value = '';
     if (!ok) { if (++this.bad >= 5) { this.bad = 0; this.stopT = now + 60000; } s.textContent = 'Неверный пароль'; return; }
-    this.bad = 0; s.textContent = ''; i.blur(); if ($('#devCon').hidden) return; this.inside = true; this.show();
+    this.bad = 0; s.textContent = ''; i.blur(); if ($('#devCon').hidden) return; this.inside = true; this.go('now'); this.show(); setTimeout(() => Was.open(pw), 60);
   },
   show() {
     if (!this.inside) return this.gate(); $('#devCon').classList.remove('locked');
     this.open = true; Fr.myOp().then(() => this.soon(), () => { }); Cloud.watch('on/+', true); for (const c of Cloud.conns) c.kick(); Cloud.beat(); Cloud.rollCall(); $('#devCon').hidden = false; this.render();
     clearInterval(this.iv); this.iv = setInterval(() => this.render(), 1000); clearInterval(this.rcIv); this.rcIv = setInterval(() => Cloud.rollCall(), 15000); Sfx.buy && Sfx.buy();
   },
-  hide() { this.open = this.inside = false; $('#devCon').hidden = true; clearInterval(this.iv); clearInterval(this.rcIv); if (UI.panel !== 'pLobs') Cloud.unwatch('on/+'); },
+  // the two lists: who is here now, and everybody who has ever played (13ha_was.js)
+  go(tab) { this.tab = tab; $('#devCon').classList.toggle('was', tab === 'was'); for (const b of $$('#dcTabs button')) b.classList.toggle('on', b.dataset.t === tab); Was.show(tab === 'was'); if (this.open) this.render(); },
+  hide() { this.open = this.inside = false; $('#devCon').hidden = true; Was.close(); clearInterval(this.iv); clearInterval(this.rcIv); if (UI.panel !== 'pLobs') Cloud.unwatch('on/+'); },
   soon() { if (!this.rq) this.rq = setTimeout(() => { this.rq = 0; this.render(); }, 300); },
   // a server came back: send again whatever has not been confirmed yet
   redo() { const ids = new Set([...this.wait.values()].map(w => w.id)); for (const id of ids) Cloud.flushQ(id); },
@@ -29122,6 +29127,7 @@ const Dev = {
     net.textContent = 'Серверы: ' + Cloud.conns.map(c => c.name + ' ' + (c.alive() ? '✓' + Math.max(1, c.rtt) + 'мс' : c.ok ? '…' : '✗')).join(' · ');
     for (const [id, p] of Cloud.on) if (now - p.seen > 1200000 && id !== Cloud.cid) Cloud.on.delete(id);
     for (const [k, w] of this.wait) if (now - w.at > 1800000) this.wait.delete(k);
+    if (this.tab === 'was') return Was.paint($('#dcWas'), $('#dcStat'));
     // the order never jumps around: you first, then by name; players who stepped away stay in the list, greyed
     const ps = [...Cloud.on.values()].sort((a, b) => (b.id === Cloud.cid) - (a.id === Cloud.cid) || (a.n || '').localeCompare(b.n || '') || (a.id < b.id ? -1 : 1));
     const nOn = ps.filter(p => this.online(p, now)).length, nc = Cloud.conns.filter(c => c.alive()).length;
@@ -29191,6 +29197,110 @@ const Dev = {
     let cr = p.cr || 0; const wc = this.want.get(p.id + '|cs');
     if (wc) { if (cr === wc.r || now - wc.t > 20000) this.want.delete(p.id + '|cs'); else cr = wc.r; }
     el.querySelectorAll('[data-cs]').forEach(b => b.classList.toggle('on', (b.dataset.cs === '0' ? 0 : b.dataset.cs) === cr));
+  },
+};
+
+// ---- 13ha_was.js ----
+// ===== «Кто играл» in the console: everybody who has ever played =====
+// There is no server of our own that could count people. So every game leaves a small card with the public servers, which keep it:
+// name, account, level, fights, the first and the last time. Anybody can listen there, that is why the card is sealed with the
+// console's public key. The key that opens it is worked out from the console's password and is not written down anywhere
+// (another password: tools/devkey.mjs). What the console has read once stays on its phone, even if a server forgets it.
+const WAS_PUB = 'BCk6NdYPIos3qJvOfP5Cy2UxMlCXdTeitOqBR7mmXlz8PiPC809CgBUJcuqh9vRvfy0kLXNLcxRgV2ZADDu7a7k=', WAS_KEY = 'chickenStrike.was', WAS_LOG = 'chickenStrike.wasLog', WAS_MAX = 3000;
+const WAS_E = { name: 'ECDH', namedCurve: 'P-256' }, WAS_MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const Was = {
+  first: 0, L: null, pv: null, on: false, html: '',
+  // L.c: phone → record, L.a: account → record, L.r: phone → a sealed card nobody has opened yet
+  // a record: n name, a account, l level, g fights, v version, d first time (0: before anybody wrote it down), t last time, s time of the card it comes from, w 1 the app, 2 a computer, 3 a browser on a phone
+  start() {
+    const s = Store.get(WAS_KEY, null) || {}, P = App.profile; this.first = +s.d || 0;
+    if (!s.v) { if (!(P.stats.matches > 0 || P.xp > 0 || Object.keys(P.skins).length)) this.first = Date.now(); Store.set(WAS_KEY, { v: 1, d: this.first }); }
+    setInterval(() => this.card(), 120000); document.addEventListener('visibilitychange', () => { if (document.hidden) this.card(true); });
+  },
+  // a server is there: leave the card with it, too. The console's phone collects the cards of the others once per start
+  up() { clearTimeout(this.ut); this.ut = setTimeout(() => { this.card(); if (!this.pulled && Store.get(WAS_LOG, null)) { this.pulled = true; Cloud.peek('was/+', 10000); } }, 5000); },
+  about(t) { const P = App.profile; return { i: Cloud.cid, n: String(P.name || '').slice(0, 24), a: P.acc ? P.acc.n : '', l: Levels.lv(), g: P.stats.matches | 0, v: Updater.running(), d: this.first, t, w: window.__APK ? 1 : isTouch ? 3 : 2 }; },
+  async secret(pv, pub) {
+    const p = await crypto.subtle.importKey('raw', frB.d(pub), WAS_E, false, []), x = await crypto.subtle.deriveBits({ name: 'ECDH', public: p }, pv, 256); return frB.e(await crypto.subtle.digest('SHA-256', x));
+  },
+  async card(leaving) {
+    if (!Fr.can || !Cloud.live() || (document.hidden && !leaving)) return;
+    try {
+      if (!this.mk) { const k = await crypto.subtle.generateKey(WAS_E, true, ['deriveBits']), e = frB.e(await crypto.subtle.exportKey('raw', k.publicKey)); this.mk = { e, s: await this.secret(k.privateKey, WAS_PUB) }; }
+      const t = Date.now(), c = await Fr.lock(this.mk.s, this.about(t)); Cloud.pub('was/' + Cloud.cid, { t, e: this.mk.e, c }, true);
+    } catch (e) { }
+  },
+
+  // ---------- the console ----------
+  load() {
+    if (this.L) return this.L; const o = Store.get(WAS_LOG, null) || {}, f = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {}; return (this.L = { c: f(o.c), a: f(o.a), r: f(o.r) });
+  },
+  save() { if (!this.vt) this.vt = setTimeout(() => this.saved(), 2500); },
+  saved() {
+    clearTimeout(this.vt); this.vt = 0; const L = this.L; if (!L) return;
+    for (const q of [L.c, L.a, L.r]) { const k = Object.keys(q); if (k.length > WAS_MAX) for (const i of k.sort((a, b) => q[a].t - q[b].t).slice(0, k.length - WAS_MAX)) delete q[i]; }
+    Store.set(WAS_LOG, L);
+  },
+  rec(o, t) { const N = (x, m) => { x = Math.floor(+x); return x > 0 && x < m ? x : 0; }, now = Date.now(); return { n: frTxt(o.n, 24), a: frTxt(o.a, 16), l: N(o.l, 1000), g: N(o.g, 1e7), v: N(o.v, 1e5), d: N(o.d, now + 1), t: Math.min(N(t, 1e14), now), w: N(o.w, 4) }; },
+  // the right password was typed: work out the key, open what has been collected
+  async open(pass) {
+    try {
+      const b = s => s.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), u = frB.d(WAS_PUB), d = Uint8Array.from(shaSlow(pass, 'chickstrike/was').match(/../g), x => parseInt(x, 16));
+      const pv = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', d: b(frB.e(d)), x: b(frB.e(u.slice(1, 33))), y: b(frB.e(u.slice(33))) }, WAS_E, false, ['deriveBits']); if (Dev.inside) { this.pv = pv; this.read(); }
+    } catch (e) { console.error(e); }
+  },
+  close() { this.show(false); this.pv = null; if (this.vt) this.saved(); },
+  show(on) {
+    if (on === this.on) return; this.on = on; this.html = '';
+    if (on) { const P = Cloud.pk; if (P && P['was/+']) { clearTimeout(P['was/+']); delete P['was/+']; } Cloud.watch('was/+', true); Cloud.peek('acc/+', 15000); } else Cloud.unwatch('was/+');
+  },
+  msg(id, m) {
+    if (!/^\w{4,40}$/.test(id) || !m || typeof m.e !== 'string' || typeof m.c !== 'string' || m.e.length > 200 || m.c.length > 1500) return;
+    const L = this.load(), t = Math.min(+m.t || 0, Date.now()); if (!(t > 0) || t <= ((L.c[id] || {}).s || 0) || t <= ((L.r[id] || {}).t || 0)) return; L.r[id] = { t, e: m.e, c: m.c }; this.save(); this.read();
+  },
+  async read() {
+    if (!this.pv || this.busy) return; this.busy = true; const L = this.load();
+    for (let k; this.pv && (k = Object.keys(L.r)).length;) for (const id of k) {
+      const m = L.r[id]; delete L.r[id]; let o = null; try { const s = await this.secret(this.pv, m.e); o = await Fr.unlock(s, m.c); Fr.keys.delete(s); } catch (e) { }
+      if (o && o.i === id) { const r = this.rec(o, m.t), h = L.c[id]; r.s = m.t; if (h && h.t > r.t) r.t = h.t; L.c[id] = r; }   // (somebody else's card under this name is thrown away)
+      if (!this.pv) break;
+    }
+    this.busy = false; this.save(); if (Dev.open) Dev.soon();
+  },
+  // somebody is here right now, or an old version of the game has left its last "I'm here" with a server
+  live(m, seen) {
+    if (!/^\w{4,40}$/.test(m.id) || !(seen > 0)) return; const L = this.load(), r = this.rec(m, seen), h = L.c[m.id]; if (h && h.t >= r.t) return;
+    if (h) Object.assign(h, { n: r.n, a: r.a, v: r.v || h.v, t: r.t }); else L.c[m.id] = { n: r.n, a: r.a, l: 0, g: 0, v: r.v, d: 0, t: r.t, s: 0, w: 0 }; this.save();
+  },
+  // an account: also those who have not been here since the cards exist
+  acc(key, m) {
+    if (!this.on || frLow(m.n) !== key) return; const L = this.load(), d = m.d && typeof m.d === 'object' ? m.d : {}, h = L.a[key]; if (h && h.t >= (+m.t || 0)) return;
+    L.a[key] = this.rec({ n: d.name, a: m.n, l: lvFromXP(d.xp).L, g: d.stats && d.stats.matches }, m.t); this.save(); Dev.soon();
+  },
+  // several phones with one account are one person
+  people() {
+    const L = this.load(), G = new Map(), now = Date.now(); L.c[Cloud.cid] = Object.assign(this.rec(this.about(now), now), { s: now });
+    const add = (k, r, id) => {
+      let q = G.get(k); if (!q) G.set(k, q = { n: '', a: '', l: 0, g: 0, v: 0, w: 0, d: 0, t: -1, ids: [] });
+      if (r.t > q.t) { q.t = r.t; q.n = r.n || q.n; q.a = r.a || q.a; if (r.w) q.w = r.w; } else { q.n = q.n || r.n; q.w = q.w || r.w; } q.l = Math.max(q.l, r.l); q.g = Math.max(q.g, r.g); q.v = Math.max(q.v, r.v);
+      if (id) { q.d = !q.ids.length ? r.d : q.d && r.d ? Math.min(q.d, r.d) : 0; q.ids.push(id); }
+    };
+    for (const id in L.c) add(L.c[id].a ? '@' + frLow(L.c[id].a) : id, L.c[id], id); for (const k in L.a) add('@' + k, L.a[k], '');
+    const here = new Set(); for (const p of Cloud.on.values()) if (Dev.online(p, now)) { here.add(p.id); if (p.a) here.add('@' + frLow(p.a)); }
+    const all = [...G].map(([k, q]) => { q.me = q.ids.includes(Cloud.cid); q.here = here.has(k) || q.ids.some(i => here.has(i)); return q; });
+    return all.sort((a, b) => b.me - a.me || b.here - a.here || b.t - a.t);
+  },
+  days(t) { const f = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); return Math.round((f(new Date()) - f(new Date(t))) / 86400000); },
+  day(t) { const n = this.days(t), d = new Date(t); return n <= 0 ? 'сегодня' : n === 1 ? 'вчера' : d.getDate() + ' ' + WAS_MON[d.getMonth()] + (d.getFullYear() === new Date().getFullYear() ? '' : ' ' + d.getFullYear()); },
+  time: t => { const d = new Date(t); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); },
+  many: (n, a, b, c) => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c),
+  paint(el, stat) {
+    const L = this.people(), n = k => L.filter(q => q.here || this.days(q.t) < k).length; stat.textContent = 'всего играли: ' + L.length + ' · сегодня: ' + n(1) + ' · за неделю: ' + n(7);
+    const html = L.map(q => {
+      const s = [q.here ? '<i>сейчас в игре</i>' : 'последний раз ' + this.day(q.t) + ' в ' + this.time(q.t)]; if (q.d) s.push('впервые ' + this.day(q.d)); if (q.g) s.push(this.many(q.g, 'бой', 'боя', 'боёв')); if (q.l) s.push(q.l + ' уровень'); if (q.w) s.push(['', 'приложение', 'компьютер', 'браузер на телефоне'][q.w]); if (q.v) s.push('версия ' + q.v);
+      return '<div class="dcr"><div class="dci"><b>' + esc(q.n || 'Курочка') + (q.me ? ' (это ты)' : '') + (q.a ? ' · @' + esc(q.a) : '') + '</b><span>' + s.join(' · ') + '</span></div></div>';
+    }).join('') + '<p class="dcEmpty">Кто играл до версии 86, виден здесь, если у него есть аккаунт. Остальные появятся, когда снова зайдут в игру.</p>';
+    if (html !== this.html) { this.html = html; el.innerHTML = html; }
   },
 };
 
@@ -30916,7 +31026,7 @@ async function boot(hot) {
   const away = () => { try { Sfx.suspend(); if (App.mode === 'game' && App.game && !App.game.net && App.game.state === 'play' && UI.pause) UI.pause(); } catch (e) { } };
   document.addEventListener('visibilitychange', () => { if (document.hidden) away(); else Sfx.resume(); });
   window.addEventListener('pagehide', away); window.addEventListener('blur', () => { if (document.hidden) away(); });
-  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { Fr, FrBox, Warm, Open, Join, Lob, Payout, GFX, Pack, Pace, Lots, rlLive, makeGunInstance, RL_DEF, rlClip, GUN_META, GS_REL, GS_SHELL, rlShare, rlNum, RL_E, rlPut, rlProp, _rlP6, _rlQ, _rlF, hop: { hopPose, hopCourse, HOP_PATH, HOP_MEDALS, HopBrain, PH }, HrSnd, GunSnd, SingLens, SING_LIVE, SingState, singStage, Ranks, Daily, Medal, RANKS, rankDiff, GUN_MAT_KEY, makeGunInstance, liqTick, MAPS, Levels, lvXPFor, HEIST, Cloud, Account, Dev, sha256, ka: { KA, SHOW, kaInspect, kaDraw }, cut: (id, cb) => playCut(App, SKINS[id], cb || (() => { })), cutWants, KnifeTrail, GOLD, SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, GB: id => GUN_BUILD[id] || KNIFE_BUILD[id], Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null }; if (!/test\.html/.test(location.pathname)) for (const k of ['Fr', 'FrBox', 'Dev', 'Cloud', 'Account']) delete window.__dbg[k];
+  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { Fr, FrBox, Was, Warm, Open, Join, Lob, Payout, GFX, Pack, Pace, Lots, rlLive, makeGunInstance, RL_DEF, rlClip, GUN_META, GS_REL, GS_SHELL, rlShare, rlNum, RL_E, rlPut, rlProp, _rlP6, _rlQ, _rlF, hop: { hopPose, hopCourse, HOP_PATH, HOP_MEDALS, HopBrain, PH }, HrSnd, GunSnd, SingLens, SING_LIVE, SingState, singStage, Ranks, Daily, Medal, RANKS, rankDiff, GUN_MAT_KEY, makeGunInstance, liqTick, MAPS, Levels, lvXPFor, HEIST, Cloud, Account, Dev, sha256, ka: { KA, SHOW, kaInspect, kaDraw }, cut: (id, cb) => playCut(App, SKINS[id], cb || (() => { })), cutWants, KnifeTrail, GOLD, SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, GB: id => GUN_BUILD[id] || KNIFE_BUILD[id], Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null }; if (!/test\.html/.test(location.pathname)) for (const k of ['Fr', 'FrBox', 'Was', 'Dev', 'Cloud', 'Account']) delete window.__dbg[k];
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 
