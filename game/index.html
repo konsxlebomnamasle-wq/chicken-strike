@@ -7949,14 +7949,19 @@ vec3 gfxAir( vec3 p, vec3 n ) {
   vec3 a = mix( d * d, u * u, n.y * 0.5 + 0.5 ) * uAirM; return a + vec3( 0.128, 0.122, 0.124 ) * clamp( 1.0 - a.g * 2.4, 0.0, 1.0 );   // (dark rooms stay readable)
 }`;
 // four soft samples of the map's own shadow picture (each one is already four comparisons in the chip)
+// uDMk: squares of that picture where something that moves stands, uSMk: squares of the map's own shadow picture where there is nothing at all. One look there saves three or four elsewhere
 const GFX_DYN = `
 float gfxDyn( highp vec3 d ) {
   if ( d.x <= 0.0 || d.y <= 0.0 || d.x >= 1.0 || d.y >= 1.0 || d.z >= 1.0 ) return 1.0;
+  if ( textureLod( uDMk, d.xy, 0.0 ).r < 0.5 ) return 1.0;
   highp float t = uGfxK.w, z = d.z - 0.0005; return ( texture( uDSM, vec3( d.xy + vec2( t, t * 0.4 ), z ) ) + texture( uDSM, vec3( d.xy + vec2( -t * 0.8, t * 0.6 ), z ) ) + texture( uDSM, vec3( d.xy + vec2( t * 0.1, -t ), z ) ) ) * 0.3333;
 }`;
 const GFX_SSM = `
 float gfxSun( vec3 s ) {
   if ( s.x <= 0.0 || s.y <= 0.0 || s.x >= 1.0 || s.y >= 1.0 || s.z >= 1.0 ) return 1.0;
+  #ifdef GFX_MK
+  if ( textureLod( uSMk, s.xy, 0.0 ).r > 0.5 ) return 1.0;
+  #endif
   highp vec2 t = uSSMt.xy;
   #ifdef GFX_LOW
   return texture( uSSM, s );
@@ -7992,9 +7997,10 @@ float gfxSun( vec3 s ) {
   }
 #endif
 `;
-    C.lights_pars_begin = LIT + '#define GFX_LIT\n#ifndef TONE_MAPPING\nuniform vec4 uGfxK;\n#endif\nvarying vec4 vGfx;\nuniform highp sampler2DShadow uDSM;' + GFX_DYN + '\n#ifdef GFX_PX\nvarying vec3 vGfxP; varying vec3 vGfxN; uniform mat4 uSSMm; uniform vec4 uSSMt; uniform highp sampler2DShadow uSSM; uniform vec3 uAirO, uAirS, uAirH; uniform float uAirM; uniform highp sampler3D uAir;' + GFX_SSM + GFX_AIR + '\n#endif\n#endif\n' + C.lights_pars_begin;
+    C.lights_pars_begin = LIT + '#define GFX_LIT\n#ifndef TONE_MAPPING\nuniform vec4 uGfxK;\n#endif\nvarying vec4 vGfx;\nuniform highp sampler2DShadow uDSM; uniform sampler2D uDMk;' + GFX_DYN + '\n#ifdef GFX_PX\n#define GFX_MK\nvarying vec3 vGfxP; varying vec3 vGfxN; uniform mat4 uSSMm; uniform vec4 uSSMt; uniform highp sampler2DShadow uSSM; uniform sampler2D uSMk; uniform vec3 uAirO, uAirS, uAirH; uniform float uAirM; uniform highp sampler3D uAir;' + GFX_SSM + GFX_AIR + '\n#endif\n#endif\n' + C.lights_pars_begin;
     const L = 'lights_fragment_begin', a = C[L], i = a.indexOf('RE_Direct( directLight, geometry, material, reflectedLight );'); if (i < 0) throw new Error('gfx: points');
     C[L] = a.slice(0, i) + 'if ( directLight.visible ) ' + a.slice(i);   // the flash lights are off most of the time: then they cost nothing
+    rep(L, 'getPointLightInfo( pointLight, geometry, directLight );', 'directLight.visible = pointLight.color.r + pointLight.color.g + pointLight.color.b > 0.0;\n\t\tif ( directLight.visible ) getPointLightInfo( pointLight, geometry, directLight );'); rep(L, 'irradiance += getLightProbeIrradiance( lightProbe, geometry.normal );', '');   // (nothing here uses light probes)
     rep(L, 'IncidentLight directLight;', 'IncidentLight directLight;\n#ifdef GFX_LIT\n  vec4 gfxL = vGfx;\n  #ifdef GFX_PX\n  { vec3 gn = normalize( vGfxN ) * ( gl_FrontFacing ? 1.0 : -1.0 ); if ( uGfxK.x > 0.0 ) gfxL.a = gfxSun( ( uSSMm * vec4( vGfxP + gn * uSSMt.z, 1.0 ) ).xyz ); if ( uGfxK.y > 0.0 ) gfxL.rgb = gfxAir( vGfxP + gn * 0.3, gn ); }\n  #endif\n#endif');
     rep(L, 'getDirectionalLightInfo( directionalLight, geometry, directLight );', 'getDirectionalLightInfo( directionalLight, geometry, directLight );\n\t\t#if defined( GFX_LIT ) && UNROLLED_LOOP_INDEX == 0\n\t\tdirectLight.color *= mix( 1.0, gfxL.a, uGfxK.x );\n\t\t#endif');
     rep(L, '#if defined( RE_IndirectSpecular )', '#if defined( GFX_LIT ) && defined( RE_IndirectDiffuse )\n\tirradiance = mix( irradiance, gfxL.rgb * PI, uGfxK.y );\n#endif\n\n#if defined( RE_IndirectSpecular )');
@@ -8012,16 +8018,16 @@ float gfxSun( vec3 s ) {
   GFX.init = function (r) {
     const no = Store.get('chickenStrike.gfxOff', null); if (!r.capabilities.isWebGL2 || window.GFX_OFF || no && no === Updater.running()) return;
     try {
-      this.r = r; this.gl = r.getContext(); patch(); Lots.hook(r);
+      this.r = r; this.gl = r.getContext(); this.md = this.gl.getExtension('WEBGL_multi_draw'); patch(); Lots.hook(r);
       const air = new THREE.Data3DTexture(new Uint8Array(8).fill(180), 1, 1, 2); air.format = THREE.RGBAFormat; air.needsUpdate = true;   // (one grey cell until a map brings its own)
       this.air0 = air; this.dark = this.depthPic(4); this.deep0 = this.deepPic(4);
       this.U = {
         uGfxK: { value: V4x() }, uGfxT: { value: V4x(0.8, 1.06, 0, 0) }, uSSM: { value: this.dark.tex }, uSSMm: { value: new THREE.Matrix4() }, uSSMt: { value: V4x(1 / 1024, 1 / 1024, 0.05, 0) },
-        uDSM: { value: this.deep0.depthTexture }, uDSMm: { value: new THREE.Matrix4() }, uAir: { value: air }, uAirO: { value: V3x() }, uAirS: { value: V3x() }, uAirH: { value: V3x() }, uAirM: { value: 1 },
+        uDSM: { value: this.deep0.depthTexture }, uDMk: { value: this.white() }, uSMk: { value: this.black() }, uDSMm: { value: new THREE.Matrix4() }, uAir: { value: air }, uAirO: { value: V3x() }, uAirS: { value: V3x() }, uAirH: { value: V3x() }, uAirM: { value: 1 },
         uSunD: { value: SUN_V }, uSunC: { value: new THREE.Color(1, 1, 1) }, uFogC: { value: new THREE.Color() }, uFogS: { value: new THREE.Color(1, 0.86, 0.62) }, uFogP: { value: V4x(50, 190, 0.5, 0) },
         uPL: { value: [V4x(), V4x(), V4x(), V4x()] }, uPC: { value: [V3x(), V3x(), V3x(), V3x()] }, uPN: { value: 0 }, uDet: { value: null }, uTm: { value: 0 },
       };
-      const U = this.U; THREE.Material.prototype.onBuild = function (o, p) { if (!this.isShaderMaterial) for (const k of ['uGfxK', 'uGfxT', 'uSSM', 'uSSMm', 'uSSMt', 'uDSM', 'uAir', 'uAirO', 'uAirS', 'uAirH', 'uAirM']) p.uniforms[k] = U[k]; };
+      const U = this.U; THREE.Material.prototype.onBuild = function (o, p) { if (!this.isShaderMaterial) for (const k of ['uGfxK', 'uGfxT', 'uSSM', 'uSSMm', 'uSSMt', 'uDSM', 'uDMk', 'uSMk', 'uAir', 'uAirO', 'uAirS', 'uAirH', 'uAirM']) p.uniforms[k] = U[k]; };
       r.toneMapping = THREE.CustomToneMapping; this.on = true;
       r.domElement.addEventListener('webglcontextrestored', () => { try { this.again(); } catch (e) { console.error(e); } });
     } catch (e) { console.error(e); this.on = false; }
@@ -8033,14 +8039,11 @@ float gfxSun( vec3 s ) {
     const f = gl.createFramebuffer(); st.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0);
     if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('gfx: depth picture');
     st.bindFramebuffer(gl.FRAMEBUFFER, null); const tex = new THREE.Texture(), P = this.r.properties.get(tex); P.__webglTexture = t; P.__webglInit = true; const rt = new THREE.WebGLRenderTarget(S, S); this.r.setRenderTargetFramebuffer(rt, f);
-    const D = { tex, rt, S, raw: t, fbo: f, free: () => { gl.deleteFramebuffer(f); gl.deleteTexture(t); } }; const old = this.r.getRenderTarget(); this.r.setRenderTarget(rt); this.r.clear(false, true, false); this.r.setRenderTarget(old); return D;
+    const D = { tex, rt, S, raw: t, fbo: f, free: () => { gl.deleteFramebuffer(f); gl.deleteTexture(t); if (D.mask) D.mask.dispose(); } }; const old = this.r.getRenderTarget(); this.r.setRenderTarget(rt); this.r.clear(false, true, false); this.r.setRenderTarget(old); return D;
   };
   GFX.cmp = function (T) { const gl = this.gl; gl.texParameteri(T, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); gl.texParameteri(T, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL); gl.texParameteri(T, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(T, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(T, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(T, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); };
-  // a normal shadow target of the engine whose depth can be read (and compared) too: for the shadows of everything that moves
-  GFX.deepPic = function (S) {
-    const rt = new THREE.WebGLRenderTarget(S, S, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), d = rt.depthTexture = new THREE.DepthTexture(S, S, THREE.UnsignedIntType); d.minFilter = d.magFilter = THREE.LinearFilter;
-    const r = this.r, old = r.getRenderTarget(); r.setRenderTarget(rt); r.setClearColor(0xffffff, 1); r.clear(); r.setRenderTarget(old); r.state.activeTexture(this.gl.TEXTURE0); r.state.bindTexture(this.gl.TEXTURE_2D, r.properties.get(d).__webglTexture); this.cmp(this.gl.TEXTURE_2D); return rt;
-  };
+  // the same for the shadows of everything that moves: the engine draws into it like into its own (no colours: nobody looks at them, and a phone would carry four megabytes to and fro for every picture)
+  GFX.deepPic = function (S) { const D = this.depthPic(S, 24), rt = D.rt; rt.depthTexture = D.tex; rt.deep = true; rt.dispose = () => D.free(); return rt; };
 
   // ---------- the file with the light of a map ----------
   const inflate = async u => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
@@ -8069,7 +8072,7 @@ void main() {
   gl_Position = projectionMatrix * ( viewMatrix * vec4( position, 1.0 ) );
 }`, FS = `
 precision mediump float;
-uniform mediump sampler2DArray uBook; uniform sampler2D lm; uniform highp sampler2DShadow uSSM, uDSM; uniform highp mat4 uSSMm, uDSMm; uniform highp vec4 uSSMt, uFogP, uPL[ 4 ];
+uniform mediump sampler2DArray uBook; uniform sampler2D lm, uDMk; uniform highp sampler2DShadow uSSM, uDSM; uniform highp mat4 uSSMm, uDSMm; uniform highp vec4 uSSMt, uFogP, uPL[ 4 ];
 uniform vec3 uEmi, uSunC, uFogC, uFogS, uPC[ 4 ]; uniform highp vec3 uSunD; uniform highp vec4 uGfxK; uniform vec4 uGfxT; uniform float uLmM, uSpec; uniform int uPN;
 varying highp vec4 vUL; varying highp vec4 vW; varying mediump vec3 vN, vL; flat varying highp float vPg;
 #ifdef COLS
@@ -8091,20 +8094,20 @@ void main() {
   #endif
   // relief: brighter parts of the picture stand out a little
   #ifndef GFX_LOW
-  { highp float h = dot( tx, vec3( 0.35, 0.5, 0.15 ) ), k = uSSMt.w * ( 1.0 - smoothstep( 4.0, 22.0, D ) ); highp vec3 sx = dFdx( P ), sy = dFdy( P ), r1 = cross( sy, N ), r2 = cross( N, sx ); highp float dt = dot( sx, r1 ); highp vec3 g = sign( dt ) * ( dFdx( h ) * r1 + dFdy( h ) * r2 ), n2 = abs( dt ) * N - g * k; highp float l2 = dot( n2, n2 ); if ( l2 > 0.0 ) N = n2 * inversesqrt( l2 ); }
+  { highp float h = dot( tx, vec3( 0.35, 0.5, 0.15 ) ), hx = dFdx( h ), hy = dFdy( h ); highp vec3 sx = dFdx( P ), sy = dFdy( P ); if ( D < 22.0 ) { highp float k = uSSMt.w * ( 1.0 - smoothstep( 4.0, 22.0, D ) ); highp vec3 r1 = cross( sy, N ), r2 = cross( N, sx ); highp float dt = dot( sx, r1 ); highp vec3 g = sign( dt ) * ( hx * r1 + hy * r2 ), n2 = abs( dt ) * N - g * k; highp float l2 = dot( n2, n2 ); if ( l2 > 0.0 ) N = n2 * inversesqrt( l2 ); } }
   #endif
   vec4 m = texture2D( lm, vUL.zw );
   float nl = dot( N, uSunD ), sh = 0.0;
   if ( nl > 0.0 && m.a > 0.004 ) {
     sh = 1.0; if ( m.a < 0.996 ) sh = gfxSun( ( uSSMm * vec4( P + N0 * uSSMt.z, 1.0 ) ).xyz );
-    if ( uGfxK.w > 0.0 && sh > 0.0 && D < 48.0 ) { highp vec3 d = ( uDSMm * vec4( P + N0 * 0.03, 1.0 ) ).xyz; if ( d.x > 0.0 && d.y > 0.0 && d.x < 1.0 && d.y < 1.0 && d.z < 1.0 ) { highp float t = uGfxK.w; sh *= ( texture( uDSM, vec3( d.xy + vec2( t, t * 0.4 ), d.z ) ) + texture( uDSM, vec3( d.xy + vec2( -t * 0.8, t * 0.6 ), d.z ) ) + texture( uDSM, vec3( d.xy + vec2( t * 0.1, -t ), d.z ) ) ) * 0.3333; } }
+    if ( uGfxK.w > 0.0 && sh > 0.0 && D < 48.0 ) { highp vec3 d = ( uDSMm * vec4( P + N0 * 0.03, 1.0 ) ).xyz; if ( d.x > 0.0 && d.y > 0.0 && d.x < 1.0 && d.y < 1.0 && d.z < 1.0 && textureLod( uDMk, d.xy, 0.0 ).r > 0.5 ) { highp float t = uGfxK.w; sh *= ( texture( uDSM, vec3( d.xy + vec2( t, t * 0.4 ), d.z ) ) + texture( uDSM, vec3( d.xy + vec2( -t * 0.8, t * 0.6 ), d.z ) ) + texture( uDSM, vec3( d.xy + vec2( t * 0.1, -t ), d.z ) ) ) * 0.3333; } }
   }
   vec3 amb = ( m.rgb * m.rgb + vL * vL ) * uLmM; amb += vec3( 0.128, 0.122, 0.124 ) * clamp( 1.0 - amb.g * 2.4, 0.0, 1.0 ); vec3 L = uSunC * ( max( nl, 0.0 ) * sh ) + amb;
   if ( uPN > 0 ) for ( int i = 0; i < 4; i ++ ) { if ( i >= uPN ) break; highp vec3 d = uPL[ i ].xyz - P; highp float l = length( d ); float a = clamp( 1.0 - l / uPL[ i ].w, 0.0, 1.0 ); L += uPC[ i ] * ( a * a * max( dot( N, vec3( d / max( l, 0.001 ) ) ), 0.0 ) ); }
   vec3 c = alb * L + uEmi * tx;
   // a dull shine: sun glancing off, sky at a flat angle
   #ifndef GFX_LOW
-  { vec3 H = normalize( V + uSunD ); float g = uSpec * clamp( dot( alb, vec3( 1.2 ) ), 0.15, 1.0 ), f = 1.0 - max( dot( N, V ), 0.0 ); f *= f; f *= f; c += uSunC * ( sh * g * pow( max( dot( N, H ), 0.0 ), 26.0 ) * 0.34 ) + amb * ( f * g * 0.55 ); }
+  { float g = uSpec * clamp( dot( alb, vec3( 1.2 ) ), 0.15, 1.0 ), f = 1.0 - max( dot( N, V ), 0.0 ); f *= f; f *= f; c += amb * ( f * g * 0.55 ); if ( sh > 0.0 ) { vec3 H = normalize( V + uSunD ); c += uSunC * ( sh * g * pow( max( dot( N, H ), 0.0 ), 26.0 ) * 0.34 ); } }
   #endif
   c = pow( gfxTone( c ), vec3( 0.4545 ) );
   highp float z = - ( viewMatrix[ 0 ].z * P.x + viewMatrix[ 1 ].z * P.y + viewMatrix[ 2 ].z * P.z + viewMatrix[ 3 ].z ); float fo = smoothstep( uFogP.x, uFogP.y, z ), s2 = max( -dot( V, uSunD ), 0.0 ); s2 *= s2; s2 *= s2;
@@ -8118,7 +8121,7 @@ void main() {
   };
   GFX.mapMat = function (W, em, cols) {
     const U = this.U, D = {}, k = {}; if (W.def.detail) { this.detail(); D.DETAIL = ''; } if (App.qualityLevel() === 0) D.GFX_LOW = ''; if (cols) D.COLS = cols.length;
-    for (const n of ['uSSM', 'uSSMm', 'uSSMt', 'uDSM', 'uDSMm', 'uSunD', 'uSunC', 'uFogC', 'uFogS', 'uFogP', 'uGfxK', 'uGfxT', 'uPL', 'uPC', 'uPN', 'uDet']) k[n] = U[n];
+    for (const n of ['uSSM', 'uSSMm', 'uSSMt', 'uDSM', 'uDMk', 'uDSMm', 'uSunD', 'uSunC', 'uFogC', 'uFogS', 'uFogP', 'uGfxK', 'uGfxT', 'uPL', 'uPC', 'uPN', 'uDet']) k[n] = U[n];
     const M = new THREE.ShaderMaterial({ defines: D, uniforms: Object.assign({ uBook: W.bookU, lm: W.gfx.lmU, uLmM: { value: W.gfx.M * W.gfx.look.amb }, uEmi: { value: em || new THREE.Color(0, 0, 0) }, uSpec: { value: W.def.shine === undefined ? 1 : W.def.shine } }, cols ? { uCols: { value: cols } } : {}, k), vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide, toneMapped: false, extensions: { derivatives: true } }); W.gfx.mats.push(M); return M;
   };
   // the book: every page as big as the biggest picture (small ones are painted larger, wrapping round at the edges)
@@ -8136,7 +8139,16 @@ void main() {
     const an = r.extensions.get('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(T, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(isTouch ? 4 : 8, r.capabilities.getMaxAnisotropy())); st.unbindTexture();
     const tex = new THREE.DataArrayTexture(null, S, S, list.length), P = r.properties.get(tex); P.__webglTexture = t; P.__webglInit = true; this.err('book'); return tex;
   };
+  // Every scene of ours looks the same to the engine: one light of the sky, one sun with a shadow, three lamps, fog. Then one and the same shader does for the chicken in the menu, the gun in your hands,
+  // the pictures in the shop and everything in a match (each new shader is a freeze on a phone). A second sun becomes a lamp far away; lamps that are not needed are black, the fog is out of sight, and nobody draws the shadow
+  const sames = []; GFX.same = function (S, shadow) {
+    if (!this.on) return S; const D = [], P = []; S.traverse(l => { if (l.isDirectionalLight) D.push(l); else if (l.isPointLight) P.push(l); });
+    for (const l of D.splice(1)) { const p = new THREE.PointLight(0, l.intensity, 0, 1); p.color = l.color; p.position.copy(l.position).normalize().multiplyScalar(5000); l.parent.add(p); l.parent.remove(l); P.push(p); }
+    for (let i = P.length; i < 3; i++) S.add(new THREE.PointLight(0, 0)); if (!S.fog) S.fog = new THREE.Fog(0, 1e7, 2e7); if (shadow || !D[0]) return S;
+    D[0].shadow.map = { texture: this.white(), dispose() { } }; D[0].castShadow = App.qualityLevel() >= 1; S.userData.noShade = true; sames.push(D[0]); if (sames.length > 24) sames.splice(8, 1); return S;
+  };
   GFX.err = function (w) { const e = this.gl.getError(); if (e) throw new Error('gfx: ' + w + ' ' + e); };
+  GFX.black = function () { if (!this._b) { this._b = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); this._b.needsUpdate = true; } return this._b; };
   GFX.white = function () { if (!this._w) { this._w = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); this._w.needsUpdate = true; } return this._w; };
   // puts the light on a loaded map: its meshes are poured together by picture (and by place, so what is behind you is not drawn)
   GFX.attach = function (W, D) {
@@ -8157,7 +8169,7 @@ void main() {
     W.bookOf = [pages]; W.bookU = { value: this.makeBook(pages) }; const cols = pages.some(m => m.color.r < 0.985 || m.color.g < 0.985 || m.color.b < 0.985) ? pages.map(m => m.color.clone()) : null;
     let nv = 0, tri = 0, vi = 0; const B = new Map(), n = new THREE.Vector3(), nm = new THREE.Matrix3(), g1 = new THREE.Vector3(), g2 = new THREE.Vector3(), P3 = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], u = D.uv, vN = D.vl.length / 9, t2 = new THREE.Vector2();
     list.forEach((o, mi) => {
-      const g = o.geometry, I = g.index, Po = g.attributes.position, No = g.attributes.normal, Uv = g.attributes.uv, m = o.material, cnt = H.meshes[mi][0], skip = m.transparent || m.alphaTest > 0, pg = page.get(m), gl = !skip && glow(m), um = m.map ? m.map.matrix : null, N0 = Po.count; nm.getNormalMatrix(o.matrixWorld); if (skip) X.keep.push(o); else o.visible = false;
+      const g = o.geometry, I = g.index, Po = g.attributes.position, No = g.attributes.normal, Uv = g.attributes.uv, m = o.material, cnt = H.meshes[mi][0], skip = m.transparent || m.alphaTest > 0, pg = page.get(m), gl = !skip && glow(m), um = m.map ? m.map.matrix : null, N0 = Po.count; nm.getNormalMatrix(o.matrixWorld); if (skip) X.keep.push(o); else { o.visible = false; o.userData.poured = true; }
       // every corner of this mesh, moved to its place, once
       let WP, WN, WU; if (!skip) { WP = new Float32Array(N0 * 3); WN = new Float32Array(N0 * 3); WU = new Float32Array(N0 * 2); for (let i = 0; i < N0; i++) { n.fromBufferAttribute(Po, i).applyMatrix4(o.matrixWorld); WP[i * 3] = n.x; WP[i * 3 + 1] = n.y; WP[i * 3 + 2] = n.z; if (No) { n.fromBufferAttribute(No, i).applyMatrix3(nm).normalize(); WN[i * 3] = n.x; WN[i * 3 + 1] = n.y; WN[i * 3 + 2] = n.z; } if (Uv) { t2.fromBufferAttribute(Uv, i); if (um) t2.applyMatrix3(um); WU[i * 2] = t2.x; WU[i * 2 + 1] = t2.y; } } }
       for (let t = 0; t < cnt; t++, tri++) {
@@ -8184,7 +8196,7 @@ void main() {
       const g = new THREE.BufferGeometry(), c = b.nx.length; nv += c; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(b.p), 3)); g.setAttribute('nor', new THREE.BufferAttribute(new Int8Array(b.n), 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(b.u), 2)); g.setAttribute('uv2', new THREE.BufferAttribute(new Uint16Array(b.l), 2, true)); g.setAttribute('vl', new THREE.BufferAttribute(new Uint8Array(b.v), 4, true)); g.setIndex(new THREE.BufferAttribute(c > 65535 ? new Uint32Array(b.id) : new Uint16Array(b.id), 1)); g.computeBoundingSphere();
       if (!mats.has(b.m)) mats.set(b.m, this.mapMat(W, b.m && b.m.emissive.clone().multiplyScalar(b.m.emissiveIntensity), cols)); const o = new THREE.Mesh(g, mats.get(b.m)); o.matrixAutoUpdate = false; o.name = 'gfx'; o.userData.still = true; X.group.add(o);
     }
-    X.verts = nv; W.group.add(X.group);
+    X.verts = nv; W.group.add(X.group); this.union(W, X.group.children.slice());
   };
   // the light picture on the chip: the calculated light plus, in alpha, the sun looked up once for every spot — 1 shines, 0 does not, between — look closer
   GFX.lightPic = function (W) {
@@ -8193,9 +8205,9 @@ void main() {
     const vm = new THREE.ShaderMaterial({ uniforms: { lm: { value: src }, uSSM: U.uSSM, uSSMm: U.uSSMm, uSSMt: U.uSSMt }, vertexShader: 'attribute vec4 nor; attribute vec2 uv2; varying vec2 vU; varying vec3 vP; void main() { vU = uv2; vP = position + nor.xyz * 0.001; gl_Position = vec4( uv2 * 2.0 - 1.0, 0.0, 1.0 ); }',
       fragmentShader: 'uniform sampler2D lm; uniform highp sampler2DShadow uSSM; uniform highp mat4 uSSMm; uniform highp vec4 uSSMt; varying highp vec2 vU; varying highp vec3 vP; void main() { highp vec3 n = normalize( cross( dFdx( vP ), dFdy( vP ) ) ), s = ( uSSMm * vec4( vP, 1.0 ) ).xyz, b = ( uSSMm * vec4( vP + n * uSSMt.z, 1.0 ) ).xyz, c = ( uSSMm * vec4( vP - n * uSSMt.z, 1.0 ) ).xyz; highp float R = max( 1.6 * uSSMt.x, length( vec2( length( dFdx( s.xy ) ), length( dFdy( s.xy ) ) ) ) * 0.9 ); float a = 0.0; for ( int i = 0; i < 4; i ++ ) for ( int j = 0; j < 4; j ++ ) { highp vec2 o = ( vec2( float( i ), float( j ) ) / 1.5 - 1.0 ) * R; a += texture( uSSM, vec3( s.xy + o, min( b.z, c.z ) ) ); } a /= 16.0; gl_FragColor = vec4( texture2D( lm, vU ).rgb, a > 0.999 ? 1.0 : a < 0.001 ? 0.0 : 0.5 ); }', side: THREE.DoubleSide, depthTest: false, depthWrite: false, toneMapped: false, extensions: { derivatives: true } });
     const sc = new THREE.Scene(), q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), cp), cam = new THREE.Camera(), sw = [], old = r.getRenderTarget(), am = r.shadowMap.autoUpdate, ac = r.autoClear; q.frustumCulled = false; q.renderOrder = -1; sc.children.push(q);
-    for (const o of X.group.children) { sw.push([o, o.material]); o.material = vm; o.frustumCulled = false; sc.children.push(o); }
+    for (const o of X.group.children) { sw.push([o, o.material, o.frustumCulled]); o.material = vm; o.frustumCulled = false; sc.children.push(o); }
     r.shadowMap.autoUpdate = false; r.autoClear = false; r.setRenderTarget(rt); r.render(sc, cam); r.setRenderTarget(old); r.shadowMap.autoUpdate = am; r.autoClear = ac; sc.children.length = 0;
-    for (const [o, m] of sw) { o.material = m; o.frustumCulled = true; } cp.dispose(); vm.dispose(); q.geometry.dispose(); src.dispose(); X.lmU.value = rt.texture;
+    for (const [o, m, f] of sw) { o.material = m; o.frustumCulled = f; } cp.dispose(); vm.dispose(); q.geometry.dispose(); src.dispose(); X.lmU.value = rt.texture;
   };
   // ---------- shadows of the map: drawn once, from the sun ----------
   const v1 = new THREE.Vector3(), BIAS = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
@@ -8205,6 +8217,8 @@ void main() {
     if (!this.job && (W.stillNew || far > R * 0.15)) { W.stillNew = false; this.job = { at: new THREE.Vector3(c.x, Math.min(c.y, 20), c.z), k: 0 }; } const J = this.job; if (!J) return;
     if (this.sunPic(W, J.at, J)) { this.at = J.at; this.job = null; }
   };
+  // (both pictures at once, behind the loading screen)
+  GFX.slideSoon = function (W) { if (!this.on || !W.slide) return; const q = App.qualityLevel(), S = Math.min(this.r.capabilities.maxTextureSize, q === 0 ? 2048 : isTouch ? 3072 : 4096), b = isTouch ? 16 : 24; if (!this.sm || this.sm.S !== S) { if (this.sm) this.sm.free(); this.sm = this.depthPic(S, b); } if (!this.sm2 || this.sm2.S !== S) { if (this.sm2) this.sm2.free(); this.sm2 = this.depthPic(S, b); } for (const p of [this.sm, this.sm2]) if (!p.mask) p.mask = this.maskPic(S >> 4); };
   GFX.sunPic = function (W, at, job) {
     const r = this.r, q = App.qualityLevel(), S = Math.min(r.capabilities.maxTextureSize, q === 0 ? 2048 : isTouch ? 3072 : 4096), X = W.gfx, U = this.U;
     if (!this.sm || this.sm.S !== S) { if (this.sm) this.sm.free(); this.sm = this.depthPic(S, isTouch ? 16 : 24); job = null; } let pic = this.sm; const cut4 = Math.round(S / 1024);
@@ -8223,10 +8237,17 @@ void main() {
     const cut = m => { const k = m.map ? m.map.uuid : '-'; if (!cuts.has(k)) cuts.set(k, flat({ map: m.map, alphaTest: 0.5 })); return cuts.get(k); };
     if (X) { for (const o of X.group.children) { swap.push([o, o.material]); o.material = base; sc.children.push(o); } for (const o of X.keep) if (o.castShadow && o.material.alphaTest > 0) { swap.push([o, o.material]); o.material = cut(o.material); sc.children.push(o); } }
     else for (const o of W.still) if (o.visible || o.userData.wood) { o.visible = true; swap.push([o, o.material]); o.material = o.material.alphaTest > 0 ? cut(o.material) : base; sc.children.push(o); }
-    const rt = r.getRenderTarget(), am = r.shadowMap.autoUpdate, au = sc.matrixWorldAutoUpdate; r.shadowMap.autoUpdate = false; sc.matrixWorldAutoUpdate = false; r.setRenderTarget(Z); r.render(sc, cam); r.setRenderTarget(rt); r.shadowMap.autoUpdate = am; sc.matrixWorldAutoUpdate = au; sc.children.length = 0;
+    const rt = r.getRenderTarget(), am = r.shadowMap.autoUpdate, au = sc.matrixWorldAutoUpdate; r.shadowMap.autoUpdate = false; sc.matrixWorldAutoUpdate = false; if (!job || !job.done) { r.setRenderTarget(Z); r.render(sc, cam); } r.setRenderTarget(rt); r.shadowMap.autoUpdate = am; sc.matrixWorldAutoUpdate = au; sc.children.length = 0;
     for (const [o, m] of swap) { o.material = m; if (o.userData.wood) o.visible = false; }
-    if (job) { if (++job.k < cut4 * cut4) return false; Z.viewport.set(0, 0, S, S); Z.scissor.set(0, 0, S, S); Z.scissorTest = false; this.sm2 = this.sm; this.sm = pic; }
-    U.uSSM.value = this.sm.tex; U.uSSMm.value.copy(BIAS).multiply(whole).multiply(cam.matrixWorldInverse); U.uSSMt.value.set(1 / S, 1 / S, tex * 1.7, X ? X.look.relief : 0); return true;
+    if (job && ++job.k < cut4 * cut4) return false; if (!X) { if (!pic.mask) pic.mask = this.maskPic(S >> 4); if (job) { job.m = job.m || 0; this.sunMask(pic, job.m, 4); if (++job.m < 4) { job.k--; job.done = true; return false; } } else this.sunMask(pic, 0, 1); }
+    if (job) { Z.viewport.set(0, 0, S, S); Z.scissor.set(0, 0, S, S); Z.scissorTest = false; this.sm2 = this.sm; this.sm = pic; }
+    U.uSMk.value = !X && this.sm.mask ? this.sm.mask.texture : this.black(); U.uSSM.value = this.sm.tex; U.uSSMm.value.copy(BIAS).multiply(whole).multiply(cam.matrixWorldInverse); U.uSSMt.value.set(1 / S, 1 / S, tex * 1.7, X ? X.look.relief : 0); return true;
+  };
+  // squares of 16 x 16 dots of a shadow picture: 1 — there is nothing in it (nor right beside it), so the sun shines there for certain. In strips: a whole one at once is too much for one picture
+  GFX.maskPic = function (n) { return new THREE.WebGLRenderTarget(n, n, { format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false, generateMipmaps: false }); };
+  GFX.sunMask = function (pic, i, of) {
+    const r = this.r, n = pic.mask.width, h = n / of; let Q = this.maskQ; if (!Q) { Q = this.maskQ = { sc: new THREE.Scene(), cam: new THREE.Camera(), m: new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, uniforms: { uS: { value: null }, uT: { value: 1 } }, vertexShader: 'in vec3 position; void main() { gl_Position = vec4( position.xy, 0.0, 1.0 ); }', fragmentShader: 'precision highp float; uniform highp sampler2DShadow uS; uniform float uT; out vec4 o; void main() { vec2 c = floor( gl_FragCoord.xy ) * 16.0 + 8.0; float a = 0.0; for ( int j = 0; j < 10; j ++ ) for ( int i = 0; i < 10; i ++ ) a += texture( uS, vec3( ( c + ( vec2( float( i ), float( j ) ) - 4.5 ) * 2.0 ) * uT, 0.9999 ) ); o = vec4( a > 99.5 ? 1.0 : 0.0 ); }' }) }; const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), Q.m); q.frustumCulled = false; Q.sc.add(q); }
+    Q.m.uniforms.uS.value = pic.tex; Q.m.uniforms.uT.value = 1 / pic.S; const rt = r.getRenderTarget(), am = r.shadowMap.autoUpdate, ac = r.autoClear; r.shadowMap.autoUpdate = false; r.autoClear = false; pic.mask.viewport.set(0, 0, n, n); pic.mask.scissor.set(0, i * h, n, h); pic.mask.scissorTest = true; r.setRenderTarget(pic.mask); r.render(Q.sc, Q.cam); r.setRenderTarget(rt); r.shadowMap.autoUpdate = am; r.autoClear = ac;
   };
   // ---------- the sky: colours as they are seen, slow clouds, haze low down, a sun ----------
   const SKY_F = `uniform vec3 sunDir, top, mid, hor; uniform sampler2D uDet; uniform vec4 uCl; uniform float uTm; varying vec3 vW;
@@ -8336,7 +8357,39 @@ void main() {
       for (const o of L) { o.visible = false; o.userData.poured = true; } W.group.add(G); W.poured = G;
     } catch (e) { console.error(e); }
     // what stands still casts its shadow into the picture drawn once; the rest keeps the everyday one
-    if (P.still !== false) { W.still = []; const see = o => { if (o.isMesh && o.visible && !o.userData.poured && !moves(o)) { if (o.castShadow) { W.still.push(o); o.castShadow = false; } for (const m of [].concat(o.material)) if (o.receiveShadow && (m.isMeshStandardMaterial || m.isMeshLambertMaterial) && !(m.defines && m.defines.GFX_PX !== undefined)) { m.defines = Object.assign({}, m.defines, { GFX_PX: '' }); m.needsUpdate = true; } } }; root.traverse(see); if (W.poured) for (const o of W.poured.children) { if (o.castShadow) { W.still.push(o); o.castShadow = false; } } W.slide = P.slide || 0; if (!W.slide) { const bb = W.stillBox = new THREE.Box3(), b2 = new THREE.Box3(); for (const o of W.still) if (!P.box) bb.union(b2.setFromObject(o)); if (P.box) bb.set(new THREE.Vector3(...P.box[0]), new THREE.Vector3(...P.box[1])); } }
+    if (P.still !== false) { W.still = []; const see = o => { if (o.isMesh && o.visible && !o.userData.poured && !moves(o)) { if (o.castShadow) { W.still.push(o); o.castShadow = false; } for (const m of [].concat(o.material)) if (o.receiveShadow && (m.isMeshStandardMaterial || m.isMeshLambertMaterial) && !(m.defines && m.defines.GFX_PX !== undefined)) { m.defines = Object.assign({}, m.defines, { GFX_PX: '' }); m.needsUpdate = true; } } }; root.traverse(see); for (const r of W.also || []) { r.updateWorldMatrix(true, true); r.traverse(o => { o.matrixAutoUpdate = false; }); r.traverse(see); } if (W.poured) for (const o of W.poured.children) { if (o.castShadow) { W.still.push(o); o.castShadow = false; } } W.slide = P.slide || 0; if (!W.slide) { const bb = W.stillBox = new THREE.Box3(), b2 = new THREE.Box3(); for (const o of W.still) if (!P.box) bb.union(b2.setFromObject(o)); if (P.box) bb.set(new THREE.Vector3(...P.box[0]), new THREE.Vector3(...P.box[1])); } }
+    if (P.lots) for (const o of root.children) if (moves(o)) Lots.like(o);
+    if (P.union !== false) { const L = []; W.group.traverse(o => { if (o.isMesh && (o.name === 'poured' || !moves(o))) L.push(o); }); this.union(W, L); }
+  };
+  // ---------- a map in a few commands ----------
+  // Pieces of a map with the same surface go into one mesh: the engine prepares it once for a picture, and the chip is told in one go which pieces to draw — those that are in the picture, the near ones first
+  const uF = new THREE.Frustum(), uM = new THREE.Matrix4(), idn = e => { for (let i = 0; i < 16; i++) if (Math.abs(e[i] - (i % 5 ? 0 : 1)) > 1e-6) return false; return true; };
+  GFX.union = function (W, list) {
+    if (!this.on) return; const gl = this.gl, B = new Map(), still = new Set(W.still || []), lods = W.lods || [], inLod = new Set(); for (const l of lods) { inLod.add(l.m); if (l.f) inLod.add(l.f); }
+    for (const o of list) {
+      const m = o.material, g = o.geometry; if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || Array.isArray(m) || m.transparent || o.castShadow || o.children.length || o._lot !== undefined || !o.visible && !inLod.has(o) || o.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender || g.drawRange.count !== Infinity || g.morphAttributes.position || g.attributes.tangent) continue;
+      const names = Object.keys(g.attributes).sort(); if (names.some(k => g.attributes[k].isInterleavedBufferAttribute)) continue; o.updateWorldMatrix(true, false); const e = o.matrixWorld.elements, id = idn(e), own = Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') || m.isShaderMaterial; if (!id && !own && (!(g.attributes.position.array instanceof Float32Array) || g.attributes.normal && !(g.attributes.normal.array instanceof Float32Array))) continue;
+      const key = [m.id, names.map(k => { const a = g.attributes[k]; return k + a.itemSize + a.array.constructor.name + (a.normalized ? 'n' : ''); }).join(), still.has(o) ? 1 : 0, o.receiveShadow ? 1 : 0, o.renderOrder, o.userData.lowHide ? 1 : 0, own && !id ? e.map(x => x.toFixed(5)).join(' ') : ''].join('|'); (B.get(key) || B.set(key, []).get(key)).push(o);
+    }
+    for (const L of B.values()) {
+      if (L.length < 3) continue; const o0 = L[0], m = o0.material, bake = !(Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') || m.isShaderMaterial), names = Object.keys(o0.geometry.attributes), src = o => { const M = base.get(o.geometry.attributes.position); return M && M.find(q => q.e.every((x, i) => x === o.matrixWorld.elements[i])); }, base = new Map(); let nv = 0; for (const o of L) if (!src(o)) { const a = o.geometry.attributes.position; (base.get(a) || base.set(a, []).get(a)).push({ e: o.matrixWorld.elements.slice(), at: -1 }); nv += a.count; }   // (pieces cut out of one mesh share their corners)
+      const ni = L.reduce((s, o) => s + (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count), 0);
+      const G = new THREE.BufferGeometry(), arrs = {}, I = new Uint32Array(ni), P = [], v = new THREE.Vector3(), N = new THREE.Matrix3(); for (const k of names) { const a = o0.geometry.attributes[k]; arrs[k] = new a.array.constructor(nv * a.itemSize); G.setAttribute(k, new THREE.BufferAttribute(arrs[k], a.itemSize, a.normalized)); } let vb = 0, ib = 0;
+      for (const o of L) {
+        const g = o.geometry, A = g.attributes, c = A.position.count, M = o.matrixWorld, id = idn(M.elements), flip = bake && !id && M.determinant() < 0, B0 = src(o), fresh = B0.at < 0; if (fresh) { B0.at = vb; for (const k of names) arrs[k].set(A[k].array.subarray(0, c * A[k].itemSize), vb * A[k].itemSize); }
+        if (fresh && bake && !id) { const p = arrs.position, q = arrs.normal; N.getNormalMatrix(M); for (let i = vb; i < vb + c; i++) { v.set(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]).applyMatrix4(M); p[i * 3] = v.x; p[i * 3 + 1] = v.y; p[i * 3 + 2] = v.z; if (q) { v.set(q[i * 3], q[i * 3 + 1], q[i * 3 + 2]).applyMatrix3(N).normalize(); q[i * 3] = v.x; q[i * 3 + 1] = v.y; q[i * 3 + 2] = v.z; } } }
+        const x = g.index ? g.index.array : null, n = x ? g.index.count : c; for (let t = 0; t < n; t += 3) { const a = x ? x[t] : t, b = x ? x[t + 1] : t + 1, d = x ? x[t + 2] : t + 2; I[ib + t] = a + B0.at; I[ib + t + 1] = (flip ? d : b) + B0.at; I[ib + t + 2] = (flip ? b : d) + B0.at; }
+        if (!g.boundingSphere) g.computeBoundingSphere(); P.push({ a: ib, n, s: g.boundingSphere.clone().applyMatrix4(M), d: 0, visible: o.visible, o }); if (fresh) vb += c; ib += n;
+      }
+      G.setIndex(new THREE.BufferAttribute(I, 1)); G.computeBoundingSphere(); const U = new THREE.Mesh(G, m), vis = [], cnt = new Int32Array(P.length), off = new Int32Array(P.length); U.name = 'union'; U.matrixAutoUpdate = false; U.frustumCulled = false; U.receiveShadow = o0.receiveShadow; U.renderOrder = o0.renderOrder; U.userData.still = true; if (o0.userData.lowHide) U.userData.lowHide = true; if (!bake) U.matrix.copy(o0.matrixWorld); U.pieces = P;
+      U.onBeforeRender = (r, s, cam) => {
+        const all = !cam.isPerspectiveCamera && !cam.isOrthographicCamera, c = cam.matrixWorld.elements; let k = 0; if (!all) uF.setFromProjectionMatrix(uM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+        for (let i = 0; i < P.length; i++) { const p = P[i]; if (!p.visible || !all && !uF.intersectsSphere(p.s)) continue; const q = p.s.center; p.d = Math.sqrt((q.x - c[12]) ** 2 + (q.y - c[13]) ** 2 + (q.z - c[14]) ** 2) - p.s.radius; vis[k++] = p; } vis.length = k; if (k > 1) vis.sort((a, b) => a.d - b.d); G.setDrawRange(k ? vis[0].a : 0, k ? vis[0].n : 0);
+      };
+      U.onAfterRender = () => { const k = vis.length - 1, MD = GFX.md; if (k < 1) return; if (MD) { for (let i = 0; i < k; i++) { cnt[i] = vis[i + 1].n; off[i] = vis[i + 1].a * 4; } MD.multiDrawElementsWEBGL(gl.TRIANGLES, cnt, 0, gl.UNSIGNED_INT, off, 0, k); } else for (let i = 1; i <= k; i++) gl.drawElements(gl.TRIANGLES, vis[i].n, gl.UNSIGNED_INT, vis[i].a * 4); };
+      // the pieces take the place of the old meshes everywhere
+      const of = new Map(P.map(p => [p.o, p])); for (const l of lods) { if (of.has(l.m)) l.m = of.get(l.m); if (l.f && of.has(l.f)) l.f = of.get(l.f); } if (W.still && still.has(o0)) W.still = W.still.filter(o => !of.has(o)).concat(U); (idn(o0.parent.matrixWorld.elements) ? o0.parent : W.group).add(U); for (const p of P) { p.o.parent.remove(p.o); p.o = null; }
+    }
   };
   // ---------- which map is on ----------
   // only the map you play keeps its pictures in the chip's memory, another one gets them back when it is played again (a phone that runs out of it stutters)
@@ -8355,24 +8408,46 @@ void main() {
   };
   // another quality setting: the shine and relief of the map, and the size of its shadow picture
   GFX.fit = function (G, q) {
-    if (!this.on || this.q === q) return; const first = this.q === undefined; this.q = q; for (const k in G.worlds) { const X = G.worlds[k].gfx; if (X) for (const m of X.mats) { if (q === 0) m.defines.GFX_LOW = ''; else delete m.defines.GFX_LOW; m.needsUpdate = true; } }
+    if (!this.on || this.q === q) return; const first = this.q === undefined; this.q = q; for (const d of sames) d.castShadow = q >= 1; for (const k in G.worlds) { const X = G.worlds[k].gfx; if (X) for (const m of X.mats) { if (q === 0) m.defines.GFX_LOW = ''; else delete m.defines.GFX_LOW; m.needsUpdate = true; } }
     const W = G.world; if (first || !W) return; if (W.gfx) this.sunPic(W); else if (W.still && !W.slide) this.sunPic(W); this.at = this.job = null;
   };
   // the phone took the chip's memory away while the game was in the background: make everything of ours again
   GFX.again = function () {
-    if (!this.on) return; const U = this.U; Lots.lost(); this.sm = this.sm2 = null; this.at = this.job = null; this.dark = this.depthPic(4); this.deep0 = this.deepPic(4); U.uSSM.value = this.dark.tex; U.uDSM.value = this.deep0.depthTexture; const G = App.game; if (!G) return;
+    if (!this.on) return; const U = this.U; Lots.lost(); this.md = this.gl.getExtension('WEBGL_multi_draw'); U.uSMk.value = this.black(); this.sm = this.sm2 = null; this.at = this.job = null; this.dark = this.depthPic(4); this.deep0 = this.deepPic(4); U.uSSM.value = this.dark.tex; U.uDSM.value = this.deep0.depthTexture; const G = App.game; if (!G) return;
     for (const k in G.worlds) { const W = G.worlds[k]; if (W.bookOf && !W.rest) W.bookU.value = this.makeBook(...W.bookOf); if (W.gfx) { W.gfx.lmRt = null; W.gfx.lm.needsUpdate = true; W.gfx.air.needsUpdate = true; } } if (G.world) this.use(G, G.world); G.applySettings();
   };
-  // builds a scene's shaders side by side: the engine alone asks for the result after each one, so a phone built them one by one
-  GFX.build = function (scene, camera) {
-    const r = this.r || App.renderer, gl = r.getContext(), L = r.info.programs, n = L.length; if (!this.on || !gl.getExtension('KHR_parallel_shader_compile')) return r.compile(scene, camera);
-    const f = gl.getProgramParameter; gl.getProgramParameter = (p, k) => k === gl.ACTIVE_UNIFORMS ? 0 : f.call(gl, p, k); try { r.compile(scene, camera); } finally { delete gl.getProgramParameter; }
-    const fresh = new Set(L.slice(n)); if (!fresh.size) return; let C; gl.flush(); for (const p of fresh) { const u = p.getUniforms(), v = new (C = u.constructor)(gl, p.program); u.seq.push(...v.seq); Object.assign(u.map, v.map); }
-    const fix = m => { const P = r.properties.get(m), p = P.currentProgram; if (p && P.uniformsList && fresh.has(p)) P.uniformsList = C.seqWithValue(p.getUniforms().seq, P.uniforms); }; scene.traverse(o => { if (o.material) [].concat(o.material).forEach(fix); });
+  // Builds the shaders of everything in a scene (or only of what is under roots), in the light of that scene and in the way it will really be drawn. The chip builds them side by side and nobody waits:
+  // the first who needs one of them waits for that one. Gives back what is being built
+  GFX.build = function (scene, camera, roots) {
+    const r = this.r || App.renderer, gl = r.getContext(), L = r.info.programs, n = L.length, K = this.on && gl.getExtension('KHR_parallel_shader_compile'); if (!this.on) { r.compile(scene, camera); return []; }
+    const objs = [], seen = new Set(), S = flats.get(scene) || scene; for (const root of roots || [scene]) root.traverse(o => { if (!o.material || o.userData.poured || !o.visible && (o.name === 'lot' || o.name === 'flock')) return; let fresh = false;   // (an empty list, or one for the shadow picture only, is not drawn with this)
+      for (const m of [].concat(o.material)) if (m) { const k = m.id * 16 + (o.isInstancedMesh ? 1 : 0) + (o.instanceColor ? 2 : 0) + (o.isSkinnedMesh ? 4 : 0) + (o.geometry && o.geometry.attributes.color && o.geometry.attributes.color.itemSize === 4 ? 8 : 0); if (!seen.has(k)) { seen.add(k); fresh = true; if (m.side === 2 && m.transparent === true && m._one === undefined) single(m); } } if (fresh) objs.push(o); });
+    const f = gl.getProgramParameter, tr = S.traverse, tv = S.traverseVisible, fog = S.fog, env = S.environment, had = drawing; S.fog = scene.fog; S.environment = scene.environment; S.traverse = g => { for (const o of objs) g(o); }; S.traverseVisible = g => tv.call(scene, g); if (K) gl.getProgramParameter = (p, k) => k === gl.ACTIVE_UNIFORMS ? 0 : f.call(gl, p, k); drawing = true;
+    try { r.compile(S, camera); } finally { drawing = had; if (K) delete gl.getProgramParameter; delete S.traverse; delete S.traverseVisible; S.fog = fog; S.environment = env; }
+    const fresh = L.slice(n); for (const p of fresh) { p.usedTimes++; p._pin = true; } if (!this.fast && L.length) { this.fast = true; quick(r, L[0].getUniforms().constructor); } if (!K || !fresh.length) return fresh;
+    // who uses which: their lists of settings are filled in when the shader is there
+    const by = new Map(fresh.map(p => [p, []])); for (const o of objs) for (const m of [].concat(o.material)) { const p = m && r.properties.get(m).currentProgram; if (by.has(p)) by.get(p).push(m); }
+    for (const p of fresh) { const get = p.getUniforms, u = get(), C = u.constructor; p.getUniforms = () => { p.getUniforms = get; const v = new C(gl, p.program); u.seq.push(...v.seq); Object.assign(u.map, v.map); for (const m of by.get(p)) { const q = r.properties.get(m); if (q.currentProgram === p) q.uniformsList = C.seqWithValue(u.seq, q.uniforms); } return u; }; }
+    gl.flush(); return fresh;
   };
+  // The lights, the fog and our own settings are the same for everything in one picture. The engine sent them again for every other thing it drew (sixty numbers each time); now every shader gets them once
+  const SAME = new Set(['ambientLightColor', 'lightProbe', 'directionalLights', 'directionalLightShadows', 'directionalShadowMatrix', 'pointLights', 'pointLightShadows', 'spotLights', 'spotLightShadows', 'spotLightMatrix', 'hemisphereLights', 'rectAreaLights', 'fogColor', 'fogNear', 'fogFar', 'uGfxK', 'uGfxT', 'uSSMm', 'uSSMt', 'uAirO', 'uAirS', 'uAirH', 'uAirM', 'uDSMm', 'uSunD', 'uSunC', 'uFogC', 'uFogS', 'uFogP', 'uPL', 'uPC', 'uPN']); let stamp = 1;
+  const quick = (r, C) => {
+    const f = r.render, U = GFX.U; r.render = function (s, c) { stamp++; return f.call(this, s, c); };
+    C.upload = (gl, seq, values, tex) => {
+      let A = seq._a; if (A === undefined) { A = seq._a = []; seq._b = []; for (const u of seq) (SAME.has(u.id) && (!U[u.id] || U[u.id] === values[u.id]) ? A : seq._b).push(u); }
+      if (A.length > 0 && A[0]._st !== stamp) { A[0]._st = stamp; for (let i = 0; i < A.length; i++) A[i].setValue(gl, values[A[i].id].value, tex); }
+      const B = seq._b; for (let i = 0; i < B.length; i++) { const u = B[i], v = values[u.id]; if (v.needsUpdate !== false) u.setValue(gl, v.value, tex); }
+    };
+  };
+  // which of them are not ready yet (asking for a ready one costs nothing)
+  GFX.undone = function (list) { const gl = this.gl, K = gl && gl.getExtension('KHR_parallel_shader_compile'); return K ? list.filter(p => p.program && !gl.getProgramParameter(p.program, K.COMPLETION_STATUS_KHR)) : []; };
+  // a shader that was built once stays: the engine throws it away with its last user and builds the same one again in the next match
+  GFX.pin = function () { const r = this.r; if (this.on) for (const p of r.info.programs) if (!p._pin) { p._pin = true; p.usedTimes++; } };
   // did every shader come out right? If not: remember it for this version and start over with the old look (nothing is lost, only the menu loads once more)
-  GFX.check = function () {
-    if (!this.on) return true; const gl = this.gl; let bad = 0; for (const p of this.r.info.programs) if (p.program && !gl.getProgramParameter(p.program, gl.LINK_STATUS) && !gl.isContextLost()) { bad++; console.error('gfx: ' + p.name + ' ' + String(gl.getProgramInfoLog(p.program)).slice(0, 300)); } if (bad) this.fail(); return !bad;
+  // (all: wait also for the ones the chip is still building; otherwise they are asked the next time)
+  GFX.check = function (all) {
+    if (!this.on) return true; const gl = this.gl, L = this.r.info.programs, wait = new Set(all ? [] : this.undone(L.filter(p => !p._ok))); let bad = 0; for (const p of L) if (p.program && !p._ok && !wait.has(p) && !(p._ok = !!gl.getProgramParameter(p.program, gl.LINK_STATUS)) && !gl.isContextLost()) { bad++; console.error('gfx: ' + p.name + ' ' + String(gl.getProgramInfoLog(p.program)).slice(0, 300)); } if (bad) this.fail(); return !bad;
   };
   GFX.fail = function () { if (Store.get('chickenStrike.gfxOff', null) === Updater.running()) return; Store.set('chickenStrike.gfxOff', Updater.running()); Account.leaving = true; location.reload(); };
   // the light at a point, for the gun in your hands (the same sum the shaders do)
@@ -8392,7 +8467,7 @@ void main() {
   THREE.Object3D.prototype.updateMatrix = function () { um0.call(this); if (this._k !== undefined) this._k.P = 0; };   // (somebody asked for it by hand: look again)
   // a see-through thing with two sides is drawn twice by the engine, and both times it looks for its shader anew. Once is enough:
   // while the list is sorted such a material is «see-through», while it is drawn the engine is told «1», which is not quite the same as «true»
-  let drawing = false; const single = m => { m._one = true; let v = true; Object.defineProperty(m, 'transparent', { configurable: true, enumerable: true, get: () => v === true && drawing ? 1 : v, set: x => { v = x; } }); }; GFX.phase = on => { drawing = on; };
+  let drawing = false; const single = m => { m._one = true; let v = true; Object.defineProperty(m, 'transparent', { configurable: true, enumerable: true, get: () => v === true && drawing ? 1 : v, set: x => { v = x; } }); }; GFX.phase = on => { drawing = on; }; GFX.single = m => { if (m.side === 2 && m.transparent === true && m._one === undefined) single(m); };
   let list = null; const place = (o, f) => {
     let k = o._k; if (k === undefined) k = o._k = new Rec(o);
     if (o.matrixAutoUpdate) {
@@ -8435,7 +8510,7 @@ void main() {
   // what Lots needs to know about this picture
   const vw = { p: null, s: null, w: 0 }; GFX.view = function (G) { if (!this.on) return null; const L = G.sun, c = L.shadow.camera; vw.p = fr.planes; vw.s = L.castShadow && L.visible ? c.matrixWorldInverse.elements : null; vw.w = c.right + 3; return vw; };
   GFX.hand = function (G) {
-    if (!this.on) return; this.U.uGfxK.value.set(0, 0, G.world.gfx || G.world.def.tone ? 1 : 0, 0); if (!G.world.gfx) return; const P = G.player, p = G.camera.position, e = this.airAt(p.x, p.y, p.z); if (!e) return;
+    if (!this.on) return; this.U.uGfxK.value.set(0, 0, G.world.gfx || G.world.def.tone ? 1 : 0, 0); if (!G.world.gfx) return; const P = G.player, p = G.camera.position, e = this.airAt(p.x, p.y, p.z); if (!e || !P) return;
     const now = G.time; if (!(this.vmT > now - 0.12 && this.vmT <= now)) { this.vmT = now; this.vmS = P.alive && G.grid.raycast(p.x, p.y - 0.1, p.z, SUN_V.x, SUN_V.y, SUN_V.z, 60) === Infinity ? 1 : 0; } this.vmK = this.vmK === undefined ? this.vmS : this.vmK + (this.vmS - this.vmK) * 0.14;
     const s = this.vmK, S = G.world.gfx.sun; G.vmHemi.color.setRGB(e[0] * 0.85 + 0.1, e[1] * 0.85 + 0.09, e[2] * 0.85 + 0.075); G.vmHemi.groundColor.setRGB(e[3] * 0.45 + 0.04, e[4] * 0.45 + 0.035, e[5] * 0.45 + 0.03); G.vmHemi.intensity = 1; G.vmDir.color.setRGB(S[0], S[1], S[2]); G.vmDir.intensity = 0.18 + 0.7 * s;
   };
@@ -9734,20 +9809,22 @@ const GUN_MORE = {
 function gunTemplate(id, skin) { const S = skin && typeof SKINS !== 'undefined' && SKINS[skin]; return (S && S.model && S.gun === id && GUN_TEMPLATES['k_' + S.model]) || GUN_TEMPLATES[id]; }
 const GUN_TEMPLATES = {};
 function buildGunTemplates() {
-  for (const k of KNIFE_MODELS) {
+  // (each of them when it is first needed: all at once took a phone seconds before the menu could show)
+  const lazy = (key, make) => Object.defineProperty(GUN_TEMPLATES, key, { configurable: true, enumerable: true, get() { const g = make(); Object.defineProperty(GUN_TEMPLATES, key, { value: g, configurable: true, enumerable: true, writable: true }); return g; } });
+  for (const k of KNIFE_MODELS) lazy('k_' + k, () => {
     const b = new GunBuilder(); KNIFE_BUILD[k](b);
     const g = b.build(GUN_MATS); g.name = 'gun_knife_' + k;
     if (k === 'butterfly') { const bl = g.getObjectByName('blade'), h2 = g.getObjectByName('h2'); bl.add(h2); h2.position.set(0, -0.002, -0.004); }
     const m = new THREE.Object3D(); m.name = 'muzzle'; m.position.fromArray(GUN_META.knife.muzzle); g.add(m);
-    addSkinUVs(g); GUN_TEMPLATES['k_' + k] = g;
-  }
-  for (const id of GUN_ORDER) {
+    addSkinUVs(g); return g;
+  });
+  for (const id of GUN_ORDER) lazy(id, () => {
     const b = new GunBuilder(); GUN_BUILD[id](b); if (GUN_MORE[id]) GUN_MORE[id](b);
     const g = b.build(GUN_MATS); g.name = 'gun_' + id;
     const m = new THREE.Object3D(); m.name = 'muzzle'; m.position.fromArray(GUN_META[id].muzzle); g.add(m);
     if (id !== 'bomb') addSkinUVs(g);
-    GUN_TEMPLATES[id] = g;
-  }
+    return g;
+  });
 }
 let FLASH_TEX = null;
 function makeFlashTexture() {
@@ -9788,7 +9865,7 @@ function makeGunInstance(id, skin) {
   const s = id === 'shotgun' || id === 'sniper' || id === 'auto12' || id === 'deagle' || id === 'scout' ? 1.4 : id === 'pistol' || id === 'tec' ? 0.8 : id === 'mac' || id === 'p90' ? 0.65 : 1;
   if (!FLASH_GEO[s]) { const L = [new THREE.PlaneGeometry(0.16 * s, 0.16 * s)], o = new THREE.Object3D(); for (let i = 0; i < 2; i++) { o.position.set(0, 0, 0.06 * s); o.rotation.set(i * Math.PI / 2, Math.PI / 2, 0); o.updateMatrix(); L.push(new THREE.PlaneGeometry(0.26 * s, 0.13 * s).applyMatrix4(o.matrix)); } FLASH_GEO[s] = THREE.BufferGeometryUtils.mergeBufferGeometries(L, false); }
   flash.add(new THREE.Mesh(FLASH_GEO[s], fm)); flash.visible = false; muzzle.add(flash); Lots.add(flash);
-  return { root: g, muzzle, flash, slide: g.getObjectByName('slide'), pump: g.getObjectByName('pump'), drum: g.getObjectByName('drum'), spin: g.getObjectByName('spin'), mag: g.getObjectByName('mag'), bolt: g.getObjectByName('bolt'), lid: g.getObjectByName('lid'), belt: g.getObjectByName('belt'), eggs: eg || null, led: g.getObjectByName('led'), blade: g.getObjectByName('blade'), h1: g.getObjectByName('h1'), h2: g.getObjectByName('h2'), model: (S && S.gun === id && S.model) || null, id, tip: tip || tipT, tipB: tipB || tipBT };
+  return { root: g, muzzle, flash, slide: g.getObjectByName('slide'), pump: g.getObjectByName('pump'), drum: g.getObjectByName('drum'), spin: g.getObjectByName('spin'), mag: g.getObjectByName('mag'), bolt: g.getObjectByName('bolt'), lid: g.getObjectByName('lid'), belt: g.getObjectByName('belt'), eggs: eg || null, led: g.getObjectByName('led'), blade: g.getObjectByName('blade'), h1: g.getObjectByName('h1'), h2: g.getObjectByName('h2'), model: (S && S.gun === id && S.model) || null, id, wear: skin || '', tip: tip || tipT, tipB: tipB || tipBT };
 }
 
 // ---- 04a_guns2.js ----
@@ -11176,11 +11253,13 @@ function applySkin(root, skinId, gun) {
   });
 }
 // random paint for bots (they like to show off a bit)
-function botSkins(rng = Math.random) {
+// (pal: in one match there are two paints for every gun, so the phone makes thirty of them and not a hundred)
+function botSkins(rng = Math.random, pal = null) {
   const out = {};
   for (const g of SKIN_GUNS) {
     if (rng() > 0.35) continue;
-    const l = Object.values(SKINS).filter(s => s.gun === g && (s.rar === 'common' || s.rar === 'uncommon' || s.rar === 'rare' || (s.rar === 'epic' && rng() < 0.3)));
+    let l = pal && pal[g]; if (!l) l = Object.values(SKINS).filter(s => s.gun === g && (s.rar === 'common' || s.rar === 'uncommon' || s.rar === 'rare' || (s.rar === 'epic' && rng() < 0.3)));
+    if (pal && !pal[g]) { const two = []; for (let i = 0; i < 2 && l.length; i++) two.push(...l.splice(Math.floor(rng() * l.length), 1)); l = pal[g] = two; }
     if (l.length) out[g] = l[Math.floor(rng() * l.length)].id;
   }
   return out;
@@ -11731,7 +11810,7 @@ function makeGliderParts() {
   canopy.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); canopy.computeVertexNormals();
   return { canopy, handle: new THREE.CylinderGeometry(0.025, 0.025, 1.5, 6), mat: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: 0x4a3a36 }), dark: new THREE.MeshStandardMaterial({ color: 0x3e2723, roughness: 0.5 }) };
 }
-const _bandMats = {};
+let BAND_G = null; const _bandMats = {}, HAT_KEEP = {};   // (one band, one of every hat: the chickens share them)
 function bandMat(color) {
   if (!_bandMats[color]) _bandMats[color] = new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.05 });
   return _bandMats[color];
@@ -11789,14 +11868,14 @@ class ChickenRig {
   }
   setBand(color) {
     Pack.undo(this); this.bandCol = typeof color === 'string' ? TEAM_COLORS[color] : color;
-    if (this.band) { this.bandAnchor.remove(this.band); this.band.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); this.band = null; }
+    if (this.band) { this.bandAnchor.remove(this.band); this.band = null; }
     if (color == null) return;
-    const g = new THREE.Group(), mat = bandMat(typeof color === 'string' ? TEAM_COLORS[color] : color);
+    const mat = bandMat(typeof color === 'string' ? TEAM_COLORS[color] : color); if (BAND_G) { const b = new THREE.Group(); b.add(new THREE.Mesh(BAND_G, mat)); this.band = b; this.bandAnchor.add(b); return; } const g = new THREE.Group();
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.315, 0.027, 8, 36), mat); ring.rotation.x = Math.PI / 2 + 0.12; ring.scale.set(1, 1, 1.5); g.add(ring);
     const knot = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), mat); knot.position.set(0, -0.03, -0.31); g.add(knot);
     for (const s of [-1, 1]) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, 0.012), mat); t.position.set(s * 0.04, -0.1, -0.33); t.rotation.set(-0.35, 0, s * 0.35); g.add(t); }
     const mg = mergeGroup(g); mg.traverse(o => { if (o.isMesh) o.castShadow = false; });
-    this.band = mg; this.bandAnchor.add(mg);
+    BAND_G = mg.children[0].geometry; this.band = mg; this.bandAnchor.add(mg);
   }
   setGun(id, skin) {
     if (this.gun) { this.gunPitch.remove(this.gun.root); this.gun = null; }
@@ -11812,7 +11891,7 @@ class ChickenRig {
   setBack(on) {
     if (!!this.back === !!on) return;
     if (this.back) { this.lean.remove(this.back); this.back = null; return; }
-    const g = makeGunInstance('bomb').root; g.scale.setScalar(1.55);
+    const g = Pack.few(makeGunInstance('bomb').root, 'bomb'); g.scale.setScalar(1.55);
     g.rotation.set(-Math.PI / 2 + 0.25, 0, 0); g.position.set(0, 0.66, -0.33);
     g.traverse(o => { if (o.isMesh) o.castShadow = true; });
     this.back = g; this.lean.add(g);
@@ -11829,7 +11908,7 @@ class ChickenRig {
   }
   setHat(id) {
     Pack.undo(this); this.hatId = id;
-    if (this.hat) { this.hatAnchor.remove(this.hat); this.hat.traverse(o => { HAT_ANIM.delete(o); if (o.isMesh) o.geometry.dispose(); }); this.hat = null; }
+    if (this.hat) { this.hatAnchor.remove(this.hat); this.hat.traverse(o => { HAT_ANIM.delete(o); }); this.hat = null; }
     const def = HATS.find(h => h.id === id);
     const comb = def && def.id !== 'none' ? (def.comb ?? 0.25) : 1;
     this.combScale = comb;
@@ -11838,9 +11917,7 @@ class ChickenRig {
     if (def && def.apple) { if (APPLE_BASE) this.wearApple(); return; }
     if (def && def.char) { if (DEN_BASE) this.wearChar(); return; }
     if (!def || def.id === 'none') return;
-    const raw = buildHat(def.id), moving = raw.children.filter(o => o.userData.anim);
-    for (const o of moving) raw.remove(o);
-    this.hat = mergeGroup(raw); for (const o of moving) { this.hat.add(o); HAT_ANIM.add(o); }
+    this.hat = keepHat(def.id).clone(true); for (const o of this.hat.children) if (o.userData.anim) HAT_ANIM.add(o);
     this.hat.position.y = HAT_LIFT[def.id] ?? 0.08;
     this.hatAnchor.add(this.hat);
   }
@@ -11939,7 +12016,7 @@ class ChickenRig {
     const s = 1 + (st - 1) * k; b.scale.copy(r.s); if (A) b.scale.multiplyScalar(s); else b.scale.x *= s; this['rc' + side] = b; this['rp' + side] = r;
   }
   unreach() { for (const s of ['L', 'R']) { const b = this['rc' + s]; if (b) { b.position.copy(this['rp' + s].p); b.scale.copy(this['rp' + s].s); this['rc' + s] = null; } } }
-  dispose() { for (const g of [this.band, this.hat]) if (g) g.traverse(o => { HAT_ANIM.delete(o); if (o.isMesh) o.geometry.dispose(); }); }
+  dispose() { if (this.hat) this.hat.traverse(o => { HAT_ANIM.delete(o); }); }
   fire() { this.kick = 1; }
   doFlap() { this.flap = 1; }
   doHurt() { this.hurt = 1; this.beakOpen = 1; }
@@ -12053,6 +12130,12 @@ class ChickenRig {
   }
 }
 
+// the one hat of its kind that all others are copies of: its still parts in one piece for each material, its moving parts sharing their shapes
+function keepHat(id) {
+  let K = HAT_KEEP[id]; if (K) return K; const raw = buildHat(id), moving = raw.children.filter(o => o.userData.anim), like = new Map(); for (const o of moving) raw.remove(o); K = HAT_KEEP[id] = mergeGroup(raw);
+  for (const o of moving) { o.traverse(c => { if (!c.isMesh || !c.geometry.parameters) return; const k = c.geometry.type + JSON.stringify(c.geometry.parameters); if (like.has(k)) c.geometry = like.get(k); else like.set(k, c.geometry); }); K.add(o); }
+  return K;
+}
 // merge child meshes of a group per material (static parts only)
 function mergeGroup(group) {
   group.updateMatrixWorld(true);
@@ -12141,6 +12224,7 @@ function hatMats() {
   };
   const M = HAT_MATS;
   HAT_PULSE.push([M.neonC, 0.5, 1.1, 5.2, 0], [M.neonP, 0.5, 1.1, 5.2, Math.PI], [M.star, 0.25, 0.9, 2.6, 0.5], [M.halo, 0.9, 0.7, 2.0, 0], [M.horn2, 0.25, 0.6, 1.6, 0], [M.diam, 0.08, 0.35, 3.1, 0], [M.rubyB, 0.15, 0.35, 2.3, 1]);
+  for (const q of HAT_PULSE) q[0]._pulse = true;
   return HAT_MATS;
 }
 function taperTube(points, r0, r1, segs = 20, radial = 10) {
@@ -12354,7 +12438,7 @@ function buildHat(id) {
 // Things with a picture of their own, see-through or moving parts are left as they are.
 const Pack = { on: true, heads: new Map(), guns: new Map(), mats: {}, body: null, zbody: null };
 {
-  const SURF = ['park', 'brush', 'poly', 'paint', 'wood'], pv = new THREE.Vector3(), pn = new THREE.Vector3(), nm = new THREE.Matrix3(), pulse = () => { if (!Pack.pul) Pack.pul = new Set(HAT_PULSE.map(q => q[0])); return Pack.pul; };
+  const SURF = ['park', 'brush', 'poly', 'paint', 'wood'], nm = new THREE.Matrix3(), pulse = () => { if (!Pack.pul) Pack.pul = new Set(HAT_PULSE.map(q => q[0])); return Pack.pul; };
   // what a plain material comes down to (null: it can't be poured)
   const plain = m => {
     if (!m || m.transparent || m.alphaTest > 0 || m.map || pulse().has(m)) return null; const c = m.color;
@@ -12365,21 +12449,26 @@ const Pack = { on: true, heads: new Map(), guns: new Map(), mats: {}, body: null
   };
   const sq = x => clamp(Math.round(Math.sqrt(clamp(x, 0, 1)) * 255), 0, 255), by = x => clamp(Math.round(x * 255), 0, 255);
   // pours parts ({ g: geometry, M: its place, p: plain material, b: bone }) into one geometry; the same corner is kept once
-  function pour(parts, o = {}) {
-    let cap = 0; for (const q of parts) cap += q.g.index ? q.g.index.count : q.g.attributes.position.count;
+  // (guns of one kind differ only in their paint: what is poured for one of them is there for the others)
+  const poured = new Map(), num = x => Math.round(x * 1e5), told = q => { const e = q.M ? q.M.elements : null, p = q.p; return [q.g.id, q.g.drawRange.count, q.flip ? 1 : 0, e ? [e[0], e[1], e[2], e[4], e[5], e[6], e[8], e[9], e[10], e[12], e[13], e[14]].map(num).join() : '', p ? [...p.c, p.a, p.r, p.m, p.v, ...p.e, p.k].join() : ''].join('/'); };
+  function pour(parts, o = {}) { if (o.skin || o.uv) return pour0(parts, o); const k = parts.map(told).join('|'); let G = poured.get(k); if (!G) poured.set(k, G = pour0(parts, o)); return G; }
+  function pour0(parts, o) {
+    const many = g => Math.min(g.index ? g.index.count : g.attributes.position.count, g.drawRange.count); let cap = 0; for (const q of parts) cap += many(q.g);
     const P = new Float32Array(cap * 3), N = new Int8Array(cap * 4), U = o.uv ? new Float32Array(cap * 2) : null, C = new Uint8Array(cap * 4), R = new Uint8Array(cap * 4), E = new Uint8Array(cap * 4), SI = o.skin ? new Uint8Array(cap * 4) : null, SW = o.skin ? new Float32Array(cap * 4) : null, I = cap > 65535 ? new Uint32Array(cap) : new Uint16Array(cap);
-    const hs = 1 << Math.ceil(Math.log2(cap * 1.5 + 2)), head = new Int32Array(hs).fill(-1), next = new Int32Array(cap), own = new Int32Array(cap); let nv = 0, ni = 0;
+    const hs = 1 << Math.ceil(Math.log2(cap * 1.5 + 2)), head = new Int32Array(hs).fill(-1), next = new Int32Array(cap), own = new Int32Array(cap), one = new THREE.Matrix4().elements, flat = a => a.isInterleavedBufferAttribute || a.normalized || a.itemSize !== 3 ? Float32Array.from({ length: a.count * 3 }, (_, i) => i % 3 === 0 ? a.getX(i / 3) : i % 3 === 1 ? a.getY((i / 3) | 0) : a.getZ((i / 3) | 0)) : a.array; let nv = 0, ni = 0;
     parts.forEach((q, qi) => {
-      const g = q.g, ix = g.index, A = g.attributes, cnt = ix ? ix.count : A.position.count, M = q.M, flip = !!q.flip, p = q.p; if (M) nm.getNormalMatrix(M);
+      const g = q.g, ix = g.index ? g.index.array : null, A = g.attributes, cnt = many(g), M = q.M, flip = !!q.flip, p = q.p, e = M ? M.elements : one, pa = flat(A.position), na = A.normal ? flat(A.normal) : null, n9 = M ? nm.getNormalMatrix(M).elements : null, c0 = sq(p.c[0]), c1 = sq(p.c[1]), c2 = sq(p.c[2]), c3 = by(p.a), r0 = by(p.r), r1 = by(p.m), r2 = by(p.v / 2), r3 = p.k >= 0 ? 40 + p.k * 40 : 0, e0 = sq(p.e[0] / 4), e1 = sq(p.e[1] / 4), e2 = sq(p.e[2] / 4);
       for (let t = 0; t + 2 < cnt; t += 3) for (let j = 0; j < 3; j++) {
-        const w = t + (flip && j ? 3 - j : j), k = ix ? ix.getX(w) : w; pv.fromBufferAttribute(A.position, k); if (M) pv.applyMatrix4(M); if (A.normal) { pn.fromBufferAttribute(A.normal, k); if (M) pn.applyMatrix3(nm); pn.normalize(); } else pn.set(0, 1, 0);
-        const a = Math.fround(pv.x), b = Math.fround(pv.y), c = Math.fround(pv.z), x = Math.round(pn.x * 127), y = Math.round(pn.y * 127), z = Math.round(pn.z * 127), u = U ? Math.fround(A.uv ? A.uv.getX(k) : 0) : 0, v = U ? Math.fround(A.uv ? A.uv.getY(k) : 0) : 0;
+        const w = t + (flip && j ? 3 - j : j), k = ix ? ix[w] : w, px = pa[k * 3], py = pa[k * 3 + 1], pz = pa[k * 3 + 2]; let vx = px, vy = py, vz = pz, nx = 0, ny = 1, nz = 0;
+        if (M) { vx = e[0] * px + e[4] * py + e[8] * pz + e[12]; vy = e[1] * px + e[5] * py + e[9] * pz + e[13]; vz = e[2] * px + e[6] * py + e[10] * pz + e[14]; }
+        if (na) { nx = na[k * 3]; ny = na[k * 3 + 1]; nz = na[k * 3 + 2]; if (n9) { const a = nx, b = ny, c = nz; nx = n9[0] * a + n9[3] * b + n9[6] * c; ny = n9[1] * a + n9[4] * b + n9[7] * c; nz = n9[2] * a + n9[5] * b + n9[8] * c; } const l = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1); nx *= l; ny *= l; nz *= l; }
+        const a = Math.fround(vx), b = Math.fround(vy), c = Math.fround(vz), x = Math.round(nx * 127), y = Math.round(ny * 127), z = Math.round(nz * 127), u = U ? Math.fround(A.uv ? A.uv.getX(k) : 0) : 0, v = U ? Math.fround(A.uv ? A.uv.getY(k) : 0) : 0;
         const h = (Math.imul(Math.round(a * 5e4), 73856093) ^ Math.imul(Math.round(b * 5e4), 19349663) ^ Math.imul(Math.round(c * 5e4), 83492791) ^ Math.imul(x * 65599 + y * 257 + z, 2654435761 | 0)) >>> 0 & hs - 1;
         let f = head[h]; while (f >= 0 && !(own[f] === qi && P[f * 3] === a && P[f * 3 + 1] === b && P[f * 3 + 2] === c && N[f * 4] === x && N[f * 4 + 1] === y && N[f * 4 + 2] === z && (!U || U[f * 2] === u && U[f * 2 + 1] === v))) f = next[f];
         if (f < 0) {
-          f = nv++; next[f] = head[h]; head[h] = f; own[f] = qi; P[f * 3] = a; P[f * 3 + 1] = b; P[f * 3 + 2] = c; N[f * 4] = x; N[f * 4 + 1] = y; N[f * 4 + 2] = z; if (U) { U[f * 2] = u; U[f * 2 + 1] = v; }
-          C[f * 4] = sq(p.c[0]); C[f * 4 + 1] = sq(p.c[1]); C[f * 4 + 2] = sq(p.c[2]); C[f * 4 + 3] = by(p.a); R[f * 4] = by(p.r); R[f * 4 + 1] = by(p.m); R[f * 4 + 2] = by(p.v / 2); R[f * 4 + 3] = p.k >= 0 ? 40 + p.k * 40 : 0; E[f * 4] = sq(p.e[0] / 4); E[f * 4 + 1] = sq(p.e[1] / 4); E[f * 4 + 2] = sq(p.e[2] / 4);
-          if (SI) { if (A.skinIndex) for (let s = 0; s < 4; s++) { SI[f * 4 + s] = [A.skinIndex.getX(k), A.skinIndex.getY(k), A.skinIndex.getZ(k), A.skinIndex.getW(k)][s]; SW[f * 4 + s] = [A.skinWeight.getX(k), A.skinWeight.getY(k), A.skinWeight.getZ(k), A.skinWeight.getW(k)][s]; } else { SI[f * 4] = q.b; SW[f * 4] = 1; } }
+          f = nv++; next[f] = head[h]; head[h] = f; own[f] = qi; const f3 = f * 3, f4 = f * 4; P[f3] = a; P[f3 + 1] = b; P[f3 + 2] = c; N[f4] = x; N[f4 + 1] = y; N[f4 + 2] = z; if (U) { U[f * 2] = u; U[f * 2 + 1] = v; }
+          C[f4] = c0; C[f4 + 1] = c1; C[f4 + 2] = c2; C[f4 + 3] = c3; R[f4] = r0; R[f4 + 1] = r1; R[f4 + 2] = r2; R[f4 + 3] = r3; E[f4] = e0; E[f4 + 1] = e1; E[f4 + 2] = e2;
+          if (SI) { if (A.skinIndex) for (let s = 0; s < 4; s++) { SI[f4 + s] = [A.skinIndex.getX(k), A.skinIndex.getY(k), A.skinIndex.getZ(k), A.skinIndex.getW(k)][s]; SW[f4 + s] = [A.skinWeight.getX(k), A.skinWeight.getY(k), A.skinWeight.getZ(k), A.skinWeight.getW(k)][s]; } else { SI[f4] = q.b; SW[f4] = 1; } }
         }
         I[ni++] = f;
       }
@@ -12388,8 +12477,9 @@ const Pack = { on: true, heads: new Map(), guns: new Map(), mats: {}, body: null
     G.setIndex(new THREE.BufferAttribute(nv > 65535 ? I.slice(0, ni) : Uint16Array.from(I.subarray(0, ni)), 1)); G.computeBoundingSphere(); return G;
   }
   // parts that share one painted material keep it; only their corners are put together
-  function join(list) {
-    const L = list.map(q => { const g = q.g.index ? q.g.toNonIndexed() : q.g.clone(); for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'uvb'].includes(k)) g.deleteAttribute(k); for (const k of ['uv', 'uvb']) if (!g.attributes[k]) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); g.applyMatrix4(q.M); return g; });
+  function join(list) { const k = 'j' + list.map(told).join('|'); let G = poured.get(k); if (!G) poured.set(k, G = join0(list)); return G; }
+  function join0(list) {
+    const L = list.map(q => { let g = q.g.index ? q.g.toNonIndexed() : q.g.clone(); if (!q.g.index && q.g.drawRange.count < g.attributes.position.count) { const h = new THREE.BufferGeometry(), n = q.g.drawRange.count; for (const k in g.attributes) { const a = g.attributes[k]; h.setAttribute(k, new THREE.BufferAttribute(a.array.slice(0, n * a.itemSize), a.itemSize, a.normalized)); } g = h; } for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'uvb'].includes(k)) g.deleteAttribute(k); for (const k of ['uv', 'uvb']) if (!g.attributes[k]) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); g.applyMatrix4(q.M); return g; });
     return L.length > 1 ? THREE.BufferGeometryUtils.mergeBufferGeometries(L, false) : L[0];
   }
   // the one material: map — the chicken's own picture (how much of it shows is in the corner), env — reflections
@@ -12434,21 +12524,26 @@ float gsN( vec3 p ) { vec3 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2
     return { g: pour(parts, { uv: true, skin: true }), m: Pack.mat(sk.material.map, null, THREE.DoubleSide) };
   }
   const hide = (L, o) => { L.push(o); o.visible = false; };
-  // ---------- hat and team band: one mesh on the head ----------
+  // ---------- the hat: one mesh for each kind. Its glowing, see-through and moving parts and the band are the same for all chickens: they are drawn with their likes ----------
+  const hatMeshes = rig => { const L = []; const walk = o => { if (o.userData.anim) return; if (o.isMesh) L.push(o); for (const c of o.children) walk(c); }; if (rig.hat) walk(rig.hat); return L; };
   function makeHead(rig) {
-    const A = rig.hatAnchor.matrix.clone().invert(), parts = [], used = []; let i = 0;
-    const walk = (o, M, top) => { if (o.userData.anim) return; const W = M.clone().multiply((o.updateMatrix(), o.matrix)); if (o.isMesh) { const p = plain(o.material), k = i++; if (p && o.visible) { parts.push({ g: o.geometry, M: W, p, flip: W.determinant() < 0 }); used.push(k); } } for (const c of o.children) walk(c, W); };
-    if (rig.hat) walk(rig.hat, new THREE.Matrix4()); if (rig.band) walk(rig.band, A.multiply(rig.bandAnchor.matrix)); return parts.length ? { g: pour(parts), used } : null;
+    const parts = [], used = []; let i = 0; const walk = (o, M) => { if (o.userData.anim) return; const W = M.clone().multiply((o.updateMatrix(), o.matrix)); if (o.isMesh) { const p = plain(o.material), k = i++; if (p && o.visible) { parts.push({ g: o.geometry, M: W, p, flip: W.determinant() < 0 }); used.push(k); } } for (const c of o.children) walk(c, W); };
+    walk(rig.hat, new THREE.Matrix4()); return parts.length ? { g: pour(parts), used } : null;
   }
-  const headMeshes = rig => { const L = []; const walk = o => { if (o.userData.anim) return; if (o.isMesh) L.push(o); for (const c of o.children) walk(c); }; if (rig.hat) walk(rig.hat); if (rig.band) walk(rig.band); return L; };
+  // (for the loading screen: the body, and a hat as it will be drawn)
+  Pack.bodies = function (z) { if (!GFX.on || !this.on) return; if (!this.body) this.body = makeBody(false); if (z && !this.zbody) this.zbody = makeBody(true); };
+  Pack.hat = function (id) { const d = HATS.find(h => h.id === id), g = new THREE.Group(); if (!d || d.char || !GFX.on || !this.on) return g; const hat = keepHat(id).clone(true); hat.position.y = HAT_LIFT[id] ?? 0.08; let H = this.heads.get(id); if (H === undefined) this.heads.set(id, H = makeHead({ hat })); if (H) { const L = hatMeshes({ hat }); for (const k of H.used) L[k].visible = false; g.add(new THREE.Mesh(H.g, this.mat(null, GUN_ENV, THREE.DoubleSide))); } g.add(hat); return Lots.add(g); };
   Pack.dress = function (rig) {
     const L = rig.pkOff = [], z = !!rig.zombie, B = z ? this.zbody || (this.zbody = makeBody(true)) : this.body || (this.body = makeBody(false)), sk = rig.own.find(o => o.isSkinnedMesh), m = new THREE.SkinnedMesh(B.g, B.m); m.position.copy(sk.position); m.quaternion.copy(sk.quaternion); m.scale.copy(sk.scale); m.bind(sk.skeleton, sk.bindMatrix); m.frustumCulled = false; m.castShadow = true; m.userData.pack = true; sk.parent.add(m); Lots.body(m); rig.pk = [m];
     for (const o of rig.own) hide(L, o);
-    const key = (rig.hat ? rig.hatId : '-') + '|' + (rig.band ? rig.bandCol : '-'); let H = this.heads.get(key); if (H === undefined) this.heads.set(key, H = makeHead(rig));
-    if (H) { const h = new THREE.Mesh(H.g, this.mat(null, GUN_ENV, THREE.DoubleSide)), M = headMeshes(rig); h.frustumCulled = false; h.castShadow = true; h.userData.pack = true; rig.hatAnchor.add(h); Lots.add(h); rig.pk.push(h); for (const k of H.used) if (M[k]) hide(L, M[k]); }
+    if (rig.hat) {
+      let H = this.heads.get(rig.hatId); if (H === undefined) this.heads.set(rig.hatId, H = makeHead(rig));
+      if (H) { const h = new THREE.Mesh(H.g, this.mat(null, GUN_ENV, THREE.DoubleSide)), M = hatMeshes(rig); h.frustumCulled = false; h.castShadow = true; h.userData.pack = true; rig.hatAnchor.add(h); Lots.add(h); rig.pk.push(h); for (const k of H.used) if (M[k]) hide(L, M[k]); }
+    }
+    rig.pkLot = [rig.hat, rig.band].filter(Boolean); for (const o of rig.pkLot) Lots.add(o);
   };
   // back to the separate parts (a new hat, a new skin, a golden boss…)
-  Pack.undo = function (rig) { if (!rig.pk) return; for (const m of rig.pk) m.parent && m.parent.remove(m); for (const o of rig.pkOff) o.visible = true; rig.pk = rig.pkOff = null; };
+  Pack.undo = function (rig) { if (!rig.pk) return; for (const m of rig.pk) m.parent && m.parent.remove(m); for (const o of rig.pkOff) o.visible = true; for (const o of rig.pkLot) Lots.free(o); rig.pk = rig.pkOff = rig.pkLot = null; };
   // ---------- a gun some way off: its small parts poured together ----------
   function makeGun(id, skin) {
     const S = skin && SKINS[skin]; if (id === 'knife' || S && (S.sing || S.liq || S.div || S.aura || S.trail)) return null; const gi = makeGunInstance(id, skin), root = gi.root, parts = [], same = new Map(), used = []; let i = 0, bad = false;
@@ -12457,12 +12552,12 @@ float gsN( vec3 p ) { vec3 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2
   }
   // ---------- a gun in your hands: every part that moves goes on moving, but is one mesh (one more for each picture on it) ----------
   const tights = new Map();
-  function makeTight(id, skin) {
-    const S = skin && SKINS[skin]; if (id === 'knife' || S && (S.sing || S.liq || S.div || S.aura || S.trail)) return null; const gi = makeGunInstance(id, skin), out = [], keep = [gi.eggs, gi.led]; gi.fp = true; rlLive(gi, true);
+  function makeTight(id, skin, rest) {
+    const S = skin && SKINS[skin]; if (id === 'knife' || S && (S.sing || S.liq || S.div || S.aura || S.trail)) return null; const gi = makeGunInstance(id, skin), out = [], keep = [gi.eggs, gi.led]; gi.fp = true; if (!rest) rlLive(gi, true);   // (rest: nothing has stepped out of the body of the gun)
     const walk = (o, path) => {
       if (o === gi.flash) return; if (o !== gi.belt) {
         const parts = [], used = [], same = new Map(); o.children.forEach((c, i) => {
-          if (!c.isMesh || !c.visible || c.children.length || keep.includes(c) || c.userData.anim || c.geometry.drawRange.count !== Infinity || c.geometry.drawRange.start) return; c.updateMatrix(); const m = c.material, p = plain(m);
+          if (!c.isMesh || !c.visible || c.children.length || keep.includes(c) || c.userData.anim || !c.geometry.userData.main && (c.geometry.drawRange.count !== Infinity || c.geometry.drawRange.start)) return; c.updateMatrix(); const m = c.material, p = plain(m);
           if (p) { parts.push({ g: c.geometry, M: c.matrix, p, flip: c.matrix.determinant() < 0 }); used.push(i); } else if (!m.transparent && m.isMeshStandardMaterial && m.map && c.matrix.determinant() > 0) { const L = same.get(m.uuid) || []; L.push({ g: c.geometry, M: c.matrix, i }); same.set(m.uuid, L); L.m = m; }
         });
         const add = []; if (parts.length > 1) add.push({ g: pour(parts), m: Pack.mat(null, GUN_ENV, THREE.FrontSide) }); else used.length = 0; for (const L of same.values()) if (L.length > 1) { add.push({ g: join(L), m: L.m }); for (const q of L) used.push(q.i); } if (add.length) out.push({ path, used, add });
@@ -12471,7 +12566,7 @@ float gsN( vec3 p ) { vec3 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2
     };
     walk(gi.root, []); return out.length ? out : null;
   }
-  Pack.tight = function (id, skin) { const k = id + '|' + (skin || ''); let T = tights.get(k); if (T === undefined) tights.set(k, T = GFX.on && this.on ? makeTight(id, skin) : null); return T; };
+  Pack.tight = function (id, skin, rest) { const k = id + '|' + (skin || '') + (rest ? '|r' : ''); let T = tights.get(k); if (T === undefined) tights.set(k, T = GFX.on && this.on ? makeTight(id, skin, rest) : null); return T; };
   Pack.tighten = function (gun, id, skin) {
     let T = null; try { T = this.tight(id, skin); } catch (e) { console.error(e); } if (!T) return; const todo = T.map(t => { let o = gun.root; for (const i of t.path) o = o.children[i]; return [o, t.used.map(i => o.children[i]), t.add]; });
     for (const [o, L, add] of todo) { for (const c of L) c.visible = false; for (const q of add) { const m = new THREE.Mesh(q.g, q.m); m.userData.pack = true; o.add(m); } }
@@ -12481,9 +12576,30 @@ float gsN( vec3 p ) { vec3 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2
     if (!GFX.on || !this.on) return makeGunInstance(id).root; let K = this.guns.get(id + '|'); if (K === undefined) this.guns.set(id + '|', K = makeGun(id)); if (!K) return makeGunInstance(id).root; const g = new THREE.Group(); for (const q of K.out) g.add(new THREE.Mesh(q.g, q.m)); return g;
   };
   const gunMeshes = gun => { const L = []; const walk = o => { if (o === gun.flash) return; if (o.isMesh) L.push(o); for (const c of o.children) walk(c); }; for (const c of gun.root.children) walk(c); return L; };
+  // a group whose parts never move against each other (a magazine on the ground), in as few meshes as possible; worked out once for each kind
+  const fews = new Map(); Pack.few = function (group, key) {
+    if (!GFX.on || !this.on) return group; let R = fews.get(key); if (R === undefined) {
+      const parts = [], same = new Map(), one = []; let ok = true; const walk = (o, M) => { if (!o.visible) return; if (o.isMesh) { const m = o.material, p = plain(m), q = { g: o.geometry, M, p, flip: M.determinant() < 0 }; if (p) parts.push(q); else if (!m.isMeshStandardMaterial && !m.isMeshBasicMaterial || q.flip) ok = false; else { if (!same.has(m)) same.set(m, []); same.get(m).push(q); } } for (const c of o.children) walk(c, M.clone().multiply((c.updateMatrix(), c.matrix))); };
+      walk(group, new THREE.Matrix4()); if (parts.length) one.push({ g: pour(parts), m: Pack.mat(null, GUN_ENV, THREE.FrontSide) }); for (const [m, L] of same) one.push({ g: join(L), m }); fews.set(key, R = ok && one.length ? one : null);
+    }
+    return R ? dress(group, R) : group;
+  };
+  const dress = (group, R) => {
+    const G = new THREE.Group(); G.position.copy(group.position); G.quaternion.copy(group.quaternion); G.scale.copy(group.scale); for (const q of R) { const m = new THREE.Mesh(q.g, q.m); m.castShadow = true; G.add(m); } return Lots.add(G);
+  };
+  // the magazine of a gun: m — its copy, where it is and how big
+  Pack.mag = function (m, id, skin) { const key = 'mag|' + id + '|' + (skin || ''); if (!fews.has(key) && GFX.on && this.on) { const g = makeGunInstance(id, skin || null).mag; g.visible = true; this.few(g, key); } const R = fews.get(key); return R ? dress(m, R) : m; };
+  // how a gun in somebody's wings is drawn. 1: all of it poured together; close by, or while something on it moves: every part that moves is one mesh — 2: it is being reloaded, 3: it is not; 0: part by part
   Pack.gun = function (gun, id, skin, far) {
-    if (gun.far === undefined) { const key = id + '|' + (skin || ''); let K = this.guns.get(key); if (K === undefined) this.guns.set(key, K = makeGun(id, skin)); gun.far = K && { on: false, K, det: gunMeshes(gun).filter((_, i) => K.used.includes(i)), add: K.out.map(q => { const m = new THREE.Mesh(q.g, q.m); m.castShadow = true; m.visible = false; m.userData.pack = true; return m; }), vis: null }; if (gun.far) { gun.root.add(...gun.far.add); for (const m of gun.far.add) Lots.add(m); } }
-    const F = gun.far; if (!F || F.on === far) return; F.on = far; if (far) { F.vis = F.det.map(o => o.visible); for (const o of F.det) o.visible = false; } else F.det.forEach((o, i) => { o.visible = F.vis[i]; }); for (const m of F.add) m.visible = far;
+    if (gun.far === undefined) { const key = id + '|' + (skin || ''); let K = this.guns.get(key); if (K === undefined) this.guns.set(key, K = makeGun(id, skin)); gun.far = K && { st: 0, K, det: gunMeshes(gun).filter((_, i) => K.used.includes(i)), add: K.out.map(q => { const m = new THREE.Mesh(q.g, q.m); m.castShadow = true; m.visible = false; m.userData.pack = true; return m; }), vis: null, hid: {}, put: {} }; if (gun.far) { gun.root.add(...gun.far.add); for (const m of gun.far.add) Lots.add(m); } }
+    if (id === 'knife' && !gun.lots) { gun.lots = 1; const S = skin && SKINS[skin]; if (!(S && (S.sing || S.liq || S.div || S.aura || S.trail))) Lots.add(gun.root); }   // (knives of one kind are drawn with their likes)
+    const F = gun.far; if (!F) return; const st = far ? 1 : gun.live ? 2 : 3; if (F.st === st) return;
+    if (F.st === 1) { F.det.forEach((o, i) => { o.visible = F.vis[i]; }); for (const m of F.add) m.visible = false; } else if (F.st > 1) { for (const o of F.hid[F.st]) o.layers.mask = 1; for (const m of F.put[F.st]) m.visible = false; } F.st = st;
+    if (st === 1) { F.vis = F.det.map(o => o.visible); for (const o of F.det) o.visible = false; for (const m of F.add) m.visible = true; }
+    else {
+      let P = F.put[st], H = F.hid[st]; if (!P) { P = F.put[st] = []; H = F.hid[st] = []; const T = this.tight(id, skin, st === 3); if (T) for (const t of T) { let o = gun.root; for (const i of t.path) o = o.children[i]; for (const i of t.used) H.push(o.children[i]); for (const q of t.add) { const m = new THREE.Mesh(q.g, q.m); m.castShadow = true; m.userData.pack = true; o.add(m); Lots.add(m); P.push(m); } } }
+      for (const o of H) o.layers.mask = 0; for (const m of P) m.visible = true;
+    }
   };
   // ---------- every frame, for every chicken in the picture ----------
   // (a kind of hat or gun not seen before takes a moment to pour: at most one of them in a few frames, the rest wait as separate parts)
@@ -12492,9 +12608,9 @@ float gsN( vec3 p ) { vec3 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2
   Pack.warm = function (G) { if (!GFX.on || !this.on) return; for (const a of G.actors) { busy = 0; this.tick(a, 99); busy = 0; this.tick(a, 0); } busy = 0; };
   Pack.tick = function (a, d) {
     if (!this.on) return; const rig = a.rig;
-    if (rig.own) { const no = a.goldBoss || rig.charParts || rig.own.some(o => o.material !== o.pm0); if (no) { if (rig.pk) this.undo(rig); } else if (!rig.pk && fresh(this.heads, (rig.hat ? rig.hatId : '-') + '|' + (rig.band ? rig.bandCol : '-'))) try { this.dress(rig); } catch (e) { console.error(e); this.on = false; } }
+    if (rig.own) { const no = a.goldBoss || rig.charParts || rig.own.some(o => o.material !== o.pm0); if (no) { if (rig.pk) this.undo(rig); } else if (!rig.pk && (!rig.hat || fresh(this.heads, rig.hatId))) try { this.dress(rig); } catch (e) { console.error(e); this.on = false; } }
     const g = rig.gun; if (g && rig.gunId && (g.far !== undefined || d > 1.9 && fresh(this.guns, rig.gunId + '|' + (rig.gunSkin || '')))) try {
-      const w = g.far && g.far.on ? 0.3 : 0, still = d > 1.9 - w && !(a.reloadT > 0) && !rig.rlT && (d > 3.8 - w || !g.drum && !g.spin && !g.belt && (!g.slide || g.slide.position.z === 0) && (!g.pump || Math.abs(g.pump.position.z - 0.34) < 0.001)); this.gun(g, rig.gunId, rig.gunSkin, still);
+      const w = g.far && g.far.st === 1 ? 0.3 : 0, still = d > 1.9 - w && !(a.reloadT > 0) && !rig.rlT && (d > 3.8 - w || !g.drum && !g.spin && !g.belt && (!g.slide || g.slide.position.z === 0) && (!g.pump || Math.abs(g.pump.position.z - 0.34) < 0.001)); this.gun(g, rig.gunId, rig.gunSkin, still);
     } catch (e) { console.error(e); this.on = false; }
   };
   // cars and loot: plain coloured boxes become one mesh with the colours in its corners (key: such a set is made once)
@@ -12528,23 +12644,42 @@ const Lots = { on: true, S: new Map(), cur: null };
 {
   const own = m => Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile'), id = t => t ? t.id || t.uuid : 0;
   // the kind of surface, without its colour (a shader of its own: only the very same material)
-  const sig = m => m._ls || (m._ls = own(m) ? 'u' + m.id : [m.type, id(m.map), id(m.envMap), m.envMapIntensity, m.roughness, m.metalness, m.emissive ? m.emissive.getHex() + '*' + m.emissiveIntensity : 0, m.side, m.transparent ? 't' : 0, m.blending, m.depthWrite ? 1 : 0, m.depthTest ? 1 : 0, m.polygonOffset ? m.polygonOffsetFactor + '/' + m.polygonOffsetUnits : 0, m.toneMapped ? 1 : 0, m.fog ? 1 : 0, m.vertexColors ? 1 : 0, m.flatShading ? 1 : 0, m.alphaTest, m.defines ? Object.entries(m.defines).join() : ''].join('|'));
+  const sig = m => m._ls || (m._ls = own(m) ? 'u' + m.id : m._pulse ? 'p' + m.id : [m.type, id(m.map), id(m.envMap), m.envMapIntensity, m.roughness, m.metalness, m.emissive ? m.emissive.getHex() + '*' + m.emissiveIntensity : 0, m.side, m.transparent ? 't' : 0, m.blending, m.depthWrite ? 1 : 0, m.depthTest ? 1 : 0, m.polygonOffset ? m.polygonOffsetFactor + '/' + m.polygonOffsetUnits : 0, m.toneMapped ? 1 : 0, m.fog ? 1 : 0, m.vertexColors ? 1 : 0, m.flatShading ? 1 : 0, m.alphaTest, m.defines ? Object.entries(m.defines).join() : ''].join('|'));
   const arr = (n, s) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * s), s); a.setUsage(THREE.DynamicDrawUsage); return a; };
   const grow = (B, cap) => {
     const im = B.im, big = (a, s) => { const b = arr(cap, s); if (a && a.array) b.array.set(a.array); return b; }; im.instanceMatrix = B.mat = big(B.mat, 16); if (B.col) B.col = im.instanceColor = big(B.col, 3); if (B.op) { B.op = big(B.op, 1); im.geometry.setAttribute('aOp', B.op); } B.cap = cap; B.ver.length = 0; B.who.length = 0;
   };
   // one list of places: what the picture shows (and a second one for what the shadow picture shows)
   const list = (S, g, m, col, op, mir) => { const im = new THREE.InstancedMesh(g, m, 0), B = { im, n: 0, cap: 0, who: [], ver: [], d: 0, c: 0, o: 0, col, op }; im.count = 0; im.visible = false; im.frustumCulled = false; im.matrixAutoUpdate = false; im.name = 'lot'; im.userData.still = true; B.mir = mir; if (mir) { im.matrix.makeScale(-1, 1, 1); im.matrixWorld.copy(im.matrix); } grow(B, 8); S.g.add(im); return B; };
-  const LD = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });   // (its own: the engine's one would be switched to and fro)
+  // Shadows of things that move: only depth counts, so four tiny shaders do for everything (the engine has another one for every side, picture and number of lamps, and changes them for every second thing)
+  const BONE = 'mat4 bone( float i ) { int c = int( i + 0.5 ) * 4, w = boneTextureSize; ivec2 p = ivec2( c % w, c / w ); return mat4( texelFetch( boneTexture, p, 0 ), texelFetch( boneTexture, p + ivec2( 1, 0 ), 0 ), texelFetch( boneTexture, p + ivec2( 2, 0 ), 0 ), texelFetch( boneTexture, p + ivec2( 3, 0 ), 0 ) ); }\n';
+  const raw = (head, how, uniforms = {}) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms, vertexShader: 'precision highp float; precision highp int; in vec3 position; uniform mat4 projectionMatrix, modelViewMatrix;\n' + head + 'void main() { vec3 transformed = position; ' + how + ' gl_Position = projectionMatrix * mvPosition; }', fragmentShader: 'precision mediump float; void main() { }' });
+  const RAW = { one: raw('', 'vec4 mvPosition = modelViewMatrix * vec4( transformed, 1.0 );'), inst: raw('in mat4 instanceMatrix;\n', 'vec4 mvPosition = vec4( transformed, 1.0 ); mvPosition = instanceMatrix * mvPosition; mvPosition = modelViewMatrix * mvPosition;'),
+    skin: raw('in vec4 skinIndex, skinWeight; uniform mat4 bindMatrix, bindMatrixInverse; uniform highp sampler2D boneTexture; uniform int boneTextureSize;\n' + BONE, 'vec4 v = bindMatrix * vec4( transformed, 1.0 ), s = vec4( 0.0 ); s += bone( skinIndex.x ) * v * skinWeight.x; s += bone( skinIndex.y ) * v * skinWeight.y; s += bone( skinIndex.z ) * v * skinWeight.z; s += bone( skinIndex.w ) * v * skinWeight.w; transformed = ( bindMatrixInverse * s ).xyz; vec4 mvPosition = modelViewMatrix * vec4( transformed, 1.0 );') };
+  // Which squares of the small shadow picture have anything in them: a dot of the map asks that once and looks for a shadow only there (nobody stands on most of the ground)
+  const MK = 64, mk = new Uint8Array(MK * MK), mw = new THREE.Matrix4(); let mt = null, me = null, mr = 0, mq = 0;
+  const spot = (x, y, z, r) => {
+    if (mr === 0) mr = Math.hypot(me[0], me[4], me[8]) * MK; const u = (me[0] * x + me[4] * y + me[8] * z + me[12]) * MK, v = (me[1] * x + me[5] * y + me[9] * z + me[13]) * MK, R = r * mr + mq; if (!(u > -R && v > -R && u < MK + R && v < MK + R)) return;
+    for (let j = Math.max(0, Math.floor(v - R)), n = Math.min(MK - 1, Math.floor(v + R)); j <= n; j++) { const d = j > v ? j - v : v > j + 1 ? v - j - 1 : 0, w = Math.sqrt(Math.max(0, R * R - d * d)), a = Math.max(0, Math.floor(u - w)), b = Math.min(MK, Math.floor(u + w) + 1); if (a < b) mk.fill(255, j * MK + a, j * MK + b); }
+  };
+  const ball = (g, e) => { if (!g.boundingSphere) g.computeBoundingSphere(); const s = g.boundingSphere, c = s.center; spot(e[0] * c.x + e[4] * c.y + e[8] * c.z + e[12], e[1] * c.x + e[5] * c.y + e[9] * c.z + e[13], e[2] * c.x + e[6] * c.y + e[10] * c.z + e[14], s.radius * Math.sqrt(Math.max(e[0] * e[0] + e[1] * e[1] + e[2] * e[2], e[4] * e[4] + e[5] * e[5] + e[6] * e[6], e[8] * e[8] + e[9] * e[9] + e[10] * e[10]))); };
+  const note = o => {
+    const F = o.userData.F; if (F) { for (let i = 0; i < F.b; i++) spot(F.at[i * 3], F.at[i * 3 + 1], F.at[i * 3 + 2], 1.3); return; }
+    if (o.isSkinnedMesh) { for (const b of o.skeleton.bones) { const e = b.matrixWorld.elements; spot(e[12], e[13], e[14], 0.7); } return; }
+    if (!o.isInstancedMesh) return ball(o.geometry, o.matrixWorld.elements); const a = o.instanceMatrix.array; for (let i = 0; i < o.count; i++) ball(o.geometry, mw.fromArray(a, i * 16).premultiply(o.matrixWorld).elements);
+  };
+  Lots.marks = mk; let deep = false; Object.defineProperty(THREE.Mesh.prototype, 'customDepthMaterial', { configurable: true, set(v) { this._cdm = v; }, get() {
+    if (!deep) return this._cdm; note(this); if (this._deep) return this._deep; const m = this.material; return m.alphaTest > 0 || m.alphaMap || m.displacementMap ? this._cdm : this.isInstancedMesh ? RAW.inst : this.isSkinnedMesh ? RAW.skin : RAW.one;
+  } });
   const make = (S, o, key, mir) => {
-    const m0 = o.material, u = own(m0), ms = sig(m0), had = S.mats.get(ms), m = had || m0.clone(), g0 = o.geometry, tr = m0.transparent; let g = g0; if (had) ; else if (u) { m.onBeforeCompile = m0.onBeforeCompile; m.customProgramCacheKey = m0.customProgramCacheKey; } else if (m.color) m.color.setRGB(1, 1, 1);
+    const m0 = o.material, u = own(m0), ms = sig(m0), had = S.mats.get(ms), m = had || m0.clone(), g0 = o.geometry, tr = m0.transparent; let g = g0; if (had) ; else if (u) { m.onBeforeCompile = m0.onBeforeCompile; m.customProgramCacheKey = m0.customProgramCacheKey; } else if (m.color) m.color.setRGB(1, 1, 1); if (!had && m0._pulse) Object.defineProperty(m, 'emissiveIntensity', { get: () => m0.emissiveIntensity, set() { } });   // (it glows up and down: all copies together)
     if (tr) {   // (how see-through a copy is comes with the copy)
       g = new THREE.BufferGeometry(); g.index = g0.index; for (const k in g0.attributes) g.setAttribute(k, g0.attributes[k]); g.boundingSphere = g0.boundingSphere; if (!had) { m.opacity = 1;
       m.onBeforeCompile = sh => { sh.vertexShader = 'attribute float aOp; varying float vOp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvOp = aOp;'); sh.fragmentShader = 'varying float vOp;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a *= vOp;'); }; m.customProgramCacheKey = () => 'lotop'; }
     }
-    S.mats.set(ms, m);
+    S.mats.set(ms, m); GFX.single(m);
     const L = { S, key, g: g0, m0, A: list(S, g, m, !u && !!m.color, tr, mir), B: null, mir }, im = L.A.im; im.receiveShadow = o.receiveShadow; im.renderOrder = tr ? o.renderOrder - 1 : o.renderOrder;
-    if (o.castShadow) { L.B = list(S, g0, m0, false, false, mir); L.B.im.castShadow = true; if (!m0.map && !(m0.alphaTest > 0)) L.B.im.customDepthMaterial = LD; }
+    if (o.castShadow) { L.B = list(S, g0, m0, false, false, mir); L.B.im.castShadow = true; }
     S.L.push(L); S.M.set(key, L); return L;
   };
   const find = (o, mir) => { const S = Lots.cur, key = o.geometry.id + '|' + sig(o.material) + '|' + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0) + (mir ? 'm' : '') + o.renderOrder; return (o._lot = S.M.get(key) || make(S, o, key, mir)); };
@@ -12564,12 +12699,13 @@ const Lots = { on: true, S: new Map(), cur: null };
 mat4 flockBone( float i, int r ) { int c = int( i + 0.5 ) * 3; vec4 a = texelFetch( uFlock, ivec2( c, r ), 0 ), b = texelFetch( uFlock, ivec2( c + 1, r ), 0 ), d = texelFetch( uFlock, ivec2( c + 2, r ), 0 ); return mat4( a.x, b.x, d.x, 0.0, a.y, b.y, d.y, 0.0, a.z, b.z, d.z, 0.0, a.w, b.w, d.w, 1.0 ); }
 mat4 flockPose() { int r = int( aRow + 0.5 ); mat4 m = flockBone( skinIndex.x, r ) * skinWeight.x; if ( skinWeight.y > 0.0 ) m += flockBone( skinIndex.y, r ) * skinWeight.y; if ( skinWeight.z > 0.0 ) m += flockBone( skinIndex.z, r ) * skinWeight.z; if ( skinWeight.w > 0.0 ) m += flockBone( skinIndex.w, r ) * skinWeight.w; return m; }
 `;
-  const kindOf = o => {
+  const flockD = () => raw(FLOCK_V.replace('attribute vec4 skinIndex, skinWeight; attribute float aRow;', 'in vec4 skinIndex, skinWeight; in float aRow;'), 'transformed = ( flockPose() * vec4( transformed, 1.0 ) ).xyz; vec4 mvPosition = modelViewMatrix * vec4( transformed, 1.0 );', { uFlock: fU });
+  let FLOCK_D = null; const kindOf = o => {
     let F = fl.V.find(q => q.g === o.geometry && q.m === o.material && q.S === Lots.cur); if (F) return F; const src = o.material, geo = () => { const g = new THREE.InstancedBufferGeometry(); g.index = o.geometry.index; for (const k in o.geometry.attributes) g.setAttribute(k, o.geometry.attributes[k]); g.setAttribute('aRow', arr(MAXF, 1)); g.instanceCount = 0; return g; };
     const m = src.clone(); m.onBeforeCompile = sh => { src.onBeforeCompile(sh); sh.uniforms.uFlock = fU; sh.vertexShader = FLOCK_V + sh.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nmat4 fM = flockPose(); objectNormal = mat3( fM ) * objectNormal;').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = ( fM * vec4( transformed, 1.0 ) ).xyz;'); }; m.customProgramCacheKey = () => src.customProgramCacheKey() + 'flock';
     const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); dm.onBeforeCompile = sh => { sh.uniforms.uFlock = fU; sh.vertexShader = FLOCK_V + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = ( flockPose() * vec4( transformed, 1.0 ) ).xyz;'); }; dm.customProgramCacheKey = () => 'flockd';
-    const mk = (mat, sh) => { const q = new THREE.Mesh(geo(), mat); q.frustumCulled = false; q.matrixAutoUpdate = false; q.visible = false; q.name = 'flock'; q.userData.still = true; q.castShadow = sh; q.receiveShadow = !sh && o.receiveShadow; if (sh) q.customDepthMaterial = dm; Lots.cur.g.add(q); return q; };
-    fl.V.push(F = { S: Lots.cur, g: o.geometry, m: o.material, A: mk(m, false), B: mk(src, true), a: 0, b: 0 }); return F;
+    const mk = (mat, sh) => { const q = new THREE.Mesh(geo(), mat); q.frustumCulled = false; q.matrixAutoUpdate = false; q.visible = false; q.name = 'flock'; q.userData.still = true; q.castShadow = sh; q.receiveShadow = !sh && o.receiveShadow; if (sh) { q.customDepthMaterial = dm; q._deep = FLOCK_D || (FLOCK_D = flockD()); } Lots.cur.g.add(q); return q; };
+    fl.V.push(F = { S: Lots.cur, g: o.geometry, m: o.material, A: mk(m, false), B: mk(src, true), a: 0, b: 0, at: new Float32Array(MAXF * 3) }); F.B.userData.F = F; return F;
   };
   const flock = out => {
     const S = Lots.cur; for (const F of fl.V) if (F.S === S) { F.a = F.b = 0; F.A.visible = F.B.visible = false; } const L = fl.list; if (!L.length) return; const r = App.renderer, gl = r.getContext(), sk0 = L[0].skeleton, nb = sk0.bones.length;
@@ -12582,12 +12718,14 @@ mat4 flockPose() { int r = int( aRow + 0.5 ); mat4 m = flockBone( skinIndex.x, r
     for (const o of L) {
       if (row >= MAXF) break; const s = o.skeleton; if (fl.src !== s.boneInverses) { fl.src = s.boneInverses; fl.K = s.boneInverses.map(b => new THREE.Matrix4().multiplyMatrices(b, o.bindMatrix)); }
       for (const i of fl.used) { const b = s.bones[i]; if (!b) continue; const e = fm.multiplyMatrices(b.matrixWorld, fl.K[i]).elements, k = (row * fl.W + i * 3) * 4; D[k] = e[0]; D[k + 1] = e[4]; D[k + 2] = e[8]; D[k + 3] = e[12]; D[k + 4] = e[1]; D[k + 5] = e[5]; D[k + 6] = e[9]; D[k + 7] = e[13]; D[k + 8] = e[2]; D[k + 9] = e[6]; D[k + 10] = e[10]; D[k + 11] = e[14]; }
-      const F = kindOf(o), e = s.bones[0].matrixWorld.elements, x = e[12], y = e[13], z = e[14]; F.A.geometry.attributes.aRow.array[F.a++] = row; if (o.castShadow && (!q || Math.abs(q[0] * x + q[4] * y + q[8] * z + q[12]) < Lots.view.w + 2 && Math.abs(q[1] * x + q[5] * y + q[9] * z + q[13]) < Lots.view.w + 2)) F.B.geometry.attributes.aRow.array[F.b++] = row; row++;
+      const F = kindOf(o), e = s.bones[0].matrixWorld.elements, x = e[12], y = e[13], z = e[14]; F.A.geometry.attributes.aRow.array[F.a++] = row; if (o.castShadow && (!q || Math.abs(q[0] * x + q[4] * y + q[8] * z + q[12]) < Lots.view.w + 2 && Math.abs(q[1] * x + q[5] * y + q[9] * z + q[13]) < Lots.view.w + 2)) { F.at[F.b * 3] = x; F.at[F.b * 3 + 1] = y; F.at[F.b * 3 + 2] = z; F.B.geometry.attributes.aRow.array[F.b++] = row; } row++;
     }
     const st = r.state; st.activeTexture(gl.TEXTURE0); st.bindTexture(gl.TEXTURE_2D, fl.raw); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, fl.W, row, gl.RGBA, gl.FLOAT, D, 0);
     for (const F of fl.V) if (F.S === S) { if (F.a) { F.A.geometry.instanceCount = F.a; send(F.A.geometry.attributes.aRow, F.a); F.A.visible = true; out.push(F.A); } if (F.b) { F.B.geometry.instanceCount = F.b; send(F.B.geometry.attributes.aRow, F.b); } } L.length = 0;
   };
   Lots.lost = () => { fl.lost = true; };
+  // one thing for each of the small shadow shaders (to have them built in time)
+  Lots.raws = () => { const g = new THREE.PlaneGeometry(1, 1); if (!FLOCK_D) FLOCK_D = flockD(); return [new THREE.Mesh(g, RAW.one), new THREE.InstancedMesh(g, RAW.inst, 1), new THREE.Mesh(g, RAW.skin), new THREE.Mesh(g, FLOCK_D)]; };
   Lots.body = function (m) { if (!GFX.on || !this.on) return; m._lot = null; m.layers.mask = 0; m.userData.lot = 1; };
   // how far a mesh reaches from its own place
   const span = o => { const g = o.geometry, e = o.matrixWorld.elements; if (!g.boundingSphere) g.computeBoundingSphere(); const s = g.boundingSphere; return (s.center.length() + s.radius) * Math.sqrt(Math.max(e[0] * e[0] + e[1] * e[1] + e[2] * e[2], e[4] * e[4] + e[5] * e[5] + e[6] * e[6], e[8] * e[8] + e[9] * e[9] + e[10] * e[10])) + 0.3; };
@@ -12607,8 +12745,10 @@ mat4 flockPose() { int r = int( aRow + 0.5 ); mat4 m = flockBone( skinIndex.x, r
   // the lists for the shadow picture are there only while it is drawn
   Lots.hook = function (r) {
     const M = r.shadowMap, f = M.render; M.render = function (lights, scene, cam) {
-      if (scene.userData.of) { GFX.phase(true); if (Pace.half && lights.length && lights.every(l => l.isDirectionalLight && l.shadow.map) && (this.odd = !this.odd)) return; } const S = lights.length ? Lots.S.get(scene.userData.of) : null; if (!S) return f.call(this, lights, scene, cam); const C = scene.children, n = C.length; for (const L of S.L) if (L.B && L.B.n) { L.B.im.visible = true; C.push(L.B.im); } for (const F of fl.V) if (F.S === S && F.b) { F.B.visible = true; C.push(F.B); }
-      try { f.call(this, lights, scene, cam); } finally { for (let i = n; i < C.length; i++) C[i].visible = false; C.length = n; }
+      if ((scene.userData.of || scene).userData.noShade) { if (scene.userData.of) GFX.phase(true); return; } if (scene.userData.of) { GFX.phase(true); if (Pace.half && lights.length && lights.every(l => l.isDirectionalLight && l.shadow.map) && (this.odd = !this.odd)) return; } const S = lights.length ? Lots.S.get(scene.userData.of) : null; if (!S) return f.call(this, lights, scene, cam); const C = scene.children, n = C.length; for (const L of S.L) if (L.B && L.B.n) { L.B.im.visible = true; C.push(L.B.im); } for (const F of fl.V) if (F.S === S && F.b) { F.B.visible = true; C.push(F.B); }
+      deep = lights.length === 1 && !!lights[0].shadow.map && lights[0].shadow.map.deep === true; const mine = deep; if (mine) { mk.fill(0); me = lights[0].shadow.matrix.elements; mr = 0; mq = 3 * MK / lights[0].shadow.mapSize.x; }
+      try { f.call(this, lights, scene, cam); } finally { deep = false; for (let i = n; i < C.length; i++) C[i].visible = false; C.length = n; }
+      if (mine) { if (!mt) { mt = new THREE.DataTexture(mk, MK, MK, THREE.RedFormat); mt.unpackAlignment = 1; } mt.needsUpdate = true; GFX.U.uDMk.value = mt; } else for (const l of lights) if (l.shadow.map && l.shadow.map.deep) GFX.U.uDMk.value = GFX.white();
     };
   };
   // from now on the meshes in here are drawn with their likes (left alone: skinned ones, mirrored ones, see-through pictures, things with their own way of drawing)
@@ -12616,6 +12756,12 @@ mat4 flockPose() { int r = int( aRow + 0.5 ); mat4 m = flockBone( skinIndex.x, r
     if (!GFX.on || !this.on) return root; root.updateWorldMatrix(true, true);
     root.traverse(o => { if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || o._lot !== undefined || Array.isArray(o.material) || o.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender || o.material.isShaderMaterial || o.material.transparent && (o.material.map && o.material.blending !== THREE.AdditiveBlending || own(o.material)) || pick && !pick(o) || o.matrixWorld.determinant() <= 0) return; o._lot = null; o.layers.mask = 0; o.userData.lot = 1; });
     return root;
+  };
+  // the same for things that were made one by one though they look alike: equal shapes become one shape first
+  Lots.like = function (root) {
+    const H = new Map(), same = (a, b) => { for (const k of ['position', 'normal', 'uv']) { const x = a.attributes[k], y = b.attributes[k]; if (!x !== !y) return false; if (x && (x.array.length !== y.array.length || x.array.some((v, i) => v !== y.array[i]))) return false; } const i = a.index, j = b.index; return !i === !j && (!i || i.array.length === j.array.length && i.array.every((v, n) => v === j.array[n])); };
+    root.traverse(o => { if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.geometry.attributes.position) return; const g = o.geometry, p = g.attributes.position.array; let h = p.length; for (let i = 0; i < p.length; i += 7) h = Math.imul(h, 31) + Math.round(p[i] * 1e4) | 0; const L = H.get(h) || H.set(h, []).get(h), q = L.find(x => x !== g && same(x, g)); if (q) o.geometry = q; else if (!L.includes(g)) L.push(g); });
+    return this.add(root);
   };
   // back to being drawn alone (a copy for an effect, a changed surface…)
   Lots.free = root => root.traverse(o => { if (o.userData.lot) { delete o.userData.lot; o._lot = undefined; o.layers.mask = 1; } });
@@ -12772,9 +12918,12 @@ class FX {
     tr.m.lookAt(b); tr.m.position.copy(a);
   }
   flash(p, power = 1.5, color = 0xffb050, dur = 0.06) {
-    const L = this.lights[this.lightI++ % this.lights.length];
+    let L = null; for (let i = 0; i < 3 && !L; i++) { const q = this.lights[this.lightI++ % this.lights.length]; if (!q.lent && q.l.visible) L = q; } if (!L) return;
     L.l.position.copy(p); L.l.color.set(color); L.power = power; L.t = dur; L.max = dur; L.l.intensity = power;
   }
+  // an effect takes one of the three lamps for itself for a while (a fourth lamp would make the phone build every shader anew in the middle of play)
+  lend(color, dist) { const free = q => !q.lent && q.l.visible, L = this.lights.find(q => free(q) && q.t <= 0) || this.lights.find(free); if (!L) return null; L.lent = true; L.t = 0; L.l.color.copy(color); L.l.distance = dist; L.l.decay = 1; L.l.intensity = 0; return L; }
+  back(L) { L.lent = false; L.l.intensity = 0; L.l.distance = 9; L.l.decay = 2; }
   explosion(p, radius = 3.5) {
     const q = this.quality < 1 ? 0.6 : 1;
     for (let i = 0; i < 26 * q; i++) { const d = randomInCone(_upY, 1.6, _sv); const sp = rand(2, 7); this.fire.spawn(p.x, p.y + 0.2, p.z, d.x * sp, d.y * sp * 0.7, d.z * sp, rand(0.35, 0.7), rand(0.25, 0.55), pick([0xffd36b, 0xffa53a, 0xff7a1a])); }
@@ -12797,14 +12946,14 @@ class FX {
       tr.m.position.copy(tr.a).lerp(tr.b, head / tr.len);
       tr.m.scale.set(tr.w, tr.w, L);
     }
-    for (const L of this.lights) { if (L.t > 0) { L.t -= dt; L.l.intensity = Math.max(0, L.power * (L.t / L.max)); } else L.l.intensity = 0; }
+    for (const L of this.lights) { if (L.lent) continue; if (L.t > 0) { L.t -= dt; L.l.intensity = Math.max(0, L.power * (L.t / L.max)); } else L.l.intensity = 0; }
     for (const R of this.rings) { if (R.t < 1) { R.t += dt * 2.2; const s = 0.3 + R.t * R.r; R.m.scale.set(s, s, s); R.m.material.opacity = Math.max(0, 0.75 * (1 - R.t)); if (R.t >= 1) R.m.visible = false; } }
   }
   clear() {
     this.feathers.clear(); this.puffs.clear(); this.fire.clear(); this.sparks.clear(); this.shards.clear();
     for (const tr of this.tracers) { tr.alive = false; tr.m.visible = false; }
     this.decals.count = 0; this.decals.visible = false; this.decalI = 0;
-    for (const L of this.lights) { L.t = 0; L.l.intensity = 0; }
+    for (const L of this.lights) { L.t = 0; if (!L.lent) L.l.intensity = 0; }
   }
 }
 
@@ -15494,7 +15643,7 @@ function buildRaceWorld(def, data) {
   const W = { def, id: def.id, root, grid, nav, group: new THREE.Group(), zones: [{ name: 'трассе', side: 'mid', node: -1, x: 0, y: 0, z: 0 }], spawnNodes: { red: [], blue: [] }, spawnAll: [], sites: [], pickups: [], kinds: [], radarPX: 4, radarImg: null };
   W.group.add(root);
   const T = W.track = raceTrack();
-  W.group.add(raceWalls(T), raceStartLine(T));
+  const walls = raceWalls(T); W.group.add(walls, raceStartLine(T)); W.also = [walls];
   W.deco = new THREE.Group(); W.group.add(W.deco);
   // long things (the road, the kerbs, a chain-link fence of a third of a million triangles) are cut in pieces: only what is in view is drawn; far off the fence is its posts
   if (GFX.on) { W.lods = []; GFX.split(root, 45, W.lods, o => /FENCE/.test(o.name + ' ' + (o.parent ? o.parent.name : '')) ? { d: 75, edge: 0.35 } : null); }
@@ -15563,7 +15712,7 @@ const BANK_F = 0.45, BANK_H = 3.4, BANK_T = 0.3;   // the floor inside, the ceil
 MAPS.bank = {
   id: 'bank', name: 'Банк', gen: true, size: 1, loading: 'Строим банк…', bank: true,
   desc: 'Настоящий банк: зал с кассами, офисы, серверная, коридор с лазерами и хранилище за круглой дверью.',
-  modes: ['heist'], bots: [2, 9], botsDef: 6, bind: { cell: 26, page: 256 },
+  modes: ['heist'], bots: [2, 9], botsDef: 6, bind: { cell: 26, page: 256, lots: true },
   prepare: (gl, r) => prepareBank(r),
   zones: [
     { n: 'улице', p: [0, 24], side: 't' }, { n: 'входе', p: [0, 13], side: 't' }, { n: 'зале', p: [0, 6], side: 'mid' }, { n: 'банкоматах', p: [-13, 5], side: 'mid' },
@@ -16233,7 +16382,7 @@ function prepareHop() {
     }
     else if (p.k === 'crumb') { o = mesh(p.lava ? G.crumbL : G.crumb, p.lava ? M.v : M.ice); o.scale.set(p.hx / 1.25, 1, p.hz / 1.2); p.state = 0; }
     else if (p.k === 'turbo') { S.v.add(hpBev(p.hx * 2 + 0.16, 0.36, p.hz * 2 + 0.16, 0.06), '#2b3d50', hpMul(at, hpM(0, -0.012, 0))); S.v.add(hpCone(p.hx * 0.7, 0.9, 6), '#1c2a38', hpMul(at, hpM(0, -0.35, 0, 0, 1, -1, 1))); const t = mesh(new THREE.PlaneGeometry(p.hx * 2 - 0.12, p.hz * 2 - 0.12), M.turbo, false); const uv = t.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i), uv.getY(i) * p.hz * 1.1); t.rotation.order = 'YXZ'; t.rotation.set(-Math.PI / 2, p.yaw + Math.PI, 0); t.position.set(p.bx, p.by + 0.006, p.bz); root.add(t); }
-    if (o) { o.position.set(p.bx, p.by, p.bz); if (p.k !== 'frog') o.rotation.y = p.yaw; p.mesh = o; root.add(o); }
+    if (o) { o.position.set(p.bx, p.by, p.bz); if (p.k !== 'frog') o.rotation.y = p.yaw; p.mesh = o; root.add(o); Lots.add(o); }
   }
   // ---- gates, flags, the wheel's hub, the frames the eggs hang from ----
   for (const g of C.gates) {
@@ -16639,7 +16788,7 @@ class Game {
     this.vmScene = new THREE.Scene(); this.vmCam = new THREE.PerspectiveCamera(60, 1, 0.01, 10);
     this.vmHemi = new THREE.HemisphereLight(0xfff6e8, 0xb08a5a, 0.85); this.vmScene.add(this.vmHemi);
     const vd = new THREE.DirectionalLight(0xfff0d6, 0.85); vd.position.set(-1, 2, 1.5); this.vmScene.add(vd); this.vmDir = vd;
-    const vr = new THREE.DirectionalLight(0xcfe0ff, 0.5); vr.position.set(1.6, 1.0, -2.2); this.vmScene.add(vr);   // a rim from behind: edges of the gun catch the light
+    const vr = new THREE.DirectionalLight(0xcfe0ff, 0.5); vr.position.set(1.6, 1.0, -2.2); this.vmScene.add(vr); GFX.same(this.vmScene);   // a rim from behind: edges of the gun catch the light
     this.vm = new THREE.Group(); this.vmHand = new THREE.Group(); this.vmHand.add(this.vm); this.vmScene.add(this.vmHand);   // (vmHand is mirrored for the left hand)
     this.vmGun = null; this.vmGunId = null;
     this.vmWings = this.makeWings(); this.vm.add(this.vmWings); Lots.add(this.vmWings);
@@ -16663,11 +16812,11 @@ class Game {
       vertexShader: 'varying vec3 vW; void main(){ vW = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position.z = gl_Position.w; }',
       fragmentShader: 'uniform vec3 sunDir, top, mid, hor; varying vec3 vW; void main(){ float h = vW.y; vec3 c = mix(hor, mid, smoothstep(-0.02, 0.18, h)); c = mix(c, top, smoothstep(0.18, 0.75, h)); float s = max(dot(normalize(vW), sunDir), 0.0); c += vec3(1.0,0.85,0.6) * (pow(s, 900.0) * 2.5 + pow(s, 12.0) * 0.22); gl_FragColor = linearToOutputTexel(vec4(c, 1.0)); }'
     });
-    this.sky = new THREE.Mesh(geo, mat); this.sky.frustumCulled = false; this.sky.renderOrder = -10; this.scene.add(this.sky);
+    this.sky = new THREE.Mesh(geo, mat); this.sky.frustumCulled = false; this.sky.renderOrder = 900; this.scene.add(this.sky);   // (after everything solid: only what is really seen of it is painted)
   }
   makeWings() {
     const g = new THREE.Group(), m = new THREE.MeshLambertMaterial({ color: 0xf7f2e6, flatShading: true });
-    const mk = () => { const w = new THREE.Group(); const geo = new THREE.IcosahedronGeometry(1, 1);
+    const geo = new THREE.IcosahedronGeometry(1, 1), mk = () => { const w = new THREE.Group();
       for (let i = 0; i < 3; i++) { const f = new THREE.Mesh(geo, m); f.scale.set(0.022, 0.016, 0.07 - i * 0.012); f.position.set((i - 1) * 0.018, -0.005 * Math.abs(i - 1), 0.03 + i * 0.01); f.rotation.y = (i - 1) * 0.25; w.add(f); }
       const base = new THREE.Mesh(geo, m); base.scale.set(0.04, 0.03, 0.06); base.position.z = 0.09; w.add(base); w.arm = rlArm(m); w.add(w.arm, w.arm.fing); return w; };
     this.wGrip = mk(); this.wFore = mk(); g.add(this.wGrip, this.wFore); return g;
@@ -16687,10 +16836,11 @@ class Game {
     this.hemi.color.set(e.hemi[0]); this.hemi.groundColor.set(e.hemi[1]); this.hemi.intensity = e.hemi[2];
     this.sun.color.set(e.sun[0]); this.sun.intensity = e.sun[1];
     this.clearColor = e.clear;
+    { let k = 0; W.group.traverse(l => { if (l.isPointLight) k++; }); this.fx.lights.forEach((q, i) => { q.l.visible = i < 3 - k; }); }   // (three lamps on every map, its own ones among them: the shaders stay the same)
     // dark maps: a flashlight on your head, and the gun in your hands dims too
     this.dark = !!W.def.dark;
     if (this.dark && !this.torch) { this.torch = new THREE.SpotLight(0xfff1d6, 0, 36, 0.52, 0.55, 1.2); this.scene.add(this.torch, this.torch.target); }
-    if (this.torch) this.torch.intensity = this.dark ? 2.6 : 0;
+    if (this.torch) { this.torch.intensity = this.dark ? 2.6 : 0; this.torch.visible = this.dark; }   // (a lamp that is only turned down still costs every dot of every other map)
     this.vmHemi.intensity = this.dark ? 0.3 : 0.85; this.vmDir.intensity = this.dark ? 0.5 : 0.85; this.vmHemi.color.set(0xfff6e8); this.vmHemi.groundColor.set(0xb08a5a); this.vmDir.color.set(0xfff0d6);
     try { GFX.use(this, W); } catch (e) { console.error(e); GFX.fail(); }
     this.fx.clear(); this.applySettings();
@@ -16713,7 +16863,7 @@ class Game {
     this.drops = []; this.nades = []; this.smokes = []; this.dropSeq = 0; this.nadeSeq = 0; this.spec = null; this.specT = 0; this.rd = null; this.bomb = null; this.brs = null; this.chests = [];
     this.settings = this.app.profile.settings; this.applySettings();
     document.body.classList.toggle('ggmode', o.mode === 'gg');
-    this.roster = o.roster ? this.cleanRoster(o.roster) : this.makeRoster(o);
+    this.roster = o.roster ? this.cleanRoster(o.roster) : Warm.take(o) || this.makeRoster(o);
     const me = o.me || 0;
     for (const r of this.roster) {
       const local = r.i === me;
@@ -16725,7 +16875,6 @@ class Game {
       if (a.isBot && !this.isClient) a.brain = new (this.brainFor(r, o.mode))(a, this, o.diff);
       this.actors.push(a);
     }
-    for (const a of this.actors) this.makeTag(a);
     this.hud.reset();
     for (const p of this.pickups) { p.active = !this.rounds; p.t = 0; p.mesh.visible = !this.rounds; }
     if (this.rounds) this.bombStart(o);
@@ -16749,7 +16898,7 @@ class Game {
     if (GFX.on) try {
       let all = null; if (!this.brs) Pack.warm(this); else { all = new THREE.Group(); for (const id of GUN_ORDER) all.add(makeGunInstance(id).root); for (const k of ['mini', 'shield', 'med', 'ammo', 'wood', 'card']) all.add(makeItemMesh(k)); if (CHEST_MATS && CHEST_MATS.glow) all.add(new THREE.Sprite(CHEST_MATS.glow)); Pack.warm({ actors: this.actors.slice(0, 2) }); this.scene.add(all); }   // (on the island: everything that can lie on the ground)
       for (const w of this.player ? this.player.weapons : []) Pack.tight(w.id, this.player.skins[w.id] || null);
-      GFX.place(this.scene); GFX.build(this.scene, this.camera); if (all) this.scene.remove(all);
+      GFX.place(this.scene); Warm.late = GFX.build(this.scene, this.camera); if (all) this.scene.remove(all); GFX.pin();
     } catch (e) { console.error(e); }
     Sfx.startWind(); Sfx.cluck(null, 0.5);
   }
@@ -16775,9 +16924,9 @@ class Game {
     else if (o.mode === 'coop') { const en = Math.ceil((n + 2) / 2); for (let i = 0; i < n; i++) teams.push(i < n - en ? 'red' : 'blue'); }
     else if (o.mode === 'versus' || o.mode === 'bomb') { const rd = Math.floor(n / 2); for (let i = 0; i < n; i++) teams.push(i < rd ? 'red' : 'blue'); }
     else for (let i = 0; i < n; i++) teams.push(null);
-    const base = R.length;
+    const base = R.length, pal = {};
     teams.forEach((tm, i) => {
-      R.push({ i: base + i, n: name(), h: Math.random() < 0.65 ? pick(HATS.filter(h => !h.secret)).id : 'none', k: 'b', sk: botSkins(),
+      R.push({ i: base + i, n: name(), h: Math.random() < 0.65 ? pick(HATS.filter(h => !h.secret)).id : 'none', k: 'b', sk: botSkins(undefined, pal),
         tm: tm || 'b' + i, b: tm || FFA_COLS[i % FFA_COLS.length], s: duel ? 1 : 0 });
     });
     return R;
@@ -17230,11 +17379,11 @@ class Game {
     for (const a of this.actors) {
       // don't let a chicken standing right at the lens fill the screen
       if (a !== P && a.alive && cam.position.distanceTo(a.body(_g1)) < 0.6) a.rig.root.visible = false;
-      if (!a.tag) continue;
-      if (a === P || !a.alive || a.zombie || (a.prop && this.isEnemy(P, a))) { a.tag.visible = false; continue; }
+      if (a === P || !a.alive || a.zombie || (a.prop && this.isEnemy(P, a))) { if (a.tag) a.tag.visible = false; continue; }
       const ally = !this.isEnemy(P, a);
       const d = a.pos.distanceTo(cam.position);
-      a.tag.visible = d > 3.2 && (ally ? d < 80 : !!a.vis && d < 32);
+      if (!(d > 3.2 && (ally ? d < 80 : !!a.vis && d < 32)) || a.brs === 'bus') { if (a.tag) a.tag.visible = false; continue; }   // (a name is painted when it is shown for the first time)
+      if (!a.tag) this.makeTag(a); a.tag.visible = true;
       a.tag.material.depthTest = !ally;
       a.tag.position.set(a.pos.x, a.visY + 1.45 + d * 0.006, a.pos.z);
       const s = clamp(d * 0.045, 0.9, 2.4); a.tag.scale.set(1.3 * s * 0.75, 0.325 * s * 0.75, 1);
@@ -17296,7 +17445,7 @@ class Game {
     if (!this.isClient) this.noise(origin, def.noise, a);
   }
   spawnEgg(owner, pos, dir, vel, id, visual) {
-    const def = owner.w.def, m = new THREE.Mesh(this.eggGeo, this.eggMat); m.castShadow = true;
+    const def = owner.w.def, m = new THREE.Mesh(this.eggGeo, this.eggMat); m.castShadow = true; Lots.add(m);
     m.position.copy(pos); this.scene.add(m);
     const v = vel ? vel.clone() : dir.multiplyScalar(def.proj.speed).add(_g1.copy(owner.vel).multiplyScalar(0.3));
     const e = { id: id ?? ++this.eggSeq, owner, mesh: m, pos: pos.clone(), vel: v, life: 3.2, def: GUNS.egg, trailT: 0, visual: !!visual };
@@ -17922,7 +18071,7 @@ Object.assign(Game.prototype, {
     const g = new THREE.Group(), def = d.gun ? GUNS[d.gun] : null;
     let m, ringCol = 0xffffff;
     if (def) {
-      m = (def.isBomb ? makeGunInstance(d.gun).root : Pack.loose(d.gun)); m.scale.setScalar(def.isBomb ? 1.5 : def.tp.s * (this.brs ? 1.25 : 1.05)); m.rotation.set(0, 0, Math.PI / 2);
+      m = (def.isBomb ? Pack.few(makeGunInstance(d.gun).root, 'bomb') : Pack.loose(d.gun)); m.scale.setScalar(def.isBomb ? 1.5 : def.tp.s * (this.brs ? 1.25 : 1.05)); m.rotation.set(0, 0, Math.PI / 2);
       if (def.isBomb) { m.rotation.set(0, Math.random() * TAU, 0); ringCol = 0xff7a1a; }
       if (this.brs && def.slot <= 2) ringCol = new THREE.Color(brRarCol(d.r)).getHex();
       if (this.brs) m.position.y = 0.18;
@@ -18186,15 +18335,15 @@ Object.assign(Game.prototype, {
   startSmoke(p) {
     const grp = new THREE.Group(), rng = mulberry32((p.x * 1000 + p.z * 77) | 0);
     const mat = new THREE.MeshLambertMaterial({ color: 0xd2d0c8, emissive: 0x2c2b28, transparent: true, opacity: 1, depthWrite: true });
-    const puffs = [];
+    const puffs = [], one = GFX.on ? new THREE.InstancedMesh(SMOKE_GEO, mat, 26) : null; if (one) { one.frustumCulled = false; grp.add(one); }   // (one command for the whole cloud)
     for (let i = 0; i < 26; i++) {
       const a = rng() * TAU, r = Math.sqrt(rng()) * 2.5, h = rng() * 1.9;
       const m = new THREE.Mesh(SMOKE_GEO, mat); m.position.set(Math.cos(a) * r, 0.5 + h, Math.sin(a) * r);
       const s = 0.95 + rng() * 0.75 - h * 0.12; m.userData.s = s; m.scale.setScalar(0.01); m.rotation.set(rng() * 3, rng() * 3, rng() * 3);
-      grp.add(m); puffs.push(m);
+      if (!one) grp.add(m); puffs.push(m);
     }
     grp.position.set(p.x, p.y, p.z); this.scene.add(grp);
-    this.smokes.push({ pos: new V3(p.x, p.y + 1.1, p.z), t: 0, life: GUNS.smoke.smokeT, r: GUNS.smoke.radius, grp, mat, puffs });
+    this.smokes.push({ pos: new V3(p.x, p.y + 1.1, p.z), t: 0, life: GUNS.smoke.smokeT, r: GUNS.smoke.radius, grp, mat, puffs, one });
     Sfx.smoke(p);
   },
   updateSmokes(dt) {
@@ -18203,11 +18352,14 @@ Object.assign(Game.prototype, {
       const grow = clamp(s.t / 1.4, 0, 1), fade = clamp((s.life - s.t) / 2.5, 0, 1);
       s.k = Math.min(grow, fade);
       for (const m of s.puffs) { m.scale.setScalar(m.userData.s * (0.25 + 0.75 * Math.sqrt(grow)) * (1 + (1 - fade) * 0.3)); m.rotation.y += dt * 0.15; }
-      s.mat.opacity = fade; s.mat.transparent = fade < 1; s.mat.depthWrite = fade >= 1;
-      if (s.t >= s.life) { this.scene.remove(s.grp); s.mat.dispose(); this.smokes.splice(i, 1); }
+      if (s.one) {   // (while it fades the far ones are drawn first, like the engine does it)
+        const c = this.camera.position, g = s.grp.position, far = m => (m.position.x + g.x - c.x) ** 2 + (m.position.y + g.y - c.y) ** 2 + (m.position.z + g.z - c.z) ** 2; if (fade < 1) s.puffs.sort((a, b) => far(b) - far(a)); s.puffs.forEach((m, k) => { m.updateMatrix(); s.one.setMatrixAt(k, m.matrix); }); s.one.instanceMatrix.needsUpdate = true;
+      }
+      s.mat.opacity = fade; if (s.mat.transparent !== fade < 1) { s.mat.transparent = fade < 1; s.mat.needsUpdate = true; } s.mat.depthWrite = fade >= 1;   // (the solid one has a shader of its own that knows no fading: without the notice the cloud never faded, it was just gone)
+      if (s.t >= s.life) { this.scene.remove(s.grp); s.mat.dispose(); if (s.one) s.one.dispose(); this.smokes.splice(i, 1); }
     }
   },
-  clearSmokes() { for (const s of this.smokes) { this.scene.remove(s.grp); s.mat.dispose(); } this.smokes = []; for (const n of this.nades) this.scene.remove(n.mesh); this.nades = []; },
+  clearSmokes() { for (const s of this.smokes) { this.scene.remove(s.grp); s.mat.dispose(); if (s.one) s.one.dispose(); } this.smokes = []; for (const n of this.nades) this.scene.remove(n.mesh); this.nades = []; },
   // does the line a->b pass through a thick enough smoke?
   smokeBlocks(ax, ay, az, bx, by, bz) {
     if (!this.smokes.length) return false;
@@ -21366,7 +21518,7 @@ function rlPut(g, base, mp, v) {
 const RL_0 = [0, 0, 0];
 // the moving parts step out of the body of the gun (see GunBuilder.build): the same triangles without the last ones
 const RL_MAIN = new WeakMap();
-function rlMainGeo(g0, n) { let g = RL_MAIN.get(g0); if (!g) { g = new THREE.BufferGeometry(); for (const k in g0.attributes) g.setAttribute(k, g0.attributes[k]); g.setDrawRange(0, n); g.boundingSphere = g0.boundingSphere || (g0.computeBoundingSphere(), g0.boundingSphere); g.boundingBox = g0.boundingBox; RL_MAIN.set(g0, g); } return g; }
+function rlMainGeo(g0, n) { let g = RL_MAIN.get(g0); if (!g) { g = new THREE.BufferGeometry(); for (const k in g0.attributes) g.setAttribute(k, g0.attributes[k]); g.setDrawRange(0, n); g.userData.main = true; g.boundingSphere = g0.boundingSphere || (g0.computeBoundingSphere(), g0.boundingSphere); g.boundingBox = g0.boundingBox; RL_MAIN.set(g0, g); } return g; }
 function rlLive(gg, on) {
   if (!!gg.live === on) return; gg.live = on; if (!gg.whole) gg.whole = gg.root.children.filter(o => o.isMesh && (o.userData.nMain !== undefined || o.userData.hole)).map(o => [o, o.geometry]);
   for (const [o, g] of gg.whole) { const n = o.userData.nMain; if (o.userData.hole) o.visible = on; else if (!n) o.visible = !on; else { o.geometry = on ? rlMainGeo(g, n) : g; for (const c of o.children) if (c.userData.liqPre) c.geometry = o.geometry; } }
@@ -21525,7 +21677,7 @@ Object.assign(Game.prototype, {
   rlDrop(a, gg, C) {
     const L = this.rlMags || (this.rlMags = []), cam = this.camera.position; if (!gg.mag || a.pos.distanceTo(cam) > 28) return; const D = RL_DEF[gg.id];
     if (L.length >= 14) this.scene.remove(L.shift().o);
-    const o = new THREE.Group(), m = gg.mag.clone(true), cx = D.mc || D.mg; m.quaternion.identity(); m.position.set((D.m0 || RL_0)[0] - cx[0], (D.m0 || RL_0)[1] - cx[1], (D.m0 || RL_0)[2] - cx[2]); m.visible = true; o.add(m);
+    const o = new THREE.Group(), m = gg.mag.clone(true), cx = D.mc || D.mg; m.quaternion.identity(); m.position.set((D.m0 || RL_0)[0] - cx[0], (D.m0 || RL_0)[1] - cx[1], (D.m0 || RL_0)[2] - cx[2]); m.visible = true; o.add(Pack.mag(m, gg.id, gg.wear));
     gg.mag.updateWorldMatrix(true, false); _rlF.fromArray(cx).sub(_rlH.fromArray(D.m0 || RL_0)).applyMatrix4(gg.mag.matrixWorld); gg.mag.matrixWorld.decompose(_rlG, o.quaternion, o.scale); o.position.copy(_rlF); this.scene.add(o);
     // thrown away from the gun, or just let go (your own, when you look through the chicken's eyes: from where it left the screen)
     const eye = a.isPlayer && this.isFP();
@@ -23095,7 +23247,7 @@ Object.assign(Game.prototype, {
       fx.clone = J(this.sgClone(victim, new THREE.MeshBasicMaterial({ color: 0xffffff }))); fx.dur = 1.5;
       fx.pts = J(this.sgPoints(pts, [new THREE.Color(1, 1, 1), cols[1], cols[2], cols[3]], 0.09)); fx.pts.visible = false;
       fx.vel = new Float32Array(pts.length); for (let i = 0; i < pts.length; i += 3) { const d = _sgv.set(pts[i] - ctr.x, pts[i + 1] - ctr.y, pts[i + 2] - ctr.z).normalize().multiplyScalar(rand(3, 11)); fx.vel[i] = d.x; fx.vel[i + 1] = d.y; fx.vel[i + 2] = d.z; }
-      fx.light = J(new THREE.PointLight(cols[1], 0, 6)); fx.light.position.copy(ctr); this.scene.add(fx.light);
+      fx.lamp = this.fx.lend(cols[1], 6); if (fx.lamp) fx.lamp.l.position.copy(ctr);
     } else if (kind === 'storm') {
       fx.clone = J(this.sgClone(victim, sgCharMat())); fx.dur = 2.2;
       const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(6 * 10 * 6), 3));
@@ -23149,7 +23301,7 @@ Object.assign(Game.prototype, {
       } else if (f.kind === 'nova') {
         // a white-hot flash of the body, then it bursts into light
         if (t > 0.14 && f.clone.visible) { f.clone.visible = false; f.pts.visible = true; }
-        f.light.intensity = t < 0.14 ? 1.2 : 3 * Math.exp(-(t - 0.14) * 5);
+        if (f.lamp) f.lamp.l.intensity = t < 0.14 ? 1.2 : 3 * Math.exp(-(t - 0.14) * 5);
         if (t > 0.14) {
           const e = t - 0.14, dr = (1 - Math.exp(-e * 2.6)) / 2.6;
           for (let i = 0; i < B.length; i += 3) { P.array[i] = B[i] + f.vel[i] * dr; P.array[i + 1] = B[i + 1] + f.vel[i + 1] * dr; P.array[i + 2] = B[i + 2] + f.vel[i + 2] * dr; A.array[i / 3] = Math.max(0, 1 - e / 1.2); }
@@ -23179,10 +23331,10 @@ Object.assign(Game.prototype, {
           f.bxS.forEach((s, i) => { s.p.addScaledVector(s.v, dt); const alive = e < s.die && Math.random() < 0.95; _sgm.compose(s.p, _sgq.identity(), _sgs.setScalar(alive ? 1 : 0)); f.bx.setMatrixAt(i, _sgm); });
           f.bx.instanceMatrix.needsUpdate = true; }
       }
-      if (t >= f.dur) { for (const o of f.junk) sgDrop(this.scene, o); L.splice(n, 1); }
+      if (t >= f.dur) { if (f.lamp) this.fx.back(f.lamp); for (const o of f.junk) sgDrop(this.scene, o); L.splice(n, 1); }
     }
   },
-  sgFxClear() { for (const f of this.sgFx || []) for (const o of f.junk) sgDrop(this.scene, o); this.sgFx = []; },
+  sgFxClear() { for (const f of this.sgFx || []) { if (f.lamp) this.fx.back(f.lamp); for (const o of f.junk) sgDrop(this.scene, o); } this.sgFx = []; },
   // which lenses show this frame (first person: round the weapon in hand; third person: round your chicken's weapon)
   singLensPrep() {
     const P = this.player; let any = false;
@@ -23966,9 +24118,9 @@ Object.assign(Game.prototype, {
     const H = this.world.root.userData.house, D = H.D, diff = HR.D[o.diff] ? o.diff : 'normal', cfg = HR.D[diff], seed = (o.seed || Math.floor(Math.random() * 1e9)) >>> 0; this.timeLimit = 3 * 3600; this.regen = false; this.diff = diff;
     const S = this.hr = { H, D, cfg, diff, seed, plan: hrPlan(D, seed, diff), t: 0, phase: 'intro', pt: 0, lives: cfg.lives, placed: 0, have: 0, eggs: 0, done: {}, known: {}, read: {}, notes: [], hints: cfg.hints, objs: [], items: [], doors: {}, an: [], cans: [], pl: {}, torch: true, canN: 0, hid: -1, breath: 1, caught: 0, tgt: null, use: '', vis: new Set(), sub: null, flash: 0, black: 0, out: 0, quiet: 0, scare: 38 + Math.random() * 12, used: {}, near: 99, noise: 0, beat: 0, dark: 0, key: false, cellar: false, tl: [], runs: 0, cage: false, walkT: 0 };
     for (const a of this.actors) S.pl[a.id] = { det: 0, hid: -1, risk: 0, cage: false, seen: -99, grace: 0 };
-    document.body.classList.add('hrmode'); this.scene.fog.color.set(this.world.def.env.fog[0]); this.hrReset(); this.hrLights(true); if (!this.isClient) for (const a of this.actors) this.respawn(a, true);
+    document.body.classList.add('hrmode'); this.scene.fog.color.set(this.world.def.env.fog[0]); this.hrReset(); this.hrLights(true); S.first = GFX.on ? 2 : 0; if (!this.isClient) for (const a of this.actors) this.respawn(a, true);
     for (const a of this.actors) this.hrDress(a); S.F = new HrFox(this); HrSnd.dec(); this.hrObjs(); this.hrHudStart();
-    try { for (const k in H.tex) this.renderer.initTexture(H.tex[k]); this.renderer.compile(this.scene, this.camera); } catch (e) { console.warn(e); }   // everything ready while the screen is still black: no stutter when she first appears
+    try { for (const k in H.tex) this.renderer.initTexture(H.tex[k]); if (!GFX.on) this.renderer.compile(this.scene, this.camera); } catch (e) { console.warn(e); }   // everything ready while the screen is still black: no stutter when she first appears
     const P = this.app.profile; P.hr = Object.assign({ runs: 0, esc: 0, best: {} }, P.hr || {}); P.hr.runs++; this.app.save();
     // the opening: dark, the door slams, one line of advice
     S.black = 1; HrSnd.play('slam', this.hrP(0, 1.6, 7), 1.5); this.hrLater(0.5, () => HrSnd.play('lock', this.hrP(0, 1.6, 7), 1)); this.hrLater(1.1, () => { S.phase = 'play'; }); this.hrLater(1.4, () => this.hud.banner('ДОМ ЛИСЫ', 'Найди золотые яйца и положи их в гнёзда на двери'));
@@ -24209,6 +24361,7 @@ class HrFox {
   follow(dt) { const a = this.nx; this.t += dt; if (!a || !this.on) return; const k = 1 - Math.exp(-dt * 11), x = this.pos.x, z = this.pos.z; this.pos.x += (a[0] - x) * k; this.pos.y += (a[1] - this.pos.y) * k; this.pos.z += (a[2] - z) * k; this.yaw = wrapAng(this.yaw + wrapAng(a[3] - this.yaw) * k); this.v += (this.nv - this.v) * k; }
   // ---- what you see and hear of her ----
   show(dt, cam) {
+    if (this.S.first > 0) { this.S.first--; const R = this.m.root, f = cam.getWorldDirection(HrV.b); R.visible = true; R.position.copy(cam.position).addScaledVector(f, 2.6); R.position.y -= 1; return; }   // (behind the loading screen she stands in the torchlight once: everything she needs is ready before she comes)
     const G = this.G, S = this.S, m = this.m, R = m.root, d = this.pos.distanceTo(cam.position); if (S.ghost && !S.jump && (!this.on || d > 12)) { const g = S.ghost, w = Math.atan2(cam.position.x - g.p.x, cam.position.z - g.p.z); R.visible = true; R.position.copy(g.p); R.rotation.y = w; if (m.gait !== 'idle') { m.play('idle', 0.01); m.mixT = 1; } m.lookY = m.lookP = 0; m.gy = null; m.duckT = 0; for (const q of m.shells) q.visible = q.userData.layer % 2 === 1; m.pose(dt, 0); FXU.amb.value.set(0.05, 0.07, 0.12); FXU.key.value.set(0.45, 0.6, 1.0); FXU.wdir.set(Math.sin(w + 2.4), 0.5, Math.cos(w + 2.4)).normalize(); S.prT = 0; m.light(cam); return; }
     R.visible = this.on && !S.jump; if (!R.visible) return; const f = HrV.b.set(this.pos.x + Math.sin(this.yaw) * 0.7, this.pos.y, this.pos.z + Math.cos(this.yaw) * 0.7), r1 = G.hrRoom(this.pos), r3_ = G.hrRoom(f); R.visible = S.vis.has(HrMesh(r1)) || S.vis.has(HrMesh(r3_));
     // the place you sit in: first her hand, then she bends down and looks through the crack
@@ -24638,7 +24791,9 @@ function errSay(html, pieces) {
 }
 {
   const G = Game.prototype, _start = G.start, _stop = G.stop, _upd = G.update, _trace = G.trace, _boom = G.explode, _inp = G.playerInput, _melee = Actor.prototype.melee, _radar = HUD.prototype.drawRadar;
-  G.start = function (o) { const r = _start.call(this, o); this.eh = null; if (ehFits(this)) { this.eh = { t: 0, at: ehWant ? 5 : rand(EH.from, EH.to), go: ehWant || (!ehHas() && (Math.random() < EH.p || ehP().miss >= EH.miss)), done: false, hen: null, shard: null, pix: [], cut: 0 }; } return r; };
+  G.start = function (o) { const r = _start.call(this, o); this.eh = null; if (ehFits(this)) { this.eh = { t: 0, at: ehWant ? 5 : rand(EH.from, EH.to), go: ehWant || (!ehHas() && (Math.random() < EH.p || ehP().miss >= EH.miss)), done: false, hen: null, shard: null, pix: [], cut: 0 }; if (this.eh.go) this.ehSoon(); } return r; };
+  // her shaders are built while the match is being set up, not when she turns up
+  G.ehSoon = function () { if (!GFX.on) return; try { const r = new ChickenRig({}); errDress(r.root, 0.57, 0.57); ehPix(this, [0, 0, 0], 1, 0.01, 0.01); Warm.late.push(...GFX.build(this.scene, this.camera, [r.root, this.eh.pix.pop().bx])); } catch (e) { console.error(e); } this.scene.children.slice().forEach(o => { if (o.isInstancedMesh && o.geometry === ehPix.g) this.scene.remove(o); }); };
   G.stop = function () {
     const E = this.eh; if (E) { this.eh = null; if (E.hen) E.hen.drop(); if (E.shard) { this.scene.remove(E.shard.g); this.ehGot(null); } for (const x of E.pix) { this.scene.remove(x.bx); x.bx.dispose(); } const el = $('#errHud'); if (el) el.hidden = true; }
     return _stop.apply(this, arguments);
@@ -25374,7 +25529,7 @@ class MenuStage {
     const key = new THREE.DirectionalLight(0xffe9c9, 0.8); key.position.set(2.4, 4.2, 3.4); key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024); const sc = key.shadow.camera; sc.left = -1.7; sc.right = 1.7; sc.top = 1.7; sc.bottom = -1.7; sc.near = 1; sc.far = 14;
     key.shadow.bias = -0.0008; key.shadow.normalBias = 0.02; S.add(key);
-    const rim = new THREE.DirectionalLight(0xe2ffd0, 0.38); rim.position.set(-3, 2.5, -3.5); S.add(rim);
+    const rim = new THREE.DirectionalLight(0xe2ffd0, 0.38); rim.position.set(-3, 2.5, -3.5); S.add(rim); GFX.same(S, true);
     // (the ground is in the picture behind; here lies only her shadow)
     const fl = this.floor = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), new THREE.ShadowMaterial({ opacity: 0.42 })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; S.add(fl);
     this.spin = new THREE.Group(); S.add(this.spin);
@@ -25733,7 +25888,7 @@ const UI = {
     const P = this.app.profile, icons = this.app.icons, items = HATS.filter(h => !h.secret || P.hats.includes(h.id));
     const owned = id => P.hats.includes(id), eq = id => P.hat === id;
     $('#shopGrid').innerHTML = items.map(it => `<button class="item${this.sel.hats === it.id ? ' sel' : ''}" data-id="${it.id}"><canvas class="ic" width="320" height="200" data-i="${it.id}"></canvas><b>${esc(it.name)}</b>${it.char ? '<small>Скин курицы</small>' : ''}${owned(it.id) ? `<span class="own${eq(it.id) ? ' eq' : ''}">${eq(it.id) ? 'Надето' : 'Есть'}</span>` : `<span class="price"><span class="coin-i"></span>${coinsFmt(it.price)}</span>`}</button>`).join('');
-    $$('#shopGrid canvas.ic').forEach(cv => { const src = icons.hats[cv.dataset.i]; if (src) cv.getContext('2d').drawImage(src, 0, 0); });
+    { const L = $$('#shopGrid canvas.ic'), job = this.hatJob = {}; let k = 0; const step = () => { if (this.hatJob !== job) return; for (let n = 0; n < 4 && k < L.length; n++, k++) if (L[k].isConnected) L[k].getContext('2d').drawImage(icons.hat(L[k].dataset.i), 0, 0); if (k < L.length) requestAnimationFrame(step); }; step(); }
     $$('#shopGrid .item').forEach(b => b.onclick = () => { Sfx.ui(); this.sel.hats = b.dataset.id; this.renderShop(); });
     const it = items.find(x => x.id === this.sel.hats) || items[0];
     this.app.stage.preview(MENU_GUN, it.id);
@@ -25770,21 +25925,23 @@ const UI = {
     $('#loadSub').textContent = sub || M.desc;
     const tips = LOAD_TIPS[mode === 'heist' && map === 'bank' ? 'bank' : mode] || [], all = mode === 'horror' ? tips : tips.concat(LOAD_TIPS.any);
     $('#loadTip').textContent = pick(tips.length && Math.random() < 0.6 ? tips : all);
-    this.lzS = ''; $('#loadStop').hidden = true; this.loadT0 = performance.now(); this.loadP = this.app.game.worlds[map] ? 1 : 0;
+    this.lzS = ''; $('#loadStop').hidden = true; this.loadT0 = performance.now(); this.loadP = this.app.game.worlds[map] ? 1 : 0; this.loadW = 0;
     scr.hidden = false; $('#mapLoad').hidden = true;
     this.netShow();
     cancelAnimationFrame(this.loadRaf);
     const tick = () => {
       if (scr.hidden) return;
       const z = Lazy.on && Lazy.on.p === Lazy.of(map) ? Lazy.text() : ''; if (z !== this.lzS) { this.lzS = z; $('#loadSub').textContent = z || sub || M.desc; $('#loadStop').hidden = !z || !this.starting; }
-      const t = clamp((performance.now() - this.loadT0) / LOAD_MS, 0, 1), k = Math.min(t, 0.15 + 0.85 * (this.loadP || 0));
+      const t = clamp((performance.now() - this.loadT0) / LOAD_MS, 0, 1), k = Math.min(t, 0.15 + 0.6 * (this.loadP || 0) + 0.25 * (this.loadW === undefined ? 1 : this.loadW));
       $('#loadBar').style.width = (k * 100).toFixed(1) + '%'; $('#loadPct').textContent = Math.floor(k * 100) + '%';
       this.loadRaf = requestAnimationFrame(tick);
     };
     tick();
   },
+  // everything the match needs, behind the loading screen: the last part of the bar
+  async warm(o) { this.loadW = 0; try { await Warm.run(o, k => { this.loadW = k; }); } catch (e) { console.error(e); } this.loadW = 1; },
   loadStop() { this.loadTok++; this.starting = false; if (document.pointerLockElement) document.exitPointerLock(); this.hideLoad(); Updater.toast('Карта докачается сама'); },
-  hideLoad() { $('#loadScr').hidden = true; cancelAnimationFrame(this.loadRaf); },
+  hideLoad() { this.coverN = 0; $('#loadScr').hidden = true; cancelAnimationFrame(this.loadRaf); },
   loadLeft() { return Math.max(0, LOAD_MS - (performance.now() - (this.loadT0 || 0))); },
   async startGame() {
     { const lk = Levels.locked(this.curMode()); if (lk) { Sfx.ui(); Updater.toast('Этот режим откроется на ' + lk + ' уровне. Сейчас у тебя ' + Levels.lv()); return; } }
@@ -25795,7 +25952,7 @@ const UI = {
     Sfx.resume(); this.lock();   // (taken at the click itself: after the loading it would be too late to ask)
     this.starting = true; const tok = this.loadTok = (this.loadTok | 0) + 1;
     this.showLoad(map, mode);
-    try { await this.withLoader(map); await new Promise(r => setTimeout(r, this.loadLeft())); }
+    try { await this.withLoader(map); if (tok === this.loadTok) await this.warm(o); if (tok !== this.loadTok) return; await new Promise(r => setTimeout(r, this.loadLeft())); }
     catch (e) { if (tok !== this.loadTok) return; this.starting = false; if (document.pointerLockElement) document.exitPointerLock(); this.hideLoad(); const t = 'Не удалось загрузить карту: ' + e.message; $('#mapInfo').textContent = t; if (this.panel !== 'pPlay') Updater.toast(t); return; }
     if (tok !== this.loadTok) return;   // («Отмена»: the map goes on coming down by itself)
     this.starting = false;
@@ -25804,15 +25961,15 @@ const UI = {
   enterGame(o) {
     const app = this.app;
     $('#endScreen').hidden = true; $('#mapLoad').hidden = true;
-    this.hideLoad();
-    this.closePanel(true); this.show('game');
+    const cover = !$('#loadScr').hidden; this.closePanel(true); this.show('game');
     app.paused = false; app.overlay = false;
     if (o) try { app.game.start(o); }
     catch (e) {
       // a match that can't start must not leave a black screen: back to the menu and say why
       console.error(e); try { app.game.stop(); } catch (er) { }
-      this.show('menu'); this.errToast('Бой не запустился: ' + (e && e.message || e)); return;
+      this.hideLoad(); this.show('menu'); this.errToast('Бой не запустился: ' + (e && e.message || e)); return;
     }
+    if (cover) this.coverN = 3; else this.hideLoad();   // (the loading screen goes away when the first pictures of the match have really been drawn)
     for (const k in Input.keys) Input.keys[k] = false;
     Input.fire = Input.aim = Input.touchFire = false; Input.joy.on = false; Input.board = false; Input.crouchT = false; Input.use = false; Input.drop = false;
     this.pauseNote();
@@ -25945,7 +26102,7 @@ const UI = {
     if (R) { o.bots = R.bots; o.open = 1; } o.roster = R ? R.roster : app.game.makeRoster(o); o.seed = (Math.random() * 1e9) | 0;
     this.netPending = o;
     Net.send({ t: 'st', map, mode: o.mode, diff: o.diff, time: o.time, rounds: o.rounds, roster: o.roster, me: R ? R.roster.find(r => r.k === 'h' && r.i !== 0).i : 1, seed: o.seed, op: o.open });
-    clearTimeout(this.netBusyT);
+    this.netWarm = this.warm(o); clearTimeout(this.netBusyT);
     this.netArm();
   },
   // a friend who is still loading says so every few seconds: only silence for a minute means he is gone
@@ -25954,8 +26111,8 @@ const UI = {
     const o = this.netPending; if (!Net.host || !o) return;
     this.netPending = null; clearTimeout(this.netBusyT);
     // both are ready: keep the loading screen up for its 3 seconds, then go
-    setTimeout(() => {
-      this.netBusy = false;
+    setTimeout(async () => {
+      await this.netWarm; this.netBusy = false;
       if (Net.status !== 'connected') { this.hideLoad(); this.netRender(); return; }
       this.enterGame(Object.assign({}, o, { net: Net, me: 0 }));
       Net.send({ t: 'go' });
@@ -25967,7 +26124,7 @@ const UI = {
     if (!MAPS[m.map] || !MODE_INFO[m.mode]) { $('#netStatus').textContent = 'У друга другая версия игры — скачайте одинаковый файл'; return; }
     this.showLoad(m.map, m.mode, (m.j ? 'Заходишь в бой: ' : 'Играешь с другом: ') + (Net.friend ? Net.friend.n : 'друг'));
     const hb = setInterval(() => Net.send({ t: 'ld', k: Math.round((this.loadP || 0) * 100) }), 2500);
-    try { await this.withLoader(m.map); }
+    try { await this.withLoader(m.map); await this.warm({ map: m.map, mode: m.mode, bots: m.bots, diff: m.diff, roster: m.roster }); }
     catch (e) { this.hideLoad(); $('#netStatus').textContent = 'Не удалось загрузить карту: ' + e.message; return; }
     finally { clearInterval(hb); }
     if (Net.status !== 'connected') { this.hideLoad(); return; }
@@ -26199,33 +26356,23 @@ function fitGunCam(cam, obj, dir = new V3(-0.93, 0.2, 0.3), margin = 0.9) {
   for (const p of pts) { const q = p.clone().sub(c); d = Math.max(d, q.dot(f) + Math.abs(q.dot(right)) / th, q.dot(f) + Math.abs(q.dot(up)) / tv); }
   cam.position.copy(c).addScaledVector(f, d); cam.up.set(0, 1, 0); cam.lookAt(c);
 }
+// A small picture of something in 3D, drawn in a corner of the big canvas (the canvas keeps its size: making it anew for every icon took a phone longer than drawing the icon). k: drawn k times larger, then made smaller
+function shot(scene, cam, W, H, k = 1, under) {
+  const r = App.renderer, el = r.domElement, pr = r.getPixelRatio(), cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha(), w = W * k, h = H * k, fits = el.width >= w && el.height >= h, prev = r.getSize(new THREE.Vector2());
+  if (fits) { const a = (w + 0.01) / pr, b = (h + 0.01) / pr; r.setViewport(0, 0, a, b); r.setScissor(0, 0, a, b); r.setScissorTest(true); } else { r.setPixelRatio(1); r.setSize(w, h, false); }
+  r.setClearColor(0x000000, 0); r.render(scene, cam);
+  const cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = W; cv.height = H; if (k > 1) x.imageSmoothingQuality = 'high'; if (under) under(x); x.drawImage(el, 0, fits ? el.height - h : 0, w, h, 0, 0, W, H);
+  if (fits) { r.setScissorTest(false); r.setViewport(0, 0, prev.x, prev.y); } else { r.setPixelRatio(pr); r.setSize(prev.x, prev.y, false); }
+  r.setClearColor(cc, ca); return cv;
+}
+// pictures of the hats and flat side views of the guns: each is drawn when somebody wants to see it
 function makeIcons(app) {
-  const r = app.renderer, out = { guns: {}, hats: {} };
-  const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(0xffffff, NY.want() ? 0xa9b4d6 : 0x8fbf7a, 0.8));
-  const d = new THREE.DirectionalLight(0xfff4e6, 0.9); d.position.set(-1.5, 2.5, 2); scene.add(d);
-  const cam = new THREE.PerspectiveCamera(22, 1.6, 0.01, 50);
-  const W = 320, H = 200, prev = r.getSize(new THREE.Vector2()), pr = r.getPixelRatio();
-  // copy each frame into a 2D canvas (no data: URLs — strict viewers block them)
-  const snap = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(r.domElement, 0, 0, W, H); return c; };
-  r.setPixelRatio(1); r.setSize(W, H, false); r.setClearColor(0x000000, 0);
-  for (const id of GUN_ORDER) {
-    const g = GUN_TEMPLATES[id].clone(true); scene.add(g); g.updateMatrixWorld(true);   // no muzzle flash: it would skew the framing
-    fitGunCam(cam, g);
-    r.render(scene, cam); out.guns[id] = snap();
-    scene.remove(g);
-  }
-  const rig = new ChickenRig({}); scene.add(rig.root);
-  for (const h of HATS) {
-    rig.setHat(h.id); rig.update(0.016, { speed: 0, grounded: true, pitch: 0.05 });
-    rig.root.rotation.y = -0.45; rig.root.updateMatrixWorld(true);
-    cam.position.set(0, 1.08, 2.25); cam.lookAt(0, 0.8, 0);
-    r.render(scene, cam); out.hats[h.id] = snap();
-  }
-  scene.remove(rig.root);
-  out.sil = makeSils(r);   // flat side views for the shop
-  r.setPixelRatio(pr); r.setSize(prev.x, prev.y, false);
-  return out;
+  let S = null, sil = null; const pics = {};
+  const hat = id => {
+    if (pics[id]) return pics[id]; if (!S) { const scene = new THREE.Scene(); scene.add(new THREE.HemisphereLight(0xffffff, NY.want() ? 0xa9b4d6 : 0x8fbf7a, 0.8)); const d = new THREE.DirectionalLight(0xfff4e6, 0.9); d.position.set(-1.5, 2.5, 2); scene.add(d); GFX.same(scene); const cam = new THREE.PerspectiveCamera(22, 1.6, 0.01, 50); cam.position.set(0, 1.08, 2.25); cam.lookAt(0, 0.8, 0); S = { scene, cam, rig: new ChickenRig({}) }; scene.add(S.rig.root); S.rig.root.rotation.y = -0.45; }
+    S.rig.setHat(id); S.rig.update(0.016, { speed: 0, grounded: true, pitch: 0.05 }); S.rig.root.updateMatrixWorld(true); return (pics[id] = shot(S.scene, S.cam, 320, 200));
+  };
+  return { hat, get sil() { return sil || (sil = makeSils()); } };
 }
 
 // ---- 13a_buyui.js ----
@@ -26382,7 +26529,7 @@ const BuyUI = {
       let S = this.fs;
       if (!S) {
         S = this.fs = { scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(24, 1, 0.05, 20), rig: new ChickenRig({}), rt: new THREE.WebGLRenderTarget(N, N, { samples: 4 }), px: new Uint8Array(N * N * 4) };
-        S.scene.add(new THREE.HemisphereLight(0xffffff, 0xb9a58a, 0.85)); const d = new THREE.DirectionalLight(0xfff4e6, 0.95); d.position.set(1.2, 2.2, 2.4); S.scene.add(d, S.rig.root);
+        S.scene.add(new THREE.HemisphereLight(0xffffff, 0xb9a58a, 0.85)); const d = new THREE.DirectionalLight(0xfff4e6, 0.95); d.position.set(1.2, 2.2, 2.4); S.scene.add(d, S.rig.root); GFX.same(S.scene);
         S.cam.position.set(0.6, 0.66, 2.3); S.cam.lookAt(0, 0.77, 0);
       }
       S.rig.setHat(a.hat || 'none'); S.rig.setBand(a.bandColor ?? null); S.rig.update(0.016, { speed: 0, grounded: true, pitch: 0 }); S.rig.root.updateMatrixWorld(true);
@@ -26443,19 +26590,17 @@ const BuyUI = {
 };
 
 // flat white side views of all guns and grenades, muzzle to the left, on one sheet: { c, at: { id: [x, y, w, h] } }
-function makeSils(r) {
+function makeSils() {
   const CW = 320, CH = 160, COLS = 4, ids = GUN_ORDER.filter(id => !['knife', 'axe', 'bomb'].includes(id)), W = CW * COLS, H = CH * Math.ceil(ids.length / COLS), at = {}, v = new V3();
   const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 20); scene.overrideMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, fog: false, toneMapped: false });
-  r.setPixelRatio(1); r.setSize(W, H, false); r.setClearColor(0x000000, 0); r.clear(); const ac = r.autoClear; r.autoClear = false;
-  ids.forEach((id, k) => {
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = W; c.height = H; ids.forEach((id, k) => {
     const g = GUN_TEMPLATES[id].clone(true); let z0 = 1e9, z1 = -1e9, y0 = 1e9, y1 = -1e9; g.updateMatrixWorld(true);
     g.traverse(o => { if (!o.isMesh || !o.visible) return; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); z0 = Math.min(z0, v.z); z1 = Math.max(z1, v.z); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } });
     const w = z1 - z0, h = y1 - y0, s = Math.min((CW - 4) / w, (CH - 4) / h), pw = Math.max(1, Math.round(w * s)), ph = Math.max(1, Math.round(h * s)), px = (k % COLS) * CW + 2, py = Math.floor(k / COLS) * CH + 2;
     cam.left = -w / 2; cam.right = w / 2; cam.top = h / 2; cam.bottom = -h / 2; cam.updateProjectionMatrix(); cam.position.set(8, (y0 + y1) / 2, (z0 + z1) / 2); cam.lookAt(0, (y0 + y1) / 2, (z0 + z1) / 2);
-    scene.add(g); r.setViewport(px, H - py - ph, pw, ph); r.render(scene, cam); scene.remove(g); at[id] = [px, py, pw, ph];
+    scene.add(g); x.drawImage(shot(scene, cam, pw, ph), px, py); scene.remove(g); at[id] = [px, py, pw, ph];
   });
-  const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(r.domElement, 0, 0);
-  r.autoClear = ac; scene.overrideMaterial.dispose(); return { c, at };
+  return { c, at };
 }
 // armor, helmet and pliers: drawn by hand
 const GEAR_SILS = {};
@@ -26502,18 +26647,14 @@ function applyXH(el, X) {
 // a 3D picture of a gun wearing a skin (cached)
 function skinIcon(app, id, gunOnly, W = 320, H = 200) {
   const key = (id || gunOnly) + '@' + W; if (SKIN_ICONS[key]) return SKIN_ICONS[key];
-  const r = app.renderer, gun = id ? SKINS[id].gun : gunOnly;
+  const gun = id ? SKINS[id].gun : gunOnly;
   const scene = new THREE.Scene(); scene.add(new THREE.HemisphereLight(0xffffff, NY.want() ? 0xa9b4d6 : 0x8fbf7a, 0.85));
-  const d = new THREE.DirectionalLight(0xfff4e6, 0.95); d.position.set(-1.5, 2.5, 2); scene.add(d);
+  const d = new THREE.DirectionalLight(0xfff4e6, 0.95); d.position.set(-1.5, 2.5, 2); scene.add(d); GFX.same(scene);
   const cam = new THREE.PerspectiveCamera(22, W / H, 0.01, 50);
   const g = gunTemplate(gun, id).clone(true); if (id && SKINS[id].pat !== 'steel') applySkin(g, id, gun);
   scene.add(g); g.updateMatrixWorld(true);
   fitGunCam(cam, g);
-  const prev = r.getSize(new THREE.Vector2()), pr = r.getPixelRatio(), cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha();
-  r.setPixelRatio(1); r.setSize(W, H, false); r.setClearColor(0x000000, 0); r.render(scene, cam);
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.getContext('2d').drawImage(r.domElement, 0, 0, W, H);
-  r.setPixelRatio(pr); r.setSize(prev.x, prev.y, false); r.setClearColor(cc, ca);
-  return (SKIN_ICONS[key] = cv);
+  return (SKIN_ICONS[key] = shot(scene, cam, W, H));
 }
 // the golden case is free once you've found the chicken's secret (tap it in the menu)
 function casePrice(c) { return c.id === 'gold' && App.profile.freeGold ? 0 : c.price; }
@@ -26829,12 +26970,10 @@ function caseBox(id) {
 const CASE_PICS = {};
 function caseIcon(c) {
   if (CASE_PICS[c.id]) return CASE_PICS[c.id];
-  const r = App.renderer, S = new THREE.Scene(), W = 320, H = 200; S.add(new THREE.HemisphereLight(0xffffff, 0x8f8b83, 0.50)); const k = new THREE.DirectionalLight(0xfff6ea, 0.62); k.position.set(-2.6, 3.4, 2.6); S.add(k);
+  const S = new THREE.Scene(), W = 320, H = 200; S.add(new THREE.HemisphereLight(0xffffff, 0x8f8b83, 0.50)); const k = new THREE.DirectionalLight(0xfff6ea, 0.62); k.position.set(-2.6, 3.4, 2.6); S.add(k); GFX.same(S);
   const g = caseBox(c.id); g.rotation.y = 0.46; S.add(g); const cam = new THREE.PerspectiveCamera(20, W / H, 0.1, 30); cam.position.set(0, 1.12, 4.55); cam.lookAt(0, 0.05, 0);
-  const prev = r.getSize(new THREE.Vector2()), pr = r.getPixelRatio(), cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha(); r.setPixelRatio(1); r.setSize(W * 2, H * 2, false); r.setClearColor(0x000000, 0); r.render(S, cam);
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'); x.imageSmoothingQuality = 'high';
-  x.fillStyle = 'rgba(0,0,0,.16)'; x.beginPath(); x.ellipse(170, 164, 104, 12, 0.03, 0, TAU); x.fill(); x.drawImage(r.domElement, 0, 0, W, H);
-  r.setPixelRatio(pr); r.setSize(prev.x, prev.y, false); r.setClearColor(cc, ca); g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); return (CASE_PICS[c.id] = cv);
+  const cv = shot(S, cam, W, H, 2, x => { x.fillStyle = 'rgba(0,0,0,.16)'; x.beginPath(); x.ellipse(170, 164, 104, 12, 0.03, 0, TAU); x.fill(); });
+  g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); return (CASE_PICS[c.id] = cv);
 }
 
 // ---- 13c_netcheck.js ----
@@ -26947,7 +27086,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 82;
+const GAME_BUILD = 83;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/house.glb": "5b4bba0df615", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "models/sandstone.glb": "8d0e20086148", "models/sounds.glb": "7ec5789c9a02", "models/lm-dust2.glb": "596d7fd1b94f", "models/lm-mirage.glb": "cb06678d5d71", "models/lm-sandyards.glb": "929a32d0db2e", "models/lm-sandstone.glb": "a6a953a9de7d", "models/lm-arena.glb": "e2dee5988c7e", "maps/dust2.jpg": "e80caf88e48c", "maps/sandyards.jpg": "bb01296a8408", "maps/mirage.jpg": "6b380b6db2a6", "maps/arena.jpg": "d2133aa18260", "maps/island.jpg": "4bf684e5784f", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "6fa56167ce49", "maps/sandstone.jpg": "2dd388256e51", "maps/bank.jpg": "8c7d00377035", "maps/hop.jpg": "93b73d595f6c", "maps/ny.jpg": "23ef27a6ace0", "maps/yard.jpg": "2a3b372a755d", "maps/house.jpg": "a670d21b7149"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -29162,7 +29301,7 @@ const Medal = {
     const S = this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(28, 1, 0.1, 30); this._v = new THREE.Vector2();
     S.add(new THREE.HemisphereLight(0xffffff, 0x3a4a5a, 0.9));
     const k = new THREE.DirectionalLight(0xffffff, 1.4); k.position.set(2, 3, 4); S.add(k);
-    const r = new THREE.DirectionalLight(0xfff0dd, 0.8); r.position.set(-3, -1.5, 2.5); S.add(r);
+    const r = new THREE.DirectionalLight(0xfff0dd, 0.8); r.position.set(-3, -1.5, 2.5); S.add(r); GFX.same(S);
     this.build(Ranks.idx());
   },
   build(i) {
@@ -29450,7 +29589,7 @@ NY.build = function (S) {
 // the lamps of the stage: a low moon behind her and the warm bulbs in front in winter, the sun in summer
 NY.lamps = function (on) {
   const L = this.stage.scene.children.filter(o => o.isLight), N = on ? [{ c: 0xa9c4ee, g: 0xc9d8ee, i: 0.62 }, { c: 0xc4d8ff, i: 0.95, p: [-3.7, 2.8, -3.0] }, { c: 0xffd6a0, i: 0.62, p: [2.6, 1.9, 3.4] }] : [{ c: 0xdcecff, g: 0x86a35c, i: 0.66 }, { c: 0xfff0d2, i: 0.95, p: [-3.3, 4.3, 2.5] }, { c: 0xcfe4ff, i: 0.25, p: [2.6, 1.9, -3.4] }];
-  L.forEach((l, i) => { const n = N[i]; if (!n) return; l.color.set(n.c); l.intensity = n.i; if (n.g) l.groundColor.set(n.g); if (n.p) l.position.set(...n.p); });
+  L.forEach((l, i) => { const n = N[i]; if (!n) return; l.color.set(n.c); l.intensity = n.i; if (n.g) l.groundColor.set(n.g); if (n.p) { l.position.set(...n.p); if (l.isPointLight) l.position.setLength(5000); } });   // (the second sun is a lamp far away, see GFX.same)
 };
 NY.set = function (on) {
   const S = App.stage; this.stage = S; if (!S) return;
@@ -30087,6 +30226,53 @@ const Join = {
   },
 };
 
+// ---- 13u_warm.js ----
+// ===== what a match needs is made ready behind the loading screen =====
+// Shaders, poured guns and hats, small pictures of skins: on a phone each of them is a freeze when it is made in the middle of a fight. The loading screen is there for six seconds anyway,
+// so all of it is made then, a little at a time (the bar goes on moving). What is still missing when a match starts is made when it is needed, as before.
+const Warm = {
+  job: null, left: null, late: [],
+  // shaders that something asked for while the match was being set up: the loading screen waits for them too (not longer than five seconds)
+  ready() { if (!this.late.length) return true; if (!this.lateT) this.lateT = performance.now(); if (performance.now() - this.lateT < 5000 && (this.late = GFX.undone(this.late)).length) return false; this.late = []; this.lateT = 0; GFX.check(); return true; },
+  // the guns that can turn up in a mode
+  guns(m) { return m === 'race' || m === 'horror' ? [] : m === 'hop' ? ['knife'] : m === 'br' ? GUN_ORDER : GUN_ORDER.filter(id => id !== 'axe'); },
+  // o: the match that is about to start; say(0…1): how far it is. Ends when everything is there, after a dozen seconds at the latest
+  async run(o, say) {
+    const G = App.game, job = this.job = { bag: new THREE.Group(), todo: [] }; if (!GFX.on || G.state === 'play') return; const t0 = performance.now();   // (whoever stops the loading and starts another match gets a new job; the old one ends at its next step and takes its own things away)
+    try {
+      const T = this.plan(o, job); for (let i = 0; i < T.length;) { await nextFrame(); if (this.job !== job) return; const a = performance.now(); do { try { T[i](); } catch (e) { console.error(e); } i++; } while (i < T.length && performance.now() - a < 22); if (say) say(i / T.length * 0.8); }
+      // the chip goes on building the shaders by itself: wait for it here and not in the first picture of the match
+      const n = job.todo.length || 1; for (let L = job.todo; (L = GFX.undone(L)).length && performance.now() - t0 < 12000;) { if (say) say(1 - L.length / n * 0.2); await new Promise(r => setTimeout(r, 30)); if (this.job !== job) return; }
+      GFX.check(); if (say) say(1);
+    } finally { G.scene.remove(job.bag); }
+  },
+  // the list of chickens made for this match, if it is still the same one
+  take(o) { const L = this.left; this.left = null; return L && L.k === this.key(o) ? L.list : null; },
+  key: o => [o.map, o.mode, o.bots, o.diff, o.friend ? 1 : 0].join(),
+  plan(o, job) {
+    const G = App.game, q = o.mode === 'allies' ? Object.assign({}, o, { mode: 'bomb', bots: 3, rounds: 10, friend: null, diff: 'allies' }) : o, br = o.mode === 'br', bag = job.bag, T = [], ids = this.guns(o.mode);
+    const R = o.roster || (this.left = { k: this.key(q), list: G.makeRoster(q) }).list, wear = new Map(), hats = new Set(R.map(r => r.h || 'none')); for (const r of R) for (const g in r.sk || {}) if (ids.includes(g)) wear.set(g + '|' + r.sk[g], [g, r.sk[g]]);
+    const add = (id, skin) => { const gi = makeGunInstance(id, skin); Pack.tight(id, skin); Pack.tight(id, skin, true); Pack.gun(gi, id, skin, true); gi.flash.visible = true; bag.add(gi.root); if (gi.mag) bag.add(Pack.mag(gi.mag.clone(true), id, skin)); };
+    if (G.state !== 'idle') T.push(() => G.stop()); if (G.world !== G.worlds[o.map]) T.push(() => G.setWorld(o.map)); T.push(() => GFX.slideSoon(G.world));
+    // the pictures of everything go to the chip, one by one
+    const pics = () => { const S = new Set(), take = m => { for (const k of ['map', 'emissiveMap', 'roughnessMap', 'normalMap', 'alphaMap']) { const t = m[k]; if (t && t.isTexture && t.image && !t.isRenderTargetTexture) S.add(t); } }; G.scene.traverse(q => { if (q.material && !q.userData.poured) [].concat(q.material).forEach(m => m && take(m)); }); T.push(...[...S].map(t => () => App.renderer.initTexture(t))); };
+    if (o.mode === 'horror') { T.push(pics); return T; }   // (other lamps, other shaders: the house builds its own when the match is set up, and the loading screen waits for them)
+    // a chicken as she comes, one as she is drawn in a match, a zombie; the bodies of all chickens in one picture
+    const zom = o.mode === 'zombie' || o.mode === 'hide'; T.push(() => { const r = new ChickenRig({ team: 'red', gun: ids.length ? 'knife' : null }); if (br) r.setGlider(true); bag.add(r.root); }, () => { const r = new ChickenRig({ team: 'red' }); Pack.dress(r); bag.add(r.root); if (zom) { const z = new ChickenRig({}); z.makeZombie(); Pack.dress(z); bag.add(z.root); } });
+    for (const id of ids) T.push(() => { add(id, null); bag.add(Lots.add(id === 'bomb' ? Pack.few(makeGunInstance(id).root, 'bomb') : Pack.loose(id))); }); for (const [id, skin] of wear.values()) T.push(() => add(id, skin));
+    for (const h of hats) if (h !== 'none') T.push(() => bag.add(Pack.hat(h)));
+    if (br) T.push(() => { for (const k of ['mini', 'shield', 'med', 'ammo', 'wood', 'card']) bag.add(Lots.add(makeItemMesh(k))); if (CHEST_MATS && CHEST_MATS.glow) bag.add(new THREE.Sprite(CHEST_MATS.glow)); });
+    // the effect of a kill with a СИНГУЛЯРНОСТЬ gun, once, where nobody sees or hears it
+    const sing = new Map([...wear.values()].map(([, s]) => SKINS[s]).filter(S => S && S.sing).map(S => [S.sing, S])); if (sing.size) T.push(() => { const f = Sfx.singKill; Sfx.singKill = null; try { for (const S of sing.values()) { const r = new ChickenRig({}); bag.add(r.root); G.singKill({ rig: r, body: v => v.set(0, 0.5, 0) }, S); } } finally { Sfx.singKill = f; } });
+    // a name, a ring under a gun, tyre marks, smoke, the spots under the chickens
+    T.push(() => {
+      const flat = k => new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.45, depthWrite: false, toneMapped: !!k }), sm = new THREE.InstancedMesh(SMOKE_GEO, new THREE.MeshLambertMaterial(), 1); bag.add(new THREE.InstancedMesh(SMOKE_GEO, new THREE.MeshLambertMaterial({ transparent: true }), 1), new THREE.Sprite(new THREE.SpriteMaterial({ map: GFX.white(), transparent: true, depthWrite: false, fog: false, toneMapped: false })), Lots.add(new THREE.Mesh(DROP_RING, flat())), new THREE.Mesh(DROP_RING, flat(1)), sm);
+      GFX.spots(G); G.scene.add(bag); GFX.place(G.scene); let q = null; bag.traverse(m => { if (!q && m.userData.lot && m.material.transparent && m.material.map) q = m; }); const p = q && q.parent; if (q) G.vmScene.add(q); GFX.place(G.vmScene); if (q) p.add(q);   // (the flash of the gun in your hands)
+    }, () => { job.todo = GFX.build(G.scene, G.camera, [G.scene, ...Lots.raws()]); }, () => { job.todo.push(...GFX.build(G.vmScene, G.vmCam, [G.vmScene, bag])); if (sing.size) G.sgFxClear(); });
+    T.push(pics); return T;
+  },
+};
+
 // ---- 14_main.js ----
 // ===== app boot =====
 Game.prototype.render = function () {
@@ -30173,7 +30359,6 @@ const App = {
       }
       const nav = m.nav || new Nav(m.grid).build(); tell(0.96); await nextFrame();
       const W = this.game.addWorld(id, { root: m.root, grid: m.grid, nav, island: m.island, light: await light });
-      try { GFX.build(W.group, this.game.camera); } catch (e) { }
       tell(1);
       return W;
     })();
@@ -30263,38 +30448,32 @@ async function boot(hot) {
   r.shadowMap.enabled = true; r.debug.checkShaderErrors = /test\.html/.test(location.pathname);   // (without the check the phone builds shaders side by side; GFX.check looks at the result)
   App.applyQuality();
   setLoad(0.03, 'Чистим перья…');
-  GFX.init(r); const light = GFX.fetch(MAPS.dust2);
+  GFX.init(r);
   const pm = new THREE.PMREMGenerator(r); const env = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture; pm.dispose();
   makeGunMats(env); buildGunTemplates();
-  const prog = [0, 0];
-  const upd = () => setLoad(0.05 + 0.6 * (prog[0] * 0.3 + prog[1] * 0.7), `Загружаем курятник… ${Math.round((prog[0] * 0.3 + prog[1] * 0.7) * 100)}%`);
+  const prog = [0];
+  const upd = () => setLoad(0.05 + 0.6 * prog[0], `Загружаем курятник… ${Math.round(prog[0] * 100)}%`);
   let bufs;
   const denBuf = fetchModel('models/den19k.txt', 1167300, () => { }).catch(() => null);
   fetchModel('models/sounds.txt', 1597000, () => { }).then(b => GunSnd.load(b)).catch(() => { });
   const appleBuf = fetchModel('models/apple.txt', 884200, () => { }).catch(() => null);
-  try { bufs = await Promise.all([fetchModel('models/chicken.txt', 928300, p => { prog[0] = p; upd(); }), fetchModel('models/dust2.txt', 2003900, p => { prog[1] = p; upd(); })]); }
+  try { bufs = [await fetchModel('models/chicken.txt', 928300, p => { prog[0] = p; upd(); })]; }
   catch (e) { setLoad(0, 'Не удалось загрузить модели: ' + e.message); return; }
   const pics = Promise.all(Object.keys(MAPS).map(n => loadPic(n).then(im => { App.pics[n] = im; }).catch(() => { })));
   setLoad(0.7, 'Высиживаем курицу…'); await nextFrame();
   prepareChicken(await parseGLB(bufs[0]));
   try { const db = await denBuf; if (db) prepareDen(await parseGLB(db)); } catch (e) { }
   try { const ab = await appleBuf; if (ab) prepareApple(await parseGLB(ab)); } catch (e) { }
-  setLoad(0.78, 'Строим Dust II…'); await nextFrame();
-  const m = prepareMap(await parseGLB(bufs[1]), r);
-  setLoad(0.86, 'Учим ботов ходить…'); await nextFrame();
-  const nav = new Nav(m.grid).build();
-  App.game = new Game(App);
-  App.game.addWorld('dust2', { root: m.root, grid: m.grid, nav, light: await light });
-  App.game.setWorld('dust2');
+  setLoad(0.8, 'Строим двор…'); await nextFrame();
+  App.game = new Game(App);   // (no map yet: the one you choose is made ready behind the loading screen)
   await pics;
-  setLoad(0.93, 'Рисуем пушки…'); await nextFrame();
+  setLoad(0.93, 'Рисуем меню…'); await nextFrame();
   App.icons = makeIcons(App);
   App.stage = new MenuStage(App); try { NY.set(NY.want()); } catch (e) { console.error(e); }
   UI.init(App);
   App.resize();
   window.addEventListener('orientationchange', () => setTimeout(() => App.resize(), 250));
-  // warm up game shaders once so the first match starts smoothly
-  try { App.game.camera.position.set(0, 10, 30); App.game.camera.lookAt(0, 0, 0); GFX.build(App.game.scene, App.game.camera); GFX.check(); } catch (e) { }
+  try { GFX.build(App.stage.scene, App.stage.cam); App.stage.render(); GFX.check(true); } catch (e) { console.error(e); }
   await faces; setLoad(1, 'Готово!');
   UI.show('menu'); UI.layout();
   Updater.start(); try { Cloud.start(App); } catch (e) { console.error(e); } try { Levels.paint(); } catch (e) { }
@@ -30304,11 +30483,13 @@ async function boot(hot) {
     const raw = t - last, dt = Math.min(0.05, Math.max(0, raw / 1000)); last = t; Pace.mode(App.mode === 'game' && !App.cut);
     UI.mouseTick(dt); skinAnimTick(t / 1000); hatAnimTick(t / 1000); liqTick(dt); singTick(dt); errTick(dt); ehMenuTick();
     if (App.cut) { const C = App.cut; try { C.update(dt); if (App.cut === C) C.render(); } catch (e) { console.error(e); C.finish(); } }
+    else if (!UI.coverN && !$('#loadScr').hidden) ;   // (behind the loading screen nothing is drawn: all the strength goes into the loading)
     else if (App.mode === 'menu') { App.stage.update(dt); App.stage.render(); }
     else if (App.mode === 'game') {
       try { if (!App.paused && !BuyUI.open && App.game.state === 'play') Pace.tick(raw); else Pace.clear(); if (!App.paused) { App.game.update(dt); BuyUI.update(dt); } if (!BuyUI.open && !(Payout.on && Pace.half && (Payout.n = !Payout.n))) App.game.render(); Payout.tick(dt); }   // (the shop covers the whole screen)
       catch (e) { if (App.lastErr !== e.message) { App.lastErr = e.message; console.error(e); UI.errToast((e.message || e) + ' @ ' + String(e.stack || '').split('\n')[1]); } }
     }
+    if (UI.coverN > 0 && !App.cut && Warm.ready() && !--UI.coverN) UI.hideLoad();
     if (UI.panel === 'pHands' && !App.cut) try { Hands.draw(dt); } catch (e) { if (App.lastErr !== e.message) { App.lastErr = e.message; console.error(e); } }
   };
   requestAnimationFrame(loop);
@@ -30319,7 +30500,7 @@ async function boot(hot) {
   const away = () => { try { Sfx.suspend(); if (App.mode === 'game' && App.game && !App.game.net && App.game.state === 'play' && UI.pause) UI.pause(); } catch (e) { } };
   document.addEventListener('visibilitychange', () => { if (document.hidden) away(); else Sfx.resume(); });
   window.addEventListener('pagehide', away); window.addEventListener('blur', () => { if (document.hidden) away(); });
-  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { Open, Join, Lob, Payout, GFX, Pack, Pace, Lots, rlLive, makeGunInstance, RL_DEF, rlClip, GUN_META, GS_REL, GS_SHELL, rlShare, rlNum, RL_E, rlPut, rlProp, _rlP6, _rlQ, _rlF, hop: { hopPose, hopCourse, HOP_PATH, HOP_MEDALS, HopBrain, PH }, HrSnd, GunSnd, SingLens, SING_LIVE, SingState, singStage, Ranks, Daily, Medal, RANKS, rankDiff, GUN_MAT_KEY, makeGunInstance, liqTick, MAPS, Levels, lvXPFor, HEIST, Cloud, Account, Dev, sha256, ka: { KA, SHOW, kaInspect, kaDraw }, cut: (id, cb) => playCut(App, SKINS[id], cb || (() => { })), cutWants, KnifeTrail, GOLD, SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, GB: id => GUN_BUILD[id] || KNIFE_BUILD[id], Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null };
+  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { Warm, Open, Join, Lob, Payout, GFX, Pack, Pace, Lots, rlLive, makeGunInstance, RL_DEF, rlClip, GUN_META, GS_REL, GS_SHELL, rlShare, rlNum, RL_E, rlPut, rlProp, _rlP6, _rlQ, _rlF, hop: { hopPose, hopCourse, HOP_PATH, HOP_MEDALS, HopBrain, PH }, HrSnd, GunSnd, SingLens, SING_LIVE, SingState, singStage, Ranks, Daily, Medal, RANKS, rankDiff, GUN_MAT_KEY, makeGunInstance, liqTick, MAPS, Levels, lvXPFor, HEIST, Cloud, Account, Dev, sha256, ka: { KA, SHOW, kaInspect, kaDraw }, cut: (id, cb) => playCut(App, SKINS[id], cb || (() => { })), cutWants, KnifeTrail, GOLD, SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, GB: id => GUN_BUILD[id] || KNIFE_BUILD[id], Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null };
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 
