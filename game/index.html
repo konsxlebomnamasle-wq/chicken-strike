@@ -787,7 +787,7 @@ body.hrjump #msg,body.hrjump #hrHud,body.hrjump #hint,body.hrjump #toast,body.hr
    Rectangles are sharp and run off the edge of the screen; round things are eggs. Red = chosen, yolk yellow = go (one per screen) ===== */
 :root{--comb:#d8232a;--yolk:#ffc400;--grit:#ebebe9;--mut:#5b5b58;--mh:'Sofia Sans Extra Condensed','Arial Narrow',Impact,sans-serif;--mb:'Golos Text',system-ui,'Segoe UI',sans-serif}
 body{--col:clamp(232px,calc(var(--vw)*33),480px);--cw:24px}
-button:focus-visible,input:focus-visible{outline:3px solid #000;outline-offset:-3px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #000;outline-offset:-3px}
 .comb button:focus-visible,.who button:focus-visible{outline-color:#fff}
 .dots::after{content:"";animation:dots 1.2s steps(4) infinite}
 @keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
@@ -1299,7 +1299,7 @@ button.frw:active{background:#d5d5d2}
 .vo b{flex:none;min-width:34px;font:900 20px/1 var(--mh);font-variant-numeric:tabular-nums;text-align:right}
 #fcNoteR{flex:none;display:flex;align-items:center;gap:8px;padding-right:14px}#fcNote{flex:1;padding:4px 0 6px;font-size:13px;font-weight:700}
 .fcBot{flex:none;display:flex;gap:6px;padding-right:14px}.fcBot[hidden],#fcRec[hidden]{display:none}
-.fcBot input{flex:1;min-width:0;height:50px;padding:6px 14px;border:0;border-radius:0;background:var(--grit);color:#000;font:500 17px/1 var(--mb);user-select:text;-webkit-user-select:text}
+.fcBot textarea{flex:1;min-width:0;height:50px;margin:0;padding:14px;border:0;border-radius:0;resize:none;overflow:auto;background:var(--grit);color:#000;font:500 17px/22px var(--mb);user-select:text;-webkit-user-select:text}.fcBot textarea::placeholder{color:#80807c;opacity:1}
 #fcGo{flex:none;display:grid;place-items:center;width:60px;height:50px;border:0;background:var(--yolk)}#fcGo:active{background:#eab400}#fcGo svg{width:28px;height:28px}#fcGo .s,#fcGo.txt .m{display:none}#fcGo.txt .s{display:inline}
 #fcRec{flex:none;display:flex;align-items:center;gap:8px;min-height:50px;padding-right:14px}#fcRec i{flex:none;width:15px;height:19px;border-radius:50%/60% 60% 40% 40%;background:var(--comb);animation:frRec 1s infinite}#fcRec.held i{animation:none;background:#a2a29e}
 @keyframes frRec{50%{opacity:.25}}
@@ -1405,7 +1405,7 @@ button.frw:active{background:#d5d5d2}
   <div class="ph"><h2>Друзья</h2><button class="x" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path stroke="#173b1c" stroke-width="3.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="pb" id="frList">
     <div class="seg frTabs"><button data-fr="pFriends" class="on">Друзья</button><button data-fr="pNet">Играть вместе</button></div>
-    <div class="field"><span>Добавить друга</span><div class="join frAddR"><input id="frName" maxlength="24" placeholder="Имя друга" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="Имя друга"><button class="btn" id="frAdd">Отправить заявку</button></div><small id="frInfo" role="status"></small></div>
+    <div class="field"><span>Добавить друга</span><div class="join frAddR"><input id="frName" maxlength="24" placeholder="Имя друга" autocomplete="nope" enterkeyhint="send" aria-label="Имя друга"><button class="btn" id="frAdd">Отправить заявку</button></div><small id="frInfo" role="status"></small></div>
     <div id="frAll"></div>
     <div id="frTogs"><div class="toggle">Принимать заявки в друзья<button id="frOpen" aria-label="Принимать заявки в друзья"></button></div><div class="toggle"><span>Показывать друзьям моего провайдера<small>Только название, без адреса</small></span><button id="frOp" aria-label="Показывать друзьям моего провайдера"></button></div></div>
   </div>
@@ -1414,7 +1414,7 @@ button.frw:active{background:#d5d5d2}
     <div id="fcSure" hidden><span>Удалить из друзей? Переписка сотрётся.</span><button class="btn sm" id="fcGone">Удалить</button><button class="btn white sm" id="fcKeep">Оставить</button></div>
     <div id="fcList" role="log"></div>
     <div id="fcNoteR"><small id="fcNote" role="status" hidden></small><button class="btn white sm" id="fcApk" hidden>Скачать</button></div>
-    <div class="fcBot"><input id="fcIn" maxlength="300" placeholder="Сообщение" autocomplete="off" enterkeyhint="send" aria-label="Сообщение"><button id="fcGo" aria-label="Записать голосовое"><svg viewBox="0 0 24 24"><g class="m"><rect x="8.500" y="2.500" width="7" height="12" rx="3.500"/><path fill="none" stroke="#000" stroke-width="2.200" d="M5 11.500a7 7 0 0 0 14 0M12 18.500V22"/></g><path class="s" d="M3 3.500L22 12 3 20.500l2.500-7L14 12 5.500 10.500z"/></svg></button></div>
+    <div class="fcBot"><textarea id="fcIn" rows="1" maxlength="300" placeholder="Сообщение" autocapitalize="sentences" enterkeyhint="send" aria-label="Сообщение"></textarea><button id="fcGo" aria-label="Записать голосовое"><svg viewBox="0 0 24 24"><g class="m"><rect x="8.500" y="2.500" width="7" height="12" rx="3.500"/><path fill="none" stroke="#000" stroke-width="2.200" d="M5 11.500a7 7 0 0 0 14 0M12 18.500V22"/></g><path class="s" d="M3 3.500L22 12 3 20.500l2.500-7L14 12 5.500 10.500z"/></svg></button></div>
     <div id="fcRec" hidden><i></i><b id="fcTime"></b><canvas id="fcLev" width="320" height="64"></canvas><button class="btn white sm" id="fcNo">Отмена</button><button class="btn sm" id="fcYes">Отправить</button></div>
   </div>
 </section>
@@ -1466,7 +1466,7 @@ button.frw:active{background:#d5d5d2}
   <div class="ph"><h2>Профиль</h2><button class="x" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path stroke="#173b1c" stroke-width="3.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="pb">
     <div class="field"><span>Ник</span>
-      <div class="join nickrow"><input id="nick" maxlength="14" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Ник"><button class="btn white" id="bNickRnd" aria-label="Случайный ник" title="Случайный ник"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="8.3" cy="8.3" r="1.7" fill="currentColor"/><circle cx="15.7" cy="8.3" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="8.3" cy="15.7" r="1.7" fill="currentColor"/><circle cx="15.7" cy="15.7" r="1.7" fill="currentColor"/></svg></button></div>
+      <div class="join nickrow"><input id="nick" maxlength="14" autocomplete="nope" enterkeyhint="done" aria-label="Ник"><button class="btn white" id="bNickRnd" aria-label="Случайный ник" title="Случайный ник"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="8.3" cy="8.3" r="1.7" fill="currentColor"/><circle cx="15.7" cy="8.3" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="8.3" cy="15.7" r="1.7" fill="currentColor"/><circle cx="15.7" cy="15.7" r="1.7" fill="currentColor"/></svg></button></div>
       <small id="nickInfo"></small>
     </div>
     <button class="btn" id="bNickOk">Сохранить ник</button>
@@ -24942,7 +24942,10 @@ function ehMenuTick() {
 // Relays only carry the two "handshake" messages; the match itself goes phone-to-phone over the data channel
 // (on one Wi-Fi straight through the router). Positions ride a second, "fire and forget" channel: a lost packet is
 // simply replaced by the next one instead of holding everything up.
-const NET_VER = 14, NET_PREFIX = 'chickstrike-ru-', NET_TOPIC = 'chickstrike/v2/', NET_CHARS = 'ABCDEFGHJKLMNPRSTUVWXYZ';
+const NET_VER = 14, NET_PREFIX = 'chickstrike-ru-', NET_TOPIC = 'chickstrike/v2/', NET_CHARS = 'ABCEHKMPTXY';   // (only letters that look the same in Russian and in Latin: a code can be typed on any keyboard)
+// what was typed as a room code: Russian letters become the Latin ones they look like, the rest (codes of older versions) the ones they sound like
+const NET_RU = { А: 'A', В: 'B', Е: 'E', Ё: 'E', К: 'K', М: 'M', Н: 'H', О: 'O', Р: 'P', С: 'C', Т: 'T', У: 'Y', Х: 'X', Б: 'B', Г: 'G', Д: 'D', З: 'Z', И: 'N', Й: 'J', Л: 'L', П: 'P', Ф: 'F', Ц: 'C', Ш: 'W', Я: 'R', І: 'I' };
+const netCode = s => String(s || '').toUpperCase().replace(/[А-ЯЁІ]/g, c => NET_RU[c] || '').replace(/[^A-Z]/g, '').slice(0, 4);
 const netRnd = n => { let s = ''; while (s.length < n) s += Math.random().toString(36).slice(2); return s.slice(0, n); };
 function netRelayList() {
   return window.NET_RELAYS || [
@@ -26056,9 +26059,14 @@ const UI = {
     const app = this.app, N = app.profile.net;
     $('#bHost').onclick = () => { Sfx.ui(); Net.create(); this.netRender(); };
     const jc = $('#joinCode');
-    $('#bJoin').onclick = () => { Sfx.ui(); Net.join(jc.value); this.netRender(); };
-    jc.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') $('#bJoin').click(); });
-    jc.addEventListener('input', () => { const v = jc.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); if (v !== jc.value) jc.value = v; });
+    $('#bJoin').onclick = () => { Sfx.ui(); jc.value = netCode(jc.value); Net.join(jc.value); this.netRender(); };
+    jc.addEventListener('keydown', e => {
+      e.stopPropagation(); if (e.key === 'Enter') { $('#bJoin').click(); return; }
+      // a computer left on the Russian layout: a letter that looks like no Latin one is the key it stands on
+      if (/^[а-яё]$/i.test(e.key) && !'АВЕЁКМНОРСТУХ'.includes(e.key.toUpperCase()) && /^Key[A-Z]$/.test(e.code) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); if (jc.selectionStart === jc.selectionEnd && jc.value.length >= 4) return; jc.setRangeText(e.code[3], jc.selectionStart, jc.selectionEnd, 'end'); jc.dispatchEvent(new Event('input')); }
+    });
+    // (while a phone keyboard is still putting a word together the field is left alone: changing it then would double the letters)
+    const tidy = () => { const v = netCode(jc.value); if (v !== jc.value) jc.value = v; }; jc.addEventListener('input', e => { if (!e.isComposing) tidy(); }); for (const n of ['compositionend', 'change', 'blur']) jc.addEventListener(n, tidy);
     $('#bLeave').onclick = () => { Sfx.ui(); this.netBusy = false; Net.leave(); this.netRender(); };
     const upd = () => { app.save(); this.netSendLobby(); this.netRender(); };
     this.seg('#segNetMode', N.mode, v => { const lk = Levels.locked(v); if (lk) { Updater.toast('Этот режим откроется на ' + lk + ' уровне. Сейчас у тебя ' + Levels.lv()); this.netRender(); return; } N.mode = v; upd(); });
@@ -27158,7 +27166,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 84;
+const GAME_BUILD = 85;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/house.glb": "5b4bba0df615", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "models/sandstone.glb": "8d0e20086148", "models/sounds.glb": "7ec5789c9a02", "models/lm-dust2.glb": "596d7fd1b94f", "models/lm-mirage.glb": "cb06678d5d71", "models/lm-sandyards.glb": "929a32d0db2e", "models/lm-sandstone.glb": "a6a953a9de7d", "models/lm-arena.glb": "e2dee5988c7e", "maps/dust2.jpg": "e80caf88e48c", "maps/sandyards.jpg": "bb01296a8408", "maps/mirage.jpg": "6b380b6db2a6", "maps/arena.jpg": "d2133aa18260", "maps/island.jpg": "4bf684e5784f", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "6fa56167ce49", "maps/sandstone.jpg": "2dd388256e51", "maps/bank.jpg": "8c7d00377035", "maps/hop.jpg": "93b73d595f6c", "maps/ny.jpg": "23ef27a6ace0", "maps/yard.jpg": "2a3b372a755d", "maps/house.jpg": "a670d21b7149"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
