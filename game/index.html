@@ -303,7 +303,7 @@ html::before,html::after,body::before,body::after{content:none!important;display
 #caseFx.u-absolute::before{background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.26) 0 4deg,rgba(255,242,166,.24) 4deg 8deg,rgba(255,122,217,.22) 8deg 12deg,rgba(125,255,240,.22) 12deg 16deg,rgba(178,139,255,.22) 16deg 20deg,transparent 20deg 30deg);animation-duration:2.6s}
 /* the developer console */
 #devCon{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:12px}
-#devCon[hidden]{display:none}
+#devCon[hidden]{display:none}#dcGate{display:none;padding:12px 14px 16px;margin:0}#devCon.locked #dcGate{display:flex}#devCon.locked #dcList,#devCon.locked #dcNet,#devCon.locked .dcAcc:not(#dcGate){display:none}
 #devCon .dcp{width:min(780px,100%);max-height:100%;display:flex;flex-direction:column;background:#0d1117;border:2px solid #2ea043;border-radius:14px;color:#c9f7d0;font-family:ui-monospace,Consolas,monospace;box-shadow:0 0 30px rgba(46,160,67,.35)}
 #devCon .dch{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #1f6f2e}#devCon .dch b{color:#56d364}#devCon .dch span{flex:1;font-size:12px;opacity:.8}
 #dcX{background:none;border:0;color:#c9f7d0;font-size:20px;cursor:pointer}
@@ -1264,6 +1264,52 @@ body.short #score .sb b{font-size:22px}
 #cutFx.er #cutName,#cutFx.er #cutVal{background:#000;color:#fff;font:900 clamp(20px,6.2vh,52px)/1 var(--mh);padding:.16em .5em .24em;text-shadow:none;transition:none;transform:none}
 #cutFx.er #cutVal{background:#fff;color:#000}
 
+/* friends: the list, the chat and the note at the top of the screen */
+.frAddR{flex-wrap:wrap}.frAddR input{flex:1 1 200px;width:0}.frAddR .btn{flex:none}
+#frAll{display:flex;flex-direction:column;gap:20px}#frAll:empty{display:none}
+#frInfo.bad{color:#c01820;font-weight:700}#frInfo.good{color:#177a35;font-weight:700}
+.frw{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;min-height:58px;margin:0 0 6px;padding:8px 8px 8px 12px;border:0;background:var(--grit);color:#000;text-align:left}
+.frw>span{flex:1;min-width:110px}
+.frw b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:900 24px/1.05 var(--mh)}
+.frw small{display:block;margin-top:3px;font:500 13px/1.25 var(--mb);color:var(--mut)}
+.frw.on small{color:#177a35;font-weight:700}.frw.wait b{color:var(--mut)}
+.frw .btn.white{background:#fff}
+.frw em{font:900 20px/1 var(--mh);padding:0 6px}
+.frw i{display:grid;place-items:center;width:28px;height:35px;margin-right:6px;padding-top:3px;border-radius:50%/60% 60% 40% 40%;background:var(--comb);color:#fff;font:700 14px/1 var(--mb)}
+button.frw:active{background:#d5d5d2}
+.frNev{flex-basis:100%;min-height:32px;border:0;padding:0;background:none;color:var(--mut);font:500 13px/1 var(--mb);text-align:left;text-decoration:underline;text-underline-offset:3px}
+#frTogs small{display:block;font-size:13px;color:var(--mut)}
+#frChat{flex:1;min-height:0;display:flex;flex-direction:column;padding:calc(var(--sat) + 8px) 0 calc(var(--sab) + 8px) var(--cw)}#frChat[hidden]{display:none}
+.fcTop{flex:none;display:flex;align-items:center;gap:8px;padding:0 14px 6px 0;border-bottom:1px solid #cfcfcc}
+.fcTop>div{flex:1;min-width:0}.fcTop b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:900 27px/1 var(--mh)}.fcTop small{display:block;margin-top:2px;font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fcTop small.on{color:#177a35;font-weight:700}
+#fcBack{flex:none;display:grid;place-items:center;width:46px;height:46px;margin-left:-14px;border:0;background:none}#fcBack svg{width:26px;height:26px}
+#fcSure{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 14px 8px 0;border-bottom:1px solid #cfcfcc}#fcSure[hidden]{display:none}#fcSure span{flex:1;min-width:150px;font-weight:700}
+#fcList{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px 14px 6px 0;display:flex;flex-direction:column;gap:6px;user-select:text;-webkit-user-select:text}
+#fcList::before{content:"";margin-top:auto}
+.ms{align-self:flex-start;max-width:78%}.ms.me{align-self:flex-end;text-align:right}
+.ms p{display:inline-block;margin:0;padding:8px 12px 9px;background:var(--grit);text-align:left;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.ms.me p{background:#000;color:#fff}
+.ms small{display:block;margin-top:2px;font-size:11px;color:var(--mut)}
+.vo{display:inline-flex;max-width:100%;align-items:center;gap:10px;padding:6px 12px 6px 6px;background:var(--grit);cursor:pointer;user-select:none;-webkit-user-select:none}
+.ms.me .vo{background:#000;color:#fff}
+.vo button{flex:none;display:grid;place-items:center;width:36px;height:44px;padding:0;border:0;border-radius:50%/60% 60% 40% 40%;background:#000}.vo button svg{width:20px;height:20px;fill:#fff}
+.ms.me .vo button{background:#fff}.ms.me .vo button svg{fill:#000}
+.vo .b,.vo.run .a{display:none}.vo.run .b{display:inline}
+.vo span{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:2px;height:30px;overflow:hidden}.vo span i{flex:0 1 3px;width:3px;min-width:1px;background:#a2a29e}.vo span i.p{background:var(--comb)}
+.vo b{flex:none;min-width:34px;font:900 20px/1 var(--mh);font-variant-numeric:tabular-nums;text-align:right}
+#fcNoteR{flex:none;display:flex;align-items:center;gap:8px;padding-right:14px}#fcNote{flex:1;padding:4px 0 6px;font-size:13px;font-weight:700}
+.fcBot{flex:none;display:flex;gap:6px;padding-right:14px}.fcBot[hidden],#fcRec[hidden]{display:none}
+.fcBot input{flex:1;min-width:0;height:50px;padding:6px 14px;border:0;border-radius:0;background:var(--grit);color:#000;font:500 17px/1 var(--mb);user-select:text;-webkit-user-select:text}
+#fcGo{flex:none;display:grid;place-items:center;width:60px;height:50px;border:0;background:var(--yolk)}#fcGo:active{background:#eab400}#fcGo svg{width:28px;height:28px}#fcGo .s,#fcGo.txt .m{display:none}#fcGo.txt .s{display:inline}
+#fcRec{flex:none;display:flex;align-items:center;gap:8px;min-height:50px;padding-right:14px}#fcRec i{flex:none;width:15px;height:19px;border-radius:50%/60% 60% 40% 40%;background:var(--comb);animation:frRec 1s infinite}#fcRec.held i{animation:none;background:#a2a29e}
+@keyframes frRec{50%{opacity:.25}}
+#fcRec b{flex:none;min-width:92px;font:900 21px/1 var(--mh);font-variant-numeric:tabular-nums}#fcRec canvas{flex:1;min-width:0;height:36px;width:0;object-fit:contain;object-position:left}
+#frBar{position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:62;display:flex;align-items:stretch;width:max-content;max-width:calc(var(--vw)*94);background:#000;color:#fff;font:700 17px/1.25 var(--mb);animation:drop .18s ease-out;pointer-events:auto}#frBar[hidden]{display:none}
+#frBar span{padding:calc(var(--sat) + 13px) 18px 14px;min-width:0;overflow-wrap:anywhere}#frBar.tap span{cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+#frBar button{flex:none;min-width:74px;padding:calc(var(--sat) + 6px) 16px 6px;border:0;background:var(--yolk);color:#000;font:900 24px/1 var(--mh)}#frBar button[hidden]{display:none}#frBar button:active{background:#eab400}
+#frBarN{background:var(--grit)!important}
+#frBar.in{top:calc(var(--sat) + 58px);font-size:15px}#frBar.in span{padding:9px 14px 10px}#frBar.in button{padding:4px 14px;font-size:21px}
+
 </style>
 </head>
 <body>
@@ -1285,7 +1331,7 @@ body.short #score .sb b{font-size:22px}
     <button id="bUp"><span>Апгрейд</span></button>
     <button id="bShop"><span>Шапки</span></button>
     <button id="bLobs"><span>Все лобби<i class="dot" id="lobDot" hidden></i></span></button>
-    <button id="bFriend"><span>С другом</span></button>
+    <button id="bFriend"><span>Друзья<i class="dot" id="frDot" hidden></i></span></button>
     <button id="bDaily"><span>Задания<i class="dot" id="dailyDot" hidden></i></span></button>
     <button id="bSettings"><span>Настройки</span></button>
   </nav>
@@ -1355,9 +1401,27 @@ body.short #score .sb b{font-size:22px}
     <button class="btn big" id="lobNew">Создать лобби</button>
   </div>
 </section>
+<section id="pFriends" class="panel" hidden>
+  <div class="ph"><h2>Друзья</h2><button class="x" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path stroke="#173b1c" stroke-width="3.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="pb" id="frList">
+    <div class="seg frTabs"><button data-fr="pFriends" class="on">Друзья</button><button data-fr="pNet">Играть вместе</button></div>
+    <div class="field"><span>Добавить друга</span><div class="join frAddR"><input id="frName" maxlength="24" placeholder="Имя друга" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="Имя друга"><button class="btn" id="frAdd">Отправить заявку</button></div><small id="frInfo" role="status"></small></div>
+    <div id="frAll"></div>
+    <div id="frTogs"><div class="toggle">Принимать заявки в друзья<button id="frOpen" aria-label="Принимать заявки в друзья"></button></div><div class="toggle"><span>Показывать друзьям моего провайдера<small>Только название, без адреса</small></span><button id="frOp" aria-label="Показывать друзьям моего провайдера"></button></div></div>
+  </div>
+  <div id="frChat" hidden>
+    <div class="fcTop"><button id="fcBack" aria-label="Назад к друзьям"><svg viewBox="0 0 24 24"><path fill="none" stroke="#000" stroke-width="3.2" d="M15.5 4.5L8 12l7.500 7.500"/></svg></button><div><b id="fcName"></b><small id="fcWhere"></small></div><button class="btn white sm" id="fcDel">Удалить</button></div>
+    <div id="fcSure" hidden><span>Удалить из друзей? Переписка сотрётся.</span><button class="btn sm" id="fcGone">Удалить</button><button class="btn white sm" id="fcKeep">Оставить</button></div>
+    <div id="fcList" role="log"></div>
+    <div id="fcNoteR"><small id="fcNote" role="status" hidden></small><button class="btn white sm" id="fcApk" hidden>Скачать</button></div>
+    <div class="fcBot"><input id="fcIn" maxlength="300" placeholder="Сообщение" autocomplete="off" enterkeyhint="send" aria-label="Сообщение"><button id="fcGo" aria-label="Записать голосовое"><svg viewBox="0 0 24 24"><g class="m"><rect x="8.500" y="2.500" width="7" height="12" rx="3.500"/><path fill="none" stroke="#000" stroke-width="2.200" d="M5 11.500a7 7 0 0 0 14 0M12 18.500V22"/></g><path class="s" d="M3 3.500L22 12 3 20.500l2.500-7L14 12 5.500 10.500z"/></svg></button></div>
+    <div id="fcRec" hidden><i></i><b id="fcTime"></b><canvas id="fcLev" width="320" height="64"></canvas><button class="btn white sm" id="fcNo">Отмена</button><button class="btn sm" id="fcYes">Отправить</button></div>
+  </div>
+</section>
 <section id="pNet" class="panel" hidden>
   <div class="ph"><h2>С другом</h2><button class="x" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path stroke="#173b1c" stroke-width="3.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="pb">
+    <div class="seg frTabs"><button data-fr="pFriends">Друзья</button><button data-fr="pNet" class="on">Играть вместе</button></div>
     <p class="status" id="netStatus" role="status"></p>
     <p class="relays" id="netRelays"></p>
     <div id="netIdle">
@@ -1562,7 +1626,8 @@ body.short #score .sb b{font-size:22px}
 
 <div id="rkUp" hidden><b id="rkUpT">Новое звание</b><img id="rkUpI" alt=""><i id="rkUpN"></i><span id="rkUpS"></span></div>
 <div id="lvUp" hidden><b>Новый уровень</b><i class="lvb big" id="lvUpN">2</i><span id="lvUpT"></span></div>
-<div id="devCon" hidden><div class="dcp"><div class="dch"><b>Консоль разработчика</b><span id="dcStat"></span><button id="dcX" aria-label="Закрыть">✕</button></div><div id="dcList"></div></div></div>
+<div id="frBar" role="status" hidden><span id="frBarT"></span><button id="frBarY">Принять</button><button id="frBarN">Нет</button></div>
+<div id="devCon" hidden><div class="dcp"><div class="dch"><b>Консоль разработчика</b><span id="dcStat"></span><button id="dcX" aria-label="Закрыть">✕</button></div><div class="dcb dcAcc" id="dcGate"><small>Пароль:</small><input id="dcPw" type="password" maxlength="40" autocomplete="off" aria-label="Пароль"><button id="dcGo">Войти</button><span id="dcPwS" role="status"></span></div><div id="dcList"></div></div></div>
 <div id="goldRev" hidden><div id="grFx"></div><div class="grCard"><div class="grIn"><div class="grF"><b>?</b></div><div class="grB"><canvas id="grPic" width="640" height="400"></canvas></div></div></div><div class="grT"><b>ЗОЛОТАЯ КАРТА!</b><span id="grName"></span><em id="grRar" class="rar"></em><small>нажми, чтобы забрать</small></div></div>
 <div id="hrPz" class="screen" hidden><div class="hrc"><div class="hrh"><b id="hrPzT"></b><button id="hrPzX" aria-label="Закрыть">✕</button></div><div id="hrPzS"></div><div id="hrPzB"></div></div></div>
 <div id="bzPz" hidden><div class="bzc"><div class="bzh"><b id="bzT">Взлом</b><button id="bzX" aria-label="Закрыть">✕</button></div><small id="bzS"></small><div id="bzB"></div><div id="bzOk">✔ ВЗЛОМАНО</div></div></div>
@@ -25856,9 +25921,10 @@ const UI = {
   // which word of the comb is lit, and a class on the menu that says what is open
   mark() {
     const M = $('#menu'), P = this.panel; M.className = M.className.replace(/\bon-\w+/g, '').trim(); if (P) M.classList.add('on-' + P); M.classList.toggle('t-up', P === 'pShop' && this.shopTab === 'up');
-    this.comb.active = !P ? null : $({ pShop: { cases: '#bCases', skins: '#bSkins', up: '#bUp' }[this.shopTab] || '#bShop', pNet: '#bFriend', pLobs: '#bLobs', pDaily: '#bDaily', pSettings: '#bSettings', pCross: '#bSettings', pHands: '#bSettings' }[P] || '#none');
+    this.comb.active = !P ? null : $({ pShop: { cases: '#bCases', skins: '#bSkins', up: '#bUp' }[this.shopTab] || '#bShop', pNet: '#bFriend', pFriends: '#bFriend', pLobs: '#bLobs', pDaily: '#bDaily', pSettings: '#bSettings', pCross: '#bSettings', pHands: '#bSettings' }[P] || '#none');
   },
   openPanel(id) {
+    if (this.panel === 'pFriends' && id !== 'pFriends') Fr.leave();
     if (this.panel === 'pSide' && id !== 'pSide' && id !== 'pNet') Join.cancel();
     if (this.panel) { $('#' + this.panel).hidden = true; if (this.panel === 'pShop' && id !== 'pShop') { this.panel = id; this.app.stage.preview(MENU_GUN, this.app.profile.hat); } }
     this.panel = id; $('#' + id).hidden = false;
@@ -25870,13 +25936,14 @@ const UI = {
     if (id === 'pNick') { $('#nick').value = this.app.profile.name; this.nickCheck(); this.updateWallet(); Levels.paint(); }
     if (id === 'pPlay') this.playInfo();
     if (id === 'pNet') this.netRender();
+    if (id === 'pFriends') Fr.paint();
     if (id === 'pLobs') Lob.open();
     if (id === 'pSide') Join.paint();
     this.layout();
   },
   closePanel(silent) {
     if (this.panel) $('#' + this.panel).hidden = true;
-    const was = this.panel; this.panel = null; if (was === 'pSide' && !silent) Join.cancel();
+    const was = this.panel; this.panel = null; if (was === 'pSide' && !silent) Join.cancel(); if (was === 'pFriends') Fr.leave();
     $('#menu').classList.remove('paneled'); this.mark();
     if (was === 'pNick') $('#nick').blur();
     if (this.app.mode === 'menu') { this.app.stage.preview(MENU_GUN, this.app.profile.hat); this.layout(); }
@@ -27041,6 +27108,11 @@ const NetCheck = {
     r.op = netOpName(r.op);
     return r;
   },
+  // only who carries the traffic, without measuring anything
+  async op() {
+    if (this.last && this.last.op) return this.last.op; let o = ''; await this.json(this.B + 'meta', 4000).then(j => { o = j.asOrganization || ''; }, () => { });
+    if (!o) await this.json('https://ipwho.is/?fields=connection', 4000).then(j => { o = (j.connection && (j.connection.isp || j.connection.org)) || ''; }, () => { }); return netOpName(o);
+  },
   verdict(r) {
     if (!r || !r.ok) return navigator.onLine === false ? { t: 'Нет сети', c: 'bad' } : { t: '', c: '' };
     if (r.mbps < 1.5 || r.ping > 150) return { t: 'Плохо', c: 'bad' };
@@ -27086,7 +27158,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 83;
+const GAME_BUILD = 84;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/house.glb": "5b4bba0df615", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "models/sandstone.glb": "8d0e20086148", "models/sounds.glb": "7ec5789c9a02", "models/lm-dust2.glb": "596d7fd1b94f", "models/lm-mirage.glb": "cb06678d5d71", "models/lm-sandyards.glb": "929a32d0db2e", "models/lm-sandstone.glb": "a6a953a9de7d", "models/lm-arena.glb": "e2dee5988c7e", "maps/dust2.jpg": "e80caf88e48c", "maps/sandyards.jpg": "bb01296a8408", "maps/mirage.jpg": "6b380b6db2a6", "maps/arena.jpg": "d2133aa18260", "maps/island.jpg": "4bf684e5784f", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "6fa56167ce49", "maps/sandstone.jpg": "2dd388256e51", "maps/bank.jpg": "8c7d00377035", "maps/hop.jpg": "93b73d595f6c", "maps/ny.jpg": "23ef27a6ace0", "maps/yard.jpg": "2a3b372a755d", "maps/house.jpg": "a670d21b7149"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -28673,24 +28745,28 @@ const CLOUD_TOPIC = 'chickstrike/cloud1/';
 const CLOUD_BROKERS = [{ name: 'EMQX', url: 'wss://broker.emqx.io:8084/mqtt' }, { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' }, { name: 'Mosquitto', url: 'wss://test.mosquitto.org:8081' },
   { name: 'Eclipse', url: 'wss://mqtt.eclipseprojects.io:443/mqtt' }, { name: 'Shiftr', url: 'wss://public.cloud.shiftr.io', user: 'public', pass: 'public' }];
 // SHA-256, so the password itself never leaves the phone
-function sha256(str) {
-  const K = [], H = [], fr = x => (x - Math.floor(x)) * 4294967296 | 0;
-  for (let n = 2, c = 0; c < 64; n++) { let p = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) { p = false; break; } if (p) { if (c < 8) H[c] = fr(Math.sqrt(n)); K[c++] = fr(Math.cbrt(n)); } }
-  const b = Array.from(_te.encode(str)), l = b.length * 8; b.push(0x80); while (b.length % 64 !== 56) b.push(0);
-  for (let i = 7; i >= 0; i--) b.push(i > 3 ? 0 : (l >>> (i * 8)) & 255);
-  const w = new Array(64), r = (x, k) => (x >>> k) | (x << (32 - k));
-  for (let i = 0; i < b.length; i += 64) {
-    for (let j = 0; j < 16; j++) w[j] = (b[i + j * 4] << 24) | (b[i + j * 4 + 1] << 16) | (b[i + j * 4 + 2] << 8) | b[i + j * 4 + 3];
-    for (let j = 16; j < 64; j++) { const s0 = r(w[j - 15], 7) ^ r(w[j - 15], 18) ^ (w[j - 15] >>> 3), s1 = r(w[j - 2], 17) ^ r(w[j - 2], 19) ^ (w[j - 2] >>> 10); w[j] = (w[j - 16] + s0 + w[j - 7] + s1) | 0; }
-    let [a, bb, cc, d, e, f, g, h] = H;
+const SHA = (() => {
+  const K = [], H = [], fr = x => (x - Math.floor(x)) * 4294967296 | 0; for (let n = 2, c = 0; c < 64; n++) { let p = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) { p = false; break; } if (p) { if (c < 8) H[c] = fr(Math.sqrt(n)); K[c++] = fr(Math.cbrt(n)); } }
+  return { K: Int32Array.from(K), H, w: new Int32Array(64) };
+})();
+function shaB(u) {
+  const n = ((u.length + 8) >> 6) + 1, b = new Uint8Array(n * 64), v = new DataView(b.buffer), H = Int32Array.from(SHA.H), { K, w } = SHA; b.set(u); b[u.length] = 0x80; v.setUint32(n * 64 - 8, Math.floor(u.length / 536870912)); v.setUint32(n * 64 - 4, (u.length * 8) >>> 0);
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < 16; j++) w[j] = v.getInt32(i * 64 + j * 4);
+    for (let j = 16; j < 64; j++) { const x = w[j - 15], y = w[j - 2]; w[j] = (w[j - 16] + ((x >>> 7 | x << 25) ^ (x >>> 18 | x << 14) ^ (x >>> 3)) + w[j - 7] + ((y >>> 17 | y << 15) ^ (y >>> 19 | y << 13) ^ (y >>> 10))) | 0; }
+    let a = H[0], bb = H[1], cc = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
     for (let j = 0; j < 64; j++) {
-      const t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[j] + w[j]) | 0, t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & bb) ^ (a & cc) ^ (bb & cc))) | 0;
+      const t1 = (h + ((e >>> 6 | e << 26) ^ (e >>> 11 | e << 21) ^ (e >>> 25 | e << 7)) + ((e & f) ^ (~e & g)) + K[j] + w[j]) | 0, t2 = (((a >>> 2 | a << 30) ^ (a >>> 13 | a << 19) ^ (a >>> 22 | a << 10)) + ((a & bb) ^ (a & cc) ^ (bb & cc))) | 0;
       h = g; g = f; f = e; e = (d + t1) | 0; d = cc; cc = bb; bb = a; a = (t1 + t2) | 0;
     }
-    [a, bb, cc, d, e, f, g, h].forEach((v, k) => { H[k] = (H[k] + v) | 0; });
+    H[0] += a; H[1] += bb; H[2] += cc; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
   }
-  return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+  const o = new Uint8Array(32), q = new DataView(o.buffer); for (let i = 0; i < 8; i++) q.setInt32(i * 4, H[i]); return o;
 }
+const shaHex = u => [...u].map(x => x.toString(16).padStart(2, '0')).join('');
+function sha256(str) { return shaHex(shaB(_te.encode(str))); }
+// the same sixty thousand times over: who has only the fingerprint would need years to try all words
+function shaSlow(pass, salt, n = 60000) { const z = _te.encode(salt), b = new Uint8Array(32 + z.length); let x = shaB(_te.encode(salt + '\u0001' + pass)); b.set(z, 32); for (let i = 0; i < n; i++) { b.set(x); x = shaB(b); } return shaHex(x); }
 // one server: connect, keep alive, subscribe, publish (QoS 0, retained when asked). Every 8 s it sends a tiny note to
 // itself through the server: two notes in a row that never come back mean the line is dead (or the server stopped
 // passing messages) even if it still looks connected — then it hangs up and dials again.
@@ -28763,7 +28839,7 @@ class CloudConn {
   unsub(t) { if (!this.ok) return; const id = this.pid++ % 65535 + 1; this.raw(mqttPacket(0xA2, [id >> 8, id & 255, ...mqttStr(CLOUD_TOPIC + t)])); }
   pub(t, m, retain) {
     if (!this.ok) return false; if (retain && this.noRet >= 2) return false;
-    const body = _te.encode(JSON.stringify(m)), tp = mqttStr(CLOUD_TOPIC + t), u = new Uint8Array(tp.length + body.length); u.set(tp); u.set(body, tp.length);
+    const body = m === null ? new Uint8Array(0) : _te.encode(JSON.stringify(m)), tp = mqttStr(CLOUD_TOPIC + t), u = new Uint8Array(tp.length + body.length); u.set(tp); u.set(body, tp.length);
     if (retain) this.retAt = Date.now();
     return this.raw(mqttPacket(retain ? 0x31 : 0x30, u));
   }
@@ -28784,7 +28860,7 @@ const Cloud = {
       else { for (const c of this.conns) c.kick(); this.beat(); setTimeout(() => this.beat(), 1500); }
     });
     addEventListener('pagehide', () => this.beat(true));
-    Account.render(); Dev.hook();
+    Account.render(); Dev.hook(); Fr.start(app).catch(e => console.error(e));
   },
   live() { return this.conns.some(c => c.ok); },
   watch(t, again) { const had = this.subs.has(t); this.subs.add(t); if (!had || again) for (const c of this.conns) c.sub(t); },
@@ -28793,8 +28869,9 @@ const Cloud = {
   peek(t, ms) { this.watch(t, true); const P = this.pk || (this.pk = {}); clearTimeout(P[t]); P[t] = setTimeout(() => { delete P[t]; this.unwatch(t); }, ms); },
   rollCall() { this.pub('rc', { id: this.cid, t: Date.now() }); },
   pub(t, m, retain) { let n = 0; for (const c of this.conns) if (c.pub(t, m, retain)) n++; return n; },
-  up() { setTimeout(() => this.beat(), 800); if (!Account.seen) setTimeout(() => Account.check(true), 300); Account.render(true); Dev.redo(); if (Dev.open) setTimeout(() => this.rollCall(), 1200); },
-  msg(t, m, ret) {
+  up() { setTimeout(() => this.beat(), 800); if (!Account.seen) setTimeout(() => Account.check(true), 300); Account.render(true); Dev.redo(); Fr.up(); if (Dev.open) setTimeout(() => this.rollCall(), 1200); },
+  msg(t, m, ret, conn) {
+    if (t[0] === 'f' && t[2] === '/') return Fr.msg(t, m, ret, conn);
     if (t.startsWith('on/')) {
       if (!m.id || m.id === this.cid) return; const now = Date.now(), o = this.on.get(m.id);
       // a kept copy (older versions kept their heartbeat) is the last thing that player said: "seen" is when they said it
@@ -28816,8 +28893,8 @@ const Cloud = {
     return 'в меню';
   },
   // "I'm here": name, account, where, coins — every 5 seconds while the game is on screen ("off" when it leaves the screen)
-  me(off) { const P = this.app.profile; return { id: this.cid, n: String(P.name || '').slice(0, 24), a: P.acc ? P.acc.n : '', w: this.where(), c: P.coins | 0, r: P.upRig | 0, cr: P.caseRig || 0, v: Updater.running(), t: Date.now(), off: off ? 1 : 0 }; },
-  beat(off) { if (!this.app || (document.hidden && !off)) return; this.pub('on/' + this.cid, this.me(off)); },
+  me(off) { const P = this.app.profile; return { id: this.cid, n: String(P.name || '').slice(0, 24), a: P.acc ? P.acc.n : '', w: this.where(), c: P.coins | 0, r: P.upRig | 0, cr: P.caseRig || 0, f: Fr.S.id || '', v: Updater.running(), t: Date.now(), off: off ? 1 : 0 }; },
+  beat(off) { if (!this.app || (document.hidden && !off)) return; this.pub('on/' + this.cid, this.me(off)); Fr.here(off); },
   // orders from the developer console: tilt the upgrade luck, gifts of coins or a skin. Each one is used once
   // (remembered on this phone, so logging into an account never replays an old gift) and answered with "got it"
   command(m) {
@@ -28878,14 +28955,14 @@ const Account = {
   // you are in on this phone, so it is yours: a new password without the old one
   change(pass) {
     const A = App.profile.acc; if (!A) return ''; if (pass.length < 4) return 'Пароль: минимум 4 символа'; if (!Cloud.live()) return 'Нет связи с сервером, проверь интернет';
-    A.h = this.hash(A.n, pass); A.pt = Date.now(); App.save(); this.flush(true); return '';
+    A.h = this.hash(A.n, pass); A.pt = Date.now(); App.save(); this.flush(true); Fr.pass(A.n, pass); return '';
   },
   put(m, pass) { const t = Date.now(), o = { v: 1, n: m.n, h: this.hash(m.n, pass), t, pt: t, r: m.r || '', dev: Cloud.cid, d: m.d }; return Cloud.pub('acc/' + m.n.toLowerCase(), o, true) ? o : null; },
   async reset(login, code, pass) {
     if (!this.valid(login)) return 'Введи ник аккаунта'; if (this.norm(code).length !== 12) return 'Введи код восстановления: 12 букв и цифр'; if (pass.length < 4) return 'Новый пароль: минимум 4 символа'; if (!Cloud.live()) return 'Нет связи с сервером, проверь интернет';
     const m = await this.fetch(login); if (!m) return 'Аккаунт не найден'; if (!m.d || typeof m.d !== 'object') return 'Аккаунт повреждён';
     if (!m.r) return 'У этого аккаунта ещё нет кода. Его можно получить на телефоне, где ты в него вошёл: Настройки, «Код восстановления»'; if (m.r !== this.rhash(m.n, code)) return 'Код не подходит';
-    const o = this.put(m, pass); if (!o) return 'Нет связи с сервером, попробуй ещё раз';
+    const o = this.put(m, pass); if (!o) return 'Нет связи с сервером, попробуй ещё раз'; await Fr.pass(m.n, pass);
     const d = m.d; d.acc = { n: o.n, h: o.h, t: o.t, pt: o.pt, r: o.r, c: this.mine(o.n) }; Store.set(SAVE_KEY, d); this.leaving = true; setTimeout(() => location.reload(), 900); return '';
   },
   // from the console: a new password for somebody who has lost both the password and the code
@@ -28934,7 +29011,7 @@ const Account = {
     if (!Cloud.live()) return 'Нет связи с сервером — проверь интернет';
     if (await this.fetch(login)) return 'Такой ник уже занят';
     const P = App.profile, c = this.newCode(); P.acc = { n: login, h: this.hash(login, pass), t: 0, pt: Date.now(), r: this.rhash(login, c), c }; this.mine(login, c);
-    App.save(); this.flush(true); return '';
+    App.save(); this.flush(true); Fr.S.own = login.toLowerCase(); Fr.save(); Fr.pass(login, pass); return '';
   },
   async login(login, pass) {
     if (!this.valid(login) || !pass) return 'Введи ник и пароль';
@@ -28942,7 +29019,7 @@ const Account = {
     const m = await this.fetch(login);
     if (!m) return 'Аккаунт не найден';
     if (m.h !== this.hash(login, pass)) return 'Неверный пароль';
-    const d = m.d; if (!d || typeof d !== 'object') return 'Аккаунт повреждён';
+    const d = m.d; if (!d || typeof d !== 'object') return 'Аккаунт повреждён'; await Fr.pass(m.n, pass);
     d.acc = { n: m.n, h: m.h, t: m.t, pt: m.pt || 0, r: m.r || '', c: m.r && this.rhash(m.n, this.mine(m.n)) === m.r ? this.mine(m.n) : '' }; Store.set(SAVE_KEY, d); this.leaving = true; setTimeout(() => location.reload(), 900); return '';
   },
   logout() { this.flush(); delete App.profile.acc; Store.set(SAVE_KEY, App.profile); this.render(); },
@@ -28989,24 +29066,35 @@ const Account = {
     $('#accSet').onclick = async () => { Sfx.ui(); const b = $('#accSet'); b.disabled = true; M.textContent = 'Проверяю код…'; M.className = 'note sm'; const e = await this.reset(L.value.trim(), K.value, $('#accPass').value); if (!document.body.contains(M)) return; b.disabled = false; M.textContent = e || 'Готово! Новый пароль сохранён, загружаю твой прогресс…'; M.className = 'note sm' + (e ? ' bad' : ''); };
   },
 };
-// ===== the developer console: 20 taps on the version number. Who is playing right now, their luck in the upgrader, gifts =====
+// ===== the developer console: 20 taps on the version number, then the password (here is only its fingerprint). Who is playing right now, their luck in the upgrader, gifts =====
+const DEV_KEY = 'd11f14b35d14e5d38b44d5ebce31534461bbe23164e66dfc1dc109e089e0d8eb';
 const Dev = {
-  open: false, taps: 0, rows: new Map(), wait: new Map(), want: new Map(),
+  open: false, inside: false, bad: 0, stopT: 0, taps: 0, rows: new Map(), wait: new Map(), want: new Map(),
   hook() {
     const v = $('#setVer'); if (v) v.textContent = 'Версия ' + Updater.running();
     // every touch counts (quick taps on a phone do not always become clicks); a pause of 3 s starts the count over
     const tap = e => { if (e.target.closest && e.target.closest('#setVer, .credits .ver')) this.tap(); };
     document.addEventListener(window.PointerEvent ? 'pointerdown' : 'click', tap, true);
     $('#dcX').onclick = () => { Sfx.ui(); this.hide(); };
+    $('#dcGo').onclick = () => { Sfx.ui(); this.enter(); }; $('#dcPw').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); this.enter(); } });
     const row = document.createElement('div'); row.className = 'dcb dcAcc'; row.innerHTML = '<small>Забыл пароль:</small><input id="dcAccN" maxlength="16" placeholder="Ник аккаунта"><button id="dcAccB">Дать новый пароль</button><span id="dcAccS"></span>'; $('#dcList').parentNode.insertBefore(row, $('#dcList'));
     $('#dcAccB').onclick = async () => { Sfx.ui(); const s = $('#dcAccS'), b = $('#dcAccB'); b.disabled = true; s.textContent = 'Ищу аккаунт…'; const r = await Account.give($('#dcAccN').value.trim()); b.disabled = false; s.textContent = r.e || 'Новый пароль для ' + r.n + ': ' + r.p; };
   },
   tap() { const now = Date.now(); if (now - (this.t0 || 0) > 3000) this.taps = 0; this.t0 = now; if (++this.taps >= 20) { this.taps = 0; this.show(); } },
+  // the password is asked every time the console is opened
+  gate() { const D = $('#devCon'), i = $('#dcPw'); D.classList.add('locked'); D.hidden = false; $('#dcStat').textContent = ''; i.value = ''; $('#dcPwS').textContent = ''; setTimeout(() => { try { i.focus(); } catch (e) { } }, 80); },
+  async enter() {
+    const s = $('#dcPwS'), b = $('#dcGo'), i = $('#dcPw'), now = Date.now(); if (b.disabled || !i.value) return; if (now < this.stopT) { s.textContent = 'Слишком много попыток, подожди ' + Math.ceil((this.stopT - now) / 1000) + ' с'; return; }
+    b.disabled = true; s.textContent = 'Проверяю…'; await frWait(40); const ok = shaSlow(i.value.trim().toLowerCase(), 'chickstrike/console') === DEV_KEY; b.disabled = false; i.value = '';
+    if (!ok) { if (++this.bad >= 5) { this.bad = 0; this.stopT = now + 60000; } s.textContent = 'Неверный пароль'; return; }
+    this.bad = 0; s.textContent = ''; i.blur(); if ($('#devCon').hidden) return; this.inside = true; this.show();
+  },
   show() {
-    this.open = true; Cloud.watch('on/+', true); for (const c of Cloud.conns) c.kick(); Cloud.beat(); Cloud.rollCall(); $('#devCon').hidden = false; this.render();
+    if (!this.inside) return this.gate(); $('#devCon').classList.remove('locked');
+    this.open = true; Fr.myOp().then(() => this.soon(), () => { }); Cloud.watch('on/+', true); for (const c of Cloud.conns) c.kick(); Cloud.beat(); Cloud.rollCall(); $('#devCon').hidden = false; this.render();
     clearInterval(this.iv); this.iv = setInterval(() => this.render(), 1000); clearInterval(this.rcIv); this.rcIv = setInterval(() => Cloud.rollCall(), 15000); Sfx.buy && Sfx.buy();
   },
-  hide() { this.open = false; $('#devCon').hidden = true; clearInterval(this.iv); clearInterval(this.rcIv); if (UI.panel !== 'pLobs') Cloud.unwatch('on/+'); },
+  hide() { this.open = this.inside = false; $('#devCon').hidden = true; clearInterval(this.iv); clearInterval(this.rcIv); if (UI.panel !== 'pLobs') Cloud.unwatch('on/+'); },
   soon() { if (!this.rq) this.rq = setTimeout(() => { this.rq = 0; this.render(); }, 300); },
   // a server came back: send again whatever has not been confirmed yet
   redo() { const ids = new Set([...this.wait.values()].map(w => w.id)); for (const id of ids) Cloud.flushQ(id); },
@@ -29082,10 +29170,12 @@ const Dev = {
     }
   },
   status(el, txt, cls) { const s = el && el.querySelector('.dcs'); if (!s) return; s.textContent = txt; s.className = 'dcs' + (cls ? ' ' + cls : ''); },
+  // the provider: your own, and those of friends who have switched it on for their friends themselves. Of everybody else nothing is known here
+  oper(p) { const o = p.id === Cloud.cid ? Fr.op : Fr.opOf(p.f); return o ? 'провайдер ' + o : p.id === Cloud.cid ? 'узнаю провайдера…' : 'провайдер скрыт'; },
   paint(el, p, now) {
     const on = this.online(p, now); el.classList.toggle('off', !on);
     el.querySelector('.dci b').textContent = (p.n || 'Курочка') + (p.id === Cloud.cid ? ' (это ты)' : '') + (p.a ? ' · @' + p.a : '');
-    el.querySelector('.dci span').textContent = (on ? p.w : 'не в сети · был ' + this.ago(now - p.seen) + ' назад') + ' · ' + coinsFmt(p.c || 0) + ' монет · версия ' + p.v;
+    el.querySelector('.dci span').textContent = (on ? p.w : 'не в сети · был ' + this.ago(now - p.seen) + ' назад') + ' · ' + coinsFmt(p.c || 0) + ' монет · версия ' + p.v + ' · ' + this.oper(p);
     // a luck setting just sent stays lit until the player's phone reports it (or 20 s pass)
     let r = p.r | 0; const w = this.want.get(p.id);
     if (w) { if (r === w.r || now - w.t > 20000) this.want.delete(p.id); else r = w.r; }
@@ -29530,6 +29620,7 @@ window.__appBack = () => {
     if (UI.isPaused()) { if (shown('#pause')) UI.resume(); return true; }
     UI.pause(); return true;
   }
+  if (UI.panel === 'pFriends' && Fr.cur) { Fr.back(); return true; }
   if (UI.panel) { UI.closePanel(); return true; }
   return false;
 };
@@ -30273,6 +30364,323 @@ const Warm = {
   },
 };
 
+// ---- 13v_friends.js ----
+// ===== friends: you write a name, the request comes up at the top of their screen; when they say yes the two of you can
+// write to each other in the menu and send voice notes =====
+// It rides the same free public servers as the accounts, where anybody can listen. So what friends say is locked: a request
+// carries a public key, the answer another one, both phones work out the same secret from them (ECDH P-256), and every
+// message and voice note goes out as AES-GCM. Names and "I'm here" are open, like in the list of lobbies.
+const FR_KEY = 'chickenStrike.fr', FR_LOG = 'chickenStrike.frLog', FR_EK = 'chickenStrike.frEk', FR_SEC = 30, FR_PART = 12000, FR_APK = 84;
+const frId = s => typeof s === 'string' && /^f[a-z0-9]{12,24}$/.test(s), frMs = s => typeof s === 'string' && /^[a-z0-9]{8,24}$/.test(s), frLow = s => String(s || '').trim().toLowerCase(), frWait = ms => new Promise(r => setTimeout(r, ms));
+// somebody else's text: no line breaks, no invisible or direction-turning characters
+const frTxt = (s, n) => String(s === undefined || s === null ? '' : s).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u2069]/g, ' ').trim().slice(0, n);
+const frNew = (p, n) => p + [...crypto.getRandomValues(new Uint8Array(n))].map(v => 'abcdefghijklmnopqrstuvwxyz0123456789'[v % 36]).join('');
+const frB = {
+  e(b) { const u = b instanceof Uint8Array ? b : new Uint8Array(b); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); },
+  d(t) { const s = atob(t), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; },
+};
+// voice notes stay on the phone in a small box of their own
+const FrBox = {
+  db: null, mem: new Map(),
+  go(mode, fn) {
+    if (!this.db) this.db = new Promise((res, rej) => { const r = indexedDB.open('chicken-voice', 1); r.onupgradeneeded = () => { r.result.createObjectStore('v'); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    return this.db.then(d => new Promise((res, rej) => { const t = d.transaction('v', mode), q = fn(t.objectStore('v')); t.oncomplete = () => res(q ? q.result : undefined); t.onerror = t.onabort = () => rej(t.error); }));
+  },
+  async put(id, v) { this.mem.set(id, v); if (this.mem.size > 30) this.mem.delete(this.mem.keys().next().value); try { await this.go('readwrite', s => { s.put(v, id); }); } catch (e) { } },
+  async get(id) { if (this.mem.has(id)) return this.mem.get(id); try { return (await this.go('readonly', s => s.get(id))) || null; } catch (e) { return null; } },
+  async keep(ids) { try { for (const k of await this.go('readonly', s => s.getAllKeys())) if (!ids.has(k)) await this.go('readwrite', s => { s.delete(k); }); } catch (e) { } },
+};
+const Fr = {
+  S: { id: '', L: [], ask: [], out: [], no: {}, dec: {}, gone: {}, un: {} }, C: {}, R: new Map(), sent: new Map(), inn: new Map(), had: new Set(), keys: new Map(), bars: [], cur: null, ready: false, can: true,
+  // S.L: friends { i: their id, m: my id this friendship was made with, n: name, a: account, p: their public key, s: the shared secret, t: since }
+  async start(app) {
+    this.app = app; const P = app.profile, had = Store.get(FR_KEY, null) || {}; this.can = !!(window.crypto && crypto.subtle && crypto.getRandomValues); this.ui(); if (!this.can) return this.paint();
+    const obj = o => o && typeof o === 'object' && !Array.isArray(o) ? o : {}, arr = a => (Array.isArray(a) ? a : []).filter(x => x && frId(x.i));
+    const S = this.S = { v: 1, id: frId(had.id) ? had.id : '', pv: had.pv || null, pb: had.pb || '', L: arr(had.L).filter(F => F.s && frId(F.m)), ask: arr(had.ask), out: arr(had.out), no: obj(had.no), dec: obj(had.dec), gone: obj(had.gone), un: obj(had.un), own: String(had.own || ''), shut: had.shut ? 1 : 0, op: had.op ? 1 : 0 };
+    this.C = obj(Store.get(FR_LOG, null));
+    try {
+      const E = { name: 'ECDH', namedCurve: 'P-256' }; if (!S.pv || !S.pb) { const k = await crypto.subtle.generateKey(E, true, ['deriveBits']); S.pv = await crypto.subtle.exportKey('jwk', k.privateKey); S.pb = frB.e(await crypto.subtle.exportKey('raw', k.publicKey)); }
+      this.pv = await crypto.subtle.importKey('jwk', S.pv, E, false, ['deriveBits']);
+    } catch (e) { console.error(e); this.can = false; return this.paint(); }
+    // somebody else's account on this phone: their friends, not the ones of whoever played here before
+    const cur = P.acc ? frLow(P.acc.n) : ''; if (cur && S.own && S.own !== cur) { Object.assign(S, { L: [], ask: [], out: [], no: {}, dec: {}, gone: {}, un: {}, id: '' }); this.C = {}; } if (cur) S.own = cur;
+    if (frId(P.fid) && P.fid !== S.id && (cur || !S.id)) S.id = P.fid; if (!S.id) S.id = frNew('f', 15); if (P.fid !== S.id) { P.fid = S.id; app.save(); }
+    if (P.fx) await this.unpack(P.fx);
+    this.ready = true; this.save(); this.subs(); for (const c of Object.values(this.C)) if (Array.isArray(c)) for (const q of c) this.had.add(q.i);
+    { const ids = new Set(); for (const c of Object.values(this.C)) if (Array.isArray(c)) for (const q of c) if (q.ms) ids.add(q.i); FrBox.keep(ids); }
+    setInterval(() => this.tick(), 1000); document.addEventListener('visibilitychange', () => { if (document.hidden) { this.hold(); this.stop(); this.logged(); } }); addEventListener('pagehide', () => this.logged()); this.tick(); this.here(false, true); this.paint(); if (S.op) this.myOp(); for (const q of S.ask.slice(-2)) this.knock(q);
+  },
+  save() { Store.set(FR_KEY, this.S); },
+  log() { clearTimeout(this.lt); this.lt = setTimeout(() => this.logged(), 400); },
+  logged() { if (this.lt) { clearTimeout(this.lt); this.lt = 0; Store.set(FR_LOG, this.C); } },
+  changed() { this.save(); this.subs(); this.pack().catch(e => console.error(e)); this.paint(); },
+  ids() { return new Set([this.S.id, ...this.S.L.map(F => F.m)]); },
+  mine(id) { return id === this.S.id || this.S.L.some(F => F.m === id); },
+  friend(i, m) { return this.S.L.find(F => F.i === i && (!m || F.m === m)) || null; },
+  r(i) { let r = this.R.get(i); if (!r) this.R.set(i, r = { seen: 0, off: 1, w: '', on: new Map(), op: '', n: 0, nt: 0 }); return r; },
+  on(F) { const r = this.R.get(F.i); return !!r && !r.off && Date.now() - r.seen < 32000; },
+
+  // ---------- locks ----------
+  async key(k) { let q = this.keys.get(k); if (!q) this.keys.set(k, q = await crypto.subtle.importKey('raw', frB.d(k), 'AES-GCM', false, ['encrypt', 'decrypt'])); return q; },
+  async shut(k, u) { const iv = crypto.getRandomValues(new Uint8Array(12)); return { iv: frB.e(iv), u: new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await this.key(k), u)) }; },
+  async unshut(k, iv, u) { try { return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: frB.d(iv) }, await this.key(k), u)); } catch (e) { return null; } },
+  async lock(k, o) { const q = await this.shut(k, _te.encode(JSON.stringify(o))); return q.iv + '.' + frB.e(q.u); },
+  async unlock(k, s) { try { const [iv, c] = String(s).split('.'), u = c && await this.unshut(k, iv, frB.d(c)), o = u && JSON.parse(_td.decode(u)); return o && typeof o === 'object' ? o : null; } catch (e) { return null; } },
+  // the secret two phones share: the same on both sides, and nobody who heard the two public keys can work it out
+  async agree(pub, a, b) {
+    const p = await crypto.subtle.importKey('raw', frB.d(pub), { name: 'ECDH', namedCurve: 'P-256' }, false, []), x = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: p }, this.pv, 256)), t = _te.encode([a, b].sort().join('/')), u = new Uint8Array(x.length + t.length);
+    u.set(x); u.set(t, x.length); return frB.e(await crypto.subtle.digest('SHA-256', u));
+  },
+  // the list of friends goes with the account to another phone, locked with a key made of the password: the servers never see it open
+  async pass(login, pass) {
+    if (!this.can) return; try { const b = await crypto.subtle.importKey('raw', _te.encode(pass), 'PBKDF2', false, ['deriveBits']), k = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: _te.encode('chickfriends/' + frLow(login)), iterations: 150000 }, b, 256); Store.set(FR_EK, { l: frLow(login), k: frB.e(k) }); if (this.ready) await this.pack(); } catch (e) { console.error(e); }
+  },
+  ek() { const e = Store.get(FR_EK, null), A = this.app.profile.acc; return e && A && e.l === frLow(A.n) ? e.k : ''; },
+  async pack() { const k = this.ek(), S = this.S; if (!k || !this.ready) return; this.app.profile.fx = await this.lock(k, { L: S.L, no: S.no, gone: S.gone }); this.app.save(); },
+  async unpack(x) {
+    const k = this.ek(), o = k && await this.unlock(k, x), S = this.S; if (!o) return;
+    for (const g of ['no', 'gone']) for (const i in o[g] || {}) if (frId(i)) S[g][i] = Math.max(+S[g][i] || 0, +o[g][i] || 0);
+    for (const F of Array.isArray(o.L) ? o.L : []) { if (!F || !frId(F.i) || !frId(F.m) || typeof F.s !== 'string') continue; const h = this.friend(F.i); if (!h) S.L.push(F); else if ((F.t || 0) > (h.t || 0)) Object.assign(h, F); }
+    S.L = S.L.filter(F => !(S.gone[F.i] > (F.t || 0)));
+  },
+
+  // ---------- who listens to what ----------
+  subs() { if (!this.ready) return; for (const id of this.ids()) for (const t of ['fq/' + id + '/+', 'fm/' + id, 'fv/' + id]) Cloud.watch(t); if (this.menu) for (const F of this.S.L) Cloud.watch('fo/' + F.i); },
+  // a server came (back): say hello again
+  up() { if (!this.ready) return; clearTimeout(this.upT); this.upT = setTimeout(() => { this.here(false, true); if (this.menu) this.hello(); }, 900); },
+  hello(F) { for (const q of F ? [F] : this.S.L) this.send(q, Object.assign({ k: 'hi' }, this.me())); },
+  here(off, now) {
+    if (!this.ready || !(this.S.L.length || this.S.out.length)) return; const t = Date.now(), w = Cloud.where(); if (!off && !now && t - (this.hereT || 0) < 10000 && w === this.hereW) return; if (now && t - (this.hereT || 0) < 1200) { clearTimeout(this.hT); this.hT = setTimeout(() => this.here(false, true), 1250); return; }
+    this.hereT = t; this.hereW = w; for (const id of this.ids()) Cloud.pub('fo/' + id, { w, t, off: off ? 1 : 0 });
+  },
+  tick() {
+    const menu = this.app.mode === 'menu' && !document.hidden, now = Date.now(); this.k = (this.k | 0) + 1;
+    if (menu !== this.menu) { this.menu = menu; if (menu) { this.subs(); this.hello(); this.here(false, true); this.paint(); } else for (const F of this.S.L) Cloud.unwatch('fo/' + F.i); }
+    // what has not arrived yet goes out again while the friend is there; a request nobody answered now and then
+    if (Cloud.live()) {
+      for (const F of this.S.L) if (this.on(F)) for (const c of this.C[F.i] || []) if (c.me && !c.st && now - (c.tr || 0) > Math.min(20000, 2500 * (1 + (c.n | 0)))) this.fire(F, c);
+      if (this.k % 45 === 0) for (const o of this.S.out) this.tell(o.i, { k: 'ask', p: this.S.pb, t: o.t });
+    }
+    for (const [id, I] of this.inn) if (now - I.t > 90000) this.inn.delete(id); for (const [id, O] of this.sent) if (now - O.t > 600000) this.sent.delete(id);
+    if (menu && this.k % 3 === 0 && UI.panel === 'pFriends') this.paint(true);
+    if (this.bars.length && !this.shown) this.next();
+  },
+  msg(t, m, ret, conn) {
+    if (!this.ready) return; const [k, to, from] = t.split('/');
+    if (k === 'fo') return this.pres(to, m, ret, conn); if (!this.mine(to)) return;
+    const run = k === 'fq' ? this.req(to, from, m) : k === 'fm' ? this.sealed(to, m) : k === 'fv' ? this.part(to, m) : null; if (run) run.catch(e => console.error(e));
+  },
+  pres(i, m, ret, conn) {
+    const F = this.friend(i); if (!F || ret) return; const r = this.r(i), was = this.on(F); r.seen = Date.now(); r.off = m.off ? 1 : 0; r.w = frTxt(m.w, 60).split(' · ').join(', '); if (conn) r.on.set(conn, r.seen);
+    if (this.on(F) !== was) { this.paint(true); if (!was) { this.opSay(F); for (const c of this.C[i] || []) if (c.me && !c.st) c.tr = 0; } }
+  },
+
+  // ---------- requests ----------
+  me() { const P = this.app.profile; return { n: frTxt(P.name, 24), a: P.acc ? P.acc.n : '' }; },
+  // keep: the servers hold it for somebody who is not playing right now
+  tell(to, m, keep, as) { const f = as || this.S.id, t = 'fq/' + to + '/' + f; m = Object.assign({ f, t: Date.now() }, this.me(), m); Cloud.pub(t, m); if (keep) Cloud.pub(t, m, true); },
+  wipe(to, from) { Cloud.pub('fq/' + to + '/' + from, null, true); },
+  request(id, n, away) {
+    const S = this.S; n = frTxt(n, 24) || 'Курочка'; if (this.mine(id)) return this.say('Это же ты', 'bad'); if (this.friend(id)) return this.say(n + ' уже у тебя в друзьях');
+    const q = S.ask.find(x => x.i === id); if (q) return this.accept(q);   // (they had asked you already)
+    const t = Date.now(); S.out = S.out.filter(x => x.i !== id).slice(-19).concat({ i: id, n, t }); delete S.no[id]; this.save(); this.tell(id, { k: 'ask', p: S.pb, t }, true); $('#frName').value = ''; this.hit = null;
+    this.say(away ? n + ' сейчас не в игре. Заявка придёт, как только откроет игру' : 'Заявка отправлена. ' + n + ' увидит её наверху экрана', 'good'); this.here(false, true); this.paint();
+  },
+  // a name: first whoever plays right now, then an account of somebody who is away
+  async find() {
+    const name = frTxt($('#frName').value, 24), b = $('#frAdd'), key = frLow(name); if (!this.can || b.disabled) return; if (name.length < 2) return this.say('Впиши имя друга', 'bad'); if (!this.ready || !Cloud.live()) return this.say('Нет связи с сервером, проверь интернет', 'bad');
+    b.disabled = true; this.hit = null; this.say('Ищу…'); this.paint(true); let L = [], all = [];
+    try {
+      const acc = Account.valid(name) ? Account.fetch(name) : null; Cloud.watch('on/+', true); Cloud.rollCall();   // (both at once: nobody likes to wait)
+      for (let i = 0; i < 11; i++) { await frWait(250); all = [...Cloud.on.values()].filter(p => p.id !== Cloud.cid && !p.off && Date.now() - p.seen < 16000); L = all.filter(p => frLow(p.n) === key || frLow(p.a) === key); if (L.length && i > 3) break; }
+      if (UI.panel !== 'pLobs' && !Dev.open) Cloud.unwatch('on/+');
+      if (L.length === 1) return frId(L[0].f) ? this.request(L[0].f, L[0].n) : this.say('У игрока ' + L[0].n + ' старая версия игры. Пусть обновит её, и заявка дойдёт', 'bad');
+      if (!L.length) {
+        const m = await acc; if (m && m.d && frId(m.d.fid)) return this.request(m.d.fid, m.n, true);
+        if (m) return this.say('У игрока ' + m.n + ' старая версия игры. Пусть обновит её, и заявка дойдёт', 'bad'); L = all.filter(p => frLow(p.n).includes(key) || (p.a && frLow(p.a).includes(key)));
+        if (!L.length) return this.say('Сейчас никого с именем «' + name + '» в игре нет. Пусть друг откроет игру, и попробуй ещё раз', 'bad'); this.say('Точно такого имени нет, но есть похожие');
+      } else this.say('Таких несколько, выбери друга');
+      this.hit = L.filter(p => frId(p.f)).slice(0, 8);
+    } catch (e) { console.error(e); this.say('Не получилось, попробуй ещё раз', 'bad'); } finally { b.disabled = false; this.paint(); }
+  },
+  async req(to, from, m) {
+    const S = this.S, now = Date.now(); if (from === 'me') { if (m.k === 'done' && S.ask.some(q => q.i === m.i)) { S.ask = S.ask.filter(q => q.i !== m.i); this.changed(); } return; }   // (answered on another phone of yours)
+    if (!frId(from) || m.f !== from || this.mine(from)) return; const once = 'q' + from + m.k + m.t; if (this.had.has(once)) return; this.had.add(once); const n = frTxt(m.n, 24) || 'Курочка', a = frTxt(m.a, 16), F = this.friend(from);
+    if (m.k === 'ask') {
+      if (typeof m.p !== 'string' || m.p.length > 120 || S.no[from] || now - (+m.t || 0) > 2592e6) return this.wipe(to, from);
+      if (F && F.p === m.p) { this.wipe(to, from); return this.tell(from, { k: 'yes', p: S.pb, q: m.p }, true, F.m); }   // (my answer got lost)
+      const q = { i: from, m: to, n, a, p: m.p, t: +m.t || now }; if (S.out.some(x => x.i === from)) return this.accept(q);   // you both asked: nothing left to ask
+      if (S.dec[from] >= q.t) return this.wipe(to, from); if (S.shut || (this.late && now - (this.late[from] || 0) < 600000)) return; const h = S.ask.find(x => x.i === from); if (h && h.p === m.p) { h.n = n; return; }
+      S.ask = S.ask.filter(x => x.i !== from).slice(-19).concat(q); this.save(); this.paint();
+      this.knock(q);
+    } else if (m.k === 'yes') {
+      if (m.q !== S.pb || typeof m.p !== 'string') return; if (!S.out.some(x => x.i === from)) return this.wipe(to, from);
+      S.out = S.out.filter(x => x.i !== from); await this.add({ i: from, m: to, n, a, p: m.p }); this.wipe(to, from);
+      this.bar({ key: from, txt: n + ' теперь у тебя в друзьях', tap: () => this.chat(from) });
+    } else if (m.k === 'bye' && F) { const o = await this.unlock(F.s, m.x); if (o && o.bye) { this.wipe(to, from); this.forget(F); } }
+  },
+  knock(q) { this.bar({ key: q.i, txt: q.n + ' хочет добавить тебя в друзья', yes: () => this.accept(q), no: () => this.decline(q) }); },
+  async add(q) {
+    const S = this.S, s = await this.agree(q.p, q.i, q.m), twin = q.a && S.L.find(F => F.a && frLow(F.a) === frLow(q.a) && F.i !== q.i); if (twin) this.forget(twin);   // (the same friend with a new phone)
+    S.L = S.L.filter(F => F.i !== q.i).concat({ i: q.i, m: q.m, n: q.n, a: q.a, p: q.p, s, t: Date.now() }); delete S.gone[q.i]; this.changed(); this.here(false, true); this.hello(this.friend(q.i)); this.opSay(this.friend(q.i));
+  },
+  async accept(q) {
+    const S = this.S; try { S.ask = S.ask.filter(x => x.i !== q.i); S.out = S.out.filter(x => x.i !== q.i); this.unbar(q.i); await this.add(q); this.tell(q.i, { k: 'yes', p: S.pb, q: q.p }, true, q.m); this.wipe(q.m, q.i); Cloud.pub('fq/' + q.m + '/me', { k: 'done', i: q.i }); this.say(''); this.bar({ key: q.i, txt: q.n + ' теперь у тебя в друзьях', tap: () => this.chat(q.i) }); }
+    catch (e) { console.error(e); this.say('Не получилось добавить', 'bad'); }
+  },
+  decline(q, ever) { const S = this.S; S.ask = S.ask.filter(x => x.i !== q.i); (this.late = this.late || {})[q.i] = Date.now(); S.dec[q.i] = q.t || Date.now(); if (ever) S.no[q.i] = Date.now(); this.unbar(q.i); this.wipe(q.m, q.i); Cloud.pub('fq/' + q.m + '/me', { k: 'done', i: q.i }); this.changed(); },
+  cancel(i) { this.S.out = this.S.out.filter(x => x.i !== i); Cloud.pub('fq/' + i + '/' + this.S.id, null, true); this.save(); this.paint(); },
+  async remove(F) { const x = await this.lock(F.s, { bye: 1, t: Date.now() }); this.tell(F.i, { k: 'bye', x }, true, F.m); this.forget(F); },
+  forget(F) { const S = this.S; S.L = S.L.filter(q => q !== F); S.gone[F.i] = Date.now(); delete S.un[F.i]; delete this.C[F.i]; this.log(); this.R.delete(F.i); Cloud.unwatch('fo/' + F.i); this.unbar(F.i); if (this.cur === F.i) { this.quit(); this.cur = null; } this.changed(); },
+
+  // ---------- messages ----------
+  async send(F, o) { if (!F) return 0; try { return Cloud.pub('fm/' + F.i, { f: F.m, x: await this.lock(F.s, o) }); } catch (e) { console.error(e); return 0; } },
+  async sealed(to, m) {
+    const F = this.friend(m.f, to); if (!F || typeof m.x !== 'string' || m.x.length > 20000 || this.had.has(m.x.slice(0, 16))) return; this.had.add(m.x.slice(0, 16)); if (this.had.size > 3000) this.had = new Set([...this.had].slice(-1500));   // (every server brings its own copy)
+    const r = this.r(F.i), now = Date.now(); if (now - r.nt > 10000) { r.nt = now; r.n = 0; } if (++r.n > 80) return;
+    const o = await this.unlock(F.s, m.x); if (!o) return;
+    if (o.k === 'hi') { const n = frTxt(o.n, 24), a = frTxt(o.a, 16); if (n && (n !== F.n || a !== F.a)) { F.n = n; F.a = a; this.changed(); } this.here(false, true); }
+    else if (o.k === 'op') { r.op = frTxt(o.o, 40); this.paint(true); }
+    else if (!frMs(o.id)) return;
+    else if (o.k === 't') { const x = frTxt(o.x, 300); if (x) { this.got(F, { i: o.id, x }); this.send(F, { k: 'a', id: o.id }); } }
+    else if (o.k === 'a') { const c = (this.C[F.i] || []).find(q => q.i === o.id && q.me); if (c && !c.st) { c.st = 1; this.sent.delete(c.i); this.log(); this.paint(); } }
+    else if (o.k === 'v') {
+      if (this.had.has(o.id)) return this.send(F, { k: 'a', id: o.id }); if (!(o.n > 0 && o.n < 60) || !(o.ms > 0 && o.ms < 40000) || !/^audio\/(webm|ogg|mp4)/.test(o.mt) || !/^[0-9a-f]{0,48}$/.test(o.lv)) return;
+      const I = this.box(o.id, F); I.h = o; await this.join(F, o.id); this.ask4(F, o.id);
+    } else if (o.k === 'vn') { const O = this.sent.get(o.id); if (O && Array.isArray(o.j)) for (const j of o.j.slice(0, 60)) if (O.p[j]) Cloud.pub('fv/' + F.i, { f: F.m, v: o.id, j, d: O.p[j] }); }
+  },
+  got(F, c) {
+    if (this.had.has(c.i) || (this.C[F.i] || []).some(q => q.i === c.i)) return; this.had.add(c.i); c.t = Date.now(); this.push(F, c); const open = this.cur === F.i && UI.panel === 'pFriends' && !document.hidden;
+    if (!open) { this.S.un[F.i] = (this.S.un[F.i] | 0) + 1; this.save(); this.bar({ key: F.i, txt: F.n + ': ' + (c.ms ? 'голосовое сообщение, ' + this.time(c.ms) : c.x.length > 90 ? c.x.slice(0, 88) + '…' : c.x), tap: () => this.chat(F.i) }); } else Sfx.cluck(null, 0.35, 1.3);
+    this.paint();
+  },
+  push(F, c) { const L = this.C[F.i] = Array.isArray(this.C[F.i]) ? this.C[F.i] : []; L.push(c); while (L.length > 60) L.shift(); this.log(); this.end = true; },
+  write() { const F = this.friend(this.cur), el = $('#fcIn'), x = frTxt(el.value, 300); if (!F || !x) return; el.value = ''; this.btn(); const c = { i: frNew('', 14), me: 1, x, t: Date.now(), st: 0 }; this.push(F, c); this.fire(F, c); this.paint(); },
+  fire(F, c) { c.tr = Date.now(); c.n = (c.n | 0) + 1; if (c.ms) this.fireV(F, c).catch(e => console.error(e)); else this.send(F, { k: 't', id: c.i, x: c.x }); },
+
+  // ---------- voice notes: locked as a whole, cut in pieces; the other side asks for the ones that got lost ----------
+  async fireV(F, c) {
+    let O = this.sent.get(c.i), fresh = false;
+    if (!O) { const v = await FrBox.get(c.i); if (!v) { c.st = 2; this.log(); this.paint(); return; } const q = await this.shut(F.s, v.u), p = []; for (let i = 0; i < q.u.length; i += FR_PART) p.push(frB.e(q.u.subarray(i, i + FR_PART))); this.sent.set(c.i, O = { iv: q.iv, p, mt: v.mt, t: Date.now() }); fresh = true; }
+    await this.send(F, { k: 'v', id: c.i, n: O.p.length, ms: c.ms, lv: c.lv, mt: O.mt, iv: O.iv }); if (!fresh) return;
+    // one server is enough for the pieces: the quickest of those the friend is heard on
+    const r = this.r(F.i), now = Date.now(), via = Cloud.conns.filter(q => q.ok && now - (r.on.get(q) || 0) < 40000).sort((a, b) => (a.rtt || 999) - (b.rtt || 999))[0] || Cloud;
+    for (let j = 0; j < O.p.length; j++) { via.pub('fv/' + F.i, { f: F.m, v: c.i, j, d: O.p[j] }); await frWait(45); }
+  },
+  box(id, F) { let I = this.inn.get(id); if (!I) { if (this.inn.size > 8) this.inn.delete(this.inn.keys().next().value); this.inn.set(id, I = { p: [], c: 0, h: null, f: F.i, t: Date.now(), n: 0 }); } return I; },
+  async part(to, m) {
+    const F = this.friend(m.f, to); if (!F || !frMs(m.v) || this.had.has(m.v) || !(m.j >= 0 && m.j < 60) || typeof m.d !== 'string' || m.d.length > FR_PART * 1.5) return; const I = this.box(m.v, F); if (I.f !== F.i || I.p[m.j]) return;
+    I.p[m.j] = frB.d(m.d); I.c++; I.t = Date.now(); await this.join(F, m.v);
+  },
+  async join(F, id) {
+    const I = this.inn.get(id); if (!I || !I.h || I.c < I.h.n) return; this.inn.delete(id); let n = 0; const p = I.p.slice(0, I.h.n); for (const u of p) n += u.length; const all = new Uint8Array(n); n = 0; for (const u of p) { all.set(u, n); n += u.length; }
+    const u = await this.unshut(F.s, I.h.iv, all); if (!u) return; await FrBox.put(id, { u, mt: I.h.mt }); this.got(F, { i: id, ms: I.h.ms, lv: I.h.lv }); this.send(F, { k: 'a', id });
+  },
+  ask4(F, id) { const I = this.inn.get(id); if (!I || I.w) return; I.w = setTimeout(() => { I.w = 0; if (this.inn.get(id) !== I || ++I.n > 6) return; if (Date.now() - I.t > 700) { const j = []; for (let k = 0; k < I.h.n; k++) if (!I.p[k]) j.push(k); this.send(F, { k: 'vn', id, j }); } this.ask4(F, id); }, 1200); },
+  async rec() {
+    const F = this.friend(this.cur); if (!F || this.rc) return; if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) return this.noMic({}); this.stop(); const R = this.rc = { st: 'ask' }; this.note('Разреши микрофон'); let s;
+    try { s = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: true, autoGainControl: true } }); } catch (e) { this.rc = null; return this.noMic(e); }
+    const off = () => s.getTracks().forEach(t => t.stop()); if (this.rc !== R || this.cur !== F.i) return off(); this.note('');
+    try {
+      const mt = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4'].find(t => MediaRecorder.isTypeSupported(t)), m = new MediaRecorder(s, Object.assign({ audioBitsPerSecond: 24000 }, mt ? { mimeType: mt } : {})), d = [];
+      const AC = window.AudioContext || window.webkitAudioContext, ac = this.ac || (this.ac = new AC()); if (ac.state === 'suspended') ac.resume(); const an = ac.createAnalyser(), src = ac.createMediaStreamSource(s), buf = new Float32Array(1024); an.fftSize = 1024; src.connect(an);
+      Object.assign(R, { st: 'on', m, d, lv: [], ms: 0, t0: performance.now(), end: new Promise(ok => { m.onstop = () => { off(); try { src.disconnect(); } catch (e) { } ok(); }; }) }); m.ondataavailable = e => { if (e.data && e.data.size) d.push(e.data); };
+      // how loud it is, ten times a second: drawn while you speak, and sent along as the little bars
+      R.iv = setInterval(() => { an.getFloatTimeDomainData(buf); let p = 0; for (let i = 0; i < buf.length; i++) { const v = Math.abs(buf[i]); if (v > p) p = v; } R.lv.push(Math.min(1, p * 1.7)); R.ms = Math.min(FR_SEC * 1000, performance.now() - R.t0); this.recPaint(); if (R.ms >= FR_SEC * 1000) this.hold(); }, 100); m.start(500); this.btn(); this.recPaint();
+    } catch (e) { off(); clearInterval(R.iv); this.rc = null; console.error(e); this.noMic(e); }
+  },
+  // no more recording, but what you said is still there: send it or not
+  hold() { const R = this.rc; if (!R || R.st !== 'on') return; R.st = 'held'; clearInterval(R.iv); try { R.m.stop(); } catch (e) { } this.recPaint(); },
+  quit() { const R = this.rc; if (R && R.st === 'on') this.hold(); this.rc = null; this.stop(); this.btn(); },
+  async recSend() {
+    const R = this.rc, F = this.friend(this.cur); if (!R || !F || R.st === 'ask' || R.st === 'go') return; this.hold(); R.st = 'go'; await Promise.race([R.end, frWait(1500)]); if (this.rc !== R) return; this.rc = null; this.btn(); if (R.ms < 600) return this.note('Слишком коротко. Нажми и говори, потом «Отправить»');
+    const b = new Blob(R.d, { type: R.m.mimeType || 'audio/webm' }), u = new Uint8Array(await b.arrayBuffer()); if (!u.length) return this.note('Запись не получилась, попробуй ещё раз');
+    const n = 36, lv = Array.from({ length: n }, (_, i) => { let p = 0; for (let k = Math.floor(i * R.lv.length / n); k <= Math.floor((i + 1) * R.lv.length / n - 1e-6); k++) p = Math.max(p, R.lv[k] || 0); return Math.round(p * 15).toString(16); }).join('');
+    const c = { i: frNew('', 14), me: 1, t: Date.now(), st: 0, ms: Math.round(R.ms), lv }; await FrBox.put(c.i, { u, mt: b.type }); this.push(F, c); this.fire(F, c); this.paint();
+  },
+  noMic(e) {
+    const apk = window.ChickenApp && window.ChickenApp.info ? (() => { try { return JSON.parse(window.ChickenApp.info()).apk | 0; } catch (er) { return 0; } })() : -1;
+    if (apk >= 0 && apk < FR_APK) { this.note('В этой версии приложения нет микрофона. Скачай новую, скины и монеты останутся', () => { try { window.ChickenApp.open('https://github.com/konsxlebomnamasle-wq/chicken-strike/raw/apk/Chicken-Strike.apk'); } catch (er) { } }); return; }
+    this.note(e && e.name === 'NotFoundError' ? 'Микрофон не найден' : e && e.name === 'NotAllowedError' ? 'Микрофон запрещён. Разреши его в настройках телефона или браузера' : 'Здесь записать голос не получится');
+  },
+  async play(id) {
+    const was = this.pl; if (was && was.id === id) { if (was.a.paused) was.a.play().catch(() => { }); else was.a.pause(); return this.bits(); } this.stop(); const v = await FrBox.get(id); if (!v) return this.note('Эта запись уже стёрлась');
+    const a = new Audio(URL.createObjectURL(new Blob([v.u], { type: v.mt }))), p = this.pl = { id, a }; a.volume = clamp(+this.app.profile.settings.vol || 0, 0, 1); a.ontimeupdate = a.onpause = a.onplay = () => this.bits(); a.onended = () => { if (this.pl === p) this.stop(); }; a.play().catch(() => { if (this.pl === p) this.stop(); this.note('Не получилось проиграть запись'); });
+  },
+  stop() { const p = this.pl; if (!p) return; this.pl = null; try { p.a.pause(); URL.revokeObjectURL(p.a.src); } catch (e) { } this.bits(); },
+
+  // ---------- the provider: told only to friends, and only by somebody who switched it on ----------
+  myOp() { return this.opP || (this.opP = NetCheck.op().then(o => { if (!o) this.opP = null; else this.op = o; return o; }, () => { this.opP = null; return ''; })); },
+  async opSay(F) { if (!this.S.op) return; const o = await this.myOp(); if (o && this.S.op) for (const q of F ? [F] : this.S.L) this.send(q, { k: 'op', o }); },
+  opOf(id) { const F = frId(id) && this.friend(id), r = F && this.R.get(id); return r ? r.op : ''; },
+
+  // ---------- the note at the top of the screen ----------
+  bar(o) { this.bars = this.bars.filter(b => b.key !== o.key); this.bars.push(o); if (this.bars.length > 6) this.bars.shift(); this.next(); },
+  unbar(key) { this.bars = this.bars.filter(b => b.key !== key); if (this.shown && this.shown.key === key) this.shown = null; this.next(); },
+  drop(b) { this.bars = this.bars.filter(x => x !== b); if (this.shown === b) this.shown = null; this.next(); },
+  next() {
+    const el = $('#frBar'), b = this.bars[this.bars.length - 1]; clearTimeout(this.barT); if (!b || this.app.cut || !$('#loadScr').hidden || this.app.mode === 'loading') { el.hidden = true; this.shown = null; return; }
+    // (with the mouse caught by the match there is nothing to click with: the answer waits in the menu)
+    const game = this.app.mode === 'game', caught = game && !!document.pointerLockElement; this.shown = b; el.className = game ? 'in' : ''; { const s = $('#score'); el.style.top = game ? (s && s.offsetHeight ? s.offsetTop + s.offsetHeight + 6 : 58) + 'px' : ''; } $('#frBarT').textContent = b.txt + (b.yes && caught ? '. Ответить можно в меню, «Друзья»' : ''); $('#frBarY').hidden = $('#frBarN').hidden = !b.yes || caught; el.classList.toggle('tap', !!b.tap && !game);
+    el.hidden = true; void el.offsetWidth; el.hidden = false; Sfx.cluck(null, 0.5, b.yes ? 1.1 : 1.3); this.barT = setTimeout(() => this.drop(b), b.yes ? 15000 : 4500);
+  },
+
+  // ---------- the sheet ----------
+  ui() {
+    $('#bFriend').onclick = () => { Sfx.resume(); Sfx.ui(); if (UI.panel === 'pFriends' || UI.panel === 'pNet') UI.closePanel(); else UI.openPanel(Net.host || Net.status === 'connected' ? 'pNet' : 'pFriends'); };
+    $$('.frTabs button').forEach(b => b.onclick = () => { Sfx.ui(); if (UI.panel !== b.dataset.fr) UI.openPanel(b.dataset.fr); });
+    const typing = (el, go) => { el.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); go(); } else if (e.key === 'Escape') el.blur(); }); };
+    typing($('#frName'), () => this.find()); typing($('#fcIn'), () => this.write()); $('#frAdd').onclick = () => { Sfx.ui(); this.find(); }; $('#fcIn').addEventListener('input', () => this.btn()); $('#fcIn').addEventListener('focus', () => setTimeout(() => { const L = $('#fcList'); L.scrollTop = L.scrollHeight; }, 250));
+    $('#frList').addEventListener('click', e => {
+      const b = e.target.closest('[data-do]'); if (!b) return; Sfx.resume(); Sfx.ui(); const i = b.dataset.i, d = b.dataset.do, q = this.S.ask.find(x => x.i === i);
+      if (d === 'chat') this.chat(i); else if (d === 'yes' && q) this.accept(q); else if (d === 'no' && q) this.decline(q); else if (d === 'never' && q) this.decline(q, true); else if (d === 'stop') this.cancel(i); else if (d === 'add') { const p = (this.hit || []).find(x => x.f === i); if (p) this.request(p.f, p.n); }
+    });
+    const tog = (id, get, set) => { const b = $(id); b.classList.toggle('on', !!get()); b.onclick = () => { Sfx.ui(); set(); b.classList.toggle('on', !!get()); this.save(); }; }; this.togs = () => { tog('#frOpen', () => !this.S.shut, () => { this.S.shut = this.S.shut ? 0 : 1; }); tog('#frOp', () => this.S.op, () => { this.S.op = this.S.op ? 0 : 1; if (this.S.op) this.opSay(); else for (const F of this.S.L) this.send(F, { k: 'op', o: '' }); }); };
+    $('#fcBack').onclick = () => { Sfx.ui(); this.back(); }; $('#fcDel').onclick = () => { Sfx.ui(); $('#fcSure').hidden = !$('#fcSure').hidden; }; $('#fcKeep').onclick = () => { Sfx.ui(); $('#fcSure').hidden = true; }; $('#fcGone').onclick = () => { Sfx.ui(); const F = this.friend(this.cur); $('#fcSure').hidden = true; if (F) this.remove(F).catch(e => console.error(e)); };
+    $('#fcGo').onclick = () => { Sfx.resume(); if ($('#fcIn').value.trim()) this.write(); else { Sfx.ui(); this.rec(); } }; $('#fcNo').onclick = () => { Sfx.ui(); this.quit(); }; $('#fcYes').onclick = () => { Sfx.ui(); this.recSend().catch(e => console.error(e)); };
+    $('#fcList').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { Sfx.resume(); this.play(b.dataset.v); } });
+    const B = $('#frBar'); for (const t of ['pointerdown', 'touchstart', 'mousedown']) B.addEventListener(t, e => e.stopPropagation()); $('#frBarY').onclick = () => { Sfx.ui(); const b = this.shown; if (b) { this.drop(b); b.yes(); } }; $('#frBarN').onclick = () => { Sfx.ui(); const b = this.shown; if (b) { this.drop(b); b.no(); } };
+    $('#frBarT').onclick = () => { const b = this.shown; if (b && b.tap && this.app.mode === 'menu' && !Custom.spinning && !Custom.upBusy && $('#caseOpen').hidden) { Sfx.ui(); this.drop(b); b.tap(); } };
+  },
+  say(t, cls) { const e = $('#frInfo'); e.textContent = t; e.className = cls || ''; e.dataset.t = t ? 1 : ''; },
+  note(t, go) { const e = $('#fcNote'); e.textContent = t; e.hidden = !t; const b = $('#fcApk'); b.hidden = !go; b.onclick = go || null; clearTimeout(this.nT); if (t && !go) this.nT = setTimeout(() => { e.hidden = true; }, 6000); },
+  chat(i) { if (!this.friend(i)) return; if (this.cur !== i) this.quit(); this.cur = i; this.end = true; this.sig = ''; delete this.S.un[i]; this.save(); this.unbar(i); this.note(''); $('#fcSure').hidden = true; $('#fcIn').value = ''; this.btn(); if (UI.panel !== 'pFriends') UI.openPanel('pFriends'); else this.paint(); },
+  back() { this.quit(); this.cur = null; $('#fcIn').blur(); this.paint(); },
+  leave() { this.quit(); this.cur = null; this.hit = null; this.say(''); },
+  time: ms => { const s = Math.max(1, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); },
+  status(F) { const r = this.R.get(F.i), on = this.on(F); return (on ? r.w || 'в игре' : 'не в сети' + (r && r.seen ? ' ' + Dev.ago(Date.now() - r.seen) : '')) + (r && r.op ? ', провайдер ' + r.op : ''); },
+  dot() { const n = this.S.ask.length + Object.values(this.S.un).reduce((a, b) => a + (b | 0), 0), d = $('#frDot'); if (d) { d.hidden = !n; d.textContent = n > 99 ? 99 : n; } },
+  // soft: only if something on it is different (somebody may be reading or typing)
+  paint(soft) {
+    this.dot(); if (UI.panel !== 'pFriends') return; const S = this.S, F = this.cur && this.friend(this.cur); if (this.cur && !F) this.cur = null; $('#frList').hidden = !!F; $('#frChat').hidden = !F; $('#frTogs').hidden = !this.can; if (F) return this.paintChat(F);
+    if (this.togs && this.ready) { this.togs(); this.togs = null; }
+    const P = this.app.profile, e = $('#frInfo'); if (!e.dataset.t) { e.className = ''; e.textContent = !this.can ? 'Здесь друзья не работают. Открой игру в приложении' : !Cloud.live() ? 'Подключаюсь к серверам…' : 'Тебя находят по имени «' + P.name + '»' + (P.acc && frLow(P.acc.n) !== frLow(P.name) ? ' или ' + P.acc.n : '') + (frLow(P.name) === 'курочка' ? '. Так зовут многих, лучше поменяй имя в профиле' : ''); }
+    const L = S.L.slice().sort((a, b) => this.on(b) - this.on(a) || (S.un[b.i] | 0) - (S.un[a.i] | 0) || a.n.localeCompare(b.n)), acc = p => p.a && frLow(p.a) !== frLow(p.n) ? 'аккаунт ' + esc(p.a) : '';
+    const row = (q, sub, btn, cls) => `<div class="frw${cls || ''}"><span><b>${esc(q.n)}</b><small>${sub}</small></span>${btn}</div>`;
+    const html = [
+      this.hit && this.hit.length ? '<div class="field">' + this.hit.map(p => row(p, [acc(p), esc(frTxt(p.w, 60).split(' · ').join(', '))].filter(Boolean).join(', '), `<button class="btn sm" data-do="add" data-i="${p.f}">Добавить</button>`)).join('') + '</div>' : '',
+      S.ask.length ? '<div class="field"><span>Хотят дружить</span>' + S.ask.map(q => row(q, acc(q) || 'просится в друзья', `<button class="btn sm" data-do="yes" data-i="${q.i}">Принять</button><button class="btn white sm" data-do="no" data-i="${q.i}">Нет</button><button class="frNev" data-do="never" data-i="${q.i}">Больше не присылать</button>`)).join('') + '</div>' : '',
+      '<div class="field"><span>Мои друзья</span>' + (L.length ? L.map(q => `<button class="frw${this.on(q) ? ' on' : ''}" data-do="chat" data-i="${q.i}"><span><b>${esc(q.n)}</b><small>${esc(this.status(q))}</small></span>${S.un[q.i] ? `<i>${S.un[q.i] | 0}</i>` : '<em>Написать</em>'}</button>`).join('') : S.out.length ? '' : '<p class="note">Пока никого. Впиши имя друга и отправь заявку.</p>') + S.out.map(q => row(q, 'ждём ответа', `<button class="btn white sm" data-do="stop" data-i="${q.i}">Отменить</button>`, ' wait')).join('') + '</div>',
+      P.acc && !this.ek() && L.length ? '<p class="note sm">Чтобы друзья были и на другом телефоне, один раз выйди из аккаунта и войди снова.</p>' : '',
+    ].join(''); if (html === this.sig) return; this.sig = html; $('#frAll').innerHTML = html;
+  },
+  paintChat(F) {
+    const w = this.status(F), W = $('#fcWhere'); if ($('#fcName').textContent !== F.n) $('#fcName').textContent = F.n; if (W.textContent !== w) W.textContent = w; W.className = this.on(F) ? 'on' : ''; const box = $('#fcList'), L = Array.isArray(this.C[F.i]) ? this.C[F.i] : [], on = this.on(F);
+    const html = L.map((c, k) => {
+      const tm = new Date(c.t).toTimeString().slice(0, 5), st = c.me ? (c.st === 2 ? ', не отправилось' : c.st ? (k === L.length - 1 || !L[k + 1].me ? ', доставлено' : '') : on ? ', отправляю' : ', дойдёт, когда друг будет в сети') : '';
+      return `<div class="ms${c.me ? ' me' : ''}">${c.ms ? `<div class="vo" data-v="${esc(c.i)}"><button aria-label="Слушать"><svg viewBox="0 0 24 24"><path class="a" d="M8 5l11 7-11 7z"/><path class="b" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button><span>${[...String(c.lv || '').slice(0, 48)].map(h => `<i style="height:${Math.round(14 + (parseInt(h, 16) || 0) * 5.7)}%"></i>`).join('')}</span><b>${this.time(c.ms)}</b></div>` : `<p>${esc(c.x)}</p>`}<small>${tm}${st}</small></div>`;
+    }).join('') || `<p class="note">${on ? 'Напиши первое сообщение или запиши голосовое.' : 'Сейчас друга нет в сети. Напиши, и сообщение дойдёт, когда вы оба будете в игре.'}</p>`;
+    if (html !== this.sig) { const low = this.end || box.scrollHeight - box.scrollTop - box.clientHeight < 40; this.sig = html; box.innerHTML = html; if (low) box.scrollTop = box.scrollHeight; this.end = false; } this.bits();
+  },
+  // how far the voice note has played
+  bits() { for (const el of $$('#fcList .vo')) { const p = this.pl && this.pl.id === el.dataset.v ? this.pl : null, c = p && (this.C[this.cur] || []).find(q => q.i === p.id), I = el.querySelectorAll('span i'), k = c ? Math.ceil(p.a.currentTime * 1000 / c.ms * I.length) : 0; el.classList.toggle('run', !!p && !p.a.paused); I.forEach((b, i) => b.classList.toggle('p', i < k)); } },
+  btn() { const R = this.rc, live = !!R && R.st !== 'ask', txt = !!$('#fcIn').value.trim(), b = $('#fcGo'); $('.fcBot').hidden = live; $('#fcRec').hidden = !live; b.classList.toggle('txt', txt); b.setAttribute('aria-label', txt ? 'Отправить' : 'Записать голосовое'); },
+  recPaint() {
+    const R = this.rc; if (!R || !R.lv) return; $('#fcRec').classList.toggle('held', R.st !== 'on'); $('#fcTime').textContent = this.time(R.ms) + ' из ' + this.time(FR_SEC * 1000); const c = $('#fcLev'), x = c.getContext('2d'), n = Math.floor(c.width / 8); x.clearRect(0, 0, c.width, c.height); x.fillStyle = '#d8232a';
+    R.lv.slice(-n).forEach((v, i) => { const h = Math.max(5, v * c.height); x.fillRect(i * 8, (c.height - h) / 2, 5, h); });
+  },
+};
+
 // ---- 14_main.js ----
 // ===== app boot =====
 Game.prototype.render = function () {
@@ -30500,7 +30908,7 @@ async function boot(hot) {
   const away = () => { try { Sfx.suspend(); if (App.mode === 'game' && App.game && !App.game.net && App.game.state === 'play' && UI.pause) UI.pause(); } catch (e) { } };
   document.addEventListener('visibilitychange', () => { if (document.hidden) away(); else Sfx.resume(); });
   window.addEventListener('pagehide', away); window.addEventListener('blur', () => { if (document.hidden) away(); });
-  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { Warm, Open, Join, Lob, Payout, GFX, Pack, Pace, Lots, rlLive, makeGunInstance, RL_DEF, rlClip, GUN_META, GS_REL, GS_SHELL, rlShare, rlNum, RL_E, rlPut, rlProp, _rlP6, _rlQ, _rlF, hop: { hopPose, hopCourse, HOP_PATH, HOP_MEDALS, HopBrain, PH }, HrSnd, GunSnd, SingLens, SING_LIVE, SingState, singStage, Ranks, Daily, Medal, RANKS, rankDiff, GUN_MAT_KEY, makeGunInstance, liqTick, MAPS, Levels, lvXPFor, HEIST, Cloud, Account, Dev, sha256, ka: { KA, SHOW, kaInspect, kaDraw }, cut: (id, cb) => playCut(App, SKINS[id], cb || (() => { })), cutWants, KnifeTrail, GOLD, SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, GB: id => GUN_BUILD[id] || KNIFE_BUILD[id], Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null };
+  window.__app = App; window.__ui = UI; window.__Input = Input; window.__sfx = Sfx; window.__net = Net; window.__BotBrain = BotBrain; window.__BRBot = BRBot; window.__buy = BuyUI; window.__dbg = { Fr, FrBox, Warm, Open, Join, Lob, Payout, GFX, Pack, Pace, Lots, rlLive, makeGunInstance, RL_DEF, rlClip, GUN_META, GS_REL, GS_SHELL, rlShare, rlNum, RL_E, rlPut, rlProp, _rlP6, _rlQ, _rlF, hop: { hopPose, hopCourse, HOP_PATH, HOP_MEDALS, HopBrain, PH }, HrSnd, GunSnd, SingLens, SING_LIVE, SingState, singStage, Ranks, Daily, Medal, RANKS, rankDiff, GUN_MAT_KEY, makeGunInstance, liqTick, MAPS, Levels, lvXPFor, HEIST, Cloud, Account, Dev, sha256, ka: { KA, SHOW, kaInspect, kaDraw }, cut: (id, cb) => playCut(App, SKINS[id], cb || (() => { })), cutWants, KnifeTrail, GOLD, SKINS, skinIcon, SUN_DIR, MAPS, MODE_INFO, GUNS_ORDER: GUN_ORDER, matKey: m => GUN_MAT_KEY.get(m), SKINS, CASES, skinIcon, makeIcons, applySkin, GUNS, GUN_TEMPLATES, GB: id => GUN_BUILD[id] || KNIFE_BUILD[id], Custom, BR, BR_RAR, PIECES: typeof PIECES !== "undefined" ? PIECES : null }; if (!/test\.html/.test(location.pathname)) for (const k of ['Fr', 'FrBox', 'Dev', 'Cloud', 'Account']) delete window.__dbg[k];
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 
