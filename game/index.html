@@ -1311,6 +1311,21 @@ button.frw:active{background:#d5d5d2}
 #frBarN{background:var(--grit)!important}
 #frBar.in{top:calc(var(--sat) + 58px);font-size:15px}#frBar.in span{padding:9px 14px 10px}#frBar.in button{padding:4px 14px;font-size:21px}
 
+/* voice chat */
+#netVoice .cut,#tVoice .cut,#vhMe .cut,#pvMic .cut{display:block}.on>svg .cut{display:none!important}
+#netVoice{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0 16px}#netVoice[hidden]{display:none}
+#vcMic{display:inline-flex;align-items:center;gap:10px}#vcMic svg{width:22px;height:22px;flex:none}
+#netVoice p{flex:1 1 220px;margin:0;font-weight:600;font-size:14px;line-height:1.35}#vcFr.talk{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px;text-decoration-color:#2f9e44}
+#vcMic.on{background:#2f9e44;color:#fff}#vcMic.talk{box-shadow:0 0 0 4px rgba(47,158,68,.45)}#vcMic.no{opacity:.5}
+#tVoice{display:none;width:44px;height:44px;border-radius:14px;left:calc(var(--sal) + 22px + clamp(110px,calc(var(--vw)*15),170px));top:calc(var(--sat) + 60px)}
+body.vc #tVoice{display:grid}#tVoice svg{width:24px;height:24px}#tVoice.on{background:rgba(38,140,60,.78)}#tVoice.talk{border-color:#8dff9f;box-shadow:0 0 0 3px rgba(141,255,159,.45)}#tVoice.no{opacity:.45}
+#vcHud{position:absolute;display:none;gap:6px;align-items:center;left:calc(var(--sal) + 24px + clamp(110px,calc(var(--vw)*15),170px));top:calc(var(--sat) + 14px);pointer-events:none;color:#fff;font:700 14px var(--fb)}
+body.vc #vcHud{display:flex}#vcHud span{display:flex;align-items:center;gap:6px;background:rgba(10,15,8,.6);border-radius:8px;padding:5px 9px;max-width:170px}#vcHud span[hidden]{display:none}
+#vcHud svg{width:18px;height:18px;flex:none}#vcHud b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#vcHud kbd{font:700 12px var(--fb);opacity:.75}
+#vhMe.on{background:rgba(38,140,60,.85)}#vcHud .talk{color:#9dffac}#vhFr .cut{display:none}#vhFr.no .cut{display:block}#vhFr.no .wv{display:none}#vhFr.no{opacity:.6}
+body.touch #vhMe{display:none}body.touch #vcHud{left:calc(var(--sal) + 74px + clamp(110px,calc(var(--vw)*15),170px));top:calc(var(--sat) + 60px)}body.touch.hopmode #vcHud{top:calc(var(--sat) + 14px);left:calc(var(--sal) + 24px + clamp(110px,calc(var(--vw)*15),170px))}
+#pVoice{position:absolute;right:calc(var(--sar) + 28px);bottom:calc(var(--sab) + 66px);display:flex;gap:10px}#pVoice[hidden]{display:none}
+#pVoice button{display:flex;align-items:center;gap:10px;background:#fff;color:#111;border:0;padding:12px 18px;font:700 16px var(--fb)}#pVoice button[hidden]{display:none}#pVoice svg{width:22px;height:22px}#pvMic.on{background:#2f9e44;color:#fff}
 </style>
 </head>
 <body>
@@ -1433,6 +1448,7 @@ button.frw:active{background:#d5d5d2}
     <div id="netRoom" hidden>
       <div class="code-box"><small>Код комнаты</small><b id="roomCode">····</b><span id="roomHint"></span></div>
       <div class="players" id="netPlayers"></div>
+      <div id="netVoice" hidden><button class="btn" id="vcMic"><svg viewBox="0 0 24 24"><rect x="9" y="2.500" width="6" height="11.500" rx="3" fill="currentColor"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3.500" fill="none" stroke="currentColor" stroke-width="2.200"/><path class="cut" d="M4 3l16 18" stroke="currentColor" stroke-width="2.600"/></svg><span id="vcMicT">Голосовой чат</span></button><p id="vcFr"></p><button class="btn white" id="vcGet" hidden>Скачать приложение</button><button class="btn white" id="vcEar" hidden></button></div>
       <div class="field" id="netOpenField"><span>Кто может зайти</span><div class="seg" id="segNetOpen"><button data-v="1">Все</button><button data-v="0">Только по коду</button></div></div>
       <div class="field"><span>Режим</span><div class="seg" id="segNetMode"><button data-v="coop">Вместе против ботов</button><button data-v="versus">Друг против друга</button><button data-v="bomb">Закладка бомбы</button><button data-v="duel">Дуэль</button><button data-v="br">Королевская битва</button><button data-v="gg">Гонка вооружений</button><button data-v="zombie">Зомби</button><button data-v="hide">Прятки</button><button data-v="race">Гонки</button><button data-v="hop">Банихоп</button><button data-v="heist">Ограбление</button><button data-v="horror">Хоррор</button></div><small id="netModeInfo"></small></div>
       <div class="field"><span>Карта</span><div class="seg" id="segNetMap"></div></div>
@@ -1526,7 +1542,7 @@ button.frw:active{background:#d5d5d2}
     <div class="toggle">Инверсия по вертикали<button id="tInv" aria-label="Инверсия по вертикали"></button></div>
     <div class="toggle">Помощь в прицеливании на телефоне<button id="tAssist" aria-label="Помощь в прицеливании"></button></div>
     <div class="toggle">Показывать FPS<button id="tFps" aria-label="Показывать FPS"></button></div>
-    <div class="keys"><kbd>W A S D</kbd><span>бег</span><kbd>Shift</kbd><span>шаг (тихо, боты не слышат)</span><kbd>C</kbd><span>присесть (точнее стрельба)</span><kbd>Пробел</kbd><span>прыжок, в воздухе — взмах крыльями</span><kbd>ЛКМ</kbd><span>огонь, удар ножом</span><kbd>ПКМ</kbd><span>прицел, оптика, сильный удар ножом</span><kbd>R</kbd><span>перезарядка</span><kbd>B</kbd><span>магазин оружия</span><kbd>E</kbd><span>заложить / обезвредить бомбу, поднять оружие</span><kbd>G</kbd><span>выбросить оружие</span><kbd>1 2 3 4 5</kbd><span>основное, пистолет, нож, гранаты, бомба</span><kbd>Q, колесо</kbd><span>прошлое / следующее оружие</span><kbd>V</kbd><span>вид от 1-го / 3-го лица</span><kbd>Tab</kbd><span>таблица счёта</span><kbd>Esc</kbd><span>пауза</span></div>
+    <div class="keys"><kbd>W A S D</kbd><span>бег</span><kbd>Shift</kbd><span>шаг (тихо, боты не слышат)</span><kbd>C</kbd><span>присесть (точнее стрельба)</span><kbd>Пробел</kbd><span>прыжок, в воздухе — взмах крыльями</span><kbd>ЛКМ</kbd><span>огонь, удар ножом</span><kbd>ПКМ</kbd><span>прицел, оптика, сильный удар ножом</span><kbd>R</kbd><span>перезарядка</span><kbd>B</kbd><span>магазин оружия</span><kbd>N</kbd><span>голосовой чат с другом</span><kbd>E</kbd><span>заложить / обезвредить бомбу, поднять оружие</span><kbd>G</kbd><span>выбросить оружие</span><kbd>1 2 3 4 5</kbd><span>основное, пистолет, нож, гранаты, бомба</span><kbd>Q, колесо</kbd><span>прошлое / следующее оружие</span><kbd>V</kbd><span>вид от 1-го / 3-го лица</span><kbd>Tab</kbd><span>таблица счёта</span><kbd>Esc</kbd><span>пауза</span></div>
     <p class="credits">Модели: <a href="https://sketchfab.com/3d-models/chicken-gun-afd12227d7ef44c1965189f37129bf77" target="_blank" rel="noopener">«Chicken gun»</a> — Hugich, <a href="https://sketchfab.com/3d-models/de-dust2-cs-map-056008d59eb849a29c0ab6884c0c3d87" target="_blank" rel="noopener">«de_dust2 — CS map»</a> — vrchris, <a href="https://sketchfab.com/3d-models/pvp-arena-882dd0ec1f8b4739951912cbedd9399f" target="_blank" rel="noopener">«pvp-arena»</a> — madexc, <a href="https://sketchfab.com/3d-models/sandyards-standoff-2-fbc824e0c4d3422796b67c7872e64621" target="_blank" rel="noopener">«Sandyards (Standoff 2)»</a> — frostychaos144, <a href="https://sketchfab.com/3d-models/chicken-gun-chalohousez-reupload-ffda94f9f2f94749a9ffb0ebaca0d70c" target="_blank" rel="noopener">«chicken gun chalohousez reupload»</a> — amogusstrikesback2, <a href="https://sketchfab.com/3d-models/sandstone-090-585b62c275254fe5a1f4279705551ddb" target="_blank" rel="noopener">«Sandstone 0.9.0»</a> — frostychaos144, <a href="https://sketchfab.com/3d-models/chicken-gun-den19k-78a34117bc904c8f88ab05420e579ddc" target="_blank" rel="noopener">«Chicken Gun - Den19k»</a> — Swaydd1, <a href="https://sketchfab.com/3d-models/huggy-wuggy-from-poppy-playtime-678616d23c6f4be8adf93701404d6fac" target="_blank" rel="noopener">«Huggy Wuggy from Poppy Playtime»</a> — Котёнок Play, все по лицензии CC BY 4.0, переделаны для игры; «de_mirage 2x2» — порт карты из CS 1.6 (автор в файле не указан). Пушки, шапки, скины, остров королевской битвы, звуки и боты сделаны процедурно.</p>
   </div>
 </section>
@@ -1551,6 +1567,7 @@ button.frw:active{background:#d5d5d2}
   <div id="msg"></div>
   <div id="killnote"></div>
   <div id="toast"></div>
+  <div id="vcHud"><span id="vhMe"><svg viewBox="0 0 24 24"><rect x="9" y="2.500" width="6" height="11.500" rx="3" fill="currentColor"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3.500" fill="none" stroke="currentColor" stroke-width="2.200"/><path class="cut" d="M4 3l16 18" stroke="currentColor" stroke-width="2.600"/></svg><kbd>N</kbd></span><span id="vhFr" hidden><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 9h4l5-4.500v15L7 15H3z"/><path class="wv" d="M15.500 8.500a5 5 0 0 1 0 7M18.300 5.700a9 9 0 0 1 0 12.600" fill="none" stroke="currentColor" stroke-width="2.200"/><path class="cut" d="M15 9l6 6M21 9l-6 6" stroke="currentColor" stroke-width="2.200"/></svg><b id="vhFrT"></b></span></div>
   <div id="reloadBar" hidden><i></i>Перезарядка</div>
   <div id="actBar" hidden><i></i><span id="actT">Закладываем бомбу…</span></div>
   <div id="hint" hidden></div>
@@ -1603,6 +1620,7 @@ button.frw:active{background:#d5d5d2}
   <button class="tb" id="tHorn" aria-label="Гудок">БИП</button><button class="tb ped" id="tGas" aria-label="Газ"><svg viewBox="0 0 24 24"><path fill="#fff" d="M7 3h10l2 18H5z" opacity=".9"/><path d="M8 8h8M8 12h8M7.5 16h9" stroke="#0a3d12" stroke-width="1.6"/></svg><span>ГАЗ</span></button><button class="tb ped" id="tBrake" aria-label="Тормоз"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2" fill="#fff" opacity=".9"/><path d="M7 10h10M7 14h10" stroke="#5a0d0d" stroke-width="1.6"/></svg><span>ТОРМОЗ</span></button><button class="tb" id="tHeal" aria-label="Лечение" hidden><svg viewBox="0 0 24 24"><path fill="#fff" d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg><b id="tHealN">0</b></button>
   <button class="tb" id="tMap" aria-label="Карта" hidden><svg viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></button>
   <div class="tb grp" id="tPiece" aria-label="Детали стройки" hidden><button data-p="edit" aria-label="Изменить постройку"><svg viewBox="0 0 24 24"><path fill="#fff" d="M3.5 17.3V20.5h3.2L17.4 9.8l-3.2-3.2zM20.2 7a1.1 1.1 0 0 0 0-1.6l-1.6-1.6a1.1 1.1 0 0 0-1.6 0l-1.5 1.5 3.2 3.2z"/></svg></button><button data-p="wall" aria-label="Стена"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M4 9h16M4 15h16M12 3v6M8 9v6M16 9v6M12 15v6" stroke="#fff" stroke-width="1.6"/></svg></button><button data-p="floor" aria-label="Пол"><svg viewBox="0 0 24 24"><path d="M2 16l8-6h12l-8 6z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg></button><button data-p="ramp" aria-label="Рампа"><svg viewBox="0 0 24 24"><path d="M3 20L20 5v15z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 20l4-4M12 20l4-4M16 20l4-4" stroke="#fff" stroke-width="1.6"/></svg></button></div>
+  <button class="tb" id="tVoice" aria-label="Голосовой чат"><svg viewBox="0 0 24 24"><rect x="9" y="2.500" width="6" height="11.500" rx="3" fill="currentColor"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3.500" fill="none" stroke="currentColor" stroke-width="2.200"/><path class="cut" d="M4 3l16 18" stroke="currentColor" stroke-width="2.600"/></svg></button>
   <button class="tpause" id="tPause" aria-label="Пауза"><svg viewBox="0 0 24 24"><path fill="#fff" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
 </div>
 
@@ -1661,6 +1679,7 @@ button.frw:active{background:#d5d5d2}
     <button id="bPSettings"><span>Настройки</span></button>
     <button id="bQuit"><span>Выйти в меню</span></button>
   </nav>
+  <div id="pVoice" hidden><button id="pvMic"><svg viewBox="0 0 24 24"><rect x="9" y="2.500" width="6" height="11.500" rx="3" fill="currentColor"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3.500" fill="none" stroke="currentColor" stroke-width="2.200"/><path class="cut" d="M4 3l16 18" stroke="currentColor" stroke-width="2.600"/></svg><span id="pvMicT"></span></button><button id="pvEar" hidden></button></div>
   <p id="pauseNet" hidden>Бой не остановился, друг продолжает играть.</p>
 </section>
 
@@ -25297,7 +25316,7 @@ const Net = {
   },
   // a quick link (same Wi-Fi or very close): send positions more often and keep a smaller buffer
   fast() { return !!(this.du && this.du.readyState === 'open') && (this.path === 'lan' || (this.rtt >= 0 && this.rtt < 30)); },
-  hello() { const P = App.profile; return { t: 'hi', v: NET_VER, n: P.name || 'Курочка', h: P.hat, sk: cleanSkins(P.equip) }; },
+  hello() { const P = App.profile; return { t: 'hi', v: NET_VER, n: P.name || 'Курочка', h: P.hat, sk: cleanSkins(P.equip), vc: 1 }; },
   ping() {
     if (!this.dc || this.dc.readyState !== 'open') return;
     this.send({ t: 'pi', ts: Math.round(performance.now()), r: Math.round(this.rtt) });
@@ -25323,10 +25342,11 @@ const Net = {
       case 'po': { const s = performance.now() - m.ts; if (s >= 0 && s < 10000) this.rtt = this.rtt < 0 ? s : this.rtt * 0.6 + s * 0.4; this.emit('ping'); return; }
       case 'hi':
         if (m.v !== NET_VER) return this.fail('У друга другая версия игры — обновите игру у обоих (в меню появится «Обновить»).');
-        this.friend = { n: String(m.n || 'Друг').slice(0, 14), h: m.h, sk: cleanSkins(m.sk) };
+        this.friend = { n: String(m.n || 'Друг').slice(0, 14), h: m.h, sk: cleanSkins(m.sk), vc: m.vc ? 1 : 0 };   // (vc: his version has the voice chat)
         this.emit('friend'); if (this.host) this.emit('lobbyNeeded');
         return;
       case 'lb': this.lobby = m; this.emit('lobby'); return;
+      case 'vo': Voice.msg(m); return;
       case 'bye': return this.lost('Друг вышел из комнаты');
       case 'st': case 'rd': case 'go': case 'ld': case 'ji': case 'jn': case 'jx': this.emit(m.t, m); return;   // (j…: coming into a running match, 13t_open.js)
       default: { const G = App.game; if (G && G.net === this && G.state !== 'idle') G.netMsg(m); }
@@ -26172,10 +26192,10 @@ const UI = {
     const nb = $('#netBots'); nb.value = N.bots; nb.oninput = () => { if (N.mode === 'bomb') N.bbots = +nb.value; else if (N.mode === 'race' || N.mode === 'hop') N.rbots = +nb.value; else N.bots = +nb.value; upd(); };
     $('#loadStop').onclick = () => { Sfx.ui(); this.loadStop(); };
     $('#bNetGo').onclick = () => { Sfx.ui(); this.netGo(); };
-    Lob.init(app); Net.on.status = () => { this.netRender(); Join.paint(); };
+    Lob.init(app); Voice.init(app); Net.on.status = () => { Voice.net(); this.netRender(); Join.paint(); };
     Net.on.ji = m => Join.info(m); Net.on.jx = m => Join.no(m); Net.on.jn = m => Open.want(m);
     Net.on.relays = () => this.netRenderRelays();
-    Net.on.friend = () => { this.netRender(); if (app.mode === 'menu') Sfx.cluck(null, 0.6); };
+    Net.on.friend = () => { Voice.paint(); this.netRender(); if (app.mode === 'menu') Sfx.cluck(null, 0.6); };
     Net.on.lobbyNeeded = () => { if (!Open.hello()) this.netSendLobby(); };
     Net.on.lobby = () => { if (this.panel === 'pSide') { Join.I = Join.L = null; this.openPanel('pNet'); } this.netRender(); };
     Net.on.ping = () => { if (this.panel === 'pNet') this.netRenderPlayers(); };
@@ -26805,7 +26825,7 @@ function gearSil(id) {
 const XH_DEFAULT = { style: 'cross', col: '#ffffff', len: 10, thick: 2, gap: 5, dot: true, out: true, dyn: true, alpha: 1 };
 const XH_COLS = ['#ffffff', '#ffd400', '#3dff6e', '#00e5ff', '#ff4fd8', '#ff3b30', '#ff9f1a', '#111111'];
 const XH_STYLES = [['cross', 'Крест'], ['t', 'Т-образный'], ['circle', 'Круг'], ['dot', 'Точка']];
-const LAYOUT_IDS = ['tFire', 'tFire2', 'tJump', 'tCrouch', 'tReload', 'tAim', 'tSwitch', 'tUse', 'tBuy', 'tBoard', 'tPause', 'tBuild', 'tPiece', 'tMap', 'tHeal', 'tTorch', 'tCan', 'tBook'];
+const LAYOUT_IDS = ['tFire', 'tFire2', 'tJump', 'tCrouch', 'tReload', 'tAim', 'tSwitch', 'tUse', 'tBuy', 'tBoard', 'tPause', 'tBuild', 'tPiece', 'tMap', 'tHeal', 'tTorch', 'tCan', 'tBook', 'tVoice'];
 const SKIN_ICONS = {};
 
 function applyXH(el, X) {
@@ -27261,7 +27281,7 @@ Object.assign(UI, {
 // Every new version is put on GitHub: latest.json says the build number and each file's hash.
 // The game downloads only what changed into the phone's storage (IndexedDB); the boot script at the top
 // of the standalone file then starts the stored version instead of the built-in one. Saves (localStorage) are untouched.
-const GAME_BUILD = 90;
+const GAME_BUILD = 91;
 const GAME_FILES = {"models/chicken.glb": "8fa6daea6608", "models/dust2.glb": "6c7d4cfe5a62", "models/arena.glb": "c13bc9e0065d", "models/sandyards.glb": "c59869845179", "models/mirage.glb": "4a91f2f81463", "models/island.glb": "2fc859d83beb", "models/chalo.glb": "ac37e0e78603", "models/race.glb": "342a0d6e0b56", "models/house.glb": "5b4bba0df615", "models/den19k.glb": "932e84f0bd42", "models/apple.glb": "ae71d6da78bd", "models/huggy.glb": "1cb6479771fd", "models/sandstone.glb": "8d0e20086148", "models/sounds.glb": "7ec5789c9a02", "models/lm-dust2.glb": "596d7fd1b94f", "models/lm-mirage.glb": "cb06678d5d71", "models/lm-sandyards.glb": "929a32d0db2e", "models/lm-sandstone.glb": "a6a953a9de7d", "models/lm-arena.glb": "e2dee5988c7e", "maps/dust2.jpg": "e80caf88e48c", "maps/sandyards.jpg": "bb01296a8408", "maps/mirage.jpg": "6b380b6db2a6", "maps/arena.jpg": "d2133aa18260", "maps/island.jpg": "4bf684e5784f", "maps/chalo.jpg": "c4fd31bb3d7e", "maps/race.jpg": "6fa56167ce49", "maps/sandstone.jpg": "2dd388256e51", "maps/bank.jpg": "8c7d00377035", "maps/hop.jpg": "93b73d595f6c", "maps/ny.jpg": "23ef27a6ace0", "maps/yard.jpg": "2a3b372a755d", "maps/house.jpg": "a670d21b7149"};
 const UPD_URL = 'https://raw.githubusercontent.com/konsxlebomnamasle-wq/chicken-strike/main/';
 const Updater = {
@@ -30810,11 +30830,14 @@ const Fr = {
     const n = 36, lv = Array.from({ length: n }, (_, i) => { let p = 0; for (let k = Math.floor(i * R.lv.length / n); k <= Math.floor((i + 1) * R.lv.length / n - 1e-6); k++) p = Math.max(p, R.lv[k] || 0); return Math.round(p * 15).toString(16); }).join('');
     const c = { i: frNew('', 14), me: 1, t: Date.now(), st: 0, ms: Math.round(R.ms), lv }; await FrBox.put(c.i, { u, mt: b.type }); this.push(F, c); this.fire(F, c); this.paint();
   },
-  noMic(e) {
+  // why there is no microphone (old: the app itself is too old and has to be installed anew)
+  micWhy(e) {
     const apk = window.ChickenApp && window.ChickenApp.info ? (() => { try { return JSON.parse(window.ChickenApp.info()).apk | 0; } catch (er) { return 0; } })() : -1;
-    if (apk >= 0 && apk < FR_APK) { this.note('В этой версии приложения нет микрофона. Скачай новую, скины и монеты останутся', () => { try { window.ChickenApp.open('https://github.com/konsxlebomnamasle-wq/chicken-strike/raw/apk/Chicken-Strike.apk'); } catch (er) { } }); return; }
-    this.note(e && e.name === 'NotFoundError' ? 'Микрофон не найден' : e && e.name === 'NotAllowedError' ? 'Микрофон запрещён. Разреши его в настройках телефона или браузера' : 'Здесь записать голос не получится');
+    if (apk >= 0 && apk < FR_APK) return { old: 1, t: 'В этой версии приложения нет микрофона. Скачай новую, скины и монеты останутся' };
+    return { t: e && e.name === 'NotFoundError' ? 'Микрофон не найден' : e && e.name === 'NotAllowedError' ? 'Микрофон запрещён. Разреши его в настройках телефона или браузера' : 'Здесь записать голос не получится' };
   },
+  getApk() { try { window.ChickenApp.open('https://github.com/konsxlebomnamasle-wq/chicken-strike/raw/apk/Chicken-Strike.apk'); } catch (er) { } },
+  noMic(e) { const w = this.micWhy(e); this.note(w.t, w.old ? this.getApk : null); },
   async play(id) {
     const was = this.pl; if (was && was.id === id) { if (was.a.paused) was.a.play().catch(() => { }); else was.a.pause(); return this.bits(); } this.stop(); const v = await FrBox.get(id); if (!v) return this.note('Эта запись уже стёрлась');
     const a = new Audio(URL.createObjectURL(new Blob([v.u], { type: v.mt }))), p = this.pl = { id, a }; a.volume = clamp(+this.app.profile.settings.vol || 0, 0, 1); a.ontimeupdate = a.onpause = a.onplay = () => this.bits(); a.onended = () => { if (this.pl === p) this.stop(); }; a.play().catch(() => { if (this.pl === p) this.stop(); this.note('Не получилось проиграть запись'); });
@@ -30890,6 +30913,97 @@ const Fr = {
   recPaint() {
     const R = this.rc; if (!R || !R.lv) return; $('#fcRec').classList.toggle('held', R.st !== 'on'); $('#fcTime').textContent = this.time(R.ms) + ' из ' + this.time(FR_SEC * 1000); const c = $('#fcLev'), x = c.getContext('2d'), n = Math.floor(c.width / 8); x.clearRect(0, 0, c.width, c.height); x.fillStyle = '#d8232a';
     R.lv.slice(-n).forEach((v, i) => { const h = Math.max(5, v * c.height); x.fillRect(i * 8, (c.height - h) / 2, 5, h); });
+  },
+};
+
+// ---- 13va_voice.js ----
+// ===== voice chat: two players hear each other all the time, in the room and in the match =====
+// It runs over the same direct link as the match (12_net.js), no server in between. The sound line is laid once, always by the owner
+// of the room (so that both never start at the same moment); after that a microphone is only put on that line or taken off it.
+// The microphone goes on only when its owner presses the button, and goes off by itself as soon as the other one is gone:
+// somebody new in the room never hears you without your knowing.
+const Voice = {
+  st: 'off', far: false, mute: false, pc: null, tx: null, mic: null, talk: 0, ftalk: 0, el: null, iv: 0,   // st: off · ask (the phone asks for the microphone) · on
+  init(app) {
+    this.app = app; const hit = () => { Sfx.ui(); this.toggle(); };
+    $('#vcMic').onclick = hit; $('#vcEar').onclick = $('#pvEar').onclick = () => { Sfx.ui(); this.mute = !this.mute; if (this.el) this.el.muted = this.mute; this.paint(); };
+    $('#pvMic').onclick = hit; $('#tVoice').addEventListener('pointerdown', e => { e.preventDefault(); hit(); });
+    window.addEventListener('keydown', e => { if (e.code === 'KeyN' && !e.repeat && app.mode === 'game' && this.up() && !/INPUT|TEXTAREA/.test((e.target || {}).tagName)) this.toggle(); });
+    // the phone put away: nobody listens to the room around it. On a computer you may look at another window and go on talking
+    document.addEventListener('visibilitychange', () => { if (isTouch && this.mic) this.mic.enabled = !document.hidden; });
+    document.addEventListener('pointerdown', () => { if (this.el && this.el.paused && this.el.srcObject) this.el.play().catch(() => { }); }, true);
+  },
+  up() { return Net.status === 'connected' && !!Net.friend; },
+  name() { return Net.friend ? Net.friend.n : 'Друг'; },
+  say(t) { const G = this.app.game; if (this.app.mode === 'game' && G.hud) G.hud.toast(t); else Updater.toast(t); },
+  // called on every change of the connection
+  net() { if (this.pc && this.pc !== Net.pc || Net.status !== 'connected') this.reset(); this.paint(); },
+  reset() {
+    this.off(true); this.far = this.mute = false; this.pc = this.tx = null; this.why = ''; if (this.el) { this.el.srcObject = null; this.el.muted = false; }
+  },
+  async toggle() {
+    if (this.st === 'on') { this.off(); return this.paint(); } if (this.st === 'ask' || !this.up()) return;
+    if (!Net.friend.vc) { this.why = 'old'; this.say('У друга старая версия игры. Пусть обновит, тогда услышите друг друга'); return this.paint(); }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return this.bad({});
+    const pc = Net.pc; this.st = 'ask'; this.why = ''; this.paint(); let s;
+    try { s = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); } catch (e) { if (this.st === 'ask') this.st = 'off'; return this.bad(e); }
+    if (this.st !== 'ask' || Net.pc !== pc || !this.up()) { s.getTracks().forEach(t => t.stop()); if (this.st === 'ask') this.st = 'off'; return this.paint(); }
+    const m = this.mic = s.getAudioTracks()[0]; this.st = 'on'; m.onended = () => { if (this.mic === m) { this.off(); this.paint(); this.say('Микрофон отключился'); } };
+    this.line(); this.plug(); this.tell(); this.watch(); this.paint(); this.say('Микрофон включён, ' + this.name() + ' тебя слышит');
+  },
+  off(quiet) {
+    const m = this.mic, on = this.st === 'on'; this.st = 'off'; this.mic = null; this.talk = 0; if (m) { m.onended = null; m.stop(); } if (this.tx) this.tx.sender.replaceTrack(null).catch(() => { });
+    if (on && !quiet) { this.tell(); this.say('Микрофон выключен'); }
+  },
+  bad(e) { const w = Fr.micWhy(e); this.why = w.old ? 'app' : ''; this.say(w.t); this.paint(); },
+  tell() { Net.send({ t: 'vo', k: 'on', m: this.st === 'on' ? 1 : 0 }); },
+  // ---------- the line ----------
+  line() { if (this.tx && this.pc === Net.pc) return; if (Net.host) this.offer(); else Net.send({ t: 'vo', k: 'q' }); },
+  async offer() {
+    const pc = Net.pc; if (!pc || this.pc === pc) return; this.pc = pc;
+    try { this.tx = pc.addTransceiver('audio', { direction: 'sendrecv' }); await pc.setLocalDescription(await pc.createOffer()); if (Net.pc === pc) Net.send({ t: 'vo', k: 'o', sdp: pc.localDescription.sdp }); } catch (e) { this.broke(pc, e); }
+  },
+  async msg(m) {
+    const pc = Net.pc; if (!pc) return;
+    if (m.k === 'on') {
+      const was = this.far; this.far = !!m.m; if (this.far) { this.line(); this.watch(); if (!was) this.say(this.name() + (this.st === 'on' ? ' теперь с микрофоном' : ' говорит голосом. Включи микрофон и отвечай')); } this.paint(); return;
+    }
+    if (m.k === 'q') { if (Net.host) this.offer(); return; } if (typeof m.sdp !== 'string' || m.sdp.length > 60000) return;
+    try {
+      if (m.k === 'o' && !Net.host && pc.signalingState === 'stable') {
+        await pc.setRemoteDescription({ type: 'offer', sdp: m.sdp }); const t = pc.getTransceivers().find(x => x.receiver.track.kind === 'audio'); if (!t) return; t.direction = 'sendrecv';
+        await pc.setLocalDescription(await pc.createAnswer()); if (Net.pc !== pc) return; this.pc = pc; this.tx = t; Net.send({ t: 'vo', k: 'a', sdp: pc.localDescription.sdp }); this.plug();
+      } else if (m.k === 'a' && Net.host && this.pc === pc && pc.signalingState === 'have-local-offer') { await pc.setRemoteDescription({ type: 'answer', sdp: m.sdp }); if (Net.pc === pc) this.plug(); }
+    } catch (e) { this.broke(pc, e); }
+  },
+  broke(pc, e) { console.error(e); if (Net.pc !== pc) return; this.off(); this.say('Голосовой чат не включился. Зайдите в комнату заново'); this.paint(); },
+  // my microphone onto the line, the friend's voice into the speaker
+  plug() {
+    const t = this.tx; if (!t || this.pc !== Net.pc) return; if (this.mic && t.sender.track !== this.mic) t.sender.replaceTrack(this.mic).then(() => { const p = t.sender.getParameters(); if (p.encodings && p.encodings[0]) { p.encodings[0].maxBitrate = 32000; return t.sender.setParameters(p); } }).catch(() => { });
+    const a = this.el || (this.el = new Audio()), r = t.receiver.track; if (!a.srcObject || a.srcObject.getAudioTracks()[0] !== r) { a.srcObject = new MediaStream([r]); a.autoplay = true; a.muted = this.mute; } if (a.paused) a.play().catch(() => { });
+  },
+  // ---------- who is speaking ----------
+  watch() { if (!this.iv) this.iv = setInterval(() => this.look(), 200); },
+  async look() {
+    if (this.st !== 'on' && !this.far) { clearInterval(this.iv); this.iv = 0; this.talk = this.ftalk = 0; return this.lamps(); } const t = this.tx, now = performance.now(); if (!t) return;
+    try { const q = this.far && t.receiver.getSynchronizationSources ? t.receiver.getSynchronizationSources()[0] : null; if (q && q.audioLevel > 0.015 && !this.mute) this.ftalk = now; } catch (e) { }
+    this.lamps(); if (this.st !== 'on' || this.busy) return; this.busy = true;
+    try { (await t.sender.getStats()).forEach(r => { if (r.type === 'media-source' && r.audioLevel > 0.015) this.talk = now; }); } catch (e) { } this.busy = false;
+  },
+  lamps() {
+    const now = performance.now(), me = this.st === 'on' && this.talk > 0 && now - this.talk < 500, he = this.far && this.ftalk > 0 && now - this.ftalk < 500, k = (me ? 1 : 0) + (he ? 2 : 0); if (k === this.lk) return; this.lk = k;
+    for (const s of ['#vcMic', '#tVoice', '#vhMe']) $(s).classList.toggle('talk', me); for (const s of ['#vcFr', '#vhFr']) $(s).classList.toggle('talk', he);
+  },
+  // ---------- the pictures ----------
+  paint() {
+    const up = this.up(), on = this.st === 'on', ask = this.st === 'ask', old = up && !Net.friend.vc, n = this.name();
+    document.body.classList.toggle('vc', up); $('#netVoice').hidden = $('#pVoice').hidden = !up; if (!up) { this.lk = 0; return; }
+    for (const s of ['#vcMic', '#tVoice', '#vhMe', '#pvMic']) { $(s).classList.toggle('on', on); $(s).classList.toggle('no', old); }
+    $('#vcMicT').textContent = $('#pvMicT').textContent = ask ? 'Разреши микрофон' : on ? 'Выключить микрофон' : 'Голосовой чат';
+    $('#vcFr').textContent = old ? n + ': старая версия игры, голоса не будет, пока не обновит' : this.mute ? 'Ты не слышишь, что говорит ' + n : on ? (this.far ? 'Вы слышите друг друга' : n + ' тебя слышит, но свой микрофон пока не включил') : this.far ? n + ' говорит голосом, ты его слышишь' : 'Нажми и говори, ' + n + ' будет слышать тебя и здесь, и в бою';
+    $('#vcFr').className = this.far && !this.mute ? 'far' : ''; $('#vcGet').hidden = this.why !== 'app'; $('#vcGet').onclick = Fr.getApk;
+    $('#vcEar').hidden = $('#pvEar').hidden = !this.far && !this.mute; $('#vcEar').textContent = $('#pvEar').textContent = this.mute ? 'Слышать друга' : 'Не слышать друга';
+    $('#vhFr').hidden = !this.far; $('#vhFrT').textContent = n; $('#vhFr').classList.toggle('no', this.mute); this.lk = -1; this.lamps();
   },
 };
 
